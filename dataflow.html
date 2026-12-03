@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dataflow Playground — LabVIEW-style block diagram in your browser · Kiran Shivakumar</title>
+<meta name="description" content="Wire up signal generators, filters, FFTs and indicators on a live LabVIEW-style block diagram. Built by Kiran Shivakumar." />
+<meta name="theme-color" content="#070b16" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070b16; --panel:#0c1222; --panel2:#111a30; --border:rgba(255,255,255,.09);
+    --text:#e8edf7; --muted:#8b97ad; --c1:#22d3ee; --c2:#a78bfa;
+    --wave:#c97b32; --num:#ffa53a; --bool:#3ec46d; --spec:#e05bb5; --any:#94a3b8;
+    --danger:#f87171;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit}
+  .app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;width:100%;height:100vh;height:100dvh;overflow:hidden}
+
+  /* ---------- toolbar ---------- */
+  header{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;border-bottom:1px solid var(--border);background:rgba(10,15,30,.92);flex-wrap:wrap;min-width:0}
+  .brand{display:flex;flex-direction:column;margin-right:.6rem;min-width:0}
+  .brand b{font-family:'Space Grotesk';font-size:1.05rem;letter-spacing:-.01em}
+  .brand small{font-family:'JetBrains Mono';font-size:.66rem;color:var(--muted)}
+  .tb{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;min-width:0}
+  .btn{height:34px;padding:0 .75rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font-size:.8rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap;text-decoration:none;transition:.15s}
+  .btn:hover{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.08)}
+  .btn.on{border-color:var(--c1);background:rgba(34,211,238,.15);color:#fff}
+  .run{width:44px;padding:0;justify-content:center}
+  .run svg{width:22px;height:22px}
+  .run.broken{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.1)}
+  select.btn{padding-right:.5rem}
+  select.btn option{background:#0c1222}
+  .spacer{flex:1}
+
+  /* ---------- body ---------- */
+  .main{display:grid;grid-template-columns:210px minmax(0,1fr);min-width:0;min-height:0;overflow:hidden}
+  .palette{border-right:1px solid var(--border);background:var(--panel);overflow-y:auto;padding:.7rem .6rem 1rem;min-width:0}
+  .cat{font-family:'JetBrains Mono';font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:.8rem .3rem .35rem}
+  .cat:first-child{margin-top:.1rem}
+  .pitem{display:flex;align-items:center;gap:.55rem;padding:.45rem .55rem;border-radius:8px;cursor:grab;font-size:.8rem;color:#cdd6e6;border:1px solid transparent;user-select:none}
+  .pitem:hover{background:rgba(255,255,255,.05);border-color:var(--border)}
+  .pitem .pi{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:.85rem;background:var(--panel2);border:1px solid var(--border);flex-shrink:0}
+  .palette-hint{font-size:.7rem;color:var(--muted);line-height:1.45;margin:.9rem .3rem 0}
+
+  .viewport{position:relative;overflow:hidden;touch-action:none;cursor:grab;
+    background-color:#0a1020;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:24px 24px}
+  .viewport.panning{cursor:grabbing}
+  .world{position:absolute;left:0;top:0;transform-origin:0 0}
+  svg.wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+  svg.wires .hit{stroke:transparent;stroke-width:14;fill:none;pointer-events:stroke;cursor:pointer}
+  svg.wires .flow{fill:none;stroke:rgba(255,255,255,.85);stroke-width:2;stroke-linecap:round;stroke-dasharray:1 14;opacity:0}
+  .running svg.wires .flow{opacity:1;animation:flow .6s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-15}}
+  svg.wires .sel{filter:drop-shadow(0 0 4px #fff)}
+  svg.wires .broken{stroke:var(--danger)!important;stroke-dasharray:6 5}
+
+  /* ---------- nodes ---------- */
+  .node{position:absolute;min-width:150px;border-radius:11px;background:linear-gradient(180deg,#131c34,#0e1529);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.45);user-select:none;cursor:move}
+  .node.sel{border-color:var(--c1);box-shadow:0 0 0 1px var(--c1),0 10px 30px rgba(0,0,0,.5)}
+  .node.err{border-color:rgba(248,113,113,.7)}
+  .node.hl{box-shadow:0 0 0 2px #fde047,0 0 26px rgba(253,224,71,.5)}
+  .node.flash{animation:nflash .9s ease 2}
+  @keyframes nflash{50%{box-shadow:0 0 0 3px var(--danger),0 0 30px rgba(248,113,113,.6)}}
+  .nhead{display:flex;align-items:center;gap:.45rem;padding:.42rem .55rem;border-bottom:1px solid rgba(255,255,255,.07);font-size:.78rem;font-weight:600}
+  .nhead .ni{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font-size:.75rem;background:rgba(255,255,255,.07)}
+  .nhead .nx{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.95rem;line-height:1;padding:0 .15rem}
+  .nhead .nx:hover{color:var(--danger)}
+  .nbody{display:flex;align-items:stretch;gap:.35rem;padding:.45rem 0}
+  .ports{display:flex;flex-direction:column;justify-content:center;gap:.55rem;min-width:16px}
+  .port{display:flex;align-items:center;gap:.3rem;font-family:'JetBrains Mono';font-size:.62rem;color:var(--muted)}
+  .ports.in .port{margin-left:-7px}
+  .ports.out .port{margin-right:-7px;flex-direction:row-reverse}
+  .term{width:13px;height:13px;border-radius:3px;border:2px solid var(--any);background:#0a1020;cursor:crosshair;flex-shrink:0;transition:transform .1s}
+  .term:hover,.term.target{transform:scale(1.35)}
+  .term.filled{background:currentColor}
+  .ncontent{flex:1;display:flex;flex-direction:column;gap:.35rem;padding:0 .35rem;min-width:0}
+  .prm{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.4rem;font-size:.68rem;color:#b9c4d8}
+  .prm input[type=range]{width:100%;min-width:70px;accent-color:var(--c1);cursor:pointer}
+  .prm output{font-family:'JetBrains Mono';font-size:.66rem;color:var(--c1);min-width:46px;text-align:right}
+  .view canvas{display:block;border-radius:7px;background:#060a14;border:1px solid rgba(255,255,255,.06)}
+  .numview{font-family:'JetBrains Mono';font-size:1.35rem;font-weight:600;color:#fff;background:#060a14;border:1px solid rgba(255,255,255,.06);border-radius:7px;padding:.35rem .6rem;text-align:right;min-width:120px}
+  .led{width:38px;height:38px;border-radius:50%;margin:.15rem auto;background:radial-gradient(circle at 35% 30%,#3a4256,#151b29);border:2px solid #2a3245;transition:.12s}
+  .led.on{background:radial-gradient(circle at 35% 30%,#bbf7d0,#22c55e 55%,#15803d);box-shadow:0 0 22px rgba(34,197,94,.75);border-color:#86efac}
+  .led.alarm.on{background:radial-gradient(circle at 35% 30%,#fecaca,#ef4444 55%,#991b1b);box-shadow:0 0 22px rgba(239,68,68,.8);border-color:#fca5a5}
+
+  /* ---------- overlays ---------- */
+  .zoombar{position:absolute;right:12px;bottom:12px;display:flex;gap:.3rem;z-index:5}
+  .zoombar .btn{width:34px;padding:0;justify-content:center}
+  .hint{position:absolute;left:12px;bottom:12px;max-width:340px;background:rgba(12,18,34,.92);border:1px solid var(--border);border-radius:12px;padding:.7rem .85rem;font-size:.74rem;line-height:1.55;color:#c3cddf;z-index:5}
+  .hint b{color:#fff}
+  .hint kbd{font-family:'JetBrains Mono';font-size:.66rem;background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:4px;padding:0 .3rem}
+  .hint .close{float:right;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem}
+  .probe{position:fixed;pointer-events:none;z-index:50;background:#0b1224;border:1px solid var(--border);border-radius:8px;padding:.35rem .55rem;font-family:'JetBrains Mono';font-size:.68rem;color:#e2e8f0;display:none;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+  .toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:min(520px,calc(100% - 24px));text-align:center;background:#0b1224;border:1px solid var(--c1);border-radius:10px;padding:.55rem .9rem;font-size:.8rem;z-index:60;display:none;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  .modal{position:fixed;inset:0;background:rgba(3,6,14,.7);display:none;align-items:center;justify-content:center;z-index:70;padding:1rem}
+  .modal.open{display:flex}
+  .mbox{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1.1rem}
+  .mbox h3{font-family:'Space Grotesk';font-size:1.05rem;margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem}
+  .errlist{display:flex;flex-direction:column;gap:.4rem;max-height:50vh;overflow:auto}
+  .erritem{padding:.5rem .65rem;border-radius:8px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);font-size:.78rem;cursor:pointer}
+  .erritem:hover{background:rgba(248,113,113,.15)}
+
+  footer{display:flex;align-items:center;gap:.45rem 1rem;padding:.35rem .9rem;border-top:1px solid var(--border);background:rgba(10,15,30,.92);font-family:'JetBrains Mono';font-size:.66rem;color:var(--muted);flex-wrap:wrap;min-width:0}
+  footer .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:.35rem}
+  footer .dot.live{background:#22c55e;box-shadow:0 0 8px #22c55e}
+  footer .dot.bad{background:var(--danger)}
+
+  @media (max-width:760px){
+    .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+    .palette{grid-row:2;border-right:none;border-top:1px solid var(--border);display:flex;gap:.3rem;overflow-x:auto;overflow-y:hidden;padding:.45rem;white-space:nowrap;min-width:0;max-width:100%}
+    .cat,.palette-hint{display:none}
+    .pitem{flex-shrink:0;border-color:var(--border)}
+    .hint{display:none}
+    .brand small{display:none}
+    footer .spacer{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <b>Dataflow Playground</b>
+      <small>a LabVIEW-style block diagram that runs in your browser</small>
+    </div>
+    <div class="tb">
+      <button class="btn run" id="runBtn" title="Run / Stop (Ctrl+R)"></button>
+      <button class="btn" id="hlBtn" title="Highlight execution — watch data move node by node">💡 Highlight</button>
+      <button class="btn" id="cleanBtn" title="Clean Up Diagram (Ctrl+U)">🧹 Clean up</button>
+      <select class="btn" id="presetSel" title="Load an example">
+        <option value="">📂 Examples…</option>
+        <option value="filter">Noisy signal → low-pass filter</option>
+        <option value="fft">Square wave harmonics (FFT)</option>
+        <option value="am">AM modulation &amp; sidebands</option>
+        <option value="alarm">Vibration RMS alarm</option>
+        <option value="blank">Blank diagram</option>
+      </select>
+      <button class="btn" id="shareBtn" title="Copy a link to this exact diagram">🔗 Share</button>
+    </div>
+    <div class="spacer"></div>
+    <a class="btn" href="index.html">← Portfolio</a>
+  </header>
+
+  <div class="main">
+    <aside class="palette" id="palette"></aside>
+    <div class="viewport" id="viewport">
+      <div class="world" id="world">
+        <svg class="wires" id="wires"><g id="wireLayer"></g><g id="bubbleLayer"></g><path id="tempWire" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity="0"/></svg>
+      </div>
+      <div class="hint" id="hint">
+        <button class="close" onclick="this.parentElement.remove()">✕</button>
+        <b>How to play</b><br>
+        Drag (or tap) blocks from the palette. Wire them by dragging from an <b>output ▸</b> to an <b>input</b>.
+        Hover a wire to probe its value, click it and press <kbd>Del</kbd> to remove it.
+        Drag empty space to pan, scroll to zoom. <kbd>Ctrl</kbd>+<kbd>R</kbd> runs, just like LabVIEW.
+        A mismatched wire turns red and the run arrow breaks.
+      </div>
+      <div class="zoombar">
+        <button class="btn" id="zoomOut" title="Zoom out">−</button>
+        <button class="btn" id="zoomFit" title="Fit diagram">⤢</button>
+        <button class="btn" id="zoomIn" title="Zoom in">+</button>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+  <footer>
+    <span><span class="dot" id="stDot"></span><span id="stText">Stopped</span></span>
+    <span>fs = 1 kS/s</span>
+    <span id="stCounts">0 nodes · 0 wires</span>
+    <span id="stFps"></span>
+    <span class="spacer" style="flex:1"></span>
+    <span>Built by Kiran Shivakumar · LabVIEW &amp; test automation engineer</span>
+  </footer>
+</div>
+
+<div class="probe" id="probe"></div>
+<div class="modal" id="errModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="mbox">
+    <h3>⚠️ Error list <span style="font-size:.75rem;color:var(--muted);font-weight:400">the VI can't run until these are fixed</span></h3>
+    <div class="errlist" id="errList"></div>
+    <div style="text-align:right;margin-top:.8rem"><button class="btn" onclick="document.getElementById('errModal').classList.remove('open')">Close</button></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =========================================================================
+   Dataflow Playground — streaming dataflow engine
+   Each animation frame, every source produces k new samples (k = dt·fs),
+   nodes execute in topological order, and indicators keep their own history.
+   ========================================================================= */
+const FS = 1000;
+const TYPE_COLOR = { wave:'#c97b32', num:'#ffa53a', bool:'#3ec46d', spec:'#e05bb5', any:'#94a3b8' };
+const TYPE_NAME  = { wave:'waveform', num:'numeric', bool:'boolean', spec:'spectrum', any:'numeric or waveform' };
+const isWave = v => v instanceof Float32Array;
+
+function binop(a, b, k, f) {
+  if (a === undefined || b === undefined) return undefined;
+  const aw = isWave(a), bw = isWave(b);
+  if (!aw && !bw) return f(a, b);
+  const o = new Float32Array(k);
+  for (let i = 0; i < k; i++) o[i] = f(aw ? a[i] : a, bw ? b[i] : b);
+  return o;
+}
+function ringPush(s, key, size, chunk) {
+  if (!s[key]) { s[key] = new Float32Array(size); s[key + 'i'] = 0; }
+  const buf = s[key];
+  for (let i = 0; i < chunk.length; i++) { buf[s[key + 'i']] = chunk[i]; s[key + 'i'] = (s[key + 'i'] + 1) % size; }
+}
+function ringOrdered(s, key) {
+  const buf = s[key], i0 = s[key + 'i'], n = buf.length, o = new Float32Array(n);
+  for (let i = 0; i < n; i++) o[i] = buf[(i0 + i) % n];
+  return o;
+}
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+// radix-2 FFT, in place
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let j = 0; j < len / 2; j++) {
+        const a = i + j, b = a + len / 2;
+        const tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        const ncr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = ncr;
+      }
+    }
+  }
+}
+const FFT_N = 512;
+const HANN = Float32Array.from({ length: FFT_N }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (FFT_N - 1)));
+
+/* ---------------- block definitions ---------------- */
+const P = (v, min, max, step, unit = '', label) => ({ v, min, max, step, unit, label });
+const DEFS = {
+  sine:   { cat:'Sources', label:'Sine Wave', icon:'∿', ins:[], outs:[['out','wave']],
+            params:{ freq:P(5,0.5,200,0.5,'Hz','freq'), amp:P(1,0,3,0.05,'','amp') },
+            exec({p,s,k}){ const o=new Float32Array(k), inc=2*Math.PI*p.freq/FS; s.ph=s.ph||0;
+              for(let i=0;i<k;i++){ o[i]=p.amp*Math.sin(s.ph); s.ph+=inc; } s.ph%=2*Math.PI; return {out:o}; } },
+  square: { cat:'Sources', label:'Square Wave', icon:'⊓', ins:[], outs:[['out','wave']],
+            params:{ freq:P(10,0.5,200,0.5,'Hz','freq'), amp:P(1,0,3,0.05,'','amp'), duty:P(50,5,95,1,'%','duty') },
+            exec({p,s,k}){ const o=new Float32Array(k); s.ph=s.ph||0;
+              for(let i=0;i<k;i++){ o[i]= s.ph < p.duty/100 ? p.amp : -p.amp; s.ph=(s.ph+p.freq/FS)%1; } return {out:o}; } },
+  saw:    { cat:'Sources', label:'Sawtooth', icon:'⩘', ins:[], outs:[['out','wave']],
+            params:{ freq:P(4,0.5,200,0.5,'Hz','freq'), amp:P(1,0,3,0.05,'','amp') },
+            exec({p,s,k}){ const o=new Float32Array(k); s.ph=s.ph||0;
+              for(let i=0;i<k;i++){ o[i]=p.amp*(2*s.ph-1); s.ph=(s.ph+p.freq/FS)%1; } return {out:o}; } },
+  noise:  { cat:'Sources', label:'Gaussian Noise', icon:'≋', ins:[], outs:[['out','wave']],
+            params:{ amp:P(0.3,0,2,0.05,'σ','σ') },
+            exec({p,k}){ const o=new Float32Array(k); for(let i=0;i<k;i++) o[i]=p.amp*gauss(); return {out:o}; } },
+  control:{ cat:'Sources', label:'Numeric Control', icon:'#', ins:[], outs:[['out','num']],
+            params:{ value:P(1,-5,5,0.05,'','value') },
+            exec({p}){ return {out:p.value}; } },
+
+  add:    { cat:'Math', label:'Add', icon:'+', ins:[['a','any',1],['b','any',1]], outs:[['out','dyn']], params:{},
+            exec({ins,k}){ return {out:binop(ins.a,ins.b,k,(x,y)=>x+y)}; } },
+  mul:    { cat:'Math', label:'Multiply', icon:'×', ins:[['a','any',1],['b','any',1]], outs:[['out','dyn']], params:{},
+            exec({ins,k}){ return {out:binop(ins.a,ins.b,k,(x,y)=>x*y)}; } },
+  abs:    { cat:'Math', label:'Absolute Value', icon:'|x|', ins:[['in','any',1]], outs:[['out','dyn']], params:{},
+            exec({ins}){ const x=ins.in; return {out: isWave(x) ? x.map(Math.abs) : Math.abs(x)}; } },
+
+  lowpass:{ cat:'Signal Processing', label:'Low-pass Filter', icon:'⌒', ins:[['in','wave',1]], outs:[['out','wave']],
+            params:{ fc:P(15,1,200,1,'Hz','fc') },
+            exec({ins,p,s}){ const x=ins.in, o=new Float32Array(x.length), a=1-Math.exp(-2*Math.PI*p.fc/FS); s.y=s.y||0;
+              for(let i=0;i<x.length;i++){ s.y+=a*(x[i]-s.y); o[i]=s.y; } return {out:o}; } },
+  highpass:{cat:'Signal Processing', label:'High-pass Filter', icon:'⌓', ins:[['in','wave',1]], outs:[['out','wave']],
+            params:{ fc:P(20,1,200,1,'Hz','fc') },
+            exec({ins,p,s}){ const x=ins.in, o=new Float32Array(x.length), a=1-Math.exp(-2*Math.PI*p.fc/FS); s.y=s.y||0;
+              for(let i=0;i<x.length;i++){ s.y+=a*(x[i]-s.y); o[i]=x[i]-s.y; } return {out:o}; } },
+  fft:    { cat:'Signal Processing', label:'FFT Spectrum', icon:'▥', ins:[['in','wave',1]], outs:[['out','spec']], params:{},
+            exec({ins,s}){ ringPush(s,'buf',FFT_N,ins.in); const x=ringOrdered(s,'buf');
+              const re=new Float64Array(FFT_N), im=new Float64Array(FFT_N);
+              for(let i=0;i<FFT_N;i++) re[i]=x[i]*HANN[i];
+              fft(re,im); const mags=new Float32Array(FFT_N/2+1);
+              for(let i=0;i<=FFT_N/2;i++) mags[i]=Math.hypot(re[i],im[i])*4/FFT_N;
+              return {out:{mags,df:FS/FFT_N}}; } },
+  rms:    { cat:'Signal Processing', label:'RMS', icon:'√', ins:[['in','wave',1]], outs:[['out','num']], params:{},
+            exec({ins,s}){ ringPush(s,'buf',250,ins.in); let q=0; for(const v of s.buf) q+=v*v; return {out:Math.sqrt(q/s.buf.length)}; } },
+  peak:   { cat:'Signal Processing', label:'Peak |x|', icon:'⋀', ins:[['in','wave',1]], outs:[['out','num']], params:{},
+            exec({ins,s}){ ringPush(s,'buf',250,ins.in); let m=0; for(const v of s.buf) m=Math.max(m,Math.abs(v)); return {out:m}; } },
+
+  compare:{ cat:'Logic', label:'Greater Than?', icon:'>', ins:[['x','num',1]], outs:[['out','bool']],
+            params:{ thr:P(0.5,-5,5,0.05,'','limit') },
+            exec({ins,p}){ return {out: ins.x > p.thr}; } },
+  not:    { cat:'Logic', label:'Not', icon:'¬', ins:[['x','bool',1]], outs:[['out','bool']], params:{},
+            exec({ins}){ return {out:!ins.x}; } },
+
+  chart:  { cat:'Indicators', label:'Waveform Chart', icon:'📈', ins:[['a','wave',1],['b','wave',0]], outs:[], params:{}, view:'chart',
+            exec({ins,s}){ ringPush(s,'A',1000,ins.a); if(ins.b) ringPush(s,'B',1000,ins.b); else s.B=null; } },
+  spectrum:{cat:'Indicators', label:'Spectrum Graph', icon:'📊', ins:[['x','spec',1]], outs:[], params:{ fmax:P(150,25,500,25,'Hz','f max') }, view:'spectrum',
+            exec({ins,s}){ s.spec=ins.x; } },
+  numeric:{ cat:'Indicators', label:'Numeric Indicator', icon:'0.0', ins:[['x','num',1]], outs:[], params:{}, view:'numeric',
+            exec({ins,s}){ s.val=ins.x; } },
+  led:    { cat:'Indicators', label:'LED', icon:'●', ins:[['x','bool',1]], outs:[], params:{}, view:'led',
+            exec({ins,s}){ s.on=!!ins.x; } },
+  alarm:  { cat:'Indicators', label:'Alarm LED', icon:'🔴', ins:[['x','bool',1]], outs:[], params:{}, view:'alarm',
+            exec({ins,s}){ s.on=!!ins.x; } },
+};
+
+/* ---------------- graph state ---------------- */
+const G = { nodes: new Map(), wires: [], nextId: 1, nextWire: 1 };
+let order = [], errors = [], running = false, highlight = false;
+let pan = { x: 40, y: 40 }, zoom = 1;
+let selNode = null, selWire = null, hoverWire = null;
+
+const $ = id => document.getElementById(id);
+const viewport = $('viewport'), world = $('world'), wireLayer = $('wireLayer'), bubbleLayer = $('bubbleLayer'), tempWire = $('tempWire');
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 2600); }
+
+/* ---------------- palette ---------------- */
+(function buildPalette() {
+  const pal = $('palette'); let cat = '';
+  for (const [type, d] of Object.entries(DEFS)) {
+    if (d.cat !== cat) { cat = d.cat; const c = document.createElement('div'); c.className = 'cat'; c.textContent = cat; pal.appendChild(c); }
+    const it = document.createElement('div');
+    it.className = 'pitem'; it.draggable = true;
+    it.innerHTML = `<span class="pi">${d.icon}</span>${d.label}`;
+    it.addEventListener('dragstart', e => e.dataTransfer.setData('text/block', type));
+    it.addEventListener('click', () => {
+      const r = viewport.getBoundingClientRect();
+      const w = screenToWorld(r.left + r.width / 2, r.top + r.height / 2);
+      const n = addNode(type, w.x - 80 + (Math.random() * 60 - 30), w.y - 40 + (Math.random() * 60 - 30));
+      selectNode(n.id);
+    });
+    pal.appendChild(it);
+  }
+  const h = document.createElement('div'); h.className = 'palette-hint';
+  h.innerHTML = 'Tip: open an example from the toolbar, then change a slider while it runs.';
+  pal.appendChild(h);
+})();
+viewport.addEventListener('dragover', e => e.preventDefault());
+viewport.addEventListener('drop', e => {
+  e.preventDefault(); const type = e.dataTransfer.getData('text/block'); if (!DEFS[type]) return;
+  const w = screenToWorld(e.clientX, e.clientY); selectNode(addNode(type, w.x - 70, w.y - 20).id);
+});
+
+/* ---------------- coordinates ---------------- */
+function applyView() {
+  world.style.transform = `translate(${pan.x}px,${pan.y}px) scale(${zoom})`;
+  viewport.style.backgroundSize = `${24 * zoom}px ${24 * zoom}px`;
+  viewport.style.backgroundPosition = `${pan.x}px ${pan.y}px`;
+}
+function screenToWorld(cx, cy) { const r = viewport.getBoundingClientRect(); return { x: (cx - r.left - pan.x) / zoom, y: (cy - r.top - pan.y) / zoom }; }
+function termPos(el) { const b = el.getBoundingClientRect(); return screenToWorld(b.left + b.width / 2, b.top + b.height / 2); }
+
+/* ---------------- nodes ---------------- */
+function addNode(type, x, y, params, id) {
+  const d = DEFS[type];
+  const n = { id: id || G.nextId++, type, x: Math.round(x), y: Math.round(y), params: {}, state: {}, out: {}, outTypes: {}, el: null, terms: {} };
+  G.nextId = Math.max(G.nextId, n.id + 1);
+  for (const [k, p] of Object.entries(d.params)) n.params[k] = params && params[k] !== undefined ? params[k] : p.v;
+  buildNodeEl(n); G.nodes.set(n.id, n); resolve(); return n;
+}
+function buildNodeEl(n) {
+  const d = DEFS[n.type], el = document.createElement('div');
+  el.className = 'node'; el.dataset.id = n.id;
+  el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
+  let prm = '';
+  for (const [k, p] of Object.entries(d.params)) {
+    prm += `<label class="prm"><span>${p.label || k}</span><input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${n.params[k]}" data-k="${k}"><output>${fmtParam(n.params[k], p)}</output></label>`;
+  }
+  let view = '';
+  if (d.view === 'chart') view = `<div class="view"><canvas width="300" height="130" style="width:300px;height:130px"></canvas></div>`;
+  if (d.view === 'spectrum') view = `<div class="view"><canvas width="300" height="130" style="width:300px;height:130px"></canvas></div>`;
+  if (d.view === 'numeric') view = `<div class="numview">—</div>`;
+  if (d.view === 'led' || d.view === 'alarm') view = `<div class="led ${d.view === 'alarm' ? 'alarm' : ''}"></div>`;
+  const portHtml = (list, dir) => list.map(([name, t, req]) =>
+    `<div class="port"><span class="term" data-dir="${dir}" data-port="${name}" title="${name} (${TYPE_NAME[t] || 'auto'}${dir === 'in' && !req ? ', optional' : ''})"></span><span>${name}</span></div>`).join('');
+  el.innerHTML = `
+    <div class="nhead"><span class="ni">${d.icon}</span><span>${d.label}</span><button class="nx" title="Delete">×</button></div>
+    <div class="nbody">
+      <div class="ports in">${portHtml(d.ins, 'in')}</div>
+      <div class="ncontent">${prm}${view}</div>
+      <div class="ports out">${portHtml(d.outs, 'out')}</div>
+    </div>`;
+  el.querySelectorAll('.term').forEach(t => { n.terms[t.dataset.dir + ':' + t.dataset.port] = t; });
+  el.querySelectorAll('input[type=range]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const k = inp.dataset.k; n.params[k] = parseFloat(inp.value);
+      inp.nextElementSibling.textContent = fmtParam(n.params[k], d.params[k]);
+    });
+  });
+  el.querySelector('.nx').addEventListener('click', e => { e.stopPropagation(); deleteNode(n.id); });
+  if (d.view === 'chart' || d.view === 'spectrum') {
+    const c = el.querySelector('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = 300 * dpr; c.height = 130 * dpr; n.canvas = c; n.dpr = dpr;
+  }
+  n.numEl = el.querySelector('.numview'); n.ledEl = el.querySelector('.led');
+  el.addEventListener('pointerdown', e => onNodePointerDown(e, n));
+  world.appendChild(el); n.el = el;
+}
+function fmtParam(v, p) { const dec = p.step < 0.1 ? 2 : p.step < 1 ? 1 : 0; return v.toFixed(dec) + (p.unit ? ' ' + p.unit : ''); }
+function deleteNode(id) {
+  const n = G.nodes.get(id); if (!n) return;
+  n.el.remove(); G.nodes.delete(id);
+  G.wires = G.wires.filter(w => w.from[0] !== id && w.to[0] !== id);
+  if (selNode === id) selNode = null;
+  resolve();
+}
+function selectNode(id) {
+  selNode = id; selWire = null;
+  G.nodes.forEach(n => n.el.classList.toggle('sel', n.id === id));
+  drawWires();
+}
+
+/* ---------------- wires & type resolution ---------------- */
+function wireInto(id, port) { return G.wires.find(w => w.to[0] === id && w.to[1] === port); }
+function reaches(fromId, targetId) { // is targetId reachable downstream of fromId?
+  const stack = [fromId], seen = new Set();
+  while (stack.length) { const c = stack.pop(); if (c === targetId) return true; if (seen.has(c)) continue; seen.add(c);
+    G.wires.forEach(w => { if (w.from[0] === c) stack.push(w.to[0]); }); }
+  return false;
+}
+function connect(from, to) {
+  if (from[0] === to[0]) return toast('A block can’t feed itself.');
+  if (reaches(to[0], from[0])) return toast('That would make a loop. In LabVIEW, feedback needs a shift register 🙂');
+  G.wires = G.wires.filter(w => !(w.to[0] === to[0] && w.to[1] === to[1])); // an input has one source
+  G.wires.push({ id: G.nextWire++, from, to });
+  resolve();
+}
+function compatible(src, dst) { return dst === 'any' ? (src === 'wave' || src === 'num') : src === dst; }
+
+function resolve() {
+  // topological order (Kahn)
+  const indeg = new Map(); G.nodes.forEach((_, id) => indeg.set(id, 0));
+  G.wires.forEach(w => indeg.set(w.to[0], indeg.get(w.to[0]) + 1));
+  const q = [...indeg].filter(([, d]) => d === 0).map(([id]) => id).sort((a, b) => G.nodes.get(a).x - G.nodes.get(b).x);
+  order = [];
+  while (q.length) { const id = q.shift(); order.push(id);
+    G.wires.filter(w => w.from[0] === id).forEach(w => { indeg.set(w.to[0], indeg.get(w.to[0]) - 1); if (!indeg.get(w.to[0])) q.push(w.to[0]); }); }
+  // types + errors
+  errors = [];
+  for (const id of order) {
+    const n = G.nodes.get(id), d = DEFS[n.type];
+    let anyWave = false;
+    for (const [name, t, req] of d.ins) {
+      const w = wireInto(id, name);
+      if (!w) { if (req) errors.push({ id, msg: `${d.label}: input “${name}” is unwired` }); continue; }
+      const src = G.nodes.get(w.from[0]); const st = src.outTypes[w.from[1]];
+      w.type = st; w.ok = compatible(st, t);
+      if (st === 'wave') anyWave = true;
+      if (!w.ok) errors.push({ id, msg: `Type mismatch: ${DEFS[src.type].label} gives a ${TYPE_NAME[st]}, but ${d.label} “${name}” needs a ${TYPE_NAME[t]}` });
+    }
+    for (const [name, t] of d.outs) n.outTypes[name] = t === 'dyn' ? (anyWave ? 'wave' : 'num') : t;
+  }
+  G.nodes.forEach(n => n.el.classList.toggle('err', errors.some(e => e.id === n.id)));
+  // terminal colours
+  G.nodes.forEach(n => {
+    const d = DEFS[n.type];
+    d.ins.forEach(([name, t]) => { const el = n.terms['in:' + name], w = wireInto(n.id, name);
+      el.style.color = el.style.borderColor = TYPE_COLOR[w && w.ok ? w.type : t] || TYPE_COLOR.any; el.classList.toggle('filled', !!w); });
+    d.outs.forEach(([name]) => { const el = n.terms['out:' + name], t = n.outTypes[name] || 'any';
+      el.style.color = el.style.borderColor = TYPE_COLOR[t]; el.classList.toggle('filled', G.wires.some(w => w.from[0] === n.id && w.from[1] === name)); });
+  });
+  rebuildWireEls(); updateStatus();
+}
+
+function rebuildWireEls() {
+  if (hoverWire && !G.wires.includes(hoverWire)) {
+    hoverWire = null;
+    $('probe').style.display = 'none';
+  }
+  wireLayer.innerHTML = '';
+  for (const w of G.wires) {
+    const g = document.createElementNS(SVGNS, 'g');
+    const mk = cls => { const p = document.createElementNS(SVGNS, 'path'); if (cls) p.setAttribute('class', cls); p.setAttribute('fill', 'none'); g.appendChild(p); return p; };
+    const color = w.ok ? TYPE_COLOR[w.type] : '#f87171';
+    const thick = w.type === 'wave' || w.type === 'spec';
+    w.outer = mk(w.ok ? '' : 'broken'); w.outer.setAttribute('stroke', color); w.outer.setAttribute('stroke-width', thick ? 5 : 2.5);
+    w.inner = null;
+    if (thick && w.ok) { w.inner = mk(); w.inner.setAttribute('stroke', '#0a1020'); w.inner.setAttribute('stroke-width', 1.4); } // LabVIEW-style double line for arrays
+    w.flow = mk('flow');
+    w.hit = mk('hit');
+    w.hit.addEventListener('pointerdown', e => { e.stopPropagation(); selWire = w.id; selNode = null; G.nodes.forEach(n => n.el.classList.remove('sel')); drawWires(); });
+    w.hit.addEventListener('pointerenter', () => hoverWire = w);
+    w.hit.addEventListener('pointerleave', () => { hoverWire = null; $('probe').style.display = 'none'; });
+    w.hit.addEventListener('pointermove', e => { const pr = $('probe'); pr.style.left = e.clientX + 14 + 'px'; pr.style.top = e.clientY + 12 + 'px'; });
+    wireLayer.appendChild(g); w.g = g;
+  }
+  drawWires();
+}
+function bez(a, b) { const dx = Math.max(40, Math.abs(b.x - a.x) * 0.5); return `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`; }
+function bezPoint(a, b, t) {
+  const dx = Math.max(40, Math.abs(b.x - a.x) * 0.5), p1 = { x: a.x + dx, y: a.y }, p2 = { x: b.x - dx, y: b.y }, u = 1 - t;
+  return { x: u*u*u*a.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*b.x, y: u*u*u*a.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*b.y };
+}
+function wireEnds(w) {
+  const a = G.nodes.get(w.from[0]), b = G.nodes.get(w.to[0]);
+  return [termPos(a.terms['out:' + w.from[1]]), termPos(b.terms['in:' + w.to[1]])];
+}
+function drawWires() {
+  for (const w of G.wires) {
+    const [a, b] = wireEnds(w); w.a = a; w.b = b; const d = bez(a, b);
+    [w.outer, w.inner, w.flow, w.hit].forEach(p => p && p.setAttribute('d', d));
+    w.outer.classList.toggle('sel', w.id === selWire);
+  }
+}
+
+/* ---------------- interaction ---------------- */
+let drag = null;
+function onNodePointerDown(e, n) {
+  const t = e.target;
+  e.stopPropagation(); // never let a node interaction start a pan
+  if (t.closest('input,button,select')) return;
+  if (t.classList.contains('term')) return startWireDrag(e, n, t);
+  selectNode(n.id);
+  drag = { kind: 'node', n, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y };
+}
+function startWireDrag(e, n, t) {
+  const dir = t.dataset.dir, port = t.dataset.port;
+  if (dir === 'in') { // pick up an existing wire from its input end, or start a new one backwards
+    const w = wireInto(n.id, port);
+    if (w) { G.wires = G.wires.filter(x => x !== w); resolve(); const src = G.nodes.get(w.from[0]);
+      drag = { kind: 'wire', dir: 'out', node: src.id, port: w.from[1], anchor: src.terms['out:' + w.from[1]] }; }
+    else drag = { kind: 'wire', dir: 'in', node: n.id, port, anchor: t };
+  } else drag = { kind: 'wire', dir: 'out', node: n.id, port, anchor: t };
+  tempWire.setAttribute('opacity', 1); moveTempWire(e);
+}
+function moveTempWire(e) {
+  const a = termPos(drag.anchor), p = screenToWorld(e.clientX, e.clientY);
+  tempWire.setAttribute('d', drag.dir === 'out' ? bez(a, p) : bez(p, a));
+  document.querySelectorAll('.term.target').forEach(x => x.classList.remove('target'));
+  const over = document.elementFromPoint(e.clientX, e.clientY);
+  if (over && over.classList.contains('term') && over.dataset.dir !== drag.dir) over.classList.add('target');
+}
+viewport.addEventListener('pointerdown', e => {
+  if (e.button !== 0 && e.pointerType === 'mouse') return;
+  selNode = null; selWire = null; G.nodes.forEach(n => n.el.classList.remove('sel')); drawWires();
+  drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, ox: pan.x, oy: pan.y }; viewport.classList.add('panning');
+});
+window.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (drag.kind === 'pan') { pan.x = drag.ox + e.clientX - drag.sx; pan.y = drag.oy + e.clientY - drag.sy; applyView(); }
+  else if (drag.kind === 'node') { const n = drag.n; n.x = Math.round(drag.ox + (e.clientX - drag.sx) / zoom); n.y = Math.round(drag.oy + (e.clientY - drag.sy) / zoom);
+    n.el.style.left = n.x + 'px'; n.el.style.top = n.y + 'px'; drawWires(); }
+  else if (drag.kind === 'wire') moveTempWire(e);
+});
+window.addEventListener('pointerup', e => {
+  if (drag && drag.kind === 'wire') {
+    tempWire.setAttribute('opacity', 0);
+    document.querySelectorAll('.term.target').forEach(x => x.classList.remove('target'));
+    const over = document.elementFromPoint(e.clientX, e.clientY);
+    if (over && over.classList.contains('term') && over.dataset.dir !== drag.dir) {
+      const other = [+over.closest('.node').dataset.id, over.dataset.port];
+      const mine = [drag.node, drag.port];
+      drag.dir === 'out' ? connect(mine, other) : connect(other, mine);
+    }
+  }
+  if (drag && drag.kind === 'node') resolve(); // left→right order may change
+  drag = null; viewport.classList.remove('panning');
+});
+viewport.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = viewport.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  const nz = Math.min(1.8, Math.max(0.2, zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
+  pan.x = mx - (mx - pan.x) * nz / zoom; pan.y = my - (my - pan.y) * nz / zoom; zoom = nz; applyView(); drawWires();
+}, { passive: false });
+function zoomBy(f) { const r = viewport.getBoundingClientRect(), mx = r.width / 2, my = r.height / 2, nz = Math.min(1.8, Math.max(0.2, zoom * f));
+  pan.x = mx - (mx - pan.x) * nz / zoom; pan.y = my - (my - pan.y) * nz / zoom; zoom = nz; applyView(); drawWires(); }
+function fitView() {
+  if (!G.nodes.size) { pan = { x: 40, y: 40 }; zoom = 1; applyView(); return; }
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  G.nodes.forEach(n => { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x + n.el.offsetWidth); y1 = Math.max(y1, n.y + n.el.offsetHeight); });
+  const r = viewport.getBoundingClientRect(), pad = Math.min(50, Math.round(Math.min(r.width, r.height) * 0.08));
+  zoom = Math.min(1.15, Math.max(0.2, Math.min((r.width - pad * 2) / Math.max(1, x1 - x0), (r.height - pad * 2) / Math.max(1, y1 - y0))));
+  pan.x = (r.width - (x1 - x0) * zoom) / 2 - x0 * zoom; pan.y = (r.height - (y1 - y0) * zoom) / 2 - y0 * zoom;
+  applyView(); drawWires();
+}
+document.querySelectorAll('.hint,.zoombar,.toast').forEach(el => el.addEventListener('pointerdown', e => e.stopPropagation()));
+$('zoomIn').onclick = () => zoomBy(1.15); $('zoomOut').onclick = () => zoomBy(1 / 1.15); $('zoomFit').onclick = fitView;
+
+window.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,select,textarea')) { if (!(e.ctrlKey || e.metaKey)) return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace')) {
+    if (selWire) { G.wires = G.wires.filter(w => w.id !== selWire); selWire = null; resolve(); e.preventDefault(); }
+    else if (selNode) { deleteNode(selNode); e.preventDefault(); }
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r') { e.preventDefault(); toggleRun(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'u') { e.preventDefault(); cleanUp(); }
+});
+
+/* ---------------- run / highlight / clean-up ---------------- */
+const RUN_ICON = `<svg viewBox="0 0 24 24"><path d="M5 3l15 9-15 9z" fill="#e8edf7"/></svg>`;
+const RUNNING_ICON = `<svg viewBox="0 0 24 24"><path d="M5 3l15 9-15 9z" fill="#22c55e"/><path d="M5 3l15 9-15 9z" fill="none" stroke="#bbf7d0" stroke-width="1"/></svg>`;
+const BROKEN_ICON = `<svg viewBox="0 0 24 24"><path d="M5 3l7 4.2-2 4 3 1.6L5 21z" fill="#94a3b8"/><path d="M14 8.4L20 12l-6 3.6 1.5-3.4z" fill="#94a3b8"/></svg>`;
+function toggleRun() {
+  if (errors.length) return showErrors();
+  running = !running; updateStatus();
+}
+function showErrors() {
+  $('errList').innerHTML = errors.map(er => `<div class="erritem" data-id="${er.id}">${er.msg}</div>`).join('');
+  $('errList').querySelectorAll('.erritem').forEach(it => it.onclick = () => {
+    const n = G.nodes.get(+it.dataset.id); if (!n) return; $('errModal').classList.remove('open');
+    selectNode(n.id); n.el.classList.remove('flash'); void n.el.offsetWidth; n.el.classList.add('flash');
+  });
+  $('errModal').classList.add('open');
+}
+$('runBtn').onclick = toggleRun;
+$('hlBtn').onclick = () => { highlight = !highlight; $('hlBtn').classList.toggle('on', highlight); hl.idx = -1; hl.t0 = 0; if (!highlight) { G.nodes.forEach(n => n.el.classList.remove('hl')); bubbleLayer.innerHTML = ''; } };
+function cleanUp() {
+  const depth = new Map(); order.forEach(id => depth.set(id, 0));
+  for (const id of order) G.wires.filter(w => w.from[0] === id).forEach(w => depth.set(w.to[0], Math.max(depth.get(w.to[0]) || 0, depth.get(id) + 1)));
+  const cols = [];
+  order.forEach(id => { const d = depth.get(id); (cols[d] = cols[d] || []).push(id); });
+  let x = 40;
+  cols.forEach(col => {
+    let y = 40, maxW = 0;
+    col.forEach(id => { const n = G.nodes.get(id); n.x = x; n.y = y; n.el.style.left = x + 'px'; n.el.style.top = y + 'px'; y += n.el.offsetHeight + 34; maxW = Math.max(maxW, n.el.offsetWidth); });
+    x += maxW + 90;
+  });
+  resolve(); fitView();
+}
+$('cleanBtn').onclick = cleanUp;
+
+function updateStatus() {
+  const rb = $('runBtn'), broken = errors.length > 0;
+  rb.innerHTML = broken ? BROKEN_ICON : running ? RUNNING_ICON : RUN_ICON;
+  rb.classList.toggle('broken', broken);
+  rb.title = broken ? `Broken run arrow — ${errors.length} error(s). Click for the list.` : running ? 'Stop (Ctrl+R)' : 'Run (Ctrl+R)';
+  viewport.classList.toggle('running', running && !broken);
+  $('stDot').className = 'dot ' + (broken ? 'bad' : running ? 'live' : '');
+  $('stText').textContent = broken ? `Broken · ${errors.length} error${errors.length > 1 ? 's' : ''}` : running ? 'Running' : 'Stopped';
+  $('stCounts').textContent = `${G.nodes.size} nodes · ${G.wires.length} wires`;
+}
+
+/* ---------------- engine tick ---------------- */
+function tick(dt) {
+  const k = Math.max(1, Math.min(100, Math.round(dt * FS)));
+  for (const id of order) {
+    const n = G.nodes.get(id), d = DEFS[n.type], ins = {};
+    for (const [name] of d.ins) { const w = wireInto(id, name); ins[name] = w ? G.nodes.get(w.from[0]).out[w.from[1]] : undefined; }
+    n.out = d.exec({ ins, p: n.params, s: n.state, k }) || {};
+  }
+}
+
+/* ---------------- indicator drawing ---------------- */
+function drawChart(n) {
+  const c = n.canvas, g = c.getContext('2d'), W = c.width, H = c.height, s = n.state, dpr = n.dpr;
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1;
+  for (let i = 1; i < 10; i++) { const x = i * W / 10; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let i = 1; i < 4; i++) { const y = i * H / 4; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  if (!s.A) { g.fillStyle = '#5b6780'; g.font = `${11 * dpr}px JetBrains Mono`; g.fillText('waiting for data…', 10 * dpr, 20 * dpr); return; }
+  const A = ringOrdered(s, 'A'), B = s.B ? ringOrdered(s, 'B') : null;
+  let m = 0; for (const v of A) m = Math.max(m, Math.abs(v)); if (B) for (const v of B) m = Math.max(m, Math.abs(v));
+  s.scale = s.scale ? s.scale + (Math.max(0.1, m * 1.15) - s.scale) * 0.08 : Math.max(0.1, m * 1.15);
+  const trace = (arr, col) => { g.strokeStyle = col; g.lineWidth = 1.6 * dpr; g.beginPath();
+    for (let i = 0; i < arr.length; i++) { const x = i / (arr.length - 1) * W, y = H / 2 - arr[i] / s.scale * (H / 2 - 4); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); };
+  trace(A, '#38bdf8'); if (B) trace(B, '#fbbf24');
+  g.fillStyle = '#7d8aa3'; g.font = `${9.5 * dpr}px JetBrains Mono`;
+  g.fillText(`+${s.scale.toFixed(2)}`, 4 * dpr, 11 * dpr); g.fillText(`−${s.scale.toFixed(2)}`, 4 * dpr, H - 4 * dpr); g.fillText('1 s', W - 22 * dpr, H - 4 * dpr);
+  g.fillStyle = '#38bdf8'; g.fillText('■ a', W - 62 * dpr, 11 * dpr); if (B) { g.fillStyle = '#fbbf24'; g.fillText('■ b', W - 30 * dpr, 11 * dpr); }
+}
+function drawSpectrum(n) {
+  const c = n.canvas, g = c.getContext('2d'), W = c.width, H = c.height, s = n.state, dpr = n.dpr;
+  g.clearRect(0, 0, W, H);
+  if (!s.spec) { g.fillStyle = '#5b6780'; g.font = `${11 * dpr}px JetBrains Mono`; g.fillText('waiting for data…', 10 * dpr, 20 * dpr); return; }
+  const { mags, df } = s.spec, fmax = n.params.fmax, nb = Math.min(mags.length, Math.floor(fmax / df) + 1);
+  let m = 0, mi = 0; for (let i = 1; i < nb; i++) if (mags[i] > m) { m = mags[i]; mi = i; }
+  s.scale = s.scale ? s.scale + (Math.max(0.05, m * 1.2) - s.scale) * 0.1 : Math.max(0.05, m * 1.2);
+  g.strokeStyle = 'rgba(255,255,255,.06)';
+  for (let i = 1; i < 5; i++) { const x = i * W / 5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H - 12 * dpr); g.stroke(); }
+  const plotH = H - 14 * dpr, grad = g.createLinearGradient(0, 0, 0, plotH);
+  grad.addColorStop(0, 'rgba(224,91,181,.75)'); grad.addColorStop(1, 'rgba(224,91,181,.08)');
+  g.beginPath(); g.moveTo(0, plotH);
+  for (let i = 0; i < nb; i++) g.lineTo(i * df / fmax * W, plotH - mags[i] / s.scale * (plotH - 6));
+  g.lineTo((nb - 1) * df / fmax * W, plotH); g.closePath(); g.fillStyle = grad; g.fill();
+  g.strokeStyle = '#f0abdc'; g.lineWidth = 1.3 * dpr; g.beginPath();
+  for (let i = 0; i < nb; i++) { const x = i * df / fmax * W, y = plotH - mags[i] / s.scale * (plotH - 6); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+  g.fillStyle = '#7d8aa3'; g.font = `${9.5 * dpr}px JetBrains Mono`;
+  for (let i = 0; i <= 5; i++) { const f = fmax * i / 5, lbl = f.toFixed(0); g.fillText(lbl, Math.min(W - lbl.length * 6 * dpr, i * W / 5 + 2 * dpr), H - 2 * dpr); }
+  if (m > 0.02) { g.fillStyle = '#fff'; g.fillText(`peak ${(mi * df).toFixed(1)} Hz · ${m.toFixed(2)}`, W - 128 * dpr, 12 * dpr); }
+}
+function drawIndicators() {
+  G.nodes.forEach(n => {
+    const v = DEFS[n.type].view; if (!v) return;
+    if (v === 'chart') drawChart(n);
+    else if (v === 'spectrum') drawSpectrum(n);
+    else if (v === 'numeric') n.numEl.textContent = typeof n.state.val === 'number' ? n.state.val.toFixed(3) : '—';
+    else n.ledEl.classList.toggle('on', !!n.state.on);
+  });
+}
+function describe(v, type) {
+  if (v === undefined) return 'no data yet (press Run)';
+  if (type === 'bool') return v ? 'TRUE' : 'FALSE';
+  if (type === 'num') return v.toFixed(4);
+  if (type === 'spec') { let m = 0, mi = 0; v.mags.forEach((x, i) => { if (i && x > m) { m = x; mi = i; } }); return `spectrum · ${v.mags.length} bins · peak ${(mi * v.df).toFixed(1)} Hz`; }
+  if (isWave(v)) { let lo = Infinity, hi = -Infinity; v.forEach(x => { lo = Math.min(lo, x); hi = Math.max(hi, x); });
+    return `waveform · ${v.length} new samples · min ${lo.toFixed(2)} · max ${hi.toFixed(2)}`; }
+  return String(v);
+}
+
+/* ---------------- highlight execution (LabVIEW's light bulb) ---------------- */
+const hl = { idx: -1, t0: 0, STEP: 650 };
+function drawHighlight(now) {
+  bubbleLayer.innerHTML = '';
+  if (!highlight || !running || errors.length || !order.length) {
+    G.nodes.forEach(n => n.el.classList.remove('hl'));
+    return;
+  }
+  if (now - hl.t0 > hl.STEP) { hl.idx = (hl.idx + 1) % order.length; hl.t0 = now; }
+  const cur = order[hl.idx], t = Math.min(1, (now - hl.t0) / hl.STEP);
+  G.nodes.forEach(n => n.el.classList.toggle('hl', n.id === cur));
+  G.wires.filter(w => w.from[0] === cur && w.a).forEach(w => {
+    const p = bezPoint(w.a, w.b, t), src = G.nodes.get(cur);
+    const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', 6);
+    c.setAttribute('fill', '#fde047'); c.setAttribute('stroke', '#0a1020'); c.setAttribute('stroke-width', 2); bubbleLayer.appendChild(c);
+    const v = src.out[w.from[1]], txt = document.createElementNS(SVGNS, 'text');
+    let lbl = w.type === 'num' ? (v !== undefined ? v.toFixed(3) : '—') : w.type === 'bool' ? (v ? 'T' : 'F') : w.type === 'spec' ? '[spectrum]' : `[${v ? v.length : 0}] wfm`;
+    txt.textContent = lbl; txt.setAttribute('x', p.x + 9); txt.setAttribute('y', p.y - 9);
+    txt.setAttribute('fill', '#fde047'); txt.setAttribute('font-size', '11'); txt.setAttribute('font-family', 'JetBrains Mono'); bubbleLayer.appendChild(txt);
+  });
+}
+
+/* ---------------- main loop ---------------- */
+let last = performance.now(), fpsAcc = 0, fpsN = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (running && !errors.length) tick(dt);
+  drawIndicators(); drawWires(); drawHighlight(now);
+  if (hoverWire) { const src = G.nodes.get(hoverWire.from[0]); const pr = $('probe');
+    pr.style.display = 'block'; pr.textContent = `probe › ${describe(src && src.out[hoverWire.from[1]], hoverWire.type)}`; }
+  fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { $('stFps').textContent = `${Math.round(fpsN / fpsAcc)} fps`; fpsAcc = 0; fpsN = 0; }
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- presets & share links ---------------- */
+const PRESETS = {
+  filter: { nodes: [
+      [1,'sine',40,40,{freq:5,amp:1}], [2,'noise',40,250,{amp:0.35}], [3,'add',330,150], [4,'lowpass',540,150,{fc:12}],
+      [5,'chart',820,30], [6,'rms',820,300], [7,'numeric',1060,290] ],
+    wires: [[1,'out',3,'a'],[2,'out',3,'b'],[3,'out',4,'in'],[3,'out',5,'a'],[4,'out',5,'b'],[4,'out',6,'in'],[6,'out',7,'x']],
+    note: 'Blue is the noisy input, amber is filtered. Drag the filter’s fc slider and watch the trade-off between noise and lag.' },
+  fft: { nodes: [ [1,'square',40,120,{freq:20,amp:1,duty:50}], [2,'fft',340,250], [3,'spectrum',580,230,{fmax:250}], [4,'chart',580,0] ],
+    wires: [[1,'out',2,'in'],[2,'out',3,'x'],[1,'out',4,'a']],
+    note: 'A square wave is a sum of odd harmonics: peaks at 20, 60, 100, 140 Hz… Try the duty slider and watch even harmonics appear.' },
+  am: { nodes: [
+      [1,'sine',40,20,{freq:50,amp:1}], [2,'sine',40,220,{freq:3,amp:0.6}], [3,'control',40,420,{value:1}],
+      [4,'add',330,300], [5,'mul',540,120], [6,'chart',780,0], [7,'fft',780,300], [8,'spectrum',1000,280,{fmax:100}] ],
+    wires: [[2,'out',4,'a'],[3,'out',4,'b'],[1,'out',5,'a'],[4,'out',5,'b'],[5,'out',6,'a'],[4,'out',6,'b'],[5,'out',7,'in'],[7,'out',8,'x']],
+    note: 'Amplitude modulation: the 3 Hz envelope rides on a 50 Hz carrier, and the spectrum shows sidebands at 47 and 53 Hz.' },
+  alarm: { nodes: [
+      [1,'sine',40,30,{freq:10,amp:0.6}], [2,'noise',40,240,{amp:0.15}], [3,'add',320,140], [4,'rms',530,250],
+      [5,'compare',740,250,{thr:0.5}], [6,'alarm',1020,260], [7,'numeric',740,420], [8,'chart',530,0] ],
+    wires: [[1,'out',3,'a'],[2,'out',3,'b'],[3,'out',4,'in'],[4,'out',5,'x'],[5,'out',6,'x'],[4,'out',7,'x'],[3,'out',8,'a']],
+    note: 'A tiny condition-monitoring loop. Push the sine amplitude above ~0.7 and the vibration RMS trips the alarm.' },
+  blank: { nodes: [], wires: [], note: 'Blank diagram. Drag blocks in from the palette.' },
+};
+function clearGraph() { G.nodes.forEach(n => n.el.remove()); G.nodes.clear(); G.wires = []; G.nextId = 1; selNode = selWire = null; }
+function loadGraph(spec) {
+  clearGraph();
+  spec.nodes.forEach(([id, type, x, y, params]) => DEFS[type] && addNode(type, x, y, params, id));
+  spec.wires.forEach(([a, ap, b, bp]) => { if (G.nodes.has(a) && G.nodes.has(b)) G.wires.push({ id: G.nextWire++, from: [a, ap], to: [b, bp] }); });
+  resolve(); requestAnimationFrame(fitView);
+  if (spec.note) toast(spec.note);
+}
+$('presetSel').onchange = e => { const k = e.target.value; if (!k) return; loadGraph(PRESETS[k]); running = k !== 'blank'; updateStatus(); e.target.value = ''; history.replaceState(null, '', location.pathname); };
+$('shareBtn').onclick = async () => {
+  const spec = { nodes: [...G.nodes.values()].map(n => [n.id, n.type, n.x, n.y, n.params]), wires: G.wires.map(w => [w.from[0], w.from[1], w.to[0], w.to[1]]) };
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(spec)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  history.replaceState(null, '', '#g=' + b64);
+  try { await navigator.clipboard.writeText(location.href); toast('Link copied. Anyone opening it gets this exact diagram.'); }
+  catch { toast('Link is in the address bar. Copy it from there.'); }
+};
+function loadFromHash() {
+  const m = location.hash.match(/#g=([\w-]+)/); if (!m) return false;
+  try {
+    const raw = m[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = raw.padEnd(Math.ceil(raw.length / 4) * 4, '=');
+    const json = decodeURIComponent(escape(atob(padded)));
+    const spec = JSON.parse(json); spec.note = 'Loaded a shared diagram.'; loadGraph(spec); return true;
+  }
+  catch { toast('That share link looks broken. Loading an example instead.'); return false; }
+}
+
+/* ---------------- boot ---------------- */
+applyView();
+const presetKey = new URLSearchParams(location.search).get('preset');
+if (!loadFromHash()) loadGraph(PRESETS[presetKey] || PRESETS.filter);
+running = errors.length === 0 && presetKey !== 'blank'; updateStatus();
+window.addEventListener('resize', () => drawWires());
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
