@@ -398,10 +398,141 @@ nav ul a{white-space:nowrap}
   .tl::before{left:-1.55rem}
   .tl-head{flex-direction:column}
   .cta .btn{width:100%;justify-content:center}
-  #toTop{right:.8rem;bottom:.8rem}
+  #toTop{right:.8rem;bottom:5.8rem}
 }
 .wrap,.hero-inner,.grid>*,.skills>*,.stats>*{min-width:0}
-h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
+h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}
+
+/* ===== LUFFY BOT, ANIMATED CREW, ACHIEVEMENTS, WANTED POSTER & FRIDAY BENCH ===== */
+#workbench .demo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:820px){#workbench .demo-grid{grid-template-columns:1fr}}
+@media(max-width:560px){#cmdPalBtn{padding:.34rem .55rem!important;font-size:.74rem!important;white-space:nowrap}}
+#toTop{right:1.55rem;bottom:6.35rem}
+.nav-pill-btn{padding:.38rem .7rem!important;font-size:.8rem!important;display:inline-flex;align-items:center;gap:.38rem;white-space:nowrap}
+.nav-pill-btn.sfx-on{border-color:rgba(16,185,129,.55)!important;color:#6ee7b7!important;background:rgba(16,185,129,.14)!important}
+@media(max-width:680px){.nav-pill-btn .sfx-lbl{display:none}}
+
+.bf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.48rem;margin-bottom:.9rem}
+@media(max-width:540px){.bf-grid{grid-template-columns:1fr}}
+.bf-btn{
+  background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.42);color:#fda4af;
+  padding:.48rem .55rem;border-radius:9px;font-family:'JetBrains Mono';font-size:.73rem;font-weight:600;
+  cursor:pointer;transition:.16s;text-align:center;
+}
+.bf-btn:hover{filter:brightness(1.12)}
+.bf-btn.fixed{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.5);color:#6ee7b7}
+
+/* Floating Luffy Bot FAB + Teaser */
+#luffyBotFab{
+  position:fixed;right:1.35rem;bottom:1.25rem;z-index:2200;display:flex;align-items:center;gap:.75rem;
+}
+#luffyTeaser{
+  max-width:235px;padding:.5rem .8rem;border-radius:14px;background:rgba(12,18,34,.95);
+  border:1px solid rgba(56,189,248,.42);color:#e2e8f0;font-family:'JetBrains Mono';font-size:.73rem;
+  box-shadow:0 12px 32px rgba(0,0,0,.55);cursor:pointer;transition:opacity .25s,transform .2s;line-height:1.35;
+}
+#luffyTeaser:hover{transform:translateY(-2px);border-color:#facc15}
+@media(max-width:640px){#luffyTeaser{display:none}}
+.luffy-fab-btn{
+  width:72px;height:72px;border-radius:50%;border:2px solid #facc15;
+  background:radial-gradient(circle at 50% 45%,#172554,#070b16);cursor:pointer;
+  box-shadow:0 10px 30px rgba(250,204,21,.32),0 0 0 4px rgba(56,189,248,.18);
+  padding:0;overflow:hidden;display:grid;place-items:center;transition:transform .2s,box-shadow .2s;
+}
+.luffy-fab-btn:hover{transform:scale(1.07);box-shadow:0 14px 36px rgba(244,114,182,.48),0 0 0 5px rgba(250,204,21,.28)}
+
+/* Live Chat Drawer */
+#luffyBotDrawer{
+  position:fixed;right:1.35rem;bottom:6.3rem;z-index:2500;width:min(395px,calc(100vw - 2rem));
+  height:min(540px,calc(100vh - 8rem));display:none;flex-direction:column;
+  background:#0a1020;border:1px solid rgba(56,189,248,.38);border-radius:18px;
+  box-shadow:0 28px 65px rgba(0,0,0,.78);overflow:hidden;
+}
+#luffyBotDrawer.open{display:flex}
+.bot-hdr{
+  display:flex;align-items:center;gap:.65rem;padding:.7rem .85rem;background:rgba(15,23,42,.95);
+  border-bottom:1px solid var(--border);
+}
+.bot-hdr canvas{border-radius:12px;background:#070b16;border:1px solid rgba(250,204,21,.35);flex-shrink:0}
+.bot-haki-wrap{padding:.4rem .85rem;background:rgba(7,11,22,.85);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.55rem;font-family:'JetBrains Mono';font-size:.69rem;color:#fde047}
+#luffyHakiBar{flex:1;height:6px;border-radius:99px;background:#1e293b;overflow:hidden}
+#luffyHakiFill{height:100%;width:33%;background:linear-gradient(90deg,#f59e0b,#ec4899,#a78bfa);transition:width .3s}
+.bot-msgs{flex:1;overflow-y:auto;padding:.75rem .85rem;display:flex;flex-direction:column;gap:.62rem}
+.bot-msg{padding:.6rem .78rem;border-radius:12px;font-size:.83rem;line-height:1.45;max-width:92%}
+.bot-msg p{margin:0;color:#e2e8f0}
+.bot-msg.user{align-self:flex-end;background:linear-gradient(135deg,rgba(56,189,248,.22),rgba(167,139,250,.22));border:1px solid rgba(56,189,248,.35)}
+.bot-msg.crew{align-self:flex-start;background:rgba(15,23,42,.92);border:1px solid var(--border)}
+.bot-msg.crew-zoro{border-color:rgba(16,185,129,.45)}
+.bot-msg.crew-sanji{border-color:rgba(251,191,36,.45)}
+.bot-msg-who{font-family:'JetBrains Mono';font-size:.66rem;font-weight:700;margin-bottom:.25rem;color:#fde047}
+.bot-msg.crew-zoro .bot-msg-who{color:#34d399}
+.bot-msg.crew-sanji .bot-msg-who{color:#fbbf24}
+.bot-actions{display:flex;flex-wrap:wrap;gap:.38rem;margin-top:.5rem}
+.bot-act-btn{
+  display:inline-flex;align-items:center;gap:.3rem;padding:.26rem .55rem;border-radius:7px;
+  border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.12);color:#7dd3fc;
+  font-family:'JetBrains Mono';font-size:.68rem;font-weight:600;cursor:pointer;text-decoration:none;
+}
+.bot-act-btn:hover{background:rgba(56,189,248,.24);color:#fff}
+.bot-chips{display:flex;gap:.35rem;flex-wrap:nowrap;overflow-x:auto;padding:.45rem .7rem;border-top:1px solid var(--border);background:rgba(7,11,22,.88)}
+.bot-chip{
+  flex-shrink:0;padding:.24rem .55rem;border-radius:99px;border:1px solid var(--border);
+  background:rgba(255,255,255,.04);color:#cbd5e1;font-family:'JetBrains Mono';font-size:.68rem;cursor:pointer;white-space:nowrap;
+}
+.bot-chip:hover{border-color:#facc15;color:#fef08a}
+.bot-inp-row{display:flex;gap:.45rem;padding:.55rem .7rem;background:rgba(15,23,42,.96);border-top:1px solid var(--border)}
+.bot-inp-row input{flex:1;padding:.48rem .68rem;border-radius:9px;border:1px solid var(--border);background:#060a15;color:var(--text);font-size:.82rem;outline:none}
+.bot-inp-row input:focus{border-color:var(--c1)}
+
+/* Lost Zoro Walker */
+#lostZoroWalker{
+  position:fixed;bottom:0;left:-150px;z-index:2150;display:none;align-items:flex-end;gap:.4rem;pointer-events:none;
+}
+#lostZoroWalker.active{display:flex}
+.zoro-bubble{
+  margin-bottom:46px;padding:.42rem .68rem;border-radius:10px;background:rgba(6,78,59,.94);
+  border:1px solid #34d399;color:#ecfdf5;font-family:'JetBrains Mono';font-size:.7rem;white-space:nowrap;
+}
+
+/* Steam-Style Achievement Toast */
+#achToast{
+  position:fixed;left:1.3rem;bottom:7.4rem;z-index:2650;display:flex;align-items:center;gap:.75rem;
+  max-width:340px;padding:.75rem .95rem;border-radius:14px;background:rgba(10,16,32,.96);
+  border:1px solid #fbbf24;box-shadow:0 16px 40px rgba(0,0,0,.72);
+  transform:translateY(140px);opacity:0;pointer-events:none;transition:transform .35s var(--ease),opacity .35s;
+}
+#achToast.open{transform:translateY(0);opacity:1;pointer-events:auto}
+#achToastIcon{font-size:1.55rem;flex-shrink:0}
+
+/* Passport + Wanted Poster Modal */
+.passport-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:1.15rem;align-items:start}
+@media(max-width:740px){.passport-grid{grid-template-columns:1fr}}
+.ach-list{display:flex;flex-direction:column;gap:.5rem;max-height:420px;overflow-y:auto;padding-right:4px}
+.ach-card{
+  display:flex;gap:.65rem;align-items:flex-start;padding:.6rem .72rem;border-radius:11px;
+  border:1px solid var(--border);background:rgba(255,255,255,.02);opacity:.62;
+}
+.ach-card.ok{opacity:1;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.08)}
+.ach-ic{font-size:1.25rem;line-height:1.2}
+.wanted-wrap{display:flex;flex-direction:column;gap:.6rem;align-items:center;background:rgba(7,11,22,.6);border:1px solid var(--border);border-radius:14px;padding:.75rem}
+.wanted-wrap canvas{width:100%;max-width:290px;height:auto;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+
+/* Footer Magic-Smoke & Coffee Popover */
+#labHealthPopover{
+  position:fixed;left:50%;bottom:4rem;transform:translateX(-50%);z-index:2550;display:none;
+  width:min(360px,calc(100vw - 2rem));background:#0a1020;border:1px solid rgba(16,185,129,.45);
+  border-radius:14px;padding:.9rem 1rem;box-shadow:0 22px 54px rgba(0,0,0,.78);
+}
+#labHealthPopover.open{display:block}
+.lh-row{font-family:'JetBrains Mono';font-size:.73rem;margin-bottom:.55rem}
+.lh-bar{height:6px;border-radius:99px;background:#1e293b;overflow:hidden;margin-top:4px}
+.lh-fill{height:100%;background:#10b981;transition:width .3s}
+
+html[data-theme=light] #luffyBotDrawer,html[data-theme=light] #labHealthPopover,html[data-theme=light] #luffyTeaser,html[data-theme=light] #achToast{background:#f8fafc;color:#0f172a}
+html[data-theme=light] .bot-msg p{color:#0f172a}
+html[data-theme=light] .bot-msg.crew{background:#e2e8f0}
+html[data-theme=light] .bot-inp-row input{background:#fff;color:#0f172a}
+</style>
 </head>
 <body>
 <canvas id="net"></canvas>
@@ -419,8 +550,10 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
     <li><a href="#skills">Skills</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
-  <div style="display:flex;align-items:center;gap:.65rem">
+  <div style="display:flex;align-items:center;gap:.55rem">
     <button type="button" class="btn btn-ghost" id="cmdPalBtn" onclick="openCmdPalette('search')" style="padding:.4rem .78rem;font-size:.82rem;display:inline-flex;align-items:center;gap:.42rem"><i class="fas fa-magnifying-glass"></i> Explore &amp; Sim <kbd class="cp-kbd" style="font-family:'JetBrains Mono';font-size:.66rem;padding:.05rem .34rem;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid var(--border)">Ctrl+K</kbd></button>
+    <button type="button" class="btn btn-ghost nav-pill-btn" id="achNavBtn" onclick="openPassportModal()" title="Lab Explorer Achievements &amp; Wanted Poster">🏆 <span id="achNavCount">0/8</span></button>
+    <button type="button" class="btn btn-ghost nav-pill-btn" id="sfxToggleBtn" onclick="toggleLabSfx()" title="Industrial Rack SFX: OFF (Click to enable synthesized sounds)">🔇 <span class="sfx-lbl">SFX</span></button>
     <a href="https://github.com/kiran10299" target="_blank" class="btn btn-ghost" style="padding:.4rem .85rem;font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem"><i class="fab fa-github"></i> GitHub</a>
     <button class="theme-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
     <button class="menu-btn" id="menuBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
@@ -947,10 +1080,10 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
 
         <!-- Animated Stage Box -->
         <div class="crew-stage" style="background:#090d18;border-radius:12px;padding:12px 14px;border:1px solid var(--border);position:relative;display:flex;align-items:center;gap:1.1rem;min-height:150px;overflow:hidden">
-          <!-- Character Display with Floating Animation -->
-          <div class="crew-char-wrapper" style="position:relative;width:95px;height:125px;flex-shrink:0;display:grid;place-items:center">
+          <!-- Procedural 60 fps Articulated Anime Stage -->
+          <div class="crew-char-wrapper" style="position:relative;width:128px;height:142px;flex-shrink:0;display:grid;place-items:center">
             <div id="crewGlow" class="crew-glow luffy-glow"></div>
-            <img id="crewImg" src="luffy_preview.png" alt="Luffy" class="animated-bob" onclick="tapCrewEasterEgg()" title="Click Luffy 5x for secret mode!" style="max-height:120px;max-width:90px;object-fit:contain;position:relative;z-index:2;cursor:pointer;filter:drop-shadow(0 6px 12px rgba(0,0,0,.7))" />
+            <canvas id="crewStageCanvas" width="140" height="150" onclick="onCrewCanvasTap()" title="Click for anime attack FX (Click 5x for secret Gear 5!)" style="width:128px;height:140px;position:relative;z-index:2;cursor:pointer"></canvas>
           </div>
 
           <!-- Dialogue Speech Bubble -->
@@ -971,20 +1104,61 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
           <button class="btn-demo" onclick="triggerReminder('stretch')" style="font-size:0.75rem;padding:.28rem .6rem"><i class="fas fa-person-walking" style="color:#10b981"></i> Stretch (60m)</button>
           <button class="btn-demo" onclick="triggerReminder('eye')" style="font-size:0.75rem;padding:.28rem .6rem"><i class="fas fa-eye" style="color:#a855f7"></i> 20-20-20 Eye</button>
           <button class="btn-demo" onclick="triggerReminder('lunch')" style="font-size:0.75rem;padding:.28rem .6rem"><i class="fas fa-utensils" style="color:#fbbf24"></i> Lunch (1:15PM)</button>
+          <button class="btn-demo" id="btnCrewFx" onclick="triggerCrewFx()" style="font-size:0.75rem;padding:.28rem .6rem;border-color:rgba(244,114,182,.45);color:#f9a8d4"><i class="fas fa-bolt"></i> Trigger Anime FX</button>
         </div>
 
         <!-- Telemetry HUD -->
         <div class="vibe-hud" style="margin-top:.8rem">
-          <div><span class="hud-lbl">Engine</span><b>QPainter Vectors</b></div>
-          <div><span class="hud-lbl">Tracking</span><b>WinAPI Ctypes</b></div>
-          <div><span class="hud-lbl">Interactivity</span><b>Drag &amp; Drop / IPC</b></div>
-          <div><span class="hud-lbl">Footprint</span><b style="color:#10b981">Zero Image Assets</b></div>
+          <div><span class="hud-lbl">Engine</span><b>60 FPS Procedural Vector Rig</b></div>
+          <div><span class="hud-lbl">Tracking</span><b>WinAPI Ctypes / JS Rig</b></div>
+          <div><span class="hud-lbl">Interactivity</span><b>Gear 2 / Gear 5 / Santoryu</b></div>
+          <div><span class="hud-lbl">Footprint</span><b style="color:#10b981">Zero Sprite Sheets</b></div>
         </div>
 
         <div style="margin-top:auto;padding-top:1.2rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
           <a href="https://github.com/kiran10299/Straw-Hat-Reminders" target="_blank" class="btn btn-ghost" style="font-size:0.82rem;padding:.45rem .85rem">
             <i class="fab fa-github"></i> View Straw-Hat-Reminders Repo
           </a>
+        </div>
+      </div>
+
+      <!-- Demo 4: Friday 5:55 PM Lab Bench Fix-It Mini-Game -->
+      <div class="demo-card glass reveal" id="benchFixCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem">
+          <span class="badge" style="margin:0;background:rgba(244,63,94,.14);color:#fda4af;border-color:rgba(244,63,94,.38)">
+            <i class="fas fa-screwdriver-wrench"></i> Friday 5:55 PM Bench · Emergency Debug
+          </span>
+          <span id="benchFixBadge" class="iso-badge zone-d">CRITICAL · 3 BENCH FAULTS</span>
+        </div>
+        <h3 style="font-family:'Space Grotesk';font-size:1.25rem;margin-bottom:.5rem">Contain the Intern's Miswired Test Rack</h3>
+        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:.9rem">
+          Before shutting down for the weekend, flip all 3 hardware switches to calm the noisy oscilloscope trace and seal the lab's magic smoke:
+        </p>
+
+        <div class="bf-grid">
+          <button type="button" id="bfBtnRs485" class="bf-btn" onclick="toggleBenchFix('rs485')">⚠️ RS-485: A/B Swapped</button>
+          <button type="button" id="bfBtnProbe" class="bf-btn" onclick="toggleBenchFix('probe')">⚠️ Probe: 10x Mis-Cal</button>
+          <button type="button" id="bfBtnGnd" class="bf-btn" onclick="toggleBenchFix('gnd')">⚠️ 5 kV Gnd: Floating!</button>
+        </div>
+
+        <div style="background:#070b16;border-radius:12px;padding:8px;border:1px solid var(--border)">
+          <canvas id="benchFixCanvas" width="460" height="135" style="width:100%;height:135px;display:block"></canvas>
+        </div>
+
+        <div class="vibe-hud" style="margin-top:.85rem">
+          <div><span class="hud-lbl">Smoke Risk</span><b id="bfSmokeRisk" style="color:#f87171">96% MAGIC SMOKE</b></div>
+          <div><span class="hud-lbl">Noise Floor</span><b id="bfNoise">44.4 Vpp</b></div>
+          <div><span class="hud-lbl">Faults Remaining</span><b id="bfFaults" style="color:#fbbf24">3 ACTIVE</b></div>
+          <div><span class="hud-lbl">Reward</span><b>Unlock 🏆 + ฿200M</b></div>
+        </div>
+
+        <div style="margin-top:auto;padding-top:1.1rem;display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+          <button type="button" class="btn btn-ghost" onclick="sabotageBench()" style="font-size:0.82rem;padding:.45rem .85rem">
+            <i class="fas fa-fire"></i> Sabotage Bench Again
+          </button>
+          <button type="button" class="btn btn-primary" onclick="openPassportModal()" style="font-size:0.82rem;padding:.45rem .9rem">
+            📜 Check Wanted Bounty
+          </button>
         </div>
       </div>
     </div>
@@ -1191,7 +1365,7 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
   <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
     <span>Designed &amp; built by Kiran Shivakumar · © <span id="yr"></span></span>
     <img id="profileViewsBadge" src="https://komarev.com/ghpvc/?username=kiran10299&color=22d3ee&style=flat-square&label=PROFILE+VIEWS" alt="Profile Views" title="Profile Views" style="vertical-align:middle;border-radius:4px;cursor:pointer;user-select:none" />
-    <button type="button" class="health-chip" id="labHealthChip" onclick="cycleLabHealth()" title="Click for next lab diagnostic">🟢 0 Magic Smoke Escaped Today</button>
+    <button type="button" class="health-chip" id="labHealthChip" onclick="toggleLabHealthPopover()" title="Click for live Magic-Smoke &amp; Espresso Telemetry">🟢 0 Magic Smoke Escaped Today</button>
     <button type="button" class="estop-btn" id="estopBtn" onclick="triggerEstop()" title="Do Not Press — Live 5 kV Bench Interlock">⚠ E-STOP (5 kV)</button>
   </div>
 </footer>
@@ -2655,5 +2829,113 @@ document.querySelectorAll('a[href*="hil-rack"], a[href*="spaghetti"]').forEach(e
   el.addEventListener('click',()=>console.log('Workbench jump:', el.getAttribute('href')));
 });
 </script>
+
+<!-- Lab Magic-Smoke & Coffee Telemetry Popover -->
+<div id="labHealthPopover" role="dialog" aria-label="Lab Telemetry Diagnostics">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem">
+    <strong style="font-family:'Space Grotesk';font-size:.92rem;color:#6ee7b7"><i class="fas fa-flask-vial"></i> Live Lab Telemetry</strong>
+    <button type="button" onclick="toggleLabHealthPopover(false)" style="background:none;border:0;color:var(--muted);cursor:pointer"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div class="lh-row">
+    <div style="display:flex;justify-content:space-between"><span>Magic Smoke Containment</span><b id="lhSmokeVal">100.0%</b></div>
+    <div class="lh-bar"><div id="lhSmokeBar" class="lh-fill" style="width:100%"></div></div>
+  </div>
+  <div class="lh-row" style="display:flex;justify-content:space-between"><span>Broken Run Arrows</span><b id="lhArrowsVal" style="color:#fbbf24">3 Active</b></div>
+  <div class="lh-row" style="display:flex;justify-content:space-between"><span>RS-485 Polarity Luck</span><b id="lhRsVal" style="color:#7dd3fc">50/50 Swapped!</b></div>
+  <div class="lh-row">
+    <div style="display:flex;justify-content:space-between"><span>Espresso Octane Level</span><b id="lhCoffeeVal">94.2%</b></div>
+    <div class="lh-bar"><div id="lhCoffeeBar" class="lh-fill" style="width:94%;background:linear-gradient(90deg,#f59e0b,#ec4899)"></div></div>
+  </div>
+  <div style="display:flex;gap:.5rem;margin-top:.75rem">
+    <button type="button" class="btn btn-primary" onclick="pourEspresso()" style="flex:1;justify-content:center;padding:.45rem .7rem;font-size:.76rem">☕ Pour Espresso (+Orbit Boost)</button>
+    <button type="button" class="btn btn-ghost" onclick="toggleLabHealthPopover(false);openPassportModal()" style="padding:.45rem .7rem;font-size:.76rem">🏆 Passport</button>
+  </div>
+</div>
+
+<!-- Steam-Style Achievement Toast -->
+<div id="achToast" role="status" aria-live="polite">
+  <div id="achToastIcon">🏆</div>
+  <div style="flex:1;min-width:0">
+    <div id="achToastBounty" style="font-family:'JetBrains Mono';font-size:.66rem;color:#fbbf24;font-weight:700">+฿ 150,000,000 BOUNTY</div>
+    <strong id="achToastTitle" style="display:block;font-family:'Space Grotesk';font-size:.86rem;color:#f8fafc">UNLOCKED</strong>
+    <small id="achToastDesc" style="display:block;font-size:.73rem;color:var(--muted);line-height:1.35"></small>
+  </div>
+</div>
+
+<!-- Lab Explorer Achievements & Wanted Poster Modal -->
+<div class="modal-backdrop" id="passportModal" onclick="if(event.target===this)closePassportModal()">
+  <div class="modal-box" style="max-width:860px">
+    <button class="modal-close" onclick="closePassportModal()" aria-label="Close"><i class="fas fa-xmark"></i></button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:.85rem">
+      <div>
+        <div class="eyebrow" style="margin-bottom:.15rem">STRAW-HAT ENGINEERING CLEARANCE</div>
+        <h3 style="font-family:'Space Grotesk';font-size:1.35rem">Lab Explorer Passport &amp; Wanted Poster</h3>
+      </div>
+      <span id="passportBountyHdr" class="badge" style="margin:0;color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.12)">฿ 30,000,000 · 0/8 Unlocked</span>
+    </div>
+    <div class="passport-grid">
+      <div>
+        <div id="passportAchGrid" class="ach-list"></div>
+      </div>
+      <div class="wanted-wrap">
+        <canvas id="wantedCanvas" width="460" height="640"></canvas>
+        <div style="display:flex;gap:.5rem;width:100%;max-width:290px">
+          <input id="wantedNameInput" type="text" class="qf-inp" value="LAB EXPLORER" maxlength="18" oninput="renderWantedPoster()" placeholder="Your Pirate / Engineer Handle" style="padding:.42rem .65rem;font-size:.8rem" />
+          <button type="button" class="btn btn-primary" onclick="downloadWantedPoster()" style="padding:.42rem .8rem;font-size:.78rem;white-space:nowrap"><i class="fas fa-download"></i> PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Wandering Lost Zoro Canvas Walker -->
+<div id="lostZoroWalker" aria-hidden="true">
+  <canvas id="lostZoroCanvas" width="115" height="125"></canvas>
+  <div class="zoro-bubble" id="lostZoroLine">"Wait... this isn't #SLAM?!"</div>
+</div>
+
+<!-- Live Captain Luffy Interactive Help Bot -->
+<div id="luffyBotDrawer" role="dialog" aria-label="Captain Luffy Interactive Crew Guide">
+  <div class="bot-hdr">
+    <canvas id="botAvatarCanvas" width="48" height="48"></canvas>
+    <div style="flex:1;min-width:0">
+      <b id="botSpeakerName" style="font-family:'Space Grotesk';font-size:.95rem;display:block">Monkey D. Luffy</b>
+      <small id="botSpeakerSub" style="font-family:'JetBrains Mono';font-size:.67rem;color:var(--muted)">Captain · Interactive Lab Guide</small>
+    </div>
+    <button type="button" id="botTtsBtn" class="bot-chip" onclick="toggleBotTts()" title="Opt-in Browser Voice Readout">🔇 Voice: OFF</button>
+    <button type="button" onclick="toggleLuffyBot(false)" style="background:none;border:0;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:.2rem" aria-label="Close Chat"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div class="bot-haki-wrap">
+    <span>🍖 Gear 5 Meter</span>
+    <div id="luffyHakiBar"><div id="luffyHakiFill"></div></div>
+    <span id="luffyHakiPct">33% Meat</span>
+  </div>
+  <div class="bot-msgs" id="botMessages"></div>
+  <div class="bot-chips">
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('Give me a 30s tour')">🗺️ 30s Tour</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('Tell me a LabVIEW joke')">🍝 Joke</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('Show me 2D SLAM robot')">⚔️ Ask SLAM</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('Thermal PID & Vision')">🍳 Ask PID/Vision</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('where is zoro')">🧭 Where is Zoro?</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('feed meat')">🍖 Feed Meat</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('What is my bounty?')">📜 My Bounty</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('Dare me to break the lab')">🚨 Dare Me</button>
+  </div>
+  <form class="bot-inp-row" onsubmit="return handleBotSubmit(event)">
+    <input id="botInput" type="text" placeholder="Ask Luffy (or try 'where is zoro' / 'feed meat')..." autocomplete="off" maxlength="160" />
+    <button type="submit" class="btn btn-primary" style="padding:.44rem .82rem;font-size:.8rem"><i class="fas fa-paper-plane"></i></button>
+  </form>
+</div>
+
+<div id="luffyBotFab">
+  <div id="luffyTeaser" onclick="toggleLuffyBot(true)">
+    <span id="luffyTeaserText">Oi! Wanna trip a 5 kV breaker?</span>
+  </div>
+  <button type="button" class="luffy-fab-btn" onclick="toggleLuffyBot()" title="Open Captain Luffy Lab Guide" aria-label="Open Captain Luffy Crew Bot">
+    <canvas id="luffyFabCanvas" width="72" height="72"></canvas>
+  </button>
+</div>
+
+<script src="crew-hub.js"></script>
 </body>
 </html>

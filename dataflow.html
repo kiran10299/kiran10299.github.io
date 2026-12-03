@@ -1661,6 +1661,7 @@ function cleanUp() {
       sn.innerHTML = '<b>✅ DETOXED BY ARCHITECTURE!</b><br>Technical debt reduced by <b>94%</b> — left-to-right dataflow restored &amp; production still running!';
     }
     toast('🎉 Spaghetti Detox Complete! Technical debt reduced by 94%.');
+    try { const k='ks_lab_ach_v1', a=JSON.parse(localStorage.getItem(k)||'[]'); if(!a.includes('spaghetti')){a.push('spaghetti');localStorage.setItem(k,JSON.stringify(a));} } catch {}
   }
 }
 $('cleanBtn').onclick = cleanUp;

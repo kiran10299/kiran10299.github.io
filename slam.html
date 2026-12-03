@@ -599,6 +599,7 @@ function renderSlam() {
   // Update telemetry HUD
   const pct = totalFree > 0 ? Math.min(100, (exploredFree / totalFree) * 100) : 0;
   lastMappedPct = pct;
+  if (pct >= 35 && !window._slamAchSent) { window._slamAchSent = true; try { const k='ks_lab_ach_v1', a=JSON.parse(localStorage.getItem(k)||'[]'); if(!a.includes('slam')){a.push('slam');localStorage.setItem(k,JSON.stringify(a));} } catch {} }
   $('kpiMapped').textContent = `${pct.toFixed(1)}%`;
   $('kpiFront').textContent = frontierList.length;
   $('kpiPose').textContent = `${Math.round(robot.x)}, ${Math.round(robot.y)}, ${Math.round(robot.theta * 180 / Math.PI)}°`;

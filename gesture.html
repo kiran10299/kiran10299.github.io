@@ -612,6 +612,7 @@ scroll_top_y, scroll_bot_y = <em>0.25</em>, <em>0.75</em><br/><br/>
 
   window.hitTarget = () => {
     state.hits++;
+    if (state.hits >= 2) { try { const k='ks_lab_ach_v1', a=JSON.parse(localStorage.getItem(k)||'[]'); if(!a.includes('gesture')){a.push('gesture');localStorage.setItem(k,JSON.stringify(a));} } catch {} }
     document.getElementById('hitBadge').textContent = state.hits + ' Hits';
     const pad = document.getElementById('targetPad');
     const btn = document.getElementById('targetBtn');

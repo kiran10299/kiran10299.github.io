@@ -1,0 +1,1309 @@
+(() => {
+  'use strict';
+
+  const ACH_KEY = 'ks_lab_ach_v1';
+  const ACH_DEFS = [
+    { id: 'estop',     icon: '🔴', title: 'Zero Impulse Control',       bounty: 150000000, desc: 'Smashed the DO NOT PRESS 5 kV Emergency E-Stop.' },
+    { id: 'spaghetti', icon: '🍝', title: 'Spaghetti Exorcist',         bounty: 250000000, desc: 'Untangled the 2014 Intern Spaghetti VI with Ctrl+U.' },
+    { id: 'bench',     icon: '🔌', title: 'Smoke Prevention Officer',   bounty: 200000000, desc: 'Fixed RS-485 polarity, probe 1x & 5 kV ground on Friday Bench.' },
+    { id: 'slam',      icon: '🧭', title: 'Better Directions Than Zoro',bounty: 300000000, desc: 'Mapped >= 35% of a floorplan in 2D LiDAR SLAM.' },
+    { id: 'drowsy',    icon: '😴', title: 'Caught Napping on Shift',    bounty: 180000000, desc: 'Triggered the EAR Microsleep Alarm in Posture Lab.' },
+    { id: 'gesture',   icon: '🤏', title: '21-Landmark Force User',     bounty: 220000000, desc: 'Landed >= 2 pinch target hits in AI Hand Gesture OS.' },
+    { id: 'gear5',     icon: '👒', title: 'Fifth Emperor of the Lab',   bounty: 500000000, desc: 'Awakened Gear 5 via Meat Meter, 5x Tap, or Konami Code.' },
+    { id: 'crisis',    icon: '🧯', title: 'Chaos-Proof Engineer',       bounty: 400000000, desc: 'Survived all 3 emergencies in the 30s Lab Crisis Simulator.' }
+  ];
+
+  /* -------------------- 1. OPT-IN INDUSTRIAL RACK SFX (MUTED BY DEFAULT) -------------------- */
+  const sfxState = { enabled: false, ctx: null };
+
+  function ensureAudioCtx() {
+    if (!sfxState.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) sfxState.ctx = new AC();
+    }
+    if (sfxState.ctx && sfxState.ctx.state === 'suspended') {
+      sfxState.ctx.resume().catch(() => {});
+    }
+    return sfxState.ctx;
+  }
+
+  function playSfx(kind) {
+    if (!sfxState.enabled) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    try {
+      if (kind === 'relay' || kind === 'chat') {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = kind === 'relay' ? 'square' : 'triangle';
+        osc.frequency.setValueAtTime(kind === 'relay' ? 520 : 620, now);
+        osc.frequency.exponentialRampToValueAtTime(kind === 'relay' ? 210 : 880, now + 0.055);
+        g.gain.setValueAtTime(0.06, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.07);
+      } else if (kind === 'estop') {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.42);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.46);
+      } else if (kind === 'rearm') {
+        [330, 440, 587].forEach((f, idx) => {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.06);
+          g.gain.setValueAtTime(0.06, now + idx * 0.06);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.14);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now + idx * 0.06); osc.stop(now + idx * 0.06 + 0.15);
+        });
+      } else if (kind === 'ach') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + idx * 0.075);
+          g.gain.setValueAtTime(0.075, now + idx * 0.075);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.22);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now + idx * 0.075); osc.stop(now + idx * 0.075 + 0.24);
+        });
+      } else if (kind === 'espresso') {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(740, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.12);
+        g.gain.setValueAtTime(0.07, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.19);
+      }
+    } catch {}
+  }
+
+  window.toggleLabSfx = function() {
+    sfxState.enabled = !sfxState.enabled;
+    const btn = document.getElementById('sfxToggleBtn');
+    if (btn) {
+      btn.classList.toggle('sfx-on', sfxState.enabled);
+      btn.innerHTML = sfxState.enabled ? '🔊 <span class="sfx-lbl">SFX</span>' : '🔇 <span class="sfx-lbl">SFX</span>';
+      btn.title = sfxState.enabled ? 'Industrial Rack SFX: ON (Click to mute)' : 'Industrial Rack SFX: OFF (Click to enable synthesized sounds)';
+    }
+    if (sfxState.enabled) playSfx('rearm');
+  };
+  window.LabSfx = { play: playSfx };
+
+  /* -------------------- 2. ACHIEVEMENTS, PASSPORT & WANTED POSTER -------------------- */
+  let unlockedSet = new Set();
+  let toastTimer = null;
+
+  function loadAchievements() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ACH_KEY) || '[]');
+      if (Array.isArray(raw)) unlockedSet = new Set(raw);
+    } catch {}
+    syncAchievementUi();
+  }
+
+  function saveAchievements() {
+    try { localStorage.setItem(ACH_KEY, JSON.stringify([...unlockedSet])); } catch {}
+  }
+
+  function calcBounty() {
+    let total = 30000000;
+    ACH_DEFS.forEach(a => { if (unlockedSet.has(a.id)) total += a.bounty; });
+    return total;
+  }
+
+  function formatBerries(num) {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function syncAchievementUi() {
+    const cnt = document.getElementById('achNavCount');
+    if (cnt) cnt.textContent = `${unlockedSet.size}/${ACH_DEFS.length}`;
+    const hdr = document.getElementById('passportBountyHdr');
+    if (hdr) hdr.textContent = `฿ ${formatBerries(calcBounty())} · ${unlockedSet.size}/${ACH_DEFS.length} Unlocked`;
+    const grid = document.getElementById('passportAchGrid');
+    if (grid) {
+      grid.innerHTML = ACH_DEFS.map(a => {
+        const ok = unlockedSet.has(a.id);
+        return `<div class="ach-card ${ok ? 'ok' : ''}">
+          <div class="ach-ic">${ok ? a.icon : '🔒'}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;justify-content:space-between;gap:.4rem;align-items:center">
+              <strong style="font-size:.82rem;color:${ok ? '#f8fafc' : '#94a3b8'}">${a.title}</strong>
+              <span style="font-family:'JetBrains Mono';font-size:.68rem;color:${ok ? '#fbbf24' : '#64748b'}">+฿${Math.round(a.bounty / 1e6)}M</span>
+            </div>
+            <small style="display:block;font-size:.73rem;color:var(--muted);line-height:1.35;margin-top:2px">${a.desc}</small>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    if (document.getElementById('wantedCanvas')) renderWantedPoster();
+  }
+
+  window.unlockLabAchievement = function(id) {
+    const def = ACH_DEFS.find(a => a.id === id);
+    if (!def || unlockedSet.has(id)) return false;
+    unlockedSet.add(id);
+    saveAchievements();
+    syncAchievementUi();
+    playSfx('ach');
+
+    const toast = document.getElementById('achToast');
+    if (toast) {
+      document.getElementById('achToastIcon').textContent = def.icon;
+      document.getElementById('achToastTitle').textContent = `UNLOCKED: ${def.title}`;
+      document.getElementById('achToastDesc').textContent = def.desc;
+      document.getElementById('achToastBounty').textContent = `+฿ ${formatBerries(def.bounty)} BOUNTY`;
+      toast.classList.add('open');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('open'), 4400);
+    }
+    return true;
+  };
+
+  window.addEventListener('storage', e => {
+    if (e.key === ACH_KEY) loadAchievements();
+  });
+
+  window.openPassportModal = function() {
+    syncAchievementUi();
+    document.getElementById('passportModal')?.classList.add('open');
+    renderWantedPoster();
+  };
+  window.closePassportModal = function() {
+    document.getElementById('passportModal')?.classList.remove('open');
+  };
+
+  /* -------------------- 3. ARTICULATED 60 FPS ONE PIECE RIG -------------------- */
+  const rig = {
+    stageChar: 'luffy',
+    botChar: 'luffy',
+    gear5: false,
+    hakiPct: 33,
+    talkUntil: 0,
+    fxUntil: 0,
+    fxKind: 'gomu',
+    zoroLostUntil: 0,
+    zoroDir: 1,
+    zoroPosX: -140,
+    particles: []
+  };
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  function drawStrawHat(ctx, cx, cy, scale, tilt, isGear5) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(tilt);
+    ctx.scale(scale, scale);
+
+    // Brim
+    ctx.fillStyle = isGear5 ? '#fef08a' : '#facc15';
+    ctx.strokeStyle = '#1e1b18';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 34, 10.5, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Crown
+    ctx.fillStyle = isGear5 ? '#fef9c3' : '#fde047';
+    ctx.beginPath();
+    ctx.arc(0, 2, 20, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Crosshatch weave details on crown
+    ctx.strokeStyle = 'rgba(161, 98, 7, 0.42)';
+    ctx.lineWidth = 1.1;
+    for (let x = -12; x <= 12; x += 6) {
+      ctx.beginPath(); ctx.moveTo(x, -16); ctx.lineTo(x * 1.15, -2); ctx.stroke();
+    }
+
+    // Crimson ribbon
+    ctx.fillStyle = '#dc2626';
+    ctx.strokeStyle = '#1e1b18';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.rect(-19.5, -5.5, 39, 7.5);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawAnimatedCharacter(ctx, W, H, who, opts) {
+    const t = opts.t || performance.now() / 1000;
+    const bust = !!opts.bust;
+    const isGear5 = (who === 'luffy' && (rig.gear5 || opts.forceGear5));
+    const isTalking = !!opts.talking;
+    const isFx = !!opts.fx;
+    const bob = Math.sin(t * (isGear5 ? 6.5 : 3.4)) * (bust ? 2.5 : 4.2);
+    const sway = Math.sin(t * (isGear5 ? 5.2 : 2.1)) * 0.055;
+    const blink = (t % 3.7) > 3.56;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+
+    const cx = W * 0.5;
+    const baseY = bust ? H * 0.53 : H * 0.88;
+    const scale = bust ? (Math.min(W, H) / 86) : (Math.min(W, H) / 145);
+
+    ctx.translate(cx, baseY + bob);
+    ctx.scale(scale, scale);
+    if (bust) ctx.translate(0, 86);
+
+    // Aura backdrop glow
+    const grad = ctx.createRadialGradient(0, -65, 6, 0, -65, 62);
+    if (isGear5) {
+      grad.addColorStop(0, 'rgba(244, 114, 182, 0.42)');
+      grad.addColorStop(0.55, 'rgba(167, 139, 250, 0.24)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+    } else if (who === 'luffy') {
+      grad.addColorStop(0, isFx ? 'rgba(239, 68, 68, 0.45)' : 'rgba(56, 189, 248, 0.26)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+    } else if (who === 'zoro') {
+      grad.addColorStop(0, isFx ? 'rgba(16, 185, 129, 0.50)' : 'rgba(16, 185, 129, 0.24)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+    } else {
+      grad.addColorStop(0, isFx ? 'rgba(245, 158, 11, 0.48)' : 'rgba(251, 191, 36, 0.22)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+    }
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(0, -65, 62, 0, Math.PI * 2); ctx.fill();
+
+    // Ground shadow for full body
+    if (!bust) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath(); ctx.ellipse(0, 2 - bob * 0.4, 24, 6, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Gear 5 swirling white Hagoromo steam scarf behind character
+    if (isGear5) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.92)';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const ang = t * 1.4 + (i / 6) * Math.PI * 2;
+        const rx = Math.cos(ang) * 34;
+        const ry = -62 + Math.sin(ang) * 20;
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+        ctx.beginPath(); ctx.arc(rx, ry, 7 + Math.sin(t * 5 + i) * 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+      // Conqueror Haki lightning sparks
+      ctx.strokeStyle = '#e879f9';
+      ctx.lineWidth = 1.8;
+      for (let j = 0; j < 4; j++) {
+        const a = t * 5 + j * 1.57;
+        const sx = Math.cos(a) * 36, sy = -68 + Math.sin(a) * 28;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + Math.cos(a + 0.5) * 9, sy - 8);
+        ctx.lineTo(sx + Math.cos(a - 0.3) * 16, sy - 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Rotate upper body lightly
+    ctx.rotate(sway);
+
+    // Upper shoulders/collar when in bust crop so circular portraits look full
+    if (bust) {
+      ctx.lineWidth = 2.4; ctx.strokeStyle = '#0f172a';
+      if (who === 'luffy') {
+        ctx.fillStyle = '#f6c89f';
+        roundRect(ctx, -17, -72, 34, 24, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = isGear5 ? 'rgba(248,250,252,0.92)' : '#dc2626';
+        roundRect(ctx, -18, -72, 11, 24, 4); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 7, -72, 11, 24, 4); ctx.fill(); ctx.stroke();
+      } else if (who === 'zoro') {
+        ctx.fillStyle = '#e2e8f0';
+        roundRect(ctx, -18, -72, 36, 24, 6); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#111827';
+        roundRect(ctx, -18, -72, 36, 24, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath(); ctx.moveTo(-6, -72); ctx.lineTo(6, -72); ctx.lineTo(0, -54); ctx.closePath(); ctx.fill();
+      }
+    }
+
+    // ----- FULL BODY LEGS & TORSO -----
+    if (!bust) {
+      const legWalk = isGear5 ? Math.sin(t * 7) * 5 : (who === 'zoro' && opts.walking ? Math.sin(t * 9) * 8 : 0);
+      ctx.lineWidth = 2.6; ctx.strokeStyle = '#0f172a';
+      if (who === 'luffy') {
+        // Legs + Sandals
+        ctx.fillStyle = '#f6c89f';
+        roundRect(ctx, -13, -30, 8, 26 + legWalk * 0.25, 3); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 5, -30, 8, 26 - legWalk * 0.25, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#92400e';
+        roundRect(ctx, -15, -6, 12, 6, 3); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 4, -6, 12, 6, 3); ctx.fill(); ctx.stroke();
+        // Blue Shorts + White Fur Cuffs
+        ctx.fillStyle = isGear5 ? '#f8fafc' : '#2563eb';
+        roundRect(ctx, -16, -42, 32, 16, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        roundRect(ctx, -16, -30, 13, 6, 3); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 3, -30, 13, 6, 3); ctx.fill(); ctx.stroke();
+        // Yellow Waist Sash
+        ctx.fillStyle = '#facc15';
+        roundRect(ctx, -16, -46, 32, 7, 2); ctx.fill(); ctx.stroke();
+        // Torso + Red Vest + Chest X-Scar
+        ctx.fillStyle = '#f6c89f';
+        roundRect(ctx, -15, -72, 30, 28, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = isGear5 ? 'rgba(248,250,252,0.88)' : '#dc2626';
+        roundRect(ctx, -16, -72, 10, 27, 4); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 6, -72, 10, 27, 4); ctx.fill(); ctx.stroke();
+        // Iconic chest X-scar
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-4, -63); ctx.lineTo(4, -55); ctx.moveTo(4, -63); ctx.lineTo(-4, -55); ctx.stroke();
+      } else if (who === 'zoro') {
+        // Dark trousers + boots
+        ctx.fillStyle = '#14532d';
+        roundRect(ctx, -14, -42, 11, 37 + legWalk * 0.4, 3); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 3, -42, 11, 37 - legWalk * 0.4, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#090d16';
+        roundRect(ctx, -16, -7, 13, 7, 3); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 2, -7, 13, 7, 3); ctx.fill(); ctx.stroke();
+        // 3 Katanas at hip
+        ctx.save();
+        ctx.translate(-12, -40);
+        ctx.rotate(-0.35);
+        ['#f8fafc', '#dc2626', '#475569'].forEach((sc, idx) => {
+          ctx.fillStyle = sc; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+          roundRect(ctx, -18, idx * 4.5, 42, 3.6, 2); ctx.fill(); ctx.stroke();
+        });
+        ctx.restore();
+        // Green Haramaki + White Tunic
+        ctx.fillStyle = '#e2e8f0';
+        roundRect(ctx, -16, -72, 32, 32, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#15803d';
+        roundRect(ctx, -16, -47, 32, 10, 2); ctx.fill(); ctx.stroke();
+      } else {
+        // Sanji sharp black suit + blue shirt + tie
+        ctx.fillStyle = '#111827';
+        roundRect(ctx, -14, -42, 11, 38, 3); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 3, -42, 11, 38, 3); ctx.fill(); ctx.stroke();
+        roundRect(ctx, -17, -72, 34, 34, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath(); ctx.moveTo(-6, -72); ctx.lineTo(6, -72); ctx.lineTo(0, -52); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.moveTo(-2, -71); ctx.lineTo(2, -71); ctx.lineTo(0, -54); ctx.closePath(); ctx.fill();
+      }
+
+      // Arms (with special action poses!)
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+      if (who === 'luffy') {
+        const stretch = isFx ? (18 + Math.sin(t * 24) * 10) : 0;
+        ctx.fillStyle = '#f6c89f';
+        roundRect(ctx, -23, -69, 8, 22, 4); ctx.fill(); ctx.stroke();
+        // Right arm punches outward when FX active!
+        roundRect(ctx, 14, -69, 8 + stretch, 9, 4); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(22 + stretch, -64.5, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (who === 'zoro') {
+        ctx.fillStyle = '#f6c89f';
+        roundRect(ctx, -23, -69, 8, 22, 4); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 15, -69, 8, 22, 4); ctx.fill(); ctx.stroke();
+        // If lost walker -> spinning compass in right hand!
+        if (opts.lostCompass) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath(); ctx.arc(24, -46, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.save(); ctx.translate(24, -46); ctx.rotate(t * 7);
+          ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(0, 5); ctx.stroke();
+          ctx.restore();
+        }
+        // Santoryu emerald slash arc when FX active!
+        if (isFx) {
+          ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.arc(10, -55, 36, -0.9, 0.9); ctx.stroke();
+          ctx.strokeStyle = '#a7f3d0'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(16, -55, 42, -0.7, 0.7); ctx.stroke();
+        }
+      } else {
+        // Sanji holding silver cloche tray
+        ctx.fillStyle = '#111827';
+        roundRect(ctx, -23, -69, 8, 21, 4); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 14, -67, 16, 8, 4); ctx.fill(); ctx.stroke();
+        // Silver Cloche
+        ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        roundRect(ctx, 12, -62, 26, 4, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.arc(25, -62, 10, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(25, -73, 2.5, 0, Math.PI * 2); ctx.fill();
+        // Diable Jambe rising embers
+        if (isFx) {
+          for (let f = 0; f < 5; f++) {
+            const fx = -14 + f * 7 + Math.sin(t * 10 + f) * 3;
+            const fy = -8 - ((t * 40 + f * 12) % 36);
+            ctx.fillStyle = f % 2 ? '#fb923c' : '#fde047';
+            ctx.beginPath(); ctx.arc(fx, fy, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+    }
+
+    // ----- HEAD, FACE & EXPRESSIONS -----
+    const headY = -92;
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = '#0f172a';
+    ctx.fillStyle = '#f8cfa8';
+    ctx.beginPath(); ctx.arc(0, headY, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    if (who === 'luffy') {
+      // Spiky hair (jet black normal / glowing pearl Gear 5)
+      ctx.fillStyle = isGear5 ? '#f8fafc' : '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(-21, headY - 4);
+      ctx.lineTo(-27, headY - 12); ctx.lineTo(-18, headY - 16);
+      ctx.lineTo(-11, headY - 26); ctx.lineTo(0, headY - 22);
+      ctx.lineTo(12, headY - 26); ctx.lineTo(20, headY - 16);
+      ctx.lineTo(26, headY - 10); ctx.lineTo(20, headY - 3);
+      ctx.closePath();
+      ctx.fill();
+      if (isGear5) { ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.6; ctx.stroke(); }
+
+      // Straw hat tilted jauntily
+      drawStrawHat(ctx, 0, headY - 19, 0.72, Math.sin(t * 2.5) * 0.05 - 0.05, isGear5);
+
+      // Left-cheek stitch scar
+      ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.moveTo(-12, headY + 4); ctx.lineTo(-5, headY + 6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-10, headY + 3.5); ctx.lineTo(-10.5, headY + 6.5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-7.5, headY + 4); ctx.lineTo(-8, headY + 7); ctx.stroke();
+
+      // Eyes (happy curved arcs in normal smile OR huge starry/blinking pupils)
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+      if (isGear5 || blink) {
+        // Wide joyful Gear 5 crescent grin eyes
+        ctx.beginPath(); ctx.arc(-7, headY - 2, 4.5, Math.PI * 1.1, -0.1); ctx.stroke();
+        ctx.beginPath(); ctx.arc(7, headY - 2, 4.5, Math.PI * 1.1, -0.1); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-7, headY - 2, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(7, headY - 2, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(-6, headY - 3, 1.1, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(8, headY - 3, 1.1, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Big animated Luffy grin / talk mouth
+      const talkOpen = isTalking ? (5 + Math.abs(Math.sin(t * 18)) * 5) : 5.5;
+      ctx.fillStyle = '#7f1d1d';
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-11, headY + 6);
+      ctx.quadraticCurveTo(0, headY + 6 + talkOpen * 2.1, 11, headY + 6);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // White teeth flash
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(-7, headY + 6.5, 14, 2.8);
+    } else if (who === 'zoro') {
+      // Spiky Marimo emerald hair
+      ctx.fillStyle = '#10b981'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-21, headY - 4);
+      ctx.lineTo(-24, headY - 19); ctx.lineTo(-14, headY - 25);
+      ctx.lineTo(-4, headY - 29); ctx.lineTo(6, headY - 27);
+      ctx.lineTo(18, headY - 23); ctx.lineTo(23, headY - 13);
+      ctx.lineTo(20, headY - 3);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Bandana during FX
+      if (isFx) {
+        ctx.fillStyle = '#1e293b';
+        roundRect(ctx, -20, headY - 21, 40, 12, 5); ctx.fill(); ctx.stroke();
+      }
+
+      // Triple gold earrings on left ear
+      ctx.fillStyle = '#facc15';
+      [0, 3.5, 7].forEach(dy => {
+        ctx.beginPath(); ctx.arc(-21.5, headY + 1 + dy, 1.8, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Scarred left eye + focused right eye
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-10, headY - 8); ctx.lineTo(-6, headY + 6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-11, headY - 1); ctx.lineTo(-4, headY - 1); ctx.stroke();
+      if (blink) {
+        ctx.beginPath(); ctx.moveTo(4, headY - 1); ctx.lineTo(11, headY - 1); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(7.5, headY - 1, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(8.5, headY - 2, 1, 0, Math.PI * 2); ctx.fill();
+      }
+      // Mouth
+      const tOpen = isTalking ? Math.abs(Math.sin(t * 15)) * 4 : 1.5;
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-5, headY + 9); ctx.quadraticCurveTo(0, headY + 9 + tOpen, 7, headY + 8); ctx.stroke();
+    } else {
+      // Sanji golden hair swoosh covering left eye
+      ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, headY - 6, 21, Math.PI * 0.9, Math.PI * 2.05);
+      ctx.lineTo(18, headY - 2);
+      ctx.quadraticCurveTo(-2, headY - 12, -16, headY + 8);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Swirly eyebrow & visible right eye
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(7, headY - 6, 3.8, 0, Math.PI * 1.6); ctx.stroke();
+      if (!blink) {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(7.5, headY - 1, 2.9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(8.5, headY - 2, 1, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.moveTo(4, headY - 1); ctx.lineTo(11, headY - 1); ctx.stroke();
+      }
+      // Chin stubble + warm smile + tiny puff swirl
+      ctx.beginPath(); ctx.moveTo(-6, headY + 9); ctx.quadraticCurveTo(1, headY + 12, 8, headY + 8); ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  window.OnePieceRig = {
+    draw: drawAnimatedCharacter,
+    getState: () => rig
+  };
+
+  /* -------------------- 4. WANTED POSTER CANVAS GENERATOR -------------------- */
+  window.renderWantedPoster = function() {
+    const cv = document.getElementById('wantedCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+
+    // Aged parchment background
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#f3e3bd');
+    bg.addColorStop(0.5, '#ebd4a2');
+    bg.addColorStop(1, '#dcbf82');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle paper grain / edge vignette
+    ctx.strokeStyle = '#5c4024';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(12, 12, W - 24, H - 24);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(19, 19, W - 38, H - 38);
+
+    // Header: WANTED
+    ctx.fillStyle = '#2d1c0c';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 54px Georgia, serif';
+    ctx.fillText('WANTED', W * 0.5, 72);
+
+    // Picture Box
+    const px = 42, py = 88, pw = W - 84, ph = 246;
+    ctx.fillStyle = '#0a1020';
+    ctx.fillRect(px, py, pw, ph);
+    ctx.strokeStyle = '#2d1c0c'; ctx.lineWidth = 3;
+    ctx.strokeRect(px, py, pw, ph);
+
+    // Clip and render procedural Luffy (Gear 5 if unlocked!) inside the frame
+    ctx.save();
+    ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
+    ctx.translate(px, py);
+    drawAnimatedCharacter(ctx, pw, ph, 'luffy', {
+      t: 0.4,
+      bust: false,
+      forceGear5: unlockedSet.has('gear5') || rig.gear5,
+      talking: false,
+      fx: unlockedSet.has('gear5')
+    });
+    ctx.restore();
+
+    // Stamp overlay inside frame
+    ctx.save();
+    ctx.translate(px + pw - 62, py + 42);
+    ctx.rotate(-0.18);
+    ctx.strokeStyle = 'rgba(220, 38, 38, 0.85)';
+    ctx.lineWidth = 2.2;
+    ctx.strokeRect(-48, -14, 96, 28);
+    ctx.fillStyle = 'rgba(220, 38, 38, 0.9)';
+    ctx.font = 'bold 11px "JetBrains Mono", monospace';
+    ctx.fillText(unlockedSet.has('gear5') ? 'GEAR 5 · LAB' : 'LAB EXPLORER', 0, 4);
+    ctx.restore();
+
+    // DEAD OR ALIVE + Custom Visitor Name
+    ctx.fillStyle = '#2d1c0c';
+    ctx.font = 'bold 17px Georgia, serif';
+    ctx.fillText('DEAD OR ALIVE (PREFERABLY DEBUGGING)', W * 0.5, 360);
+
+    const rawName = (document.getElementById('wantedNameInput')?.value || 'LAB EXPLORER').trim().toUpperCase().slice(0, 18) || 'LAB EXPLORER';
+    ctx.font = 'bold 34px Georgia, serif';
+    ctx.fillText(rawName, W * 0.5, 404);
+
+    // Berry Bounty
+    const bountyStr = `฿ ${formatBerries(calcBounty())}-`;
+    ctx.font = 'bold 28px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#7c2d12';
+    ctx.fillText(bountyStr, W * 0.5, 444);
+
+    // Charges from actual unlocked achievements
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#3f2814';
+    ctx.font = 'bold 12px "JetBrains Mono", monospace';
+    ctx.fillText(`LAB RECORD (${unlockedSet.size}/${ACH_DEFS.length} ACHIEVEMENTS):`, 40, 476);
+
+    const unlockedDefs = ACH_DEFS.filter(a => unlockedSet.has(a.id));
+    const lines = unlockedDefs.length
+      ? unlockedDefs.slice(0, 5).map(a => `• ${a.title} (+฿${Math.round(a.bounty / 1e6)}M)`)
+      : ['• Suspected of inspecting live VIs & hardware', '• Tip: Trip E-Stop, fix Friday Bench & feed Luffy!'];
+    ctx.font = '12px "JetBrains Mono", monospace';
+    lines.forEach((ln, idx) => ctx.fillText(ln.slice(0, 48), 40, 498 + idx * 18));
+
+    ctx.textAlign = 'center';
+    ctx.font = 'italic 12px Georgia, serif';
+    ctx.fillStyle = '#5c4024';
+    ctx.fillText('MARINE ATE DIVISION · KIRAN10299.GITHUB.IO', W * 0.5, H - 28);
+  };
+
+  window.downloadWantedPoster = function() {
+    renderWantedPoster();
+    const cv = document.getElementById('wantedCanvas');
+    if (!cv) return;
+    const a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = 'kiran_lab_wanted_poster.png';
+    a.click();
+    playSfx('ach');
+  };
+
+  /* -------------------- 5. LIVE CAPTAIN LUFFY INTERACTIVE HELPER BOT -------------------- */
+  let botOpen = false;
+  let ttsEnabled = false;
+  let jokeIdx = 0;
+
+  const TEASERS = [
+    'Oi! Wanna trip a 5 kV breaker?',
+    'Need a 20-sec tour of the live labs?',
+    "Don't let Zoro hold the SLAM compass!",
+    'Click me for LabVIEW jokes & your Bounty!'
+  ];
+  let teaserIdx = 0;
+
+  const JOKES = [
+    'Why do RS-485 engineers have trust issues? Because even with two wires named A and B, somehow every vendor swaps them.',
+    'An intern pushed a 2014 VI with wires looping behind structures. I stretched my arm through the screen to press Ctrl+U and even I got tangled!',
+    'Zoro tried to calibrate a 2D LiDAR SLAM map once. The robot walked straight through the wall into an entirely different website.',
+    'Sanji refuses to inspect anything where the Thermal Chamber PID hunts +-12 C — "You cannot temper chocolate OR aerospace seals like that!"',
+    'Rule #1 of 5 kV power testing: all electronics secretly run on trapped magic smoke. Once you let it out, you cannot put it back in.',
+    'What is the difference between an Open-Loop Heater and Luffy in an all-you-can-eat buffet? Neither has an anti-windup clamp!'
+  ];
+
+  function speakText(text) {
+    if (!ttsEnabled || !window.speechSynthesis) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text.replace(/[*`_#]/g, ''));
+      u.rate = 1.05;
+      u.pitch = rig.botChar === 'luffy' ? 1.15 : 0.95;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+
+  function updateHakiMeter() {
+    const fill = document.getElementById('luffyHakiFill');
+    const pct = document.getElementById('luffyHakiPct');
+    if (fill) fill.style.width = `${rig.hakiPct}%`;
+    if (pct) pct.textContent = rig.gear5 ? 'GEAR 5 MAX!' : `${rig.hakiPct}% Meat`;
+  }
+
+  function setBotSpeaker(who, subtitle) {
+    rig.botChar = who;
+    const names = { luffy: 'Monkey D. Luffy', zoro: 'Roronoa Zoro', sanji: 'Sanji (Vinsmoke)' };
+    const subs = {
+      luffy: rig.gear5 ? 'GEAR 5 · Fifth Emperor of the Lab' : 'Captain · Interactive Lab Guide',
+      zoro: 'Swordsman · Currently Lost in #SLAM',
+      sanji: 'Chief Chef · Thermal PID & Vision'
+    };
+    const nmEl = document.getElementById('botSpeakerName');
+    const sbEl = document.getElementById('botSpeakerSub');
+    if (nmEl) nmEl.textContent = names[who] || names.luffy;
+    if (sbEl) sbEl.textContent = subtitle || subs[who] || subs.luffy;
+  }
+
+  function appendBotMessage(sender, who, text, actions) {
+    const list = document.getElementById('botMessages');
+    if (!list) return;
+    const wrap = document.createElement('div');
+    wrap.className = `bot-msg ${sender === 'user' ? 'user' : 'crew'} crew-${who}`;
+
+    if (sender !== 'user') {
+      const tag = who === 'zoro' ? '⚔️ ZORO HIJACK' : who === 'sanji' ? '🍳 SANJI CHIMES IN' : (rig.gear5 ? '☁️ LUFFY (GEAR 5)' : '👒 CAPTAIN LUFFY');
+      const hdr = document.createElement('div');
+      hdr.className = 'bot-msg-who';
+      hdr.textContent = tag;
+      wrap.appendChild(hdr);
+    }
+
+    const body = document.createElement('p');
+    body.textContent = text;
+    wrap.appendChild(body);
+
+    if (Array.isArray(actions) && actions.length) {
+      const bar = document.createElement('div');
+      bar.className = 'bot-actions';
+      actions.forEach(act => {
+        if (act.href) {
+          const a = document.createElement('a');
+          a.href = act.href;
+          if (act.blank) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+          a.className = 'bot-act-btn';
+          a.textContent = act.label;
+          bar.appendChild(a);
+        } else if (typeof act.fn === 'function') {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'bot-act-btn';
+          b.textContent = act.label;
+          b.onclick = act.fn;
+          bar.appendChild(b);
+        }
+      });
+      wrap.appendChild(bar);
+    }
+
+    list.appendChild(wrap);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  window.triggerLostZoro = function(msg) {
+    rig.zoroLostUntil = performance.now() + 9500;
+    rig.zoroPosX = 16;
+    rig.zoroDir = 1;
+    const walker = document.getElementById('lostZoroWalker');
+    const line = document.getElementById('lostZoroLine');
+    if (line && msg) line.textContent = msg;
+    if (walker) walker.classList.add('active');
+    playSfx('relay');
+  };
+
+  function respondAsCrew(rawQuery) {
+    const q = (rawQuery || '').toLowerCase().trim();
+    rig.talkUntil = performance.now() + 1800;
+    playSfx('chat');
+
+    if (q.includes('where is zoro') || q.includes('lost zoro') || q.includes('find zoro')) {
+      setBotSpeaker('zoro');
+      triggerLostZoro('"Wait... this footer isn\'t the 2D SLAM arena?!"');
+      const msg = 'Oi, I took ONE left turn past the Fourier Transform and now I am walking across the bottom of your monitor! Watch down there!';
+      appendBotMessage('bot', 'zoro', msg, [{ label: '🧭 Drag Zoro Back to SLAM', href: 'slam.html' }]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('meat') || q.includes('feed') || q.includes('gear 5') || q.includes('haki')) {
+      rig.hakiPct = Math.min(100, rig.hakiPct + 34);
+      setBotSpeaker('luffy');
+      if (rig.hakiPct >= 100 && !rig.gear5) {
+        rig.gear5 = true;
+        updateHakiMeter();
+        if (window.triggerGear5Mode) window.triggerGear5Mode();
+        window.unlockLabAchievement('gear5');
+        const msg = 'SHISHISHI!! Full belly + Drumbeats of Liberation!! GEAR 5 AWAKENED! Look at the clouds, conqueror lightning, and your Fifth Emperor trophy!';
+        appendBotMessage('bot', 'luffy', msg, [
+          { label: '📜 View My Gear 5 Wanted Poster', fn: openPassportModal },
+          { label: '😌 Restore Calm Mode', fn: () => { if (window.restoreSeriousMode) window.restoreSeriousMode(); } }
+        ]);
+        speakText(msg);
+      } else {
+        updateHakiMeter();
+        const msg = rig.gear5
+          ? 'More meat?! Already bouncing in Gear 5! Let us go smash the Split-Screen HIL Rack!'
+          : `Nom nom! Delicious bento! Meat meter is now at ${rig.hakiPct}% — feed me ${Math.ceil((100 - rig.hakiPct) / 34)} more time(s) to unlock Gear 5!`;
+        appendBotMessage('bot', 'luffy', msg, [{ label: '🍖 Feed More Meat', fn: () => window.sendBotPrompt('feed meat') }]);
+        speakText(msg);
+      }
+      return;
+    }
+
+    if (q.includes('slam') || q.includes('lidar') || q.includes('ros') || q.includes('robot') || q.includes('navigat')) {
+      setBotSpeaker('zoro');
+      const zMsg = 'Stand back! 2D LiDAR, ROS, Gazebo & A* path planning? I have flawless internal directions—turn left into the wall, maybe right into that server rack...';
+      appendBotMessage('bot', 'zoro', zMsg, []);
+      setTimeout(() => {
+        setBotSpeaker('luffy');
+        const lMsg = 'OY ZORO NO! Ignore him! Kiran built a real 360° Raycast LiDAR + Bayesian Log-Odds SLAM sandbox right in the browser (you unlock an achievement if you map 35% of a room)!';
+        appendBotMessage('bot', 'luffy', lMsg, [
+          { label: '🤖 Launch 2D LiDAR SLAM', href: 'slam.html' },
+          { label: '🎛️ Open 3-Bay HIL Rack', href: 'hil-rack.html' }
+        ]);
+        speakText(lMsg);
+      }, 450);
+      return;
+    }
+
+    if (q.includes('pid') || q.includes('thermal') || q.includes('vision') || q.includes('wear') || q.includes('scar') || q.includes('yolo') || q.includes('posture') || q.includes('drowsy') || q.includes('sleep') || q.includes('break') || q.includes('sanji')) {
+      setBotSpeaker('sanji');
+      const sMsg = 'Tch! You cannot cook OR qualify spacecraft components if your thermal chamber PID hunts +-12 °C! And if you squint at wear-scar microscopes or slouch past midnight, check Kiran\'s Otsu Metrology Lab and EAR Drowsiness Monitor!';
+      appendBotMessage('bot', 'sanji', sMsg, [
+        { label: '🌡️ Open PID Loop (Front Panel)', href: 'dataflow.html?preset=pid_loop&view=fp' },
+        { label: '🔬 Wear-Scar Vision Lab', href: 'vision.html' },
+        { label: '👁️ Posture & Drowsiness Lab', href: 'posture.html' }
+      ]);
+      speakText(sMsg);
+      return;
+    }
+
+    if (q.includes('gesture') || q.includes('hand') || q.includes('mediapipe') || q.includes('air scroll')) {
+      setBotSpeaker('luffy');
+      const msg = 'Gomu Gomu no Cursor!! Wave 21 virtual hand landmarks to click targets, drag nodes with a Fist, or scroll Python code in mid-air without touching a webcam (unless you opt in)!';
+      appendBotMessage('bot', 'luffy', msg, [
+        { label: '🖐 Launch Hand Gesture OS', href: 'gesture.html' },
+        { label: '✌️ Try Peace-Sign Air Scroll', href: 'gesture.html?gesture=scroll' }
+      ]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('isro') || q.includes('npcil') || q.includes('tata') || q.includes('ate') || q.includes('ducom') || q.includes('work') || q.includes('bio') || q.includes('experience') || q.includes('project')) {
+      setBotSpeaker('luffy');
+      const msg = 'Kiran is an Application Engineer (5+ yrs, B.E. Mechatronics) who built automated RF antenna benches for ISRO SAC, nuclear perimeter monitoring for NPCIL, 5 kV transformer ATE for Tata Power, and tribology/vision/robotics rigs at Ducom Aerospace!';
+      appendBotMessage('bot', 'luffy', msg, [
+        { label: '🛰️ Inspect ISRO Architecture', fn: () => { if (window.openProjectModal) openProjectModal(0); } },
+        { label: '⚡ Inspect Tata Power 5 kV Bench', fn: () => { if (window.openProjectModal) openProjectModal(2); } },
+        { label: '📄 View Full Resume', href: 'resume.html' }
+      ]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('joke') || q.includes('funny') || q.includes('laugh')) {
+      setBotSpeaker('luffy');
+      const msg = JOKES[jokeIdx % JOKES.length];
+      jokeIdx++;
+      appendBotMessage('bot', 'luffy', msg, [
+        { label: '😂 Another Joke!', fn: () => window.sendBotPrompt('Tell me another LabVIEW joke') },
+        { label: '🍝 Detox 2014 Spaghetti VI', href: 'dataflow.html?preset=spaghetti' }
+      ]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('bounty') || q.includes('poster') || q.includes('achiev') || q.includes('passport') || q.includes('score')) {
+      setBotSpeaker('luffy');
+      const msg = `Right now your Lab Explorer bounty is ฿ ${formatBerries(calcBounty())} with ${unlockedSet.size}/${ACH_DEFS.length} achievements unlocked! Want to print your official Wanted Poster?`;
+      appendBotMessage('bot', 'luffy', msg, [
+        { label: '📜 Open Wanted Poster & Passport', fn: openPassportModal }
+      ]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('dare') || q.includes('estop') || q.includes('e-stop') || q.includes('crisis') || q.includes('break') || q.includes('chaos')) {
+      setBotSpeaker('luffy');
+      const msg = 'SHISHISHI! Nobody resists big shiny red industrial buttons! Mash the 5 kV E-Stop, survive the 30-second Lab Crisis Simulator, or rescue the Friday 5:55 PM Lab Bench before magic smoke leaks!';
+      appendBotMessage('bot', 'luffy', msg, [
+        { label: '⚠ Smash 5 kV E-Stop!', fn: () => { if (window.triggerEstop) triggerEstop(); } },
+        { label: '🔥 Throw 30s Lab Crisis', fn: () => { if (window.openCmdPalette) openCmdPalette('crisis'); } },
+        { label: '🔌 Jump to Friday Bench', href: '#benchFixCard', fn: () => document.getElementById('benchFixCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }
+      ]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('tour') || q.includes('coolest') || q.includes('best') || q.includes('recommend') || q.includes('lab') || q.includes('demo') || q.includes('help') || q.includes('hi') || q.includes('hello')) {
+      setBotSpeaker('luffy');
+      const msg = 'Yo nakama! Welcome to Kiran\'s zero-backend Engineering Playground! Three fastest ways to have fun: dock 3 simulators in the Split-Screen HIL Rack, exorcise the 2014 Intern Spaghetti VI, or try 21-landmark Air Scroll!';
+      appendBotMessage('bot', 'luffy', msg, [
+        { label: '🎛️ 3-Bay HIL Rack', href: 'hil-rack.html' },
+        { label: '🍝 2014 Spaghetti VI Detox', href: 'dataflow.html?preset=spaghetti' },
+        { label: '🏴‍☠️ Straw-Hat Portfolio Mode', fn: () => { if (window.setAudienceMode) setAudienceMode('pirate'); } },
+        { label: '🔍 Ctrl+K Command Palette', fn: () => { if (window.openCmdPalette) openCmdPalette('search'); } }
+      ]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('contact') || q.includes('message') || q.includes('email')) {
+      setBotSpeaker('luffy');
+      const msg = 'Sending a Den Den Mushi signal straight to Kiran! I can scroll you right to the Direct Message form.';
+      appendBotMessage('bot', 'luffy', msg, [
+        { label: '📩 Jump to Direct Message', fn: () => document.getElementById('quickContactForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }
+      ]);
+      speakText(msg);
+      return;
+    }
+
+    // Default clever fallback
+    setBotSpeaker('luffy');
+    const defMsg = `Hmm, "${rawQuery}" sounds technical — try asking me for a 30s Tour, LabVIEW Jokes, ISRO/Tata Power builds, SLAM (careful, Zoro listens!), PID/Vision, "where is zoro", or "What is my bounty?"`;
+    appendBotMessage('bot', 'luffy', defMsg, [
+      { label: '🗺️ 30s Tour', fn: () => window.sendBotPrompt('Give me a 30s tour') },
+      { label: '🧭 Ask Where Zoro Went', fn: () => window.sendBotPrompt('where is zoro') }
+    ]);
+    speakText(defMsg);
+  }
+
+  window.toggleLuffyBot = function(force) {
+    botOpen = typeof force === 'boolean' ? force : !botOpen;
+    const drawer = document.getElementById('luffyBotDrawer');
+    const teaser = document.getElementById('luffyTeaser');
+    if (drawer) drawer.classList.toggle('open', botOpen);
+    if (teaser && botOpen) teaser.style.opacity = '0';
+    if (botOpen) {
+      playSfx('chat');
+      setTimeout(() => document.getElementById('botInput')?.focus(), 120);
+    }
+  };
+
+  window.sendBotPrompt = function(text) {
+    if (!botOpen) window.toggleLuffyBot(true);
+    appendBotMessage('user', 'user', text);
+    respondAsCrew(text);
+  };
+
+  window.handleBotSubmit = function(e) {
+    e.preventDefault();
+    const inp = document.getElementById('botInput');
+    const val = (inp?.value || '').trim();
+    if (!val) return false;
+    inp.value = '';
+    window.sendBotPrompt(val);
+    return false;
+  };
+
+  window.toggleBotTts = function() {
+    ttsEnabled = !ttsEnabled;
+    const btn = document.getElementById('botTtsBtn');
+    if (btn) {
+      btn.classList.toggle('on', ttsEnabled);
+      btn.innerHTML = ttsEnabled ? '🗣️ Voice: ON' : '🔇 Voice: OFF';
+    }
+    if (!ttsEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+  };
+
+  /* -------------------- 6. CREW REMINDERS ANIMATED FX + CANVAS TAP -------------------- */
+  window.triggerCrewFx = function() {
+    rig.fxUntil = performance.now() + 2000;
+    rig.talkUntil = performance.now() + 1800;
+    const who = rig.stageChar;
+    const fxNames = {
+      luffy: 'GOMU GOMU NO PISTOL!',
+      zoro: 'SANTORYU: THREE-SWORD SLASH!',
+      sanji: 'DIABLE JAMBE FLAME KICK!'
+    };
+    rig.fxKind = who;
+    const act = document.getElementById('crewAction');
+    if (act) act.textContent = `[${fxNames[who] || 'SPECIAL FX'}]`;
+    playSfx(who === 'zoro' ? 'relay' : 'chat');
+  };
+
+  window.onCrewCanvasTap = function() {
+    window.triggerCrewFx();
+    if (window.tapCrewEasterEgg) window.tapCrewEasterEgg();
+  };
+
+  /* -------------------- 7. FRIDAY 5:55 PM LAB BENCH FIX-IT MINI-GAME -------------------- */
+  const bench = {
+    rs485Fixed: false,
+    probeFixed: false,
+    gndFixed: false,
+    phase: 0,
+    puffs: []
+  };
+
+  function benchFaultCount() {
+    return (bench.rs485Fixed ? 0 : 1) + (bench.probeFixed ? 0 : 1) + (bench.gndFixed ? 0 : 1);
+  }
+
+  function syncBenchUi() {
+    const faults = benchFaultCount();
+    const badge = document.getElementById('benchFixBadge');
+    const rEl = document.getElementById('bfSmokeRisk');
+    const nEl = document.getElementById('bfNoise');
+    const fEl = document.getElementById('bfFaults');
+
+    const toggleStyle = (id, ok, lblBad, lblOk) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.classList.toggle('fixed', ok);
+      b.innerHTML = ok ? `✅ ${lblOk}` : `⚠️ ${lblBad}`;
+    };
+    toggleStyle('bfBtnRs485', bench.rs485Fixed, 'RS-485: A/B Swapped', 'RS-485: A+/B- OK');
+    toggleStyle('bfBtnProbe', bench.probeFixed, 'Probe: 10x Mis-Cal', 'Probe: 1x Matched');
+    toggleStyle('bfBtnGnd',   bench.gndFixed,   '5 kV Gnd: Floating!', '5 kV Gnd: Bonded');
+
+    if (faults === 0) {
+      if (badge) { badge.className = 'iso-badge zone-a'; badge.textContent = 'BENCH SAFE · 0 SMOKE LOST'; }
+      if (rEl) { rEl.textContent = '0.0% (CALM)'; rEl.style.color = '#10b981'; }
+      if (nEl) nEl.textContent = '1.2 mVrms';
+      if (fEl) { fEl.textContent = '0 / 3 FIXED'; fEl.style.color = '#10b981'; }
+      window.unlockLabAchievement('bench');
+    } else {
+      if (badge) { badge.className = 'iso-badge zone-d'; badge.textContent = `CRITICAL · ${faults} BENCH FAULT${faults > 1 ? 'S' : ''}`; }
+      if (rEl) { rEl.textContent = `${faults * 32}% MAGIC SMOKE`; rEl.style.color = '#f87171'; }
+      if (nEl) nEl.textContent = `${(faults * 14.8).toFixed(1)} Vpp`;
+      if (fEl) { fEl.textContent = `${faults} ACTIVE`; fEl.style.color = '#fbbf24'; }
+    }
+    syncMagicSmokeTelemetry();
+  }
+
+  window.toggleBenchFix = function(which) {
+    if (which === 'rs485') bench.rs485Fixed = !bench.rs485Fixed;
+    else if (which === 'probe') bench.probeFixed = !bench.probeFixed;
+    else if (which === 'gnd') bench.gndFixed = !bench.gndFixed;
+    playSfx(benchFaultCount() === 0 ? 'rearm' : 'relay');
+    syncBenchUi();
+  };
+
+  window.sabotageBench = function() {
+    bench.rs485Fixed = false;
+    bench.probeFixed = false;
+    bench.gndFixed = false;
+    playSfx('estop');
+    syncBenchUi();
+  };
+
+  function renderBenchCanvas() {
+    const cv = document.getElementById('benchFixCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const w = cv.width, h = cv.height;
+    bench.phase += 0.1;
+
+    ctx.fillStyle = '#070b16';
+    ctx.fillRect(0, 0, w, h);
+
+    // Grid
+    ctx.strokeStyle = 'rgba(148,163,184,0.08)'; ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 34) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+    const faults = benchFaultCount();
+    ctx.strokeStyle = faults === 0 ? '#10b981' : faults === 1 ? '#fbbf24' : '#f43f5e';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x < w; x++) {
+      let y = Math.sin(x * 0.045 + bench.phase) * 26;
+      if (!bench.rs485Fixed) y *= -1;
+      if (!bench.probeFixed) y *= 1.65;
+      if (!bench.gndFixed) y += (Math.sin(x * 0.37 + bench.phase * 4) * 18) + (Math.random() - 0.5) * 16;
+      const py = Math.max(8, Math.min(h - 8, h * 0.54 + y));
+      x === 0 ? ctx.moveTo(x, py) : ctx.lineTo(x, py);
+    }
+    ctx.stroke();
+
+    // Smoke puffs + sparks if ground floating
+    if (faults > 0 && Math.random() < 0.25 * faults) {
+      bench.puffs.push({ x: w * (0.2 + Math.random() * 0.6), y: h - 14, r: 4, a: 0.65 });
+    }
+    for (let i = bench.puffs.length - 1; i >= 0; i--) {
+      const p = bench.puffs[i];
+      p.y -= 1.2; p.r += 0.32; p.a -= 0.014;
+      if (p.a <= 0) { bench.puffs.splice(i, 1); continue; }
+      ctx.fillStyle = `rgba(203, 213, 225, ${p.a.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.fillStyle = faults === 0 ? '#6ee7b7' : '#fda4af';
+    ctx.font = 'bold 10px "JetBrains Mono", monospace';
+    ctx.fillText(faults === 0 ? 'CH1 CLEAN TRACE · CRC-16 PASS · PE BONDED' : `INTERN BUGS ACTIVE: ${faults} · MAGIC SMOKE LEAKING`, 10, 16);
+  }
+
+  /* -------------------- 8. EXPANDABLE MAGIC-SMOKE & COFFEE POPOVER -------------------- */
+  let espressoLevel = 94.2;
+  let popoverOpen = false;
+
+  function syncMagicSmokeTelemetry() {
+    const estopTripped = !!window.__estopTripped;
+    const smoke = estopTripped ? 12.4 : Math.max(25, 100 - benchFaultCount() * 18);
+    const arrows = benchFaultCount();
+    const chip = document.getElementById('labHealthChip');
+    if (chip) {
+      chip.textContent = estopTripped
+        ? '🔴 5 kV Interlock Tripped (Click Telemetry)'
+        : benchFaultCount() > 0
+          ? `🟡 Magic Smoke ${smoke.toFixed(1)}% · Bench Faults!`
+          : `🟢 0 Magic Smoke Escaped Today · ☕ ${espressoLevel.toFixed(1)}%`;
+    }
+    const sv = document.getElementById('lhSmokeVal');
+    const sb = document.getElementById('lhSmokeBar');
+    const av = document.getElementById('lhArrowsVal');
+    const rv = document.getElementById('lhRsVal');
+    const cv = document.getElementById('lhCoffeeVal');
+    const cb = document.getElementById('lhCoffeeBar');
+    if (sv) sv.textContent = `${smoke.toFixed(1)}% CONTAINED`;
+    if (sb) { sb.style.width = `${smoke}%`; sb.style.background = smoke > 70 ? '#10b981' : smoke > 35 ? '#f59e0b' : '#f43f5e'; }
+    if (av) av.textContent = `${arrows} Active`;
+    if (rv) rv.textContent = bench.rs485Fixed ? '100% Verified (A+/B-)' : '50/50 Swapped!';
+    if (cv) cv.textContent = `${espressoLevel.toFixed(1)}%`;
+    if (cb) cb.style.width = `${Math.min(100, espressoLevel)}%`;
+  }
+
+  window.toggleLabHealthPopover = function(force) {
+    popoverOpen = typeof force === 'boolean' ? force : !popoverOpen;
+    syncMagicSmokeTelemetry();
+    document.getElementById('labHealthPopover')?.classList.toggle('open', popoverOpen);
+    playSfx('relay');
+  };
+
+  window.pourEspresso = function() {
+    espressoLevel = Math.min(100, espressoLevel + 5.8);
+    playSfx('espresso');
+    syncMagicSmokeTelemetry();
+    const orbit = document.querySelector('.orbit');
+    if (orbit) {
+      orbit.classList.add('turbo');
+      if (!rig.gear5) setTimeout(() => orbit.classList.remove('turbo'), 4500);
+    }
+  };
+
+  /* -------------------- 9. HOOK EXISTING INDEX.HTML ACTIONS CLEANLY -------------------- */
+  function wrapExistingHooks() {
+    const origSetCrew = window.setCrewMember;
+    window.setCrewMember = function(member) {
+      rig.stageChar = member;
+      rig.talkUntil = performance.now() + 1400;
+      if (origSetCrew) origSetCrew(member);
+      const act = document.getElementById('crewAction');
+      if (rig.gear5 && member === 'luffy' && act) act.textContent = '[GEAR 5 · LAB OVERDRIVE]';
+    };
+
+    const origEstop = window.triggerEstop;
+    window.triggerEstop = function() {
+      if (origEstop) origEstop();
+      playSfx('estop');
+      window.unlockLabAchievement('estop');
+      syncMagicSmokeTelemetry();
+    };
+
+    const origRearm = window.rearmEstop;
+    window.rearmEstop = function() {
+      if (origRearm) origRearm();
+      playSfx('rearm');
+      syncMagicSmokeTelemetry();
+    };
+
+    const origGear5 = window.triggerGear5Mode;
+    window.triggerGear5Mode = function() {
+      rig.gear5 = true;
+      rig.hakiPct = 100;
+      updateHakiMeter();
+      if (origGear5) origGear5();
+      window.unlockLabAchievement('gear5');
+    };
+
+    const origRestore = window.restoreSeriousMode;
+    window.restoreSeriousMode = function() {
+      rig.gear5 = false;
+      rig.hakiPct = 33;
+      updateHakiMeter();
+      setBotSpeaker('luffy');
+      if (origRestore) origRestore();
+    };
+
+    const origSolve = window.solveCrisis;
+    window.solveCrisis = function(id) {
+      if (origSolve) origSolve(id);
+      playSfx('relay');
+      if (document.getElementById('crisisReceipt')?.classList.contains('open')) {
+        window.unlockLabAchievement('crisis');
+      }
+    };
+  }
+
+  /* -------------------- 10. UNIFIED 60 FPS ANIMATION LOOP -------------------- */
+  function loop(nowMs) {
+    const t = nowMs / 1000;
+    const isTalking = nowMs < rig.talkUntil;
+    const isFx = nowMs < rig.fxUntil;
+
+    const stageCv = document.getElementById('crewStageCanvas');
+    if (stageCv) {
+      drawAnimatedCharacter(stageCv.getContext('2d'), stageCv.width, stageCv.height, rig.stageChar, {
+        t, bust: false, talking: isTalking, fx: isFx
+      });
+    }
+
+    const fabCv = document.getElementById('luffyFabCanvas');
+    if (fabCv) {
+      drawAnimatedCharacter(fabCv.getContext('2d'), fabCv.width, fabCv.height, 'luffy', {
+        t, bust: true, talking: botOpen || isTalking, fx: rig.gear5
+      });
+    }
+
+    const botCv = document.getElementById('botAvatarCanvas');
+    if (botCv && botOpen) {
+      drawAnimatedCharacter(botCv.getContext('2d'), botCv.width, botCv.height, rig.botChar, {
+        t, bust: true, talking: isTalking, fx: rig.botChar === 'luffy' && rig.gear5
+      });
+    }
+
+    const walker = document.getElementById('lostZoroWalker');
+    const zoroCv = document.getElementById('lostZoroCanvas');
+    if (walker && zoroCv && walker.classList.contains('active')) {
+      rig.zoroPosX += 1.9 * rig.zoroDir;
+      if (rig.zoroPosX > window.innerWidth + 120 || nowMs > rig.zoroLostUntil) {
+        walker.classList.remove('active');
+      } else {
+        walker.style.left = `${Math.round(rig.zoroPosX)}px`;
+        drawAnimatedCharacter(zoroCv.getContext('2d'), zoroCv.width, zoroCv.height, 'zoro', {
+          t, bust: false, walking: true, lostCompass: true, fx: false
+        });
+      }
+    }
+
+    renderBenchCanvas();
+    requestAnimationFrame(loop);
+  }
+
+  function init() {
+    wrapExistingHooks();
+    loadAchievements();
+    syncBenchUi();
+    syncMagicSmokeTelemetry();
+    updateHakiMeter();
+
+    // Seed welcoming opening message from Captain Luffy
+    appendBotMessage(
+      'bot',
+      'luffy',
+      'Yo! Welcome to Kiran\'s Hardware, LabVIEW, Robotics & AI Playground! Ask me for a 30s tour, a LabVIEW joke, where Zoro wandered off to, or tap any quick chip below!',
+      [
+        { label: '🎛️ 3-Bay HIL Rack', href: 'hil-rack.html' },
+        { label: '🍝 2014 Spaghetti VI Detox', href: 'dataflow.html?preset=spaghetti' },
+        { label: '📜 Wanted Poster', fn: openPassportModal }
+      ]
+    );
+
+    // Cycle floating teaser speech line periodically while closed
+    setInterval(() => {
+      if (botOpen) return;
+      teaserIdx = (teaserIdx + 1) % TEASERS.length;
+      const tEl = document.getElementById('luffyTeaserText');
+      if (tEl) tEl.textContent = TEASERS[teaserIdx];
+    }, 6500);
+
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closePassportModal();
+      toggleLabHealthPopover(false);
+      if (botOpen) toggleLuffyBot(false);
+    }
+  });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

@@ -980,6 +980,7 @@ footer{
 
     if (state.microsleepActive && !prevMicro) {
       state.microsleepCount++;
+      try { const k='ks_lab_ach_v1', a=JSON.parse(localStorage.getItem(k)||'[]'); if(!a.includes('drowsy')){a.push('drowsy');localStorage.setItem(k,JSON.stringify(a));} } catch {}
       logEvent(`CRITICAL: Microsleep detected (EAR ${state.liveEar.toFixed(2)} < ${th.earCut} for ${th.holdSec.toFixed(1)}s)!`, 'crit');
     }
     if (state.slouchActive && !prevSlouch) {
@@ -1067,6 +1068,7 @@ footer{
   applyPreset(initialPreset);
   if (initialPreset === 'drowsy') {
     state.microsleepCount = 1;
+    try { const k='ks_lab_ach_v1', a=JSON.parse(localStorage.getItem(k)||'[]'); if(!a.includes('drowsy')){a.push('drowsy');localStorage.setItem(k,JSON.stringify(a));} } catch {}
     logEvent('Pre-loaded Microsleep simulation (?state=drowsy).', 'crit');
   } else {
     logEvent('Initialized Smart Posture & Drowsiness AI Monitor.');

@@ -85,7 +85,11 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 | `Ctrl+K` (or **Explore &amp; Sim**) | Main Portfolio (`index.html`) | Global command palette, **Stack &amp; Spec Matcher**, and **Throw a Lab Crisis (30s Sim)** with printable Thermal Field Ticket |
 | `⚙ Engineer / 💡 Plain English / 🏴‍☠️ Straw-Hat` | Hero Bar (`index.html`) | Live 3-mode perspective translator rewriting technical copy into plain English or One Piece engineering lore |
 | `⚠ E-STOP (5 kV Interlock)` | Workbench / Footer (`index.html`) | Halts ambient particle field and opens an interactive Mitsubishi FX5U PLC discharge fault console |
-| **Luffy 5× Click** or **Konami Code** | Straw-Hat Card / Anywhere | Triggers temporary *Gear 5 Vibe Overload* on the EdgeVibe-Pro monitor with a 1-click **Serious Mode** restore |
+| **Luffy 5× Click** or **Konami Code** | Straw-Hat Card / Anywhere | Triggers 60 fps **Gear 5** white-cloud &amp; Conqueror lightning aura, EdgeVibe overdrive &amp; trophy unlock |
+| **👒 Live Captain Luffy Bot** | Floating Bottom-Right FAB | Animated Straw-Hat crew guide (with Zoro SLAM &amp; Sanji PID/Vision hijacks), joke teller, `where is zoro` screen walker &amp; Gear 5 Meat Meter |
+| **🏆 Explorer Passport &amp; Wanted Poster** | Navbar `🏆 0/8` Badge | Tracks 8 cross-tab lab achievements (`localStorage`) &amp; renders a downloadable custom PNG Berry Wanted Poster |
+| **🔌 Friday 5:55 PM Bench Fix-It** | Workbench Card (`index.html`) | 15-second hardware debug game (fix RS-485 A/B polarity, 10× probe &amp; floating 5 kV ground to stop oscilloscope noise &amp; magic smoke) |
+| **🔊 Rack SFX / ☕ Telemetry Popover** | Navbar `🔇` &amp; Footer Health Chip | Opt-in muted-by-default Web Audio synth SFX (relays, 5 kV breaker, espresso hiss) + live Magic-Smoke &amp; Espresso Octane diagnostic popover |
 | `Ctrl+E` | `dataflow.html` | Toggles seamlessly between Block Diagram and live Front Panel UI |
 | `Ctrl+U` (Clean Up Diagram) | `dataflow.html?preset=spaghetti` | Refactors the deliberately chaotic *2014 Intern Spaghetti VI* into clean left-to-right dataflow with confetti toast |
 | `C` Key | `posture.html` | Calibrates personal desk height (`Pitch / Yaw / Roll` zero baseline) |
@@ -105,6 +109,7 @@ The GitHub Actions workflow [`.github/workflows/resume.yml`](.github/workflows/r
 kiran10299.github.io/
 ├── .github/workflows/resume.yml       # Automated Chrome PDF build action
 ├── index.html                         # Main interactive portfolio & showcase
+├── crew-hub.js                        # 60 fps One Piece vector rigs, Luffy Bot, Wanted Poster & SFX
 ├── hil-rack.html                      # 3-bay Split-Screen Virtual HIL Rack
 ├── dataflow.html                      # LabVIEW-style block diagram & Front Panel engine
 ├── omnicomm.html                      # OmniComm Studio (9 protocols + camera + HIL sniffer)
