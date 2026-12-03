@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2D LiDAR &amp; SLAM Robotics Sandbox — ROS-Style Occupancy Grid &amp; A* · Kiran Shivakumar</title>
+<meta name="description" content="Interactive 2D LiDAR raycaster, Bayesian log-odds Occupancy Grid SLAM mapper, frontier explorer, and A* path planner running in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="2D LiDAR & SLAM Robotics Sandbox · Kiran Shivakumar" />
+<meta property="og:description" content="Interactive 360° LiDAR raycasting, Bayesian occupancy grid mapping, frontier exploration, and A* path planning in the browser." />
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png" />
+<meta name="theme-color" content="#070b16" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070b16; --panel:#0c1222; --panel2:#111a30; --border:rgba(255,255,255,.09);
+    --text:#e8edf7; --muted:#8b97ad; --c1:#22d3ee; --c2:#a78bfa; --emerald:#34d399; --amber:#fbbf24; --danger:#f87171;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  button,select,input{font-family:inherit}
+  .app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;width:100%;height:100vh;height:100dvh;overflow:hidden}
+
+  header{display:flex;align-items:center;gap:.55rem;padding:.55rem .9rem;border-bottom:1px solid var(--border);background:rgba(10,15,30,.94);flex-wrap:wrap;min-width:0}
+  .brand{display:flex;flex-direction:column;margin-right:.5rem;min-width:0}
+  .brand b{font-family:'Space Grotesk';font-size:1.05rem;letter-spacing:-.01em}
+  .brand small{font-family:'JetBrains Mono';font-size:.65rem;color:var(--emerald)}
+  .tb{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;min-width:0}
+  .btn{height:34px;padding:0 .75rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font-size:.79rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap;text-decoration:none;transition:.15s}
+  .btn:hover{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.08)}
+  .btn.on{border-color:var(--emerald);background:rgba(52,211,153,.16);color:#fff;box-shadow:0 0 14px rgba(52,211,153,.2)}
+  select.btn{padding-right:.5rem}
+  select.btn option{background:#0c1222}
+  .spacer{flex:1}
+
+  .workspace{display:grid;grid-template-columns:minmax(0,1fr) 290px;min-width:0;min-height:0;overflow:hidden}
+  .views{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;min-width:0;min-height:0;overflow-y:auto;align-content:center;background:radial-gradient(circle at 20% 20%,rgba(52,211,153,.05),transparent 45%),#080d1b}
+  .canvas-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:'JetBrains Mono';font-size:.72rem;color:var(--muted)}
+  .card-head b{font-family:'Space Grotesk';font-size:.86rem;color:#fff}
+  .pill{padding:2px 8px;border-radius:99px;font-size:.66rem;border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.12);color:var(--emerald)}
+  .pill.cyan{border-color:rgba(34,211,238,.35);background:rgba(34,211,238,.12);color:var(--c1)}
+  .canvas-wrap{position:relative;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#050811}
+  canvas.sim{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+
+  .sidebar{border-left:1px solid var(--border);background:var(--panel);padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .sec-title{font-family:'JetBrains Mono';font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);margin-bottom:6px}
+  .hud-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{background:rgba(7,11,22,.72);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+  .kpi small{display:block;font-size:.66rem;color:var(--muted);font-family:'JetBrains Mono'}
+  .kpi b{font-family:'JetBrains Mono';font-size:.94rem;color:#fff}
+  .box{background:rgba(7,11,22,.6);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .prm{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font-size:.74rem;color:#cbd5e1}
+  .prm input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
+  .prm output{font-family:'JetBrains Mono';font-size:.7rem;color:var(--c1);min-width:44px;text-align:right}
+
+  .dpad{display:grid;grid-template-columns:repeat(3,42px);gap:5px;justify-content:center;padding:2px 0}
+  .dpad button{height:38px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:#fff;font-weight:700;cursor:pointer;user-select:none}
+  .dpad button:active,.dpad button.held{background:rgba(34,211,238,.25);border-color:var(--c1)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 10px;font-family:'JetBrains Mono';font-size:.66rem;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+  footer{display:flex;align-items:center;gap:.45rem 1rem;padding:.34rem .9rem;border-top:1px solid var(--border);background:rgba(10,15,30,.94);font-family:'JetBrains Mono';font-size:.66rem;color:var(--muted);flex-wrap:wrap;min-width:0}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald);margin-right:.35rem}
+
+  @media (max-width:1050px){
+    .views{grid-template-columns:1fr;align-content:start}
+  }
+  @media (max-width:820px){
+    .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;overflow-y:auto}
+    .views{overflow-y:visible}
+    .sidebar{border-left:none;border-top:1px solid var(--border);overflow-y:visible}
+    .brand small{display:none}
+    footer .spacer{display:none}
+    html,body{overflow:auto}
+    .app{height:auto;min-height:100dvh;overflow:visible}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <b>2D LiDAR &amp; SLAM Robotics Sandbox</b>
+      <small>ROS-style Bayesian Occupancy Grid · Frontier Explorer · A* Path Planner</small>
+    </div>
+    <div class="tb">
+      <button class="btn on" id="btnAuto">🤖 Auto-Explore</button>
+      <button class="btn" id="btnGoal">🎯 Nav Goal</button>
+      <button class="btn" id="btnDraw">🧱 Draw Wall</button>
+      <button class="btn" id="btnErase">🧽 Erase</button>
+      <select class="btn" id="mapSel" title="Choose floorplan">
+        <option value="maze">🗺️ Lab Maze</option>
+        <option value="warehouse">📦 Warehouse Aisles</option>
+        <option value="office">🏢 Office Floorplan</option>
+        <option value="empty">⬜ Empty Room</option>
+      </select>
+      <button class="btn" id="btnPause">⏸ Pause</button>
+      <button class="btn" id="btnReset">↺ Reset Map</button>
+    </div>
+    <div class="spacer"></div>
+    <a class="btn" href="index.html">← Portfolio</a>
+  </header>
+
+  <div class="workspace">
+    <section class="views">
+      <div class="canvas-card">
+        <div class="card-head">
+          <b>1. Ground-Truth World &amp; 360° LiDAR Raycaster</b>
+          <span class="pill cyan" id="lidarMeta">90 Rays · 200 px</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="worldCanvas" class="sim" width="720" height="540"></canvas>
+        </div>
+      </div>
+
+      <div class="canvas-card">
+        <div class="card-head">
+          <b>2. Live RViz Occupancy Grid SLAM + A* Path</b>
+          <span class="pill" id="modeBadge">EXPLORING</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="slamCanvas" class="sim" width="720" height="540"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div>
+        <div class="sec-title">// Live ROS Telemetry</div>
+        <div class="hud-grid">
+          <div class="kpi"><small>AREA MAPPED</small><b id="kpiMapped" style="color:var(--emerald)">0.0%</b></div>
+          <div class="kpi"><small>FRONTIERS</small><b id="kpiFront" style="color:var(--amber)">0</b></div>
+          <div class="kpi"><small>POSE (X, Y, θ)</small><b id="kpiPose">0, 0, 0°</b></div>
+          <div class="kpi"><small>A* WAYPOINTS</small><b id="kpiPath" style="color:var(--c1)">0</b></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="sec-title">// LiDAR Sensor Tuning</div>
+        <label class="prm"><span>Rays</span><input type="range" id="slRays" min="36" max="180" step="6" value="90"><output id="outRays">90</output></label>
+        <label class="prm"><span>Range</span><input type="range" id="slRange" min="110" max="320" step="10" value="210"><output id="outRange">210 px</output></label>
+        <label class="prm"><span>Noise σ</span><input type="range" id="slNoise" min="0" max="6" step="0.5" value="1.0"><output id="outNoise">1.0 px</output></label>
+        <label class="prm"><span>Speed</span><input type="range" id="slSpeed" min="40" max="180" step="10" value="105"><output id="outSpeed">105 px/s</output></label>
+      </div>
+
+      <div class="box">
+        <div class="sec-title">// Manual Drive Override (WASD / Arrows)</div>
+        <div class="dpad">
+          <div></div><button id="dpFwd" title="Forward (W/↑)">▲</button><div></div>
+          <button id="dpLeft" title="Rotate Left (A/←)">◀</button>
+          <button id="dpBack" title="Reverse (S/↓)">▼</button>
+          <button id="dpRight" title="Rotate Right (D/→)">▶</button>
+        </div>
+        <div style="font-size:.73rem;color:var(--muted);line-height:1.45">
+          Click either map in <b>Nav Goal</b> mode to command an A* route, or switch to <b>Draw Wall</b> to reshape obstacles live while SLAM updates!
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="sec-title">// Occupancy Legend</div>
+        <div class="legend">
+          <span><i style="background:#12192b;border:1px solid #334155"></i> Unknown</span>
+          <span><i style="background:#1e2d44"></i> Free Floor</span>
+          <span><i style="background:#38bdf8"></i> Mapped Wall</span>
+          <span><i style="background:#fbbf24"></i> Frontier</span>
+          <span><i style="background:#34d399"></i> A* Path</span>
+          <span><i style="background:#a78bfa"></i> Trail</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <span><span class="dot" id="stDot"></span><span id="stText">SLAM Active · Autonomous Frontier Exploration</span></span>
+    <span>Grid: 72 × 54 cells (10 px/cell)</span>
+    <span id="stFps">60 fps</span>
+    <span class="spacer"></span>
+    <span>Built by Kiran Shivakumar · Inspired by ROS &amp; 2D-LiDAR-SLAM-Simulator</span>
+  </footer>
+</div>
+
+<script>
+'use strict';
+const COLS = 72, ROWS = 54, CELL = 10, W = COLS * CELL, H = ROWS * CELL;
+const $ = id => document.getElementById(id);
+const worldCv = $('worldCanvas'), wCtx = worldCv.getContext('2d');
+const slamCv  = $('slamCanvas'),  sCtx = slamCv.getContext('2d');
+
+const truthGrid = new Uint8Array(COLS * ROWS);     // 1 = wall, 0 = free
+const logOdds   = new Float32Array(COLS * ROWS);   // 0 = unknown, <0 free, >0 occupied
+let exploredMask = new Uint8Array(COLS * ROWS);
+let frontierList = [];
+let astarPath = [];
+let scanPts = [];
+let trail = [];
+
+const robot = { x: 85, y: 85, theta: 0.25, radius: 9 };
+let tool = 'explore'; // 'explore' | 'goal' | 'draw' | 'erase'
+let paused = false;
+let manualGoal = null;
+let targetGoal = null;
+let lastPlanTime = -99;
+let simTime = 0;
+
+let rayCount = 90, maxRange = 210, noiseStd = 1.0, maxSpeed = 105;
+
+const idx = (c, r) => r * COLS + c;
+const inBounds = (c, r) => c >= 0 && c < COLS && r >= 0 && r < ROWS;
+
+function rectWall(c0, r0, w, h) {
+  for (let r = r0; r < r0 + h; r++)
+    for (let c = c0; c < c0 + w; c++)
+      if (inBounds(c, r)) truthGrid[idx(c, r)] = 1;
+}
+function clearRect(c0, r0, w, h) {
+  for (let r = r0; r < r0 + h; r++)
+    for (let c = c0; c < c0 + w; c++)
+      if (inBounds(c, r)) truthGrid[idx(c, r)] = 0;
+}
+
+function buildMap(name) {
+  truthGrid.fill(0);
+  // Outer perimeter walls
+  rectWall(0, 0, COLS, 2); rectWall(0, ROWS - 2, COLS, 2);
+  rectWall(0, 0, 2, ROWS); rectWall(COLS - 2, 0, 2, ROWS);
+
+  if (name === 'maze') {
+    rectWall(16, 2, 2, 22);
+    rectWall(16, 32, 2, 20);
+    rectWall(2, 28, 8, 2);
+    rectWall(32, 12, 2, 30);
+    rectWall(34, 12, 18, 2);
+    rectWall(48, 24, 2, 28);
+    rectWall(24, 38, 16, 2);
+    rectWall(56, 8, 14, 2);
+    rectWall(58, 20, 2, 20);
+    robot.x = 85; robot.y = 85; robot.theta = 0.2;
+  } else if (name === 'warehouse') {
+    for (const c of [14, 28, 42, 56]) {
+      rectWall(c, 10, 3, 15);
+      rectWall(c, 31, 3, 14);
+    }
+    robot.x = 65; robot.y = 270; robot.theta = 0;
+  } else if (name === 'office') {
+    rectWall(22, 2, 2, 20); rectWall(22, 28, 2, 24);
+    rectWall(2, 24, 14, 2);
+    rectWall(46, 2, 2, 18); rectWall(46, 26, 2, 26);
+    rectWall(24, 26, 14, 2); rectWall(54, 26, 16, 2);
+    robot.x = 110; robot.y = 110; robot.theta = 0.4;
+  } else {
+    // Empty room with two central pillars
+    rectWall(26, 20, 4, 4); rectWall(46, 32, 4, 4);
+    robot.x = 110; robot.y = 110; robot.theta = 0.3;
+  }
+  // Guarantee clear 5x5 spawn zone
+  const rc = Math.floor(robot.x / CELL), rr = Math.floor(robot.y / CELL);
+  clearRect(rc - 2, rr - 2, 5, 5);
+  resetSlam();
+}
+
+function resetSlam() {
+  logOdds.fill(0);
+  exploredMask.fill(0);
+  frontierList = [];
+  astarPath = [];
+  scanPts = [];
+  trail = [{ x: robot.x, y: robot.y }];
+  manualGoal = null;
+  targetGoal = null;
+  lastPlanTime = -99;
+}
+
+/* ---------------- 2D LiDAR Raycaster & Log-Odds SLAM ---------------- */
+function gaussNoise() {
+  let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+function bresenhamMark(c0, r0, c1, r1, hit) {
+  let dc = Math.abs(c1 - c0), dr = Math.abs(r1 - r0);
+  let sc = c0 < c1 ? 1 : -1, sr = r0 < r1 ? 1 : -1;
+  let err = dc - dr, c = c0, r = r0, steps = 0;
+  while (steps++ < 120) {
+    if (!inBounds(c, r)) break;
+    const i = idx(c, r);
+    if (c === c1 && r === r1) {
+      if (hit) logOdds[i] = Math.min(5.0, logOdds[i] + 1.15);
+      else     logOdds[i] = Math.max(-4.5, logOdds[i] - 0.48);
+      exploredMask[i] = 1;
+      break;
+    }
+    logOdds[i] = Math.max(-4.5, logOdds[i] - 0.48);
+    exploredMask[i] = 1;
+    const e2 = 2 * err;
+    if (e2 > -dr) { err -= dr; c += sc; }
+    if (e2 < dc)  { err += dc; r += sr; }
+  }
+}
+
+function performLidarScan() {
+  scanPts = [];
+  const rc = Math.floor(robot.x / CELL), rr = Math.floor(robot.y / CELL);
+  for (let i = 0; i < rayCount; i++) {
+    const ang = robot.theta + (i / rayCount) * Math.PI * 2;
+    const dx = Math.cos(ang), dy = Math.sin(ang);
+    let dist = 0, hit = false, step = 2.5;
+    while (dist < maxRange) {
+      dist += step;
+      const px = robot.x + dx * dist, py = robot.y + dy * dist;
+      const c = Math.floor(px / CELL), r = Math.floor(py / CELL);
+      if (!inBounds(c, r) || truthGrid[idx(c, r)] === 1) { hit = true; break; }
+    }
+    const noisyDist = Math.max(4, Math.min(maxRange, dist + (hit && noiseStd > 0 ? gaussNoise() * noiseStd : 0)));
+    const hx = robot.x + dx * noisyDist, hy = robot.y + dy * noisyDist;
+    scanPts.push({ x: hx, y: hy, hit });
+    const hc = Math.min(COLS - 1, Math.max(0, Math.floor(hx / CELL)));
+    const hr = Math.min(ROWS - 1, Math.max(0, Math.floor(hy / CELL)));
+    bresenhamMark(rc, rr, hc, hr, hit);
+  }
+}
+
+/* ---------------- Occupancy Frontiers & A* Path Planner ---------------- */
+function computeFrontiers() {
+  frontierList = [];
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  for (let r = 2; r < ROWS - 2; r++) {
+    for (let c = 2; c < COLS - 2; c++) {
+      const i = idx(c, r);
+      if (logOdds[i] >= -0.3) continue; // not confirmed free
+      let adjUnknown = false;
+      for (const [dc, dr] of dirs) {
+        const ni = idx(c + dc, r + dr);
+        if (!exploredMask[ni]) { adjUnknown = true; break; }
+      }
+      if (adjUnknown) frontierList.push({ c, r });
+    }
+  }
+}
+function isSafeCell(c, r, allowUnknown = true) {
+  if (!inBounds(c, r)) return false;
+  if (logOdds[idx(c, r)] > 0.45) return false;
+  if (!allowUnknown && !exploredMask[idx(c, r)]) return false;
+  // Inflate occupied neighbors by 1 cell for robot radius clearance
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (inBounds(c + dc, r + dr) && logOdds[idx(c + dc, r + dr)] > 0.65) return false;
+    }
+  }
+  return true;
+}
+function planAStar(sc, sr, gc, gr) {
+  if (!inBounds(sc, sr) || !inBounds(gc, gr)) return [];
+  const total = COLS * ROWS;
+  const gScore = new Float32Array(total).fill(1e9);
+  const fScore = new Float32Array(total).fill(1e9);
+  const parent = new Int32Array(total).fill(-1);
+  const closed = new Uint8Array(total);
+  const start = idx(sc, sr), goal = idx(gc, gr);
+  gScore[start] = 0;
+  fScore[start] = Math.hypot(gc - sc, gr - sr);
+  const open = [start];
+  const nbrs = [[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[-1,1,1.414],[1,-1,1.414],[-1,-1,1.414]];
+
+  while (open.length) {
+    let bestI = 0;
+    for (let k = 1; k < open.length; k++) if (fScore[open[k]] < fScore[open[bestI]]) bestI = k;
+    const cur = open.splice(bestI, 1)[0];
+    if (cur === goal) {
+      const path = [];
+      let p = cur;
+      while (p !== -1) { path.push({ x: (p % COLS + 0.5) * CELL, y: (Math.floor(p / COLS) + 0.5) * CELL }); p = parent[p]; }
+      return path.reverse();
+    }
+    closed[cur] = 1;
+    const cc = cur % COLS, cr = Math.floor(cur / COLS);
+    for (const [dc, dr, cost] of nbrs) {
+      const nc = cc + dc, nr = cr + dr;
+      if (!inBounds(nc, nr)) continue;
+      const ni = idx(nc, nr);
+      if (closed[ni]) continue;
+      if (ni !== goal && !isSafeCell(nc, nr, true)) continue;
+      const ng = gScore[cur] + cost;
+      if (ng < gScore[ni]) {
+        parent[ni] = cur;
+        gScore[ni] = ng;
+        fScore[ni] = ng + Math.hypot(gc - nc, gr - nr);
+        if (!open.includes(ni)) open.push(ni);
+      }
+    }
+  }
+  return [];
+}
+
+function chooseAutonomousTarget() {
+  computeFrontiers();
+  if (!frontierList.length) return null;
+  const rc = Math.floor(robot.x / CELL), rr = Math.floor(robot.y / CELL);
+  // Sort frontiers by distance (skip very close ones < 25px so robot sweeps rooms nicely)
+  const sorted = frontierList
+    .map(f => ({ c: f.c, r: f.r, d: Math.hypot((f.c + 0.5) * CELL - robot.x, (f.r + 0.5) * CELL - robot.y) }))
+    .filter(f => f.d > 25 && isSafeCell(f.c, f.r, true))
+    .sort((a, b) => a.d - b.d);
+
+  for (let i = 0; i < Math.min(18, sorted.length); i++) {
+    const cand = sorted[i];
+    const path = planAStar(rc, rr, cand.c, cand.r);
+    if (path.length > 1) return { goal: cand, path };
+  }
+  return null;
+}
+
+/* ---------------- Robot Kinematics & Collision ---------------- */
+const keysHeld = new Set();
+const dpadState = { f: false, b: false, l: false, r: false };
+
+function collides(nx, ny) {
+  const rad = robot.radius;
+  for (let a = 0; a < 8; a++) {
+    const px = nx + Math.cos(a * Math.PI / 4) * rad;
+    const py = ny + Math.sin(a * Math.PI / 4) * rad;
+    const c = Math.floor(px / CELL), r = Math.floor(py / CELL);
+    if (!inBounds(c, r) || truthGrid[idx(c, r)] === 1) return true;
+  }
+  return false;
+}
+function moveRobot(v, w, dt) {
+  robot.theta += w * dt;
+  robot.theta = Math.atan2(Math.sin(robot.theta), Math.cos(robot.theta));
+  const nx = robot.x + Math.cos(robot.theta) * v * dt;
+  const ny = robot.y + Math.sin(robot.theta) * v * dt;
+  if (!collides(nx, ny)) { robot.x = nx; robot.y = ny; }
+  else if (!collides(nx, robot.y)) { robot.x = nx; }
+  else if (!collides(robot.x, ny)) { robot.y = ny; }
+  const last = trail[trail.length - 1];
+  if (!last || Math.hypot(robot.x - last.x, robot.y - last.y) > 7) {
+    trail.push({ x: robot.x, y: robot.y });
+    if (trail.length > 450) trail.shift();
+  }
+}
+
+function stepSim(dt) {
+  simTime += dt;
+  performLidarScan();
+
+  // Manual keyboard/D-pad override takes precedence
+  const fwd = (keysHeld.has('w') || keysHeld.has('arrowup') || dpadState.f ? 1 : 0) - (keysHeld.has('s') || keysHeld.has('arrowdown') || dpadState.b ? 1 : 0);
+  const turn = (keysHeld.has('d') || keysHeld.has('arrowright') || dpadState.r ? 1 : 0) - (keysHeld.has('a') || keysHeld.has('arrowleft') || dpadState.l ? 1 : 0);
+
+  if (fwd !== 0 || turn !== 0) {
+    $('modeBadge').textContent = 'MANUAL DRIVE';
+    moveRobot(fwd * maxSpeed, turn * 2.8, dt);
+    computeFrontiers();
+    return;
+  }
+
+  if (tool === 'goal' && manualGoal) {
+    $('modeBadge').textContent = 'NAVIGATING (A*)';
+    if (simTime - lastPlanTime > 0.35 || !astarPath.length) {
+      lastPlanTime = simTime;
+      astarPath = planAStar(Math.floor(robot.x / CELL), Math.floor(robot.y / CELL), manualGoal.c, manualGoal.r);
+    }
+    followPath(dt);
+    computeFrontiers();
+    return;
+  }
+
+  if (tool === 'explore') {
+    if (simTime - lastPlanTime > 0.45 || astarPath.length <= 1) {
+      lastPlanTime = simTime;
+      const pick = chooseAutonomousTarget();
+      if (pick) {
+        targetGoal = pick.goal; astarPath = pick.path;
+        $('modeBadge').textContent = 'EXPLORING';
+      } else {
+        targetGoal = null; astarPath = [];
+        $('modeBadge').textContent = frontierList.length === 0 ? 'MAP COMPLETE' : 'SCANNING';
+      }
+    }
+    followPath(dt);
+  } else {
+    $('modeBadge').textContent = 'IDLE / EDIT';
+    computeFrontiers();
+  }
+}
+
+function followPath(dt) {
+  if (!astarPath.length) return;
+  while (astarPath.length > 1 && Math.hypot(astarPath[0].x - robot.x, astarPath[0].y - robot.y) < 13) {
+    astarPath.shift();
+  }
+  const wp = astarPath[0];
+  if (!wp) return;
+  const dist = Math.hypot(wp.x - robot.x, wp.y - robot.y);
+  if (dist < 11 && astarPath.length === 1) {
+    astarPath = [];
+    if (manualGoal && Math.hypot((manualGoal.c + 0.5)*CELL - robot.x, (manualGoal.r + 0.5)*CELL - robot.y) < 16) manualGoal = null;
+    return;
+  }
+  const angTo = Math.atan2(wp.y - robot.y, wp.x - robot.x);
+  const diff = Math.atan2(Math.sin(angTo - robot.theta), Math.cos(angTo - robot.theta));
+  const wCmd = Math.max(-3.6, Math.min(3.6, diff * 4.2));
+  const vCmd = Math.abs(diff) > 0.9 ? maxSpeed * 0.25 : maxSpeed;
+  moveRobot(vCmd, wCmd, dt);
+}
+
+/* ---------------- Rendering ---------------- */
+function drawRobotGlyph(ctx, x, y, theta, color = '#a78bfa') {
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(theta);
+  ctx.fillStyle = color; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(0, 0, robot.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(robot.radius + 5, 0); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.restore();
+}
+
+function renderWorld() {
+  wCtx.fillStyle = '#060a14'; wCtx.fillRect(0, 0, W, H);
+  // Subtle grid
+  wCtx.strokeStyle = 'rgba(255,255,255,.03)'; wCtx.lineWidth = 1;
+  for (let x = 0; x <= W; x += 40) { wCtx.beginPath(); wCtx.moveTo(x, 0); wCtx.lineTo(x, H); wCtx.stroke(); }
+  for (let y = 0; y <= H; y += 40) { wCtx.beginPath(); wCtx.moveTo(0, y); wCtx.lineTo(W, y); wCtx.stroke(); }
+
+  // LiDAR rays fan
+  wCtx.strokeStyle = 'rgba(34,211,238,.16)'; wCtx.lineWidth = 1;
+  wCtx.beginPath();
+  for (const p of scanPts) { wCtx.moveTo(robot.x, robot.y); wCtx.lineTo(p.x, p.y); }
+  wCtx.stroke();
+
+  // Ground-truth obstacles
+  wCtx.fillStyle = '#1e293b';
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++)
+      if (truthGrid[idx(c, r)]) wCtx.fillRect(c * CELL, r * CELL, CELL, CELL);
+
+  // LiDAR hit dots
+  wCtx.fillStyle = '#22d3ee';
+  for (const p of scanPts) if (p.hit) wCtx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
+
+  // Trail
+  if (trail.length > 1) {
+    wCtx.strokeStyle = 'rgba(167,139,250,.55)'; wCtx.lineWidth = 2; wCtx.beginPath();
+    trail.forEach((pt, i) => i ? wCtx.lineTo(pt.x, pt.y) : wCtx.moveTo(pt.x, pt.y));
+    wCtx.stroke();
+  }
+  drawRobotGlyph(wCtx, robot.x, robot.y, robot.theta, '#a78bfa');
+}
+
+function renderSlam() {
+  sCtx.fillStyle = '#101626'; sCtx.fillRect(0, 0, W, H);
+  let exploredFree = 0, totalFree = 0;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const i = idx(c, r);
+      if (truthGrid[i] === 0) { totalFree++; if (exploredMask[i] && logOdds[i] < 0) exploredFree++; }
+      const lo = logOdds[i];
+      if (!exploredMask[i]) continue;
+      if (lo > 0.35) sCtx.fillStyle = lo > 2.2 ? '#f8fafc' : '#38bdf8';
+      else if (lo < -0.25) sCtx.fillStyle = '#1e2c44';
+      else sCtx.fillStyle = '#182338';
+      sCtx.fillRect(c * CELL, r * CELL, CELL, CELL);
+    }
+  }
+
+  // Frontiers (amber)
+  sCtx.fillStyle = 'rgba(251,191,36,.78)';
+  for (const f of frontierList) sCtx.fillRect(f.c * CELL + 2, f.r * CELL + 2, CELL - 4, CELL - 4);
+
+  // A* Path (emerald)
+  if (astarPath.length > 1) {
+    sCtx.strokeStyle = '#34d399'; sCtx.lineWidth = 2.6; sCtx.beginPath();
+    sCtx.moveTo(robot.x, robot.y);
+    astarPath.forEach(p => sCtx.lineTo(p.x, p.y));
+    sCtx.stroke();
+  }
+  const gMarker = manualGoal || targetGoal;
+  if (gMarker) {
+    sCtx.strokeStyle = '#34d399'; sCtx.lineWidth = 2;
+    sCtx.beginPath(); sCtx.arc((gMarker.c + 0.5) * CELL, (gMarker.r + 0.5) * CELL, 6, 0, Math.PI * 2); sCtx.stroke();
+  }
+  drawRobotGlyph(sCtx, robot.x, robot.y, robot.theta, '#34d399');
+
+  // Update telemetry HUD
+  const pct = totalFree > 0 ? Math.min(100, (exploredFree / totalFree) * 100) : 0;
+  $('kpiMapped').textContent = `${pct.toFixed(1)}%`;
+  $('kpiFront').textContent = frontierList.length;
+  $('kpiPose').textContent = `${Math.round(robot.x)}, ${Math.round(robot.y)}, ${Math.round(robot.theta * 180 / Math.PI)}°`;
+  $('kpiPath').textContent = astarPath.length;
+}
+
+/* ---------------- Interaction & Controls ---------------- */
+function setTool(t) {
+  tool = t;
+  ['btnAuto','btnGoal','btnDraw','btnErase'].forEach(id => $(id).classList.remove('on'));
+  const map = { explore:'btnAuto', goal:'btnGoal', draw:'btnDraw', erase:'btnErase' };
+  $(map[t]).classList.add('on');
+}
+$('btnAuto').onclick  = () => { manualGoal = null; setTool('explore'); };
+$('btnGoal').onclick  = () => setTool('goal');
+$('btnDraw').onclick  = () => setTool('draw');
+$('btnErase').onclick = () => setTool('erase');
+$('btnPause').onclick = () => {
+  paused = !paused;
+  $('btnPause').textContent = paused ? '▶ Resume' : '⏸ Pause';
+  $('stText').textContent = paused ? 'Simulation Paused' : 'SLAM Active · Autonomous Frontier Exploration';
+};
+$('btnReset').onclick = () => resetSlam();
+$('mapSel').onchange  = e => buildMap(e.target.value);
+
+function canvasCell(ev, cv) {
+  const r = cv.getBoundingClientRect();
+  const x = ((ev.clientX - r.left) / r.width) * W;
+  const y = ((ev.clientY - r.top) / r.height) * H;
+  return { c: Math.max(2, Math.min(COLS - 3, Math.floor(x / CELL))), r: Math.max(2, Math.min(ROWS - 3, Math.floor(y / CELL))) };
+}
+let painting = false;
+function handleCanvasPointer(ev, cv) {
+  const cell = canvasCell(ev, cv);
+  if (tool === 'draw') rectWall(cell.c - 1, cell.r - 1, 2, 2);
+  else if (tool === 'erase') clearRect(cell.c - 1, cell.r - 1, 3, 3);
+  else if (tool === 'goal' || tool === 'explore') {
+    manualGoal = cell;
+    setTool('goal');
+    lastPlanTime = -99;
+  }
+}
+[worldCv, slamCv].forEach(cv => {
+  cv.addEventListener('pointerdown', e => { painting = true; handleCanvasPointer(e, cv); });
+  cv.addEventListener('pointermove', e => { if (painting && (tool === 'draw' || tool === 'erase')) handleCanvasPointer(e, cv); });
+});
+window.addEventListener('pointerup', () => painting = false);
+
+window.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('select,input')) return;
+  const k = e.key.toLowerCase();
+  if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) { keysHeld.add(k); e.preventDefault(); }
+});
+window.addEventListener('keyup', e => keysHeld.delete(e.key.toLowerCase()));
+
+function bindDpad(id, key) {
+  const el = $(id);
+  const on = e => { e.preventDefault(); dpadState[key] = true; el.classList.add('held'); };
+  const off = () => { dpadState[key] = false; el.classList.remove('held'); };
+  el.addEventListener('pointerdown', on);
+  window.addEventListener('pointerup', off);
+  window.addEventListener('pointercancel', off);
+}
+bindDpad('dpFwd','f'); bindDpad('dpBack','b'); bindDpad('dpLeft','l'); bindDpad('dpRight','r');
+
+$('slRays').oninput  = e => { rayCount = +e.target.value; $('outRays').textContent = rayCount; $('lidarMeta').textContent = `${rayCount} Rays · ${maxRange} px`; };
+$('slRange').oninput = e => { maxRange = +e.target.value; $('outRange').textContent = maxRange + ' px'; $('lidarMeta').textContent = `${rayCount} Rays · ${maxRange} px`; };
+$('slNoise').oninput = e => { noiseStd = +e.target.value; $('outNoise').textContent = noiseStd.toFixed(1) + ' px'; };
+$('slSpeed').oninput = e => { maxSpeed = +e.target.value; $('outSpeed').textContent = maxSpeed + ' px/s'; };
+
+/* ---------------- Main Loop ---------------- */
+const urlP = new URLSearchParams(location.search);
+const initMap = ['maze','warehouse','office','empty'].includes(urlP.get('preset')) ? urlP.get('preset') : 'maze';
+$('mapSel').value = initMap;
+buildMap(initMap);
+let last = performance.now(), fpsAcc = 0, fpsN = 0;
+function loop(now) {
+  const dt = Math.min(0.06, Math.max(0.01, (now - last) / 1000)); last = now;
+  if (!paused) stepSim(dt);
+  renderWorld();
+  renderSlam();
+  fpsAcc += dt; fpsN++;
+  if (fpsAcc > 0.5) { $('stFps').textContent = `${Math.round(fpsN / fpsAcc)} fps`; fpsAcc = 0; fpsN = 0; }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

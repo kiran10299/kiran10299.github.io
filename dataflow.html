@@ -6,6 +6,11 @@
 <title>Dataflow Playground — LabVIEW-style Structures, Controls &amp; DSP · Kiran Shivakumar</title>
 <meta name="description" content="Interactive LabVIEW-style block diagram in your browser with While/For Loops, Case, Event &amp; Sequence Structures, Formula Node, Shift Registers, Controls, and 1 kS/s DSP." />
 <meta name="theme-color" content="#070b16" />
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -182,6 +187,27 @@
   .erritem{padding:.5rem .65rem;border-radius:8px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);font-size:.78rem;cursor:pointer}
   .erritem:hover{background:rgba(248,113,113,.15)}
 
+  /* Front Panel overlay (Ctrl+E) & Audio Speaker block */
+  .btn.active-fp{background:rgba(167,139,250,.18);border-color:rgba(167,139,250,.5);color:#ddd6fe}
+  .front-panel{position:absolute;inset:0;z-index:25;display:none;flex-direction:column;gap:.9rem;padding:1.1rem 1.3rem 1.4rem;overflow-y:auto;background:radial-gradient(ellipse 90% 60% at 50% 0%,rgba(167,139,250,.08),transparent 65%),linear-gradient(180deg,#090f1e 0%,#060a14 100%)}
+  .front-panel.open{display:flex}
+  .fp-hdr{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;padding:.65rem .9rem;border-radius:12px;border:1px solid var(--border);background:rgba(13,20,38,.85)}
+  .fp-hdr-title{font-family:'Space Grotesk';font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:.5rem}
+  .fp-hdr-sub{font-family:'JetBrains Mono';font-size:.7rem;color:var(--muted)}
+  .fp-section-lbl{font-family:'JetBrains Mono';font-size:.66rem;text-transform:uppercase;letter-spacing:.12em;color:var(--cyan);margin-bottom:.45rem;display:flex;align-items:center;gap:.45rem}
+  .fp-section-lbl::after{content:"";flex:1;height:1px;background:var(--border)}
+  .fp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:.75rem}
+  .fp-card{border-radius:12px;border:1px solid var(--border);background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(10,16,32,.92));padding:.75rem .85rem;display:flex;flex-direction:column;gap:.45rem;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .fp-card.ind{border-color:rgba(56,189,248,.22)}
+  .fp-card.wide{grid-column:span 2}
+  .fp-title{font-family:'JetBrains Mono';font-size:.7rem;font-weight:700;color:var(--text);display:flex;justify-content:space-between;align-items:center;gap:.4rem}
+  .fp-tag{font-size:.58rem;padding:.12rem .38rem;border-radius:4px;background:rgba(255,255,255,.06);color:var(--muted)}
+  .fp-card canvas.scope-cv{width:100%;height:132px}
+  .fp-card .numview{font-size:1.3rem;padding:.35rem .5rem}
+  .speaker-box{display:flex;flex-direction:column;gap:.35rem;padding:.25rem .1rem}
+  .vu-bar{height:10px;border-radius:5px;background:rgba(2,6,23,.85);border:1px solid rgba(148,163,184,.2);overflow:hidden}
+  .vu-fill{height:100%;width:0%;background:linear-gradient(90deg,#10b981,#fbbf24,#f87171);transition:width .06s linear}
+
   footer{display:flex;align-items:center;gap:.45rem 1rem;padding:.32rem .9rem;border-top:1px solid var(--border);background:rgba(10,15,30,.94);font-family:'JetBrains Mono';font-size:.66rem;color:var(--muted);flex-wrap:wrap;min-width:0}
   footer .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:.35rem}
   footer .dot.live{background:#22c55e;box-shadow:0 0 8px #22c55e}
@@ -208,10 +234,12 @@
     <div class="tb">
       <button class="btn run" id="runBtn" title="Run / Stop (Ctrl+R)"></button>
       <button class="btn" id="hlBtn" title="Highlight execution — watch data move node by node">💡 Highlight</button>
+      <button class="btn" id="fpBtn" title="Front Panel / Block Diagram (Ctrl+E)">🎛 Front Panel</button>
       <button class="btn" id="cleanBtn" title="Clean Up Diagram (Ctrl+U)">🧹 Clean up</button>
       <select class="btn" id="presetSel" title="Load an example">
         <option value="">📂 Examples…</option>
         <optgroup label="LabVIEW Structures &amp; Controls">
+          <option value="pid_loop">PID Control Loop (While + Shift Reg + Plant)</option>
           <option value="while_sr">While Loop + Shift Register</option>
           <option value="for_auto">For Loop + Auto-Indexing</option>
           <option value="case_ctrl">Case Structure + Toggle &amp; Knob</option>
@@ -252,6 +280,7 @@
         <button class="btn" id="zoomIn" title="Zoom in">+</button>
       </div>
       <div class="toast" id="toast"></div>
+      <div class="front-panel" id="frontPanel"></div>
     </div>
   </div>
 
@@ -521,6 +550,31 @@ const DEFS = {
     exec({ins}){ const x=ins.in; if(!x||!x.length) return {mean:0,max:0};
       let sum=0, mx=-Infinity; for(let i=0;i<x.length;i++){ sum+=x[i]; if(x[i]>mx) mx=x[i]; }
       return { mean: sum/x.length, max: mx }; } },
+  pid:     { cat:'Signal & Arrays', label:'PID Controller', icon:'🎛', ins:[['sp','num',1],['pv','num',1]], outs:[['out','num'],['err','num']],
+    params:{ kp:P(2.2,0,10,0.1,'','Kp'), ki:P(0.9,0,5,0.05,'','Ki'), kd:P(0.18,0,3,0.02,'','Kd') },
+    exec({ins,p,s,dt}){
+      const dts = Math.max(0.01, dt || 0.016);
+      const err = (Number(ins.sp) || 0) - (Number(ins.pv) || 0);
+      const nextInteg = (s.integ || 0) + err * dts;
+      const deriv = s.prevErr !== undefined ? (err - s.prevErr) / dts : 0;
+      const pre = p.kp * err + p.ki * nextInteg + p.kd * deriv;
+      if (!((pre > 100 && err > 0) || (pre < 0 && err < 0))) s.integ = Math.max(-150, Math.min(150, nextInteg));
+      s.prevErr = err;
+      const out = Math.max(0, Math.min(100, p.kp * err + p.ki * (s.integ || 0) + p.kd * deriv));
+      return { out, err };
+    } },
+  plant:   { cat:'Signal & Arrays', label:'Thermal / Motor Plant', icon:'🔥', ins:[['u','num',1],['x0','num',0]], outs:[['pv','num']],
+    params:{ gain:P(1.0,0.2,3.0,0.05,'x','gain'), tau:P(1.4,0.2,5.0,0.1,'s','tau'), amb:P(20,0,50,1,'°','amb') },
+    exec({ins,p,s,dt}){
+      const dts = Math.min(0.25, Math.max(0.01, dt || 0.016));
+      const base = ins.x0 !== undefined ? Number(ins.x0) : (s.y !== undefined ? s.y : p.amb);
+      const u = Number(ins.u) || 0;
+      const y = base + ((p.amb + p.gain * u - base) / Math.max(0.1, p.tau)) * dts;
+      s.y = y;
+      return { pv: y };
+    } },
+  towave:  { cat:'Signal & Arrays', label:'Scalar → Chart Stream', icon:'📈', ins:[['in','num',1]], outs:[['out','wave']], params:{},
+    exec({ins,k}){ const v = Number(ins.in) || 0; const o = new Float32Array(k); o.fill(v); return { out: o }; } },
 
   /* === STRINGS === */
   fmtstr:  { cat:'Strings', label:'Format String', icon:'"x"', ins:[['x','any_all',1]], outs:[['out','str']],
@@ -553,6 +607,17 @@ const DEFS = {
     exec({ins,s}){ s.on = !!ins.x; } },
   strind:  { cat:'Indicators', label:'String Indicator', icon:'"A"', ins:[['x','str',1]], outs:[], params:{}, view:'strind',
     exec({ins,s}){ s.str = ins.x; } },
+  speaker: { cat:'Indicators', label:'Audio Speaker', icon:'🔊', ins:[['in','wave',1]], outs:[], params:{ vol:P(0.25,0,1,0.05,'','vol') }, view:'speaker',
+    exec({ins,p,s,n}){
+      const x = ins.in;
+      if (!isWave(x) || !x.length) { s.rms = 0; return; }
+      let q = 0; for (let i = 0; i < x.length; i++) q += x[i] * x[i];
+      s.rms = Math.sqrt(q / x.length);
+      if (s.audioOn && !n.extra.muted && s.ctx && s.ctx.state === 'running' && s.gainNode) {
+        s.gainNode.gain.value = p.vol;
+        pushSpeakerSamples(s, x);
+      }
+    } },
 };
 
 /* ---------------- graph state ---------------- */
@@ -709,6 +774,7 @@ function defaultExtra(type) {
   if (type === 'enumctrl') return { idx: 1 };
   if (type === 'arrctrl') return { arr: [1.0, 2.5, 4.0, 2.8, 1.5] };
   if (type === 'fmtstr') return { prefix: 'Val: ', suffix: '' };
+  if (type === 'speaker') return { muted: true };
   return {};
 }
 function addNode(type, x, y, params, id, extra, w, h, parentId, frameKey) {
@@ -818,6 +884,8 @@ function buildNodeEl(n) {
       view = `<div style="display:flex;gap:4px;align-items:center"><input class="str-inp ctrl-interactive" style="width:62px" placeholder="pre" value="${String(n.extra.prefix||'').replace(/"/g,'&quot;')}" data-fk="prefix"><input class="str-inp ctrl-interactive" style="width:52px" placeholder="suf" value="${String(n.extra.suffix||'').replace(/"/g,'&quot;')}" data-fk="suffix"></div>`;
     } else if (d.view === 'formula') {
       view = `<textarea class="formula-box ctrl-interactive" rows="3" spellcheck="false">${n.extra.code || ''}</textarea><div class="formula-err"></div>`;
+    } else if (d.view === 'speaker') {
+      view = `<div class="speaker-box"><button type="button" class="ctrl-push ctrl-interactive spk-btn ${n.extra.muted === false ? 'on' : ''}">${n.extra.muted === false ? '🔊 Sound ON' : '🔇 Muted · Play'}</button><div class="vu-bar"><div class="vu-fill"></div></div></div>`;
     }
 
     el.innerHTML = `
@@ -922,6 +990,10 @@ function bindNodeControls(n) {
   } else if (d.view === 'chart' || d.view === 'spectrum') {
     const c = el.querySelector('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = 300 * dpr; c.height = 130 * dpr; n.canvas = c; n.dpr = dpr;
+  } else if (d.view === 'speaker') {
+    n.spkBtn = el.querySelector('.spk-btn');
+    n.vuEl = el.querySelector('.vu-fill');
+    n.spkBtn.addEventListener('click', () => toggleSpeakerMute(n));
   }
 
   n.numEl = el.querySelector('.numview');
@@ -938,7 +1010,8 @@ function bindNodeControls(n) {
       b.textContent = n.extra.condMode === 'cont' ? '↻ Cont if T' : '🛑 Stop if T';
     });
     $(`rst-${n.id}`).addEventListener('click', () => {
-      n.state.iter = 0; n.state.stopped = false; n.state.srVal = undefined;
+      n.state.iter = undefined; n.state.stopped = false; n.state.srVal = undefined; n.state.accMs = 0;
+      G.nodes.forEach(c => { if (c.parentId === n.id) c.state = {}; });
       toast('While Loop reset to i = 0');
     });
   } else if (n.type === 'case') {
@@ -994,6 +1067,7 @@ function bindNodeControls(n) {
 function fmtParam(v, p) { const dec = p.step < 0.1 ? 2 : p.step < 1 ? 1 : 0; return v.toFixed(dec) + (p.unit ? ' ' + p.unit : ''); }
 function deleteNode(id) {
   const n = G.nodes.get(id); if (!n) return;
+  closeSpeakerAudio(n);
   G.nodes.forEach(c => { if (c.parentId === id) { c.parentId = null; c.frameKey = null; } });
   n.el.remove(); G.nodes.delete(id);
   G.wires = G.wires.filter(w => w.from[0] !== id && w.to[0] !== id);
@@ -1372,6 +1446,7 @@ window.addEventListener('keydown', e => {
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r') { e.preventDefault(); toggleRun(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'u') { e.preventDefault(); cleanUp(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') { e.preventDefault(); toggleFrontPanel(); }
 });
 
 /* ---------------- run / highlight / clean-up ---------------- */
@@ -1450,7 +1525,7 @@ function executeNode(n, k, dt) {
   if (!d.isStructure) {
     const ins = {};
     for (const [name] of d.ins) ins[name] = readInputVal(n.id, name);
-    n.out = d.exec({ ins, p: n.params, s: n.state, k, n }) || {};
+    n.out = d.exec({ ins, p: n.params, s: n.state, k, dt, n }) || {};
     return;
   }
 
@@ -1458,18 +1533,19 @@ function executeNode(n, k, dt) {
   const s = n.state;
   if (n.type === 'while') {
     const initVal = readInputVal(n.id, 'sr_init');
+    const waitChild = [...G.nodes.values()].find(c => c.parentId === n.id && c.type === 'wait');
+    const period = Math.max(20, waitChild ? (waitChild.params.ms || 120) : n.params.period);
+    const loopDt = period / 1000;
     if (s.iter === undefined) {
       s.iter = 0; s.srVal = initVal !== undefined ? initVal : 0; s.accMs = 0; s.stopped = false;
       n.out = { i: 0, sr_prev: s.srVal, sr_out: s.srVal, iter: 0 };
-      executeScope(n.id, null, k, dt);
+      executeScope(n.id, null, k, loopDt);
       const nx = readInputVal(n.id, 'sr_next');
       if (nx !== undefined) s.srVal = nx;
       const stVal = readInputVal(n.id, 'stop');
       const condStop = n.extra.condMode === 'cont' ? (stVal !== undefined && !stVal) : !!stVal;
       if (condStop) s.stopped = true;
     } else {
-      const waitChild = [...G.nodes.values()].find(c => c.parentId === n.id && c.type === 'wait');
-      const period = Math.max(20, waitChild ? (waitChild.params.ms || 120) : n.params.period);
       const stNow = readInputVal(n.id, 'stop');
       const wantStop = n.extra.condMode === 'cont' ? (stNow !== undefined && !stNow) : !!stNow;
       if (!wantStop && s.stopped) s.stopped = false; // Interactive resume when user un-toggles STOP
@@ -1479,7 +1555,7 @@ function executeNode(n, k, dt) {
         while (s.accMs >= period && steps < 5 && !s.stopped) {
           s.accMs -= period; steps++; s.iter++;
           n.out = { i: s.iter, sr_prev: s.srVal, sr_out: s.srVal, iter: s.iter };
-          executeScope(n.id, null, k, dt);
+          executeScope(n.id, null, k, loopDt);
           const nx = readInputVal(n.id, 'sr_next');
           if (nx !== undefined) s.srVal = nx;
           const stIter = readInputVal(n.id, 'stop');
@@ -1569,9 +1645,71 @@ function executeNode(n, k, dt) {
   }
 }
 
+/* ---------------- audio speaker & shared dial/indicator renderers ---------------- */
+function initSpeakerAudio(n) {
+  const s = n.state;
+  if (s.audioOn) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { toast('Web Audio not supported in this browser.'); return; }
+  const ctx = new AC(), BUF_N = 8192;
+  s.audioBuf = new Float32Array(BUF_N); s.aWrite = 0; s.aRead = 0;
+  const proc = ctx.createScriptProcessor(1024, 0, 1);
+  proc.onaudioprocess = ev => {
+    const out = ev.outputBuffer.getChannelData(0);
+    if (n.extra.muted !== false) { out.fill(0); return; }
+    for (let i = 0; i < out.length; i++) {
+      if (s.aRead !== s.aWrite) {
+        out[i] = Math.max(-0.9, Math.min(0.9, s.audioBuf[s.aRead]));
+        s.aRead = (s.aRead + 1) % BUF_N;
+      } else out[i] = 0;
+    }
+  };
+  const gain = ctx.createGain();
+  gain.gain.value = n.params.vol ?? 0.25;
+  proc.connect(gain); gain.connect(ctx.destination);
+  s.ctx = ctx; s.procNode = proc; s.gainNode = gain; s.audioOn = true;
+}
+function pushSpeakerSamples(s, x) {
+  if (!s.ctx || !s.audioBuf) return;
+  const BUF_N = s.audioBuf.length, ratio = Math.max(1, Math.round(s.ctx.sampleRate / FS));
+  for (let i = 0; i < x.length; i++) {
+    const v0 = x[i], v1 = i + 1 < x.length ? x[i + 1] : v0;
+    for (let r = 0; r < ratio; r++) {
+      const nxt = (s.aWrite + 1) % BUF_N;
+      if (nxt === s.aRead) s.aRead = (s.aRead + 1) % BUF_N;
+      s.audioBuf[s.aWrite] = v0 + (v1 - v0) * (r / ratio);
+      s.aWrite = nxt;
+    }
+  }
+}
+function closeSpeakerAudio(n) {
+  const s = n.state;
+  if (s.procNode) { try { s.procNode.disconnect(); } catch {} s.procNode = null; }
+  if (s.gainNode) { try { s.gainNode.disconnect(); } catch {} s.gainNode = null; }
+  if (s.ctx) { try { s.ctx.close(); } catch {} s.ctx = null; }
+  s.audioOn = false;
+}
+function syncSpeakerButtons(n) {
+  const unmuted = n.extra.muted === false;
+  [n.spkBtn, n.fp && n.fp.spkBtn].forEach(b => {
+    if (!b) return;
+    b.classList.toggle('on', unmuted);
+    b.textContent = unmuted ? '🔊 Sound ON' : '🔇 Muted · Play';
+  });
+}
+function toggleSpeakerMute(n) {
+  n.extra.muted = !(n.extra.muted === false);
+  if (n.extra.muted === false) {
+    initSpeakerAudio(n);
+    if (n.state.ctx && n.state.ctx.state === 'suspended') n.state.ctx.resume();
+  }
+  syncSpeakerButtons(n);
+}
+
 /* ---------------- indicator rendering ---------------- */
-function drawChart(n) {
-  const c = n.canvas, g = c.getContext('2d'), W = c.width, H = c.height, s = n.state, dpr = n.dpr;
+function drawChartOn(n, c, dpr) {
+  if (!c) return;
+  const g = c.getContext('2d'), W = c.width, H = c.height, s = n.state;
   g.clearRect(0, 0, W, H);
   g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1;
   for (let i = 1; i < 10; i++) { const x = i * W / 10; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
@@ -1588,8 +1726,9 @@ function drawChart(n) {
   g.fillText(`+${s.scale.toFixed(2)}`, 4 * dpr, 11 * dpr); g.fillText(`−${s.scale.toFixed(2)}`, 4 * dpr, H - 4 * dpr);
   g.fillText(s.snapA ? `${A.length} pts` : '1 s', W - (s.snapA ? 38 : 22) * dpr, H - 4 * dpr);
 }
-function drawSpectrum(n) {
-  const c = n.canvas, g = c.getContext('2d'), W = c.width, H = c.height, s = n.state, dpr = n.dpr;
+function drawSpectrumOn(n, c, dpr) {
+  if (!c) return;
+  const g = c.getContext('2d'), W = c.width, H = c.height, s = n.state;
   g.clearRect(0, 0, W, H);
   if (!s.spec) { g.fillStyle = '#5b6780'; g.font = `${11 * dpr}px JetBrains Mono`; g.fillText('waiting for data…', 10 * dpr, 20 * dpr); return; }
   const { mags, df } = s.spec, fmax = n.params.fmax, nb = Math.min(mags.length, Math.floor(fmax / df) + 1);
@@ -1608,31 +1747,238 @@ function drawSpectrum(n) {
   for (let i = 0; i <= 5; i++) { const f = fmax * i / 5, lbl = f.toFixed(0); g.fillText(lbl, Math.min(W - lbl.length * 6 * dpr, i * W / 5 + 2 * dpr), H - 2 * dpr); }
   if (m > 0.02) { g.fillStyle = '#fff'; g.fillText(`peak ${(mi * df).toFixed(1)} Hz · ${m.toFixed(2)}`, W - 128 * dpr, 12 * dpr); }
 }
+function renderGaugeSvg(svg, val, max) {
+  if (!svg) return;
+  const pct = Math.max(0, Math.min(1, val / (max || 100))), ang = (-90 + pct * 180) * Math.PI / 180;
+  svg.querySelector('.g-arc').setAttribute('stroke-dashoffset', (163.36 * (1 - pct)).toFixed(1));
+  svg.querySelector('.g-needle').setAttribute('x2', 68 + 44 * Math.sin(ang));
+  svg.querySelector('.g-needle').setAttribute('y2', 68 - 44 * Math.cos(ang));
+  svg.querySelector('.g-txt').textContent = val.toFixed(1);
+}
+function renderTankEl(tankEl, val, max) {
+  if (!tankEl) return;
+  const pct = Math.max(0, Math.min(100, (val / (max || 100)) * 100));
+  const fill = tankEl.querySelector('.tank-fill');
+  fill.style.height = pct + '%';
+  fill.style.background = pct > 85 ? 'linear-gradient(180deg,#f87171,#dc2626)' : pct > 60 ? 'linear-gradient(180deg,#fbbf24,#d97706)' : 'linear-gradient(180deg,#38bdf8,#0284c7)';
+  tankEl.querySelector('.tank-val').textContent = val.toFixed(1);
+}
+function renderIndicatorTarget(n, t, isFp) {
+  const v = DEFS[n.type].view;
+  if (v === 'chart') drawChartOn(n, t.canvas, t.dpr);
+  else if (v === 'spectrum') drawSpectrumOn(n, t.canvas, t.dpr);
+  else if (v === 'numeric' && t.numEl) t.numEl.textContent = typeof n.state.val === 'number' ? n.state.val.toFixed(3) : '—';
+  else if (v === 'strind' && t.strEl) t.strEl.textContent = n.state.str !== undefined ? String(n.state.str) : '—';
+  else if ((v === 'led' || v === 'alarm') && t.ledEl) t.ledEl.classList.toggle('on', !!n.state.on);
+  else if (v === 'gauge' && t.gaugeEl) renderGaugeSvg(t.gaugeEl, typeof n.state.val === 'number' ? n.state.val : 0, n.params.max || 100);
+  else if (v === 'tank' && t.tankEl) renderTankEl(t.tankEl, typeof n.state.val === 'number' ? n.state.val : 0, n.params.max || 100);
+  else if (v === 'speaker' && t.vuEl) {
+    const pct = Math.min(100, Math.round((n.state.rms || 0) * 65));
+    t.vuEl.style.width = pct + '%';
+  }
+  if (isFp && n.type === 'while' && t.whileBadge) {
+    const st = n.state;
+    t.whileBadge.textContent = st.stopped ? `⏸ i = ${st.iter || 0}` : `i = ${st.iter || 0}`;
+  }
+}
 function drawIndicators() {
   G.nodes.forEach(n => {
-    const v = DEFS[n.type].view; if (!v) return;
-    if (v === 'chart') drawChart(n);
-    else if (v === 'spectrum') drawSpectrum(n);
-    else if (v === 'numeric') n.numEl.textContent = typeof n.state.val === 'number' ? n.state.val.toFixed(3) : '—';
-    else if (v === 'strind') n.strEl.textContent = n.state.str !== undefined ? String(n.state.str) : '—';
-    else if (v === 'led' || v === 'alarm') n.ledEl.classList.toggle('on', !!n.state.on);
-    else if (v === 'gauge' && n.gaugeEl) {
-      const val = typeof n.state.val === 'number' ? n.state.val : 0, max = n.params.max || 100;
-      const pct = Math.max(0, Math.min(1, val / max)), ang = (-90 + pct * 180) * Math.PI / 180;
-      n.gaugeEl.querySelector('.g-arc').setAttribute('stroke-dashoffset', (163.36 * (1 - pct)).toFixed(1));
-      n.gaugeEl.querySelector('.g-needle').setAttribute('x2', 68 + 44 * Math.sin(ang));
-      n.gaugeEl.querySelector('.g-needle').setAttribute('y2', 68 - 44 * Math.cos(ang));
-      n.gaugeEl.querySelector('.g-txt').textContent = val.toFixed(1);
-    } else if (v === 'tank' && n.tankEl) {
-      const val = typeof n.state.val === 'number' ? n.state.val : 0, max = n.params.max || 100;
-      const pct = Math.max(0, Math.min(100, (val / max) * 100));
-      const fill = n.tankEl.querySelector('.tank-fill');
-      fill.style.height = pct + '%';
-      fill.style.background = pct > 85 ? 'linear-gradient(180deg,#f87171,#dc2626)' : pct > 60 ? 'linear-gradient(180deg,#fbbf24,#d97706)' : 'linear-gradient(180deg,#38bdf8,#0284c7)';
-      n.tankEl.querySelector('.tank-val').textContent = val.toFixed(1);
-    }
+    renderIndicatorTarget(n, n, false);
+    if (fpMode && n.fp) renderIndicatorTarget(n, n.fp, true);
   });
 }
+
+/* ---------------- Ctrl+E Front Panel mode ---------------- */
+let fpMode = false;
+function buildFrontPanel() {
+  const fp = $('frontPanel');
+  if (!fp) return;
+  fp.innerHTML = '';
+  G.nodes.forEach(n => { n.fp = null; });
+
+  const hdr = document.createElement('div');
+  hdr.className = 'fp-hdr';
+  hdr.innerHTML = `<div class="fp-hdr-title">🎛 LabVIEW Front Panel <span class="fp-tag">Ctrl+E to return to Block Diagram</span></div>
+    <div class="fp-hdr-sub">${G.nodes.size} VIs active · live bi-directional sync with Block Diagram</div>`;
+  fp.appendChild(hdr);
+
+  const ctrls = [], inds = [];
+  const tunableNonCtrl = new Set(['pid', 'plant', 'while', 'sine', 'square', 'saw', 'noise', 'lowpass', 'highpass']);
+  G.nodes.forEach(n => {
+    const d = DEFS[n.type];
+    if (d.cat === 'Controls / Inputs' || tunableNonCtrl.has(n.type)) ctrls.push(n);
+    else if (d.cat === 'Indicators') inds.push(n);
+  });
+
+  const addParamSliders = (n, card) => {
+    const d = DEFS[n.type];
+    for (const [k, p] of Object.entries(d.params || {})) {
+      const lbl = document.createElement('label');
+      lbl.className = 'prm';
+      lbl.innerHTML = `<span>${p.label || k}</span><input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${n.params[k]}"><output>${fmtParam(n.params[k], p)}</output>`;
+      const sl = lbl.querySelector('input'), out = lbl.querySelector('output');
+      sl.addEventListener('input', () => {
+        const v = parseFloat(sl.value);
+        n.params[k] = v; out.textContent = fmtParam(v, p);
+        const bdSl = n.el.querySelector(`input[type=range][data-k="${k}"]`);
+        if (bdSl) { bdSl.value = v; if (bdSl.nextElementSibling) bdSl.nextElementSibling.textContent = fmtParam(v, p); }
+        if (n.type === 'control' && n.numInpEl) n.numInpEl.value = v;
+      });
+      card.appendChild(lbl);
+    }
+  };
+
+  if (ctrls.length) {
+    const sec = document.createElement('div');
+    sec.innerHTML = `<div class="fp-section-lbl">Controls &amp; Tuning Parameters</div><div class="fp-grid"></div>`;
+    const grid = sec.querySelector('.fp-grid');
+    ctrls.forEach(n => {
+      const d = DEFS[n.type], card = document.createElement('div');
+      card.className = 'fp-card';
+      card.innerHTML = `<div class="fp-title"><span>${d.icon} ${d.label}</span><span class="fp-tag">#${n.id}</span></div>`;
+      addParamSliders(n, card);
+      if (d.view === 'numctrl') {
+        const ni = document.createElement('input'); ni.type = 'number'; ni.step = '0.5'; ni.className = 'num-inp'; ni.value = n.params.value;
+        ni.addEventListener('input', () => {
+          const v = parseFloat(ni.value);
+          if (!Number.isNaN(v)) {
+            n.params.value = v;
+            if (n.numInpEl) n.numInpEl.value = v;
+            const fpSl = card.querySelector('input[type=range]');
+            if (fpSl) { fpSl.value = v; fpSl.nextElementSibling.textContent = fmtParam(v, d.params.value); }
+            const bdSl = n.el.querySelector('input[type=range]');
+            if (bdSl) { bdSl.value = v; if (bdSl.nextElementSibling) bdSl.nextElementSibling.textContent = fmtParam(v, d.params.value); }
+          }
+        });
+        card.appendChild(ni);
+      } else if (d.view === 'dial') {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `<svg class="dial-svg" width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="32" fill="#0b1122" stroke="#475569" stroke-width="3"/><line class="d-hand" x1="42" y1="42" x2="42" y2="15" stroke="#ffa53a" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="42" r="5" fill="#cbd5e1"/><text class="d-txt" x="42" y="79" text-anchor="middle" fill="#ffa53a" font-family="JetBrains Mono" font-size="10">${n.params.value}</text></svg>`;
+        const svg = wrap.firstElementChild;
+        const drawBoth = val => {
+          const pct = Math.max(0, Math.min(1, val / 100)), ang = (-135 + pct * 270) * Math.PI / 180;
+          [svg, n.dialSvg].forEach(s => {
+            if (!s) return;
+            s.querySelector('.d-hand').setAttribute('x2', 42 + 25 * Math.sin(ang));
+            s.querySelector('.d-hand').setAttribute('y2', 42 - 25 * Math.cos(ang));
+            s.querySelector('.d-txt').textContent = Math.round(val);
+          });
+        };
+        drawBoth(n.params.value);
+        svg.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          const sy = e.clientY, sv = n.params.value;
+          const mv = ev => { n.params.value = Math.round(Math.max(0, Math.min(100, sv + (sy - ev.clientY) * 0.55))); drawBoth(n.params.value); };
+          const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+          window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+        });
+        card.appendChild(wrap);
+      } else if (d.view === 'toggle') {
+        const tg = document.createElement('div');
+        tg.className = `ctrl-toggle ${n.extra.on ? 'on' : ''}`;
+        tg.addEventListener('click', () => {
+          n.extra.on = !n.extra.on; tg.classList.toggle('on', n.extra.on);
+          const bd = n.el.querySelector('.ctrl-toggle'); if (bd) bd.classList.toggle('on', n.extra.on);
+        });
+        card.appendChild(tg);
+      } else if (d.view === 'button') {
+        const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ctrl-push'; bt.textContent = 'PRESS / PULSE';
+        bt.addEventListener('pointerdown', () => { n.extra.held = true; n.extra.pulseUntil = performance.now() + 260; bt.classList.add('on'); if (n.btnEl) n.btnEl.classList.add('on'); });
+        window.addEventListener('pointerup', () => { n.extra.held = false; });
+        card.appendChild(bt);
+      } else if (d.view === 'stopbtn') {
+        const st = document.createElement('button'); st.type = 'button'; st.className = `ctrl-stop ${n.extra.on ? 'on' : ''}`; st.textContent = 'STOP';
+        st.addEventListener('click', () => {
+          n.extra.on = !n.extra.on; st.classList.toggle('on', n.extra.on);
+          const bd = n.el.querySelector('.ctrl-stop'); if (bd) bd.classList.toggle('on', n.extra.on);
+        });
+        card.appendChild(st);
+      } else if (d.view === 'strctrl') {
+        const si = document.createElement('input'); si.type = 'text'; si.className = 'str-inp'; si.value = n.extra.text || '';
+        si.addEventListener('input', e => {
+          n.extra.text = e.target.value;
+          const bd = n.el.querySelector('.str-inp'); if (bd) bd.value = e.target.value;
+        });
+        card.appendChild(si);
+      } else if (d.view === 'enumctrl') {
+        const sel = document.createElement('select'); sel.className = 'str-inp';
+        sel.innerHTML = ENUM_ITEMS.map((lbl, ix) => `<option value="${ix}" ${ix === Number(n.extra.idx || 0) ? 'selected' : ''}>${ix}: ${lbl}</option>`).join('');
+        sel.addEventListener('change', e => {
+          n.extra.idx = Number(e.target.value);
+          const bd = n.el.querySelector('select'); if (bd) bd.value = e.target.value;
+        });
+        card.appendChild(sel);
+      } else if (n.type === 'while') {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.2rem';
+        row.innerHTML = `<span class="struct-badge" id="fp-wb-${n.id}">i = ${n.state.iter || 0}</span><button type="button" class="mini-btn">↺ Reset Loop</button>`;
+        n.fp = { whileBadge: row.querySelector(`#fp-wb-${n.id}`) };
+        row.querySelector('button').addEventListener('click', () => {
+          n.state.iter = undefined; n.state.stopped = false; n.state.srVal = undefined; n.state.accMs = 0;
+          G.nodes.forEach(c => { if (c.parentId === n.id) c.state = {}; });
+          toast('While Loop reset to i = 0');
+        });
+        card.appendChild(row);
+      }
+      grid.appendChild(card);
+    });
+    fp.appendChild(sec);
+  }
+
+  if (inds.length) {
+    const sec = document.createElement('div');
+    sec.innerHTML = `<div class="fp-section-lbl">Indicators &amp; Instrumentation</div><div class="fp-grid"></div>`;
+    const grid = sec.querySelector('.fp-grid');
+    inds.forEach(n => {
+      const d = DEFS[n.type], card = document.createElement('div');
+      card.className = 'fp-card ind' + (d.view === 'chart' || d.view === 'spectrum' ? ' wide' : '');
+      card.innerHTML = `<div class="fp-title"><span>${d.icon} ${d.label}</span><span class="fp-tag">#${n.id}</span></div>`;
+      n.fp = {};
+      if (d.view === 'chart' || d.view === 'spectrum') {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const cv = document.createElement('canvas'); cv.className = 'scope-cv'; cv.width = 560 * dpr; cv.height = 140 * dpr;
+        cv.style.cssText = 'width:100%;height:140px;background:#060a14;border:1px solid rgba(255,255,255,.06);border-radius:6px';
+        card.appendChild(cv);
+        n.fp.canvas = cv; n.fp.dpr = dpr;
+      } else if (d.view === 'numeric') {
+        const nv = document.createElement('div'); nv.className = 'numview'; nv.textContent = '—';
+        card.appendChild(nv); n.fp.numEl = nv;
+      } else if (d.view === 'strind') {
+        const sv = document.createElement('div'); sv.className = 'strview'; sv.textContent = '—';
+        card.appendChild(sv); n.fp.strEl = sv;
+      } else if (d.view === 'led' || d.view === 'alarm') {
+        const ld = document.createElement('div'); ld.className = `led ${d.view === 'alarm' ? 'alarm' : ''}`;
+        card.appendChild(ld); n.fp.ledEl = ld;
+      } else if (d.view === 'gauge') {
+        const w = document.createElement('div');
+        w.innerHTML = `<svg class="gauge-svg" width="136" height="84" viewBox="0 0 136 84"><path d="M16 68 A52 52 0 0 1 120 68" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9" stroke-linecap="round"/><path class="g-arc" d="M16 68 A52 52 0 0 1 120 68" fill="none" stroke="#38bdf8" stroke-width="9" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36"/><line class="g-needle" x1="68" y1="68" x2="24" y2="68" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/><circle cx="68" cy="68" r="4.5" fill="#38bdf8"/><text class="g-txt" x="68" y="54" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="13" font-weight="600">0.0</text></svg>`;
+        card.appendChild(w.firstElementChild); n.fp.gaugeEl = card.querySelector('.gauge-svg');
+      } else if (d.view === 'tank') {
+        const w = document.createElement('div');
+        w.innerHTML = `<div class="tank-wrap"><div class="tank-tube"><div class="tank-fill"></div></div><div class="tank-val">0.0</div></div>`;
+        card.appendChild(w.firstElementChild); n.fp.tankEl = card.querySelector('.tank-wrap');
+      } else if (d.view === 'speaker') {
+        addParamSliders(n, card);
+        const w = document.createElement('div'); w.className = 'speaker-box';
+        w.innerHTML = `<button type="button" class="ctrl-push spk-btn ${n.extra.muted === false ? 'on' : ''}">${n.extra.muted === false ? '🔊 Sound ON' : '🔇 Muted · Play'}</button><div class="vu-bar"><div class="vu-fill"></div></div>`;
+        card.appendChild(w);
+        n.fp.spkBtn = w.querySelector('.spk-btn'); n.fp.vuEl = w.querySelector('.vu-fill');
+        n.fp.spkBtn.addEventListener('click', () => toggleSpeakerMute(n));
+      }
+      grid.appendChild(card);
+    });
+    fp.appendChild(sec);
+  }
+}
+function toggleFrontPanel(force) {
+  fpMode = force !== undefined ? !!force : !fpMode;
+  $('frontPanel').classList.toggle('open', fpMode);
+  const btn = $('fpBtn');
+  btn.classList.toggle('active-fp', fpMode);
+  btn.textContent = fpMode ? '📐 Block Diagram' : '🎛 Front Panel';
+  if (fpMode) { buildFrontPanel(); drawIndicators(); }
+}
+$('fpBtn').onclick = () => toggleFrontPanel();
 function describe(v, type) {
   if (v === undefined) return 'no data yet (press Run)';
   const t = type && type !== 'dyn' && type !== 'any' && type !== 'any_all' ? type : inferValType(v);
@@ -1687,6 +2033,29 @@ function frame(now) {
 
 /* ---------------- presets & share links ---------------- */
 const PRESETS = {
+  pid_loop: {
+    nodes: [
+      [1,'dial',15,25,{value:65}],
+      [2,'control',15,185,{value:20}],
+      [3,'stopbtn',15,305,{}],
+      [4,'while',225,20,{period:60},{condMode:'stop'},570,360],
+      [5,'pid',305,90,{kp:2.4,ki:1.0,kd:0.22},{},0,0,4,null],
+      [6,'plant',545,90,{gain:1.0,tau:1.4,amb:20},{},0,0,4,null],
+      [7,'towave',845,20,{}],
+      [8,'towave',845,110,{}],
+      [9,'chart',1055,10,{}],
+      [10,'tank',845,205,{max:100}],
+      [11,'numeric',1055,215,{}],
+      [12,'gauge',1235,205,{max:100}],
+    ],
+    wires: [
+      [1,'out',5,'sp'],[2,'out',4,'sr_init'],[3,'out',4,'stop'],
+      [4,'sr_prev',5,'pv'],[4,'sr_prev',6,'x0'],[5,'out',6,'u'],[6,'pv',4,'sr_next'],
+      [1,'out',7,'in'],[7,'out',9,'a'],[4,'sr_out',8,'in'],[8,'out',9,'b'],
+      [4,'sr_out',10,'x'],[5,'err',11,'x'],[5,'out',12,'x']
+    ],
+    note: 'Closed-Loop PID Thermal Control: rotate Setpoint Dial (blue) and watch Plant PV (amber) track inside the While Loop! Press Ctrl+E for Front Panel.'
+  },
   while_sr: {
     nodes: [
       [1,'control',20,20,{value:0}],
@@ -1783,7 +2152,7 @@ const PRESETS = {
 };
 
 function clearGraph() {
-  G.nodes.forEach(n => n.el.remove()); G.nodes.clear();
+  G.nodes.forEach(n => { closeSpeakerAudio(n); n.el.remove(); }); G.nodes.clear();
   G.wires = []; G.nextId = 1; selNode = selWire = null;
 }
 function loadGraph(spec) {
@@ -1795,6 +2164,7 @@ function loadGraph(spec) {
     if (G.nodes.has(a) && G.nodes.has(b)) G.wires.push({ id: G.nextWire++, from: [a, ap], to: [b, bp], frameKey: fKey || null });
   });
   resolve(); refreshVisibility(); requestAnimationFrame(fitView);
+  if (fpMode) { buildFrontPanel(); drawIndicators(); }
   if (spec.note) toast(spec.note);
 }
 $('presetSel').onchange = e => {
@@ -1824,9 +2194,11 @@ function loadFromHash() {
 
 /* ---------------- boot ---------------- */
 applyView();
-const presetKey = new URLSearchParams(location.search).get('preset');
+const urlParams = new URLSearchParams(location.search);
+const presetKey = urlParams.get('preset');
 if (!loadFromHash()) loadGraph(PRESETS[presetKey] || PRESETS.while_sr);
 running = errors.length === 0 && presetKey !== 'blank'; updateStatus();
+if (urlParams.get('view') === 'fp') toggleFrontPanel(true);
 window.addEventListener('resize', () => drawWires());
 requestAnimationFrame(frame);
 </script>

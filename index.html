@@ -12,11 +12,15 @@
 <meta property="og:description" content="Application Engineer with 5+ years of experience delivering automated test systems for ISRO, NPCIL, and Tata Power, with Python, ROS, and computer vision.">
 <meta property="og:url" content="https://kiran10299.github.io/">
 <meta property="og:site_name" content="Kiran Shivakumar Portfolio">
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kiran Shivakumar | Application Engineer">
 <meta name="twitter:description" content="Specialising in LabVIEW Test & Measurement, Robotics (ROS, SLAM) and Computer Vision. Bengaluru, India.">
+<meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -204,6 +208,17 @@ section{padding:6rem 6vw;position:relative}
 .modal-box{background:#0d1424;border:1px solid var(--border);border-radius:18px;max-width:760px;width:100%;max-height:90vh;overflow-y:auto;padding:2rem;position:relative;box-shadow:0 25px 50px -12px rgba(0,0,0,.75)}
 .modal-close{position:absolute;top:1.2rem;right:1.2rem;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;transition:.2s}
 .modal-close:hover{color:#fff}
+.card.clickable{cursor:pointer}
+.card .arch-hint{display:inline-flex;align-items:center;gap:.38rem;font-family:'JetBrains Mono';font-size:.73rem;color:var(--c1);margin-top:auto;padding-top:.85rem;opacity:.85;transition:.2s}
+.card:hover .arch-hint{opacity:1;transform:translateX(3px)}
+.arch-flow{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.95rem;border-radius:12px;background:rgba(7,11,22,.72);border:1px solid var(--border);margin:1rem 0}
+.arch-node{padding:.4rem .72rem;border-radius:8px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.28);font-family:'JetBrains Mono';font-size:.76rem;color:#e0f2fe}
+.arch-arrow{color:var(--c2);font-size:.82rem}
+.quick-form{max-width:650px;margin:2rem auto 0;text-align:left;padding:1.35rem 1.45rem;border-radius:16px;background:rgba(7,11,22,.56);border:1px solid var(--border)}
+.qf-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+.qf-inp{width:100%;padding:.65rem .85rem;border-radius:10px;border:1px solid var(--border);background:rgba(15,23,42,.85);color:var(--text);font-family:'Inter',sans-serif;font-size:.88rem;outline:none;transition:.2s}
+.qf-inp:focus{border-color:var(--c1)}
+@media(max-width:600px){.qf-grid{grid-template-columns:1fr}}
 
 /* skills */
 .skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.4rem}
@@ -485,8 +500,15 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
 <!-- INDUSTRIAL PROJECTS -->
 <section id="projects">
   <div class="wrap">
-    <div class="eyebrow reveal">// delivered for clients</div>
-    <h2 class="title reveal">Industrial Projects</h2>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+      <div>
+        <div class="eyebrow reveal">// delivered for clients</div>
+        <h2 class="title reveal" style="margin-bottom:0">Industrial Projects</h2>
+      </div>
+      <div class="reveal" style="color:var(--muted);font-size:0.84rem;font-family:'JetBrains Mono'">
+        <i class="fas fa-sitemap" style="color:var(--c1)"></i> Click any card to inspect System Architecture &amp; Signal Flow
+      </div>
+    </div>
     <div class="grid" id="clientGrid"></div>
   </div>
 </section>
@@ -514,24 +536,27 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
         <div style="flex:1;min-width:280px">
-          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">Dataflow Playground &mdash; LabVIEW-Style Block Diagram in Your Browser</h3>
+          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">Dataflow Playground &mdash; LabVIEW-Style Block Diagram &amp; Front Panel</h3>
           <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
-            Wire up <b>While Loops</b> (with Shift Registers &amp; Stop Conditions), <b>For Loops</b> (Auto-Indexing Tunnels), <b>Case</b>, <b>Event</b> &amp; <b>Flat Sequence</b> structures, a live <b>Formula Node</b>, Rotary Knobs, Toggle/Push Buttons, Analog Gauges, Tanks, and 1 kS/s FFT DSP &mdash; complete with color-coded typed wires (numeric, waveform, boolean, pink string), Highlight Execution, Clean Up Diagram (<code>Ctrl+U</code>), and shareable URLs.
+            Wire up <b>While Loops</b> (with Shift Registers &amp; Stop Conditions), <b>For Loops</b> (Auto-Indexing Tunnels), <b>Case</b>, <b>Event</b> &amp; <b>Flat Sequence</b> structures, closed-loop <b>PID Controller + Thermal Plant</b>, live <b>Formula Node</b>, <code>Ctrl+E</code> Front Panel view, Web Audio speaker output, and 1 kS/s FFT DSP &mdash; with typed wires, Highlight Execution, Clean Up (<code>Ctrl+U</code>), and shareable URLs.
           </p>
           <div class="tags" style="margin-bottom:.2rem">
             <span class="tag v">While &amp; For Loops</span>
-            <span class="tag v">Shift Registers &amp; Auto-Index</span>
+            <span class="tag v">Ctrl+E Front Panel</span>
+            <span class="tag v">PID + Thermal Plant</span>
             <span class="tag v">Case / Event / Sequence</span>
             <span class="tag">Formula Node</span>
-            <span class="tag v">Knobs, Gauges &amp; Strings</span>
             <span class="tag">1 kS/s DSP &amp; FFT</span>
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:.65rem;min-width:230px">
+        <div style="display:flex;flex-direction:column;gap:.65rem;min-width:240px">
           <a href="dataflow.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.2rem">
             <i class="fas fa-play"></i> Launch Dataflow Playground
           </a>
-          <a href="dataflow.html?preset=for_auto" class="btn btn-ghost" style="justify-content:center;font-size:0.85rem;padding:.55rem 1.1rem">
+          <a href="dataflow.html?preset=pid_loop&amp;view=fp" class="btn btn-ghost" style="justify-content:center;font-size:0.85rem;padding:.55rem 1.1rem">
+            <i class="fas fa-sliders"></i> Try PID Control Loop (Front Panel)
+          </a>
+          <a href="dataflow.html?preset=for_auto" class="btn btn-ghost" style="justify-content:center;font-size:0.82rem;padding:.48rem 1rem">
             <i class="fas fa-repeat"></i> Try For Loop Auto-Index
           </a>
         </div>
@@ -567,6 +592,40 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
           </a>
           <a href="https://github.com/kiran10299/Universal-Device-Communicator" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:center;font-size:0.85rem;padding:.55rem 1.1rem">
             <i class="fab fa-github"></i> View Python SDK &amp; Source
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flagship 4th Pillar Banner: 2D LiDAR & Occupancy Grid SLAM Sandbox -->
+    <div class="demo-card glass reveal" style="margin-bottom:1.5rem;border:1px solid rgba(16,185,129,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(6,78,59,.38))">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
+        <span class="badge" style="margin:0;background:rgba(16,185,129,.16);color:#34d399;border-color:rgba(16,185,129,.42)">
+          <i class="fas fa-robot"></i> 4TH CAREER PILLAR &middot; AUTONOMOUS ROBOTICS SANDBOX
+        </span>
+        <span class="iso-badge zone-a">360° LIDAR + LOG-ODDS SLAM + A*</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
+        <div style="flex:1;min-width:280px">
+          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">2D LiDAR &amp; Occupancy Grid SLAM Simulator</h3>
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
+            Real-time browser robotics sandbox featuring a <b>360° raycasting 2D LiDAR</b> (configurable beams, FOV, range &amp; Gaussian noise), <b>Bayesian Log-Odds Occupancy Grid SLAM</b> (Bresenham free-space clearing + obstacle hit reinforcement), autonomous <b>Frontier Exploration</b> with 8-connected inflated <b>A* Path Planning</b>, 4 floorplan environments, interactive obstacle painting, and WASD / touch D-pad teleop.
+          </p>
+          <div class="tags" style="margin-bottom:.2rem">
+            <span class="tag v">360° Raycast LiDAR</span>
+            <span class="tag v">Bayesian Log-Odds SLAM</span>
+            <span class="tag v">Frontier Auto-Explore</span>
+            <span class="tag">Inflated A* Planner</span>
+            <span class="tag">Differential Drive</span>
+            <span class="tag v">Draw / Erase Obstacles</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.65rem;min-width:240px">
+          <a href="slam.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.2rem;background:linear-gradient(135deg,#10b981,#22d3ee)">
+            <i class="fas fa-compass"></i> Launch 2D LiDAR SLAM
+          </a>
+          <a href="slam.html?preset=warehouse&amp;auto=1" class="btn btn-ghost" style="justify-content:center;font-size:0.85rem;padding:.55rem 1.1rem">
+            <i class="fas fa-route"></i> Watch Warehouse Auto-SLAM
           </a>
         </div>
       </div>
@@ -857,6 +916,35 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
           </a>
         </div>
       </div>
+
+      <!-- Article 3: Building a LabVIEW Dataflow Engine in Vanilla JavaScript -->
+      <div class="blog-featured glass reveal" style="margin-top:0">
+        <div class="blog-badge" style="background:rgba(245,158,11,.14);color:#fbbf24;border-color:rgba(245,158,11,.3)">
+          <i class="fas fa-diagram-project"></i> Architecture &middot; Dataflow &amp; Control
+        </div>
+        <div class="blog-meta">
+          <span><i class="far fa-calendar-alt"></i> November 2026</span>
+          <span><i class="far fa-clock"></i> 9 min read</span>
+        </div>
+        <h3 class="blog-title"><a href="blog-labview-dataflow-browser.html">Building a LabVIEW Dataflow Engine in Vanilla JavaScript</a></h3>
+        <p class="blog-desc">
+          Inside the Dataflow Playground runtime: recursive Kahn topological scheduling across While/For/Case/Event structures, Shift Registers, discrete PID control with conditional anti-windup, and bi-directional <code>Ctrl+E</code> Front Panel sync at 60 fps.
+        </p>
+
+        <div class="blog-tags">
+          <span class="tag c">Dataflow Graph</span>
+          <span class="tag v">LabVIEW Structures</span>
+          <span class="tag">Discrete PID</span>
+          <span class="tag">Topological Sort</span>
+          <span class="tag">Vanilla JS</span>
+        </div>
+
+        <div class="blog-footer">
+          <a href="blog-labview-dataflow-browser.html" class="btn btn-primary" style="font-size:0.85rem">
+            <i class="fas fa-book-open"></i> Read Article + Live Demos
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -894,11 +982,27 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
     <div class="contact glass reveal" style="margin-top:1.4rem">
       <div class="eyebrow">// what's next</div>
       <h2>Let's build something <span class="grad">together</span></h2>
-      <p>Looking for a LabVIEW, test automation or robotics engineer? My inbox is open.</p>
+      <p>Looking for a LabVIEW, test automation or robotics engineer? Send a quick recruiter or project inquiry directly to my phone notification stream, or reach out via email/LinkedIn.</p>
       <div class="cta" style="justify-content:center">
         <a href="mailto:kiran10299@gmail.com" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Say Hello</a>
         <a href="https://www.linkedin.com/in/kiranshivakumar" target="_blank" class="btn btn-ghost"><i class="fab fa-linkedin"></i> Connect on LinkedIn</a>
       </div>
+      <form class="quick-form" id="quickContactForm" onsubmit="return sendQuickInquiry(event)">
+        <div style="font-family:'JetBrains Mono';font-size:.78rem;color:var(--c1);margin-bottom:.75rem;display:flex;align-items:center;gap:.45rem">
+          <i class="fas fa-bolt"></i> Direct Recruiter / Hiring Inquiry (Instant Push Notification)
+        </div>
+        <div class="qf-grid">
+          <input type="text" id="qfName" class="qf-inp" placeholder="Your Name &amp; Company *" required maxlength="100" />
+          <input type="email" id="qfEmail" class="qf-inp" placeholder="Your Email / Reply Contact *" required maxlength="120" />
+        </div>
+        <textarea id="qfMsg" class="qf-inp" rows="2" placeholder="Role, ATE / Robotics project scope, or interview scheduling window..." required maxlength="800" style="resize:vertical;margin-bottom:.75rem"></textarea>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap">
+          <button type="submit" id="qfBtn" class="btn btn-primary" style="padding:.58rem 1.15rem;font-size:.86rem">
+            <i class="fas fa-paper-plane"></i> Send Instant Message
+          </button>
+          <span id="qfStatus" style="font-family:'JetBrains Mono';font-size:.76rem;color:var(--muted)"></span>
+        </div>
+      </form>
     </div>
   </div>
 </section>
@@ -914,15 +1018,69 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
 <script>
 /* ---------- data from resume ---------- */
 const clientProjects=[
- {client:"SAC · ISRO",icon:"fa-satellite-dish",title:"Antenna Testing DAQ & Reporting",desc:"Configures antennas by frequency, bandwidth and measurement specs, drives DUT/feed positioners and measures radiation patterns.",hw:["PNA-X N5264B","MXG N5183B","Spectrum Analyzer E4446A","Power Meter","Positioners"]},
- {client:"NPCIL · Kakrapar APP",icon:"fa-shield-halved",title:"Perimeter Automated Detection System",desc:"Monitors and acknowledges alarms from microwave detectors and PIR sensors around a nuclear power plant perimeter.",hw:["Advantech ADAM-4050","Advantech ADAM-4060"]},
- {client:"Tata Power",icon:"fa-bolt",title:"Transformer Testing Bench & Software",desc:"Automated test bench covering no-load, full-load, temperature rise, vector group, DVDF, HV, turns ratio, winding and insulation resistance tests.",hw:["Yokogawa WT500","Motwani XTRM-3A","Motwani XWRM-25A","5 kV IR Tester","FX5U PLC"]},
- {client:"LG India",icon:"fa-plug-circle-bolt",title:"Power Consumption Test Automation",desc:"Automates monitoring, recording and display of test parameters from power analyzers, proximity sensors and PLC, with automatic report generation.",hw:["HIOKI PW3335","FX5U PLC","Proximity Sensor"]},
- {client:"GACL India",icon:"fa-car-battery",title:"Cell Voltage Monitoring System",desc:"Networked DAQ interfacing 19 Yokogawa GM10 units for continuous remote acquisition and monitoring of cell voltages.",hw:["Yokogawa GM10 × 19","TCP/IP"]},
- {client:"Electrohms India",icon:"fa-wave-square",title:"ATE for Frequency Response",desc:"Controls an AWG and oscilloscope to generate optimal input signals, measure RMS values and compute frequency response in dB (20·log Gain).",hw:["Keysight 33210A","Keysight DSO-X 2012A"]},
- {client:"Oman Fiber Optics",icon:"fa-circle-nodes",title:"ConnectOTDR",desc:"Optical fibre test software that measures wavelength, resolution, pulse width and distance across multiple OTDR platforms.",hw:["EXFO FTB-500","Anritsu MT9085"]},
- {client:"Ducom Aerospace",icon:"fa-person-walking",title:"Vision-Based Human Tracking",desc:"Surveillance pipeline with detection, facial landmarks, segmentation and multi-object tracking for following human movement.",hw:["YOLO","DeepSORT","MediaPipe","OpenCV"]},
- {client:"Ducom Aerospace",icon:"fa-robot",title:"Robotic Mapping & Live Video",desc:"ROS-based land robot platform with SLAM mapping of robot movement and live video visualisation.",hw:["ROS","Gazebo","RViz","SLAM"]}
+ {client:"SAC · ISRO",icon:"fa-satellite-dish",domain:"Aerospace RF ATE",
+  title:"Antenna Testing DAQ & Reporting",
+  desc:"Configures antennas by frequency, bandwidth and measurement specs, drives DUT/feed positioners and measures radiation patterns.",
+  hw:["PNA-X N5264B","MXG N5183B","Spectrum Analyzer E4446A","Power Meter","Positioners"],
+  protocols:["GPIB / VISA","SCPI","TCP/IP LAN","Motion Control API"],
+  archFlow:["Sweep Config UI","LabVIEW Queued State Machine","PNA-X / MXG SCPI + Positioner","S-Param & Radiation Matrix","Automated Cut Plot & CSV/Report"],
+  highlights:"Deterministic stepped-frequency sweep synchronized with dual-axis azimuth/elevation positioners and automated S-parameter & pattern post-processing."},
+ {client:"NPCIL · Kakrapar APP",icon:"fa-shield-halved",domain:"Nuclear Perimeter I&C",
+  title:"Perimeter Automated Detection System",
+  desc:"Monitors and acknowledges alarms from microwave detectors and PIR sensors around a nuclear power plant perimeter.",
+  hw:["Advantech ADAM-4050","Advantech ADAM-4060"],
+  protocols:["RS-485 Bus","Modbus RTU","Digital I/O Interlocks"],
+  archFlow:["Microwave & PIR Field Sensors","RS-485 ADAM-4050 DI Poll","Debounce & Tamper Logic","ADAM-4060 Relay Annunciator","Operator ACK & Audit Logger"],
+  highlights:"24/7 continuous polling over redundant RS-485 fieldbus with sub-second alarm latching, operator acknowledgement workflow, and immutable event logs."},
+ {client:"Tata Power",icon:"fa-bolt",domain:"High-Voltage Power ATE",
+  title:"Transformer Testing Bench & Software",
+  desc:"Automated test bench covering no-load, full-load, temperature rise, vector group, DVDF, HV, turns ratio, winding and insulation resistance tests.",
+  hw:["Yokogawa WT500","Motwani XTRM-3A","Motwani XWRM-25A","5 kV IR Tester","FX5U PLC"],
+  protocols:["VISA / USB-GPIB","RS-232 Serial","Modbus TCP (FX5U PLC)","SCPI"],
+  archFlow:["PLC Safety Interlock Check","HV / Load Switcher Matrix","WT500 + XTRM + XWRM + IR DAQ","Thermal & Ratio Limits Engine","Pass/Fail Certificate Generator"],
+  highlights:"Multi-instrument mixed-vendor HAL orchestrating Mitsubishi FX5U PLC contactors alongside 5 kV insulation and precision power analyzers with emergency abort interlocks."},
+ {client:"LG India",icon:"fa-plug-circle-bolt",domain:"Consumer Production ATE",
+  title:"Power Consumption Test Automation",
+  desc:"Automates monitoring, recording and display of test parameters from power analyzers, proximity sensors and PLC, with automatic report generation.",
+  hw:["HIOKI PW3335","FX5U PLC","Proximity Sensor"],
+  protocols:["RS-232 / LAN SCPI","Modbus TCP","PLC Digital Triggers"],
+  archFlow:["Conveyor Prox Sensor","FX5U PLC Cycle Start","HIOKI PW3335 Harmonic/Watt Read","Live Waveform & Trend UI","Barcode-Linked Shift Report"],
+  highlights:"Zero-touch production-line cycle triggered from conveyor proximity sensors, logging Watts/PF/Harmonics per serial number directly to Excel/PDF reports."},
+ {client:"GACL India",icon:"fa-car-battery",domain:"Industrial Process DAQ",
+  title:"Cell Voltage Monitoring System",
+  desc:"Networked DAQ interfacing 19 Yokogawa GM10 units for continuous remote acquisition and monitoring of cell voltages.",
+  hw:["Yokogawa GM10 × 19","TCP/IP"],
+  protocols:["Ethernet TCP/IP","Modbus TCP","Parallel Asynchronous Workers"],
+  archFlow:["19× Yokogawa GM10 Field Nodes","Async LabVIEW TCP Poll Pool","Parallel Cell Normalizer","Imbalance & Threshold Watchdog","Plant-Wide HMIs & Trend Archive"],
+  highlights:"Scaled concurrent TCP/IP acquisition across 19 distributed Yokogawa data loggers with staggered timeout recovery so one offline node never stalls the plant."},
+ {client:"Electrohms India",icon:"fa-wave-square",domain:"AC Characterization ATE",
+  title:"ATE for Frequency Response",
+  desc:"Controls an AWG and oscilloscope to generate optimal input signals, measure RMS values and compute frequency response in dB (20·log Gain).",
+  hw:["Keysight 33210A","Keysight DSO-X 2012A"],
+  protocols:["VISA USB / LAN","SCPI Commands"],
+  archFlow:["Log Frequency Grid","33210A AWG Auto-Amplitude","DSO-X 2012A Auto-Scale Capture","Ch1/Ch2 RMS & dB Gain Calc","Bode Gain Curve + Test Report"],
+  highlights:"Adaptive auto-ranging oscilloscope vertical scale during logarithmic frequency sweeps to preserve SNR across wide attenuation bands."},
+ {client:"Oman Fiber Optics",icon:"fa-circle-nodes",domain:"Optical Metrology SW",
+  title:"ConnectOTDR",
+  desc:"Optical fibre test software that measures wavelength, resolution, pulse width and distance across multiple OTDR platforms.",
+  hw:["EXFO FTB-500","Anritsu MT9085"],
+  protocols:["Ethernet TCP/IP","SCPI / Vendor SDK","Bellcore SOR Trace Format"],
+  archFlow:["Wavelength & Pulse Config","EXFO / Anritsu HAL Driver","OTDR Backscatter Acquisition","Splice / Connector Event Parser","Consolidated Fiber QA Report"],
+  highlights:"Unified HAL abstracting EXFO FTB-500 and Anritsu MT9085 OTDR trace acquisition so technicians run one standardized acceptance suite across both fleets."},
+ {client:"Ducom Aerospace",icon:"fa-person-walking",domain:"Embedded AI & Vision",
+  title:"Vision-Based Human Tracking",
+  desc:"Surveillance pipeline with detection, facial landmarks, segmentation and multi-object tracking for following human movement.",
+  hw:["YOLO","DeepSORT","MediaPipe","OpenCV"],
+  protocols:["OpenCV DirectShow / RTSP","Python Inference Pipeline","Zero-Copy Frame Queue"],
+  archFlow:["Multi-Cam Frame Grabber","YOLOv5/v8 Detector","DeepSORT Kalman ID Tracker","MediaPipe Landmark Overlay","Real-Time Annotated HUD"],
+  highlights:"Multi-threaded capture + inference pipeline sustaining persistent track IDs through occlusion using appearance embeddings and Kalman filtering."},
+ {client:"Ducom Aerospace",icon:"fa-robot",domain:"Autonomous Mobile Robotics",
+  title:"Robotic Mapping & Live Video",
+  desc:"ROS-based land robot platform with SLAM mapping of robot movement and live video visualisation.",
+  hw:["ROS","Gazebo","RViz","SLAM"],
+  protocols:["ROS Topics & TF Tree","2D LiDAR /scan","Odometry /odom + Camera Stream"],
+  archFlow:["Differential Odometry & IMU","2D LiDAR Scan Publisher","SLAM Scan Matching & Map","RViz Trajectory + Teleop UI","Synced Live Video Telemetry"],
+  highlights:"End-to-end simulation-to-platform ROS stack unifying occupancy-grid SLAM mapping, TF frames, Gazebo validation, and low-latency operator video."}
 ];
 const fallbackRepos=[
   {name:"Dost.ai-Personal-Assistant",html_url:"https://github.com/kiran10299/NexusAI-Android-Assistant",description:"Dost.ai — Visual AI Personal Assistant & Search Engine powered by Google Gemini 2.0 + FastAPI Python Backend, Live Search, LaTeX/Code Renderer & Interactive Oscilloscope Labs (Android APK & Web).",topics:["dost-ai","android","gemini-api","fastapi","search-engine","engineering"]},
@@ -941,12 +1099,54 @@ const fallbackRepos=[
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function renderClients(){
-  document.getElementById('clientGrid').innerHTML=clientProjects.map(p=>`
-   <div class="card glass reveal"><span class="glow"></span><i class="fas ${p.icon} icon"></i>
+  document.getElementById('clientGrid').innerHTML=clientProjects.map((p,i)=>`
+   <div class="card glass reveal clickable" role="button" tabindex="0" onclick="openProjectModal(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProjectModal(${i})}">
+     <span class="glow"></span><i class="fas ${p.icon} icon"></i>
      <div class="client"><i class="fas ${p.icon}"></i>${p.client}</div>
      <h3>${p.title}</h3><p>${p.desc}</p>
      <div class="tags">${p.hw.map(h=>`<span class="tag v">${h}</span>`).join('')}</div>
+     <div class="arch-hint"><i class="fas fa-sitemap"></i> Inspect Architecture &amp; Signal Flow &rarr;</div>
    </div>`).join('');
+}
+function openProjectModal(i){
+  const p=clientProjects[i];if(!p)return;
+  document.getElementById('paClientBadge').textContent=p.client;
+  document.getElementById('paDomainBadge').textContent=p.domain||'SYSTEM ARCHITECTURE';
+  document.getElementById('paTitle').textContent=p.title;
+  document.getElementById('paDesc').textContent=p.desc;
+  document.getElementById('paFlow').innerHTML=(p.archFlow||[]).map((step,idx)=>`${idx?'<i class="fas fa-arrow-right arch-arrow"></i>':''}<span class="arch-node">${esc(step)}</span>`).join('');
+  document.getElementById('paProtocols').innerHTML=(p.protocols||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('');
+  document.getElementById('paHardware').innerHTML=(p.hw||[]).map(x=>`<span class="tag v">${esc(x)}</span>`).join('');
+  document.getElementById('paHighlights').textContent=p.highlights||'';
+  document.getElementById('projectArchModal').classList.add('open');
+}
+function closeProjectModal(){
+  document.getElementById('projectArchModal').classList.remove('open');
+}
+async function sendQuickInquiry(e){
+  e.preventDefault();
+  const btn=document.getElementById('qfBtn'), st=document.getElementById('qfStatus');
+  const name=document.getElementById('qfName').value.trim(), email=document.getElementById('qfEmail').value.trim(), msg=document.getElementById('qfMsg').value.trim();
+  if(!name||!email||!msg) return false;
+  btn.disabled=true; st.style.color='#38bdf8'; st.textContent='Sending instant notification…';
+  try{
+    const payload=`From: ${name}\nReply: ${email}\n\n${msg}`;
+    const res=await fetch('https://ntfy.sh/kiran_shivakumar_portfolio_alerts_99a7',{
+      method:'POST',
+      headers:{'Title':`Portfolio Inquiry from ${name.replace(/[^\x20-\x7E]/g,'').slice(0,60)}`,'Tags':'briefcase,incoming_envelope','Priority':'high'},
+      body:payload
+    });
+    if(res.ok){
+      st.style.color='#34d399'; st.textContent='Delivered! Kiran received your message immediately.';
+      document.getElementById('quickContactForm').reset();
+    } else {
+      throw new Error('HTTP '+res.status);
+    }
+  }catch(err){
+    st.style.color='#fbbf24';
+    st.innerHTML='Push gateway blocked here — please email <a href="mailto:kiran10299@gmail.com" style="color:#38bdf8">kiran10299@gmail.com</a> directly.';
+  }finally{ btn.disabled=false; }
+  return false;
 }
 let allReposList = [];
 let currentCategory = 'all';
@@ -1312,6 +1512,44 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
       <span style="font-size:0.8rem;color:var(--muted)"><i class="fas fa-database"></i> Committed to local SQLite run database (<code>open_ate_results.db</code>)</span>
       <button class="btn btn-ghost" onclick="closeAteModal()" style="font-size:0.85rem;padding:.4rem 1rem">Close Preview</button>
+    </div>
+  </div>
+</div>
+
+<!-- SYSTEM ARCHITECTURE & SIGNAL-FLOW MODAL FOR CLIENT PROJECTS -->
+<div class="modal-backdrop" id="projectArchModal" onclick="if(event.target===this)closeProjectModal()">
+  <div class="modal-box" style="max-width:780px">
+    <button class="modal-close" onclick="closeProjectModal()"><i class="fas fa-xmark"></i></button>
+    <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-bottom:.75rem">
+      <span class="badge" id="paClientBadge" style="margin:0">CLIENT</span>
+      <span class="iso-badge zone-a" id="paDomainBadge">SYSTEM ARCHITECTURE</span>
+    </div>
+    <h3 id="paTitle" style="font-family:'Space Grotesk';font-size:1.45rem;margin-bottom:.55rem">Project Title</h3>
+    <p id="paDesc" style="color:var(--muted);font-size:.94rem;line-height:1.6;margin-bottom:1.1rem"></p>
+
+    <div style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--c1);text-transform:uppercase;letter-spacing:.08em">
+      <i class="fas fa-diagram-project"></i> Signal Flow &amp; Control Pipeline
+    </div>
+    <div class="arch-flow" id="paFlow"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.1rem">
+      <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:1rem">
+        <div style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--c2);margin-bottom:.5rem"><i class="fas fa-plug"></i> PROTOCOLS &amp; BUSES</div>
+        <div class="tags" id="paProtocols"></div>
+      </div>
+      <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:1rem">
+        <div style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--c1);margin-bottom:.5rem"><i class="fas fa-microchip"></i> HARDWARE &amp; STACK</div>
+        <div class="tags" id="paHardware"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:1.1rem;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.25);border-radius:12px;padding:1rem">
+      <div style="font-family:'JetBrains Mono';font-size:.74rem;color:#34d399;margin-bottom:.4rem"><i class="fas fa-shield-halved"></i> ENGINEERING HIGHLIGHTS</div>
+      <div id="paHighlights" style="font-size:.88rem;color:#cbd5e1;line-height:1.55"></div>
+    </div>
+
+    <div style="margin-top:1.2rem;display:flex;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeProjectModal()" style="font-size:0.85rem;padding:.45rem 1.05rem">Close Architecture View</button>
     </div>
   </div>
 </div>
@@ -1802,13 +2040,15 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     setTimeout(openOwnerDashboard, 400);
   }
 
-  // Track High-Value Clicks (Resume PDF, Dataflow Playground, OmniComm Studio, Dost.ai, LinkedIn, Email)
-  document.querySelectorAll('a[href*="RESUME"], a[href*="dataflow"], a[href*="omnicomm"], a[href*="dost-ai"], a[href*="linkedin.com"], a[href^="mailto:"]').forEach(a => {
+  // Track High-Value Clicks (Resume PDF, Dataflow Playground, OmniComm Studio, 2D SLAM, Blog, Dost.ai, LinkedIn, Email)
+  document.querySelectorAll('a[href*="RESUME"], a[href*="dataflow"], a[href*="omnicomm"], a[href*="slam"], a[href*="blog-labview"], a[href*="dost-ai"], a[href*="linkedin.com"], a[href^="mailto:"]').forEach(a => {
     a.addEventListener('click', function() {
       const href = a.getAttribute('href') || '';
       if (href.includes('RESUME')) recordPortfolioEvent('Downloaded / Viewed Resume PDF', false);
       else if (href.includes('dataflow')) recordPortfolioEvent('Launched Dataflow Playground', false);
       else if (href.includes('omnicomm')) recordPortfolioEvent('Launched OmniComm Studio', false);
+      else if (href.includes('slam')) recordPortfolioEvent('Launched 2D LiDAR SLAM Sandbox', false);
+      else if (href.includes('blog-labview')) recordPortfolioEvent('Read Dataflow Architecture Blog', false);
       else if (href.includes('dost-ai')) recordPortfolioEvent('Launched Dost.ai Assistant', false);
       else if (href.includes('linkedin')) recordPortfolioEvent('Clicked LinkedIn Profile', false);
       else if (href.includes('mailto:')) recordPortfolioEvent('Clicked Email Contact', false);

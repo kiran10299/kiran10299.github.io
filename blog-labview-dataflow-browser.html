@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building a LabVIEW Dataflow Engine in Vanilla JavaScript | Kiran Shivakumar</title>
+<meta name="description" content="How to architect a browser-native LabVIEW graphical programming engine in vanilla JavaScript: Kahn topological sort across nested structures, shift registers, discrete PID anti-windup, and Ctrl+E Front Panel sync at 60 fps.">
+
+<!-- Open Graph / LinkedIn -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="Building a LabVIEW Dataflow Engine in Vanilla JavaScript | Kiran Shivakumar">
+<meta property="og:description" content="Inside the zero-dependency Dataflow Playground: nested topological execution, While/For/Case/Event structures, closed-loop PID tuning, and Web Audio synthesis.">
+<meta property="og:url" content="https://kiran10299.github.io/blog-labview-dataflow-browser.html">
+<meta property="og:site_name" content="Kiran Shivakumar — Portfolio &amp; Engineering Blog">
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Building a LabVIEW Dataflow Engine in Vanilla JavaScript">
+<meta name="twitter:description" content="Recursive topological scheduling, Shift Registers, PID anti-windup, and 60 fps Front Panel sync in pure JS.">
+<meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+:root{
+  --bg:#070b16;--surface:#0e1526;--surface2:#15203a;--border:rgba(255,255,255,.08);
+  --text:#f1f5f9;--muted:#94a3b8;--c1:#38bdf8;--c2:#a855f7;--accent:#22d3ee;--amber:#fbbf24;
+  --grad:linear-gradient(135deg,var(--c1),var(--c2));
+  --font-sans:'Inter',system-ui,sans-serif;
+  --font-head:'Space Grotesk',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-sans);line-height:1.75;overflow-x:hidden}
+.blob{position:fixed;width:600px;height:600px;border-radius:50%;filter:blur(140px);opacity:.12;pointer-events:none;z-index:0}
+.b1{top:-100px;left:-100px;background:var(--c1)}
+.b2{bottom:-100px;right:-100px;background:var(--c2)}
+
+nav{
+  position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  background:rgba(7,11,22,.8);border-bottom:1px solid var(--border);
+  padding:.9rem 6vw;display:flex;justify-content:space-between;align-items:center;
+}
+.logo{font-family:var(--font-head);font-size:1.4rem;font-weight:700;color:var(--text);text-decoration:none}
+.logo span{color:var(--c1)}
+.nav-links{display:flex;align-items:center;gap:1.5rem}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500;transition:.2s;display:inline-flex;align-items:center;gap:.5rem}
+.nav-links a:hover{color:var(--text)}
+
+.container{max-width:920px;margin:0 auto;padding:3rem 1.5rem 6rem;position:relative;z-index:1}
+.article-header{margin-bottom:3.5rem;padding-bottom:2.5rem;border-bottom:1px solid var(--border)}
+.back-btn{
+  display:inline-flex;align-items:center;gap:.5rem;font-size:.88rem;color:var(--c1);text-decoration:none;
+  padding:.4rem .9rem;border-radius:99px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.2);margin-bottom:1.8rem;transition:.2s;
+}
+.back-btn:hover{background:rgba(56,189,248,.2);transform:translateX(-3px)}
+.article-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.2rem}
+.tag{padding:.22rem .75rem;border-radius:99px;font-size:.75rem;font-family:var(--font-mono);background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--muted)}
+.tag.v{background:rgba(167,139,250,.12);color:#d8b4fe;border-color:rgba(167,139,250,.3)}
+.tag.c{background:rgba(56,189,248,.12);color:#7dd3fc;border-color:rgba(56,189,248,.3)}
+.tag.a{background:rgba(251,191,36,.12);color:#fcd34d;border-color:rgba(251,191,36,.3)}
+h1.title{font-family:var(--font-head);font-size:clamp(2.1rem,4.5vw,3.05rem);line-height:1.18;font-weight:700;letter-spacing:-0.02em;margin-bottom:1.4rem}
+.article-meta{display:flex;flex-wrap:wrap;align-items:center;gap:1.5rem;color:var(--muted);font-size:.9rem}
+.article-meta span{display:inline-flex;align-items:center;gap:.45rem}
+.author-pill{display:inline-flex;align-items:center;gap:.6rem;color:var(--text);font-weight:600}
+.author-avatar{width:32px;height:32px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-size:.75rem;font-weight:700;color:#0a0e1a}
+
+.article-content h2{
+  font-family:var(--font-head);font-size:1.78rem;color:var(--text);
+  margin:3rem 0 1.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--border);
+  letter-spacing:-0.01em;display:flex;align-items:center;gap:.65rem;
+}
+.article-content h3{font-family:var(--font-head);font-size:1.3rem;color:#f8fafc;margin:2rem 0 .85rem}
+.article-content p{margin-bottom:1.35rem;color:#cbd5e1;font-size:1.05rem}
+.article-content ul,.article-content ol{margin:0 0 1.5rem 1.6rem;color:#cbd5e1}
+.article-content li{margin-bottom:.55rem;font-size:1.02rem}
+.article-content strong{color:#f8fafc;font-weight:600}
+
+.callout{
+  background:rgba(21,32,58,.55);border:1px solid rgba(56,189,248,.25);
+  border-left:4px solid var(--c1);border-radius:12px;padding:1.4rem 1.6rem;margin:2rem 0;
+}
+.callout.tip{border-color:rgba(245,158,11,.35);border-left-color:var(--amber)}
+.callout h4{font-family:var(--font-head);font-size:1.08rem;margin-bottom:.55rem;display:flex;align-items:center;gap:.55rem;color:var(--c1)}
+.callout.tip h4{color:var(--amber)}
+.live-cta{
+  display:inline-flex;align-items:center;gap:.5rem;margin-top:.75rem;margin-right:.55rem;
+  padding:.52rem 1rem;border-radius:9px;text-decoration:none;font-family:var(--font-mono);font-size:.82rem;font-weight:600;
+  color:#070b16;background:linear-gradient(135deg,#38bdf8,#22d3ee);transition:.18s;
+}
+.live-cta.alt{background:rgba(255,255,255,.06);color:#f1f5f9;border:1px solid rgba(255,255,255,.15)}
+.live-cta:hover{transform:translateY(-2px);filter:brightness(1.08)}
+
+pre{
+  background:#090d18;border:1px solid var(--border);border-radius:12px;
+  padding:1.3rem 1.5rem;overflow-x:auto;margin:1.5rem 0;
+  font-family:var(--font-mono);font-size:.86rem;line-height:1.6;color:#e2e8f0;
+}
+code{font-family:var(--font-mono);font-size:.9em;background:rgba(255,255,255,.08);padding:.15rem .45rem;border-radius:6px;color:#7dd3fc}
+pre code{background:transparent;padding:0;color:inherit}
+
+.table-wrap{overflow-x:auto;margin:2rem 0;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;background:var(--surface)}
+th{background:rgba(255,255,255,.04);color:var(--c1);text-align:left;padding:.85rem 1.1rem;font-family:var(--font-mono);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+td{padding:.85rem 1.1rem;border-bottom:1px solid rgba(255,255,255,.05);color:#cbd5e1}
+tr:last-child td{border-bottom:none}
+
+.author-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:2.2rem;margin-top:4rem;display:flex;align-items:center;gap:1.8rem;flex-wrap:wrap;
+}
+.author-avatar-lg{width:72px;height:72px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-size:1.8rem;font-weight:700;color:#0a0e1a;flex-shrink:0}
+.author-info{flex:1;min-width:260px}
+.author-info h3{font-family:var(--font-head);font-size:1.3rem;margin-bottom:.3rem}
+.author-info p{color:var(--muted);font-size:.92rem;margin-bottom:.8rem}
+.author-links{display:flex;gap:1rem;flex-wrap:wrap}
+.author-links a{color:var(--c1);text-decoration:none;font-size:.9rem;display:inline-flex;align-items:center;gap:.4rem}
+.author-links a:hover{text-decoration:underline}
+footer{text-align:center;padding:3rem 1.5rem;color:var(--muted);font-size:.85rem;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+
+<nav>
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <div class="nav-links">
+    <a href="dataflow.html"><i class="fas fa-diagram-project"></i> Dataflow</a>
+    <a href="slam.html"><i class="fas fa-robot"></i> SLAM</a>
+    <a href="index.html#projects"><i class="fas fa-briefcase"></i> Projects</a>
+    <a href="index.html#blog"><i class="fas fa-feather-pointed"></i> Blog</a>
+  </div>
+</nav>
+
+<div class="container">
+  <header class="article-header">
+    <a href="index.html#blog" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Portfolio</a>
+
+    <div class="article-tags">
+      <span class="tag a">LabVIEW Architecture</span>
+      <span class="tag c">Dataflow Graph</span>
+      <span class="tag v">DSP &amp; Control</span>
+      <span class="tag">Topological Sort</span>
+      <span class="tag">Discrete PID</span>
+      <span class="tag">Vanilla JS</span>
+    </div>
+
+    <h1 class="title">Building a LabVIEW Dataflow Engine in Vanilla JavaScript</h1>
+
+    <div class="article-meta">
+      <div class="author-pill">
+        <div class="author-avatar">KS</div>
+        <span>Kiran Shivakumar</span>
+      </div>
+      <span><i class="far fa-calendar-alt"></i> November 2026</span>
+      <span><i class="far fa-clock"></i> 9 min read</span>
+      <span><i class="fas fa-microchip"></i> Zero-Dependency Execution Engine</span>
+    </div>
+  </header>
+
+  <article class="article-content">
+    <p>
+      Most LabVIEW engineers spend years explaining graphical <strong>dataflow execution</strong> to text-language colleagues, yet almost no interactive, install-free LabVIEW-style block diagram exists on the web to demonstrate it live. When I built <a href="dataflow.html" style="color:var(--c1);font-weight:600">Dataflow Playground</a>, my goal wasn't a static flowchart viewer — it was an authentic graphical VI runtime with real structures, shift registers, strict type-checked wires, closed-loop PID control, and a <code>Ctrl+E</code> Front Panel.
+    </p>
+
+    <div class="callout tip">
+      <h4><i class="fas fa-play-circle"></i> Try the Live Engine Before Reading</h4>
+      <p style="margin-bottom:.4rem">Launch pre-wired LabVIEW diagrams directly in your browser and edit wires or parameters on the fly:</p>
+      <a href="dataflow.html?preset=pid_loop&view=fp" class="live-cta"><i class="fas fa-sliders"></i> Closed-Loop PID (Front Panel)</a>
+      <a href="dataflow.html?preset=pid_loop" class="live-cta alt"><i class="fas fa-project-diagram"></i> Inspect Block Diagram</a>
+      <a href="dataflow.html?preset=for_auto" class="live-cta alt"><i class="fas fa-repeat"></i> For Loop Auto-Indexing</a>
+    </div>
+
+    <h2><i class="fas fa-project-diagram" style="color:var(--c1)"></i> 1. Data Dependency vs. Line Order</h2>
+    <p>
+      In C or Python, statements execute top-to-bottom regardless of data readiness. In LabVIEW's G language, a node is schedulable <strong>if and only if every required upstream terminal has emitted fresh data</strong>, and independent branches execute logically in parallel.
+    </p>
+    <p>
+      To replicate this inside a 60 fps browser animation frame without building an AST compiler, every node lives inside a hierarchical scope <code>(parentId, frameKey)</code> — top-level VIs occupy <code>root:*</code>, While/For/Event bodies occupy <code>&lt;structId&gt;:*</code>, and Case or Flat Sequence frames occupy <code>&lt;structId&gt;:&lt;frameKey&gt;</code>.
+    </p>
+
+    <pre><code>function topoSortScope(parentId, frameKey) {
+  const members = [...G.nodes.values()].filter(
+    n =&gt; (n.parentId || null) === (parentId || null) &amp;&amp;
+         (frameKey === null || (n.frameKey || null) === frameKey)
+  );
+  // Lift cross-boundary wires so child -&gt; parent dependencies order outer structures cleanly
+  const lift = id =&gt; { /* walks parentId chain up to this scope */ };
+  // Standard Kahn in-degree topological ordering sorted left-to-right on ties
+}</code></pre>
+
+    <h2><i class="fas fa-rotate" style="color:var(--amber)"></i> 2. Shift Registers, Tunnels &amp; Structures</h2>
+    <p>
+      Real LabVIEW VIs rely on structured control flow embedded directly around sub-diagrams. Supporting all six flagship structures inside one unified recursive executor required distinct tunnel semantics:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Structure</th><th>Scheduling Semantics</th><th>LabVIEW State / Tunnels</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>While Loop</strong></td><td>Paced by Wait (ms) child or loop period; halts or resumes interactively via STOP terminal</td><td><code>i</code> counter, <code>sr_init</code> → <code>sr_prev</code> ↺ <code>sr_next</code> Shift Register</td></tr>
+          <tr><td><strong>For Loop</strong></td><td>Runs <code>N</code> synchronous iterations per frame at high speed</td><td><code>i</code> index, Shift Register accumulator, auto-indexed output array</td></tr>
+          <tr><td><strong>Case Structure</strong></td><td>Auto-routes Boolean, Numeric, or String selectors to matching sub-diagram frames</td><td>Typed <code>case_in</code> / <code>case_out</code> per-frame wires</td></tr>
+          <tr><td><strong>Flat Sequence</strong></td><td>Guarantees Frame 0 → Frame 1 → Frame 2 execution order for ATE setup/measure/teardown</td><td>Daisy-chained inter-frame data tunnels (<code>f0_out → f1_in</code>)</td></tr>
+          <tr><td><strong>Event Structure</strong></td><td>Timeout, Push Button, Value Change, or manual trigger</td><td>Latches latest value when idle without wasting sub-diagram cycles</td></tr>
+          <tr><td><strong>Formula Node</strong></td><td>Sandboxed mathematical expression evaluation (<code>sin, cos, exp, abs</code>)</td><td>Inspects variables statically and reports syntax/runtime diagnostics on the Broken Run Arrow</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2><i class="fas fa-sliders" style="color:var(--c2)"></i> 3. Discrete PID Control with Anti-Windup</h2>
+    <p>
+      A classic benchmark in hardware test and thermal chambers is closing a PID loop around a lagged first-order plant inside a timed <strong>While Loop</strong> with a Shift Register carrying Process Variable (<code>PV</code>) state between iterations:
+    </p>
+
+    <pre><code>// Inside PID Controller block (executes with Wait-paced dt = period / 1000)
+const err = setpoint - pv;
+const nextInteg = (s.integ || 0) + err * dt;
+const deriv = s.prevErr !== undefined ? (err - s.prevErr) / dt : 0;
+const pre = kp * err + ki * nextInteg + kd * deriv;
+
+// Conditional integration anti-windup: freeze integrator when actuator saturates [0..100%]
+if (!((pre &gt; 100 &amp;&amp; err &gt; 0) || (pre &lt; 0 &amp;&amp; err &lt; 0))) {
+  s.integ = Math.max(-150, Math.min(150, nextInteg));
+}
+s.prevErr = err;
+const out = Math.max(0, Math.min(100, kp * err + ki * (s.integ || 0) + kd * deriv));</code></pre>
+
+    <p>
+      Notice an important simulation invariant: when a <code>PID Controller</code> and <code>Thermal Plant</code> sit inside a While Loop paced at <code>60 ms</code>, passing the animation frame delta (<code>16.6 ms</code>) instead of the loop period (<code>period / 1000</code>) makes the physical time constant run 3.6× too slow! Passing the true loop <code>dt</code> keeps plant dynamics physically faithful in wall-clock seconds regardless of monitor refresh rate.
+    </p>
+
+    <h2><i class="fas fa-desktop" style="color:var(--c1)"></i> 4. Ctrl+E Front Panel Sync &amp; Broken Wires</h2>
+    <p>
+      Wire type checking runs every time you connect or remove a wire or container parent: Waveform (<code>orange</code>), Scalar Numeric (<code>blue</code>), Boolean (<code>green</code>), String (<code>pink</code>), and FFT Spectrum (<code>purple</code>) validate compatibility before execution begins. If any required port is unwired or mismatched, the toolbar swaps to the <strong>Broken Run Arrow</strong> — click it to jump straight to the offending block.
+    </p>
+    <p>
+      Finally, pressing <code>Ctrl+E</code> flips between the <strong>Block Diagram</strong> and an interactive <strong>Front Panel</strong> grouping all knobs, dials, stop buttons, PID gain sliders, Waveform Charts, Tanks, Gauges, and optional Web Audio speakers with zero duplicate simulation state.
+    </p>
+
+    <div class="callout">
+      <h4><i class="fas fa-terminal"></i> Explore More Interactive Workbenches</h4>
+      <p style="margin-bottom:.6rem">Alongside Dataflow Playground, check out the other live engineering simulators in this portfolio:</p>
+      <a href="dataflow.html?preset=while_sr" class="live-cta"><i class="fas fa-rotate"></i> While Loop + Shift Register</a>
+      <a href="omnicomm.html" class="live-cta alt"><i class="fas fa-plug"></i> OmniComm Protocol Studio</a>
+      <a href="slam.html" class="live-cta alt"><i class="fas fa-robot"></i> 2D LiDAR &amp; SLAM Sandbox</a>
+    </div>
+  </article>
+
+  <div class="author-card">
+    <div class="author-avatar-lg">KS</div>
+    <div class="author-info">
+      <h3>Kiran Shivakumar</h3>
+      <p>Application Engineer specializing in LabVIEW Test &amp; Measurement, Computer Vision (YOLO/OpenCV), Robotics (ROS/SLAM), and Industrial Protocols.</p>
+      <div class="author-links">
+        <a href="https://github.com/kiran10299" target="_blank"><i class="fab fa-github"></i> github.com/kiran10299</a>
+        <a href="https://www.linkedin.com/in/kiranshivakumar" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a>
+        <a href="KIRAN_SHIVAKUMAR_RESUME.pdf" download="KIRAN SHIVAKUMAR RESUME.pdf"><i class="fas fa-file-pdf"></i> Resume PDF</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 Kiran Shivakumar &middot; All rights reserved.</p>
+</footer>
+</body>
+</html>
