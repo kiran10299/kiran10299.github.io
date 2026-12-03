@@ -510,29 +510,29 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
         <span class="badge" style="margin:0;background:rgba(255,165,58,.15);color:#ffa53a;border-color:rgba(255,165,58,.4)">
           <i class="fas fa-diagram-project"></i> NEW INTERACTIVE LABVIEW ENGINE &middot; DATAFLOW PLAYGROUND
         </span>
-        <span class="iso-badge zone-a">1 kS/s DSP + FFT + HIGHLIGHT EXECUTION</span>
+        <span class="iso-badge zone-a">WHILE / FOR / CASE / EVENT / SEQUENCE + DSP</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
         <div style="flex:1;min-width:280px">
           <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">Dataflow Playground &mdash; LabVIEW-Style Block Diagram in Your Browser</h3>
           <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
-            Wire up live signal generators, filters, radix-2 FFTs, RMS/peak meters, and comparators directly on a zoomable block diagram &mdash; complete with LabVIEW-style typed wires, broken-arrow error lists, live wire probes, Highlight Execution, Clean Up Diagram (<code>Ctrl+U</code>), and shareable diagram URLs.
+            Wire up <b>While Loops</b> (with Shift Registers &amp; Stop Conditions), <b>For Loops</b> (Auto-Indexing Tunnels), <b>Case</b>, <b>Event</b> &amp; <b>Flat Sequence</b> structures, a live <b>Formula Node</b>, Rotary Knobs, Toggle/Push Buttons, Analog Gauges, Tanks, and 1 kS/s FFT DSP &mdash; complete with color-coded typed wires (numeric, waveform, boolean, pink string), Highlight Execution, Clean Up Diagram (<code>Ctrl+U</code>), and shareable URLs.
           </p>
           <div class="tags" style="margin-bottom:.2rem">
-            <span class="tag v">LabVIEW Dataflow</span>
-            <span class="tag v">1 kS/s Streaming DSP</span>
-            <span class="tag v">Radix-2 FFT</span>
-            <span class="tag">Highlight Execution</span>
-            <span class="tag v">Type-Checked Wires</span>
-            <span class="tag">Zero Dependencies</span>
+            <span class="tag v">While &amp; For Loops</span>
+            <span class="tag v">Shift Registers &amp; Auto-Index</span>
+            <span class="tag v">Case / Event / Sequence</span>
+            <span class="tag">Formula Node</span>
+            <span class="tag v">Knobs, Gauges &amp; Strings</span>
+            <span class="tag">1 kS/s DSP &amp; FFT</span>
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:.65rem;min-width:230px">
           <a href="dataflow.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.2rem">
             <i class="fas fa-play"></i> Launch Dataflow Playground
           </a>
-          <a href="dataflow.html?preset=alarm" class="btn btn-ghost" style="justify-content:center;font-size:0.85rem;padding:.55rem 1.1rem">
-            <i class="fas fa-bell"></i> Try Vibration Alarm Loop
+          <a href="dataflow.html?preset=for_auto" class="btn btn-ghost" style="justify-content:center;font-size:0.85rem;padding:.55rem 1.1rem">
+            <i class="fas fa-repeat"></i> Try For Loop Auto-Index
           </a>
         </div>
       </div>

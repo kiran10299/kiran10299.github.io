@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Dataflow Playground — LabVIEW-style block diagram in your browser · Kiran Shivakumar</title>
-<meta name="description" content="Wire up signal generators, filters, FFTs and indicators on a live LabVIEW-style block diagram. Built by Kiran Shivakumar." />
+<title>Dataflow Playground — LabVIEW-style Structures, Controls &amp; DSP · Kiran Shivakumar</title>
+<meta name="description" content="Interactive LabVIEW-style block diagram in your browser with While/For Loops, Case, Event &amp; Sequence Structures, Formula Node, Shift Registers, Controls, and 1 kS/s DSP." />
 <meta name="theme-color" content="#070b16" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,19 +13,19 @@
   :root{
     --bg:#070b16; --panel:#0c1222; --panel2:#111a30; --border:rgba(255,255,255,.09);
     --text:#e8edf7; --muted:#8b97ad; --c1:#22d3ee; --c2:#a78bfa;
-    --wave:#c97b32; --num:#ffa53a; --bool:#3ec46d; --spec:#e05bb5; --any:#94a3b8;
+    --wave:#c97b32; --num:#ffa53a; --bool:#3ec46d; --str:#f472b6; --spec:#a855f7; --any:#94a3b8;
     --danger:#f87171;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-  button{font-family:inherit}
+  button,input,select,textarea{font-family:inherit}
   .app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;width:100%;height:100vh;height:100dvh;overflow:hidden}
 
   /* ---------- toolbar ---------- */
-  header{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;border-bottom:1px solid var(--border);background:rgba(10,15,30,.92);flex-wrap:wrap;min-width:0}
-  .brand{display:flex;flex-direction:column;margin-right:.6rem;min-width:0}
+  header{display:flex;align-items:center;gap:.55rem;padding:.55rem .9rem;border-bottom:1px solid var(--border);background:rgba(10,15,30,.94);flex-wrap:wrap;min-width:0}
+  .brand{display:flex;flex-direction:column;margin-right:.5rem;min-width:0}
   .brand b{font-family:'Space Grotesk';font-size:1.05rem;letter-spacing:-.01em}
-  .brand small{font-family:'JetBrains Mono';font-size:.66rem;color:var(--muted)}
+  .brand small{font-family:'JetBrains Mono';font-size:.65rem;color:var(--muted)}
   .tb{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;min-width:0}
   .btn{height:34px;padding:0 .75rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font-size:.8rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap;text-decoration:none;transition:.15s}
   .btn:hover{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.08)}
@@ -33,73 +33,148 @@
   .run{width:44px;padding:0;justify-content:center}
   .run svg{width:22px;height:22px}
   .run.broken{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.1)}
-  select.btn{padding-right:.5rem}
-  select.btn option{background:#0c1222}
+  select.btn{padding-right:.5rem;max-width:260px}
+  select.btn option,select.btn optgroup{background:#0c1222;color:var(--text)}
   .spacer{flex:1}
 
-  /* ---------- body ---------- */
-  .main{display:grid;grid-template-columns:210px minmax(0,1fr);min-width:0;min-height:0;overflow:hidden}
-  .palette{border-right:1px solid var(--border);background:var(--panel);overflow-y:auto;padding:.7rem .6rem 1rem;min-width:0}
-  .cat{font-family:'JetBrains Mono';font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:.8rem .3rem .35rem}
-  .cat:first-child{margin-top:.1rem}
-  .pitem{display:flex;align-items:center;gap:.55rem;padding:.45rem .55rem;border-radius:8px;cursor:grab;font-size:.8rem;color:#cdd6e6;border:1px solid transparent;user-select:none}
+  /* ---------- body & palette ---------- */
+  .main{display:grid;grid-template-columns:228px minmax(0,1fr);min-width:0;min-height:0;overflow:hidden}
+  .palette{border-right:1px solid var(--border);background:var(--panel);overflow-y:auto;padding:.55rem .6rem 1rem;min-width:0}
+  .pal-search{width:100%;height:30px;padding:0 .55rem;border-radius:7px;border:1px solid var(--border);background:#070b16;color:var(--text);font-size:.76rem;margin-bottom:.35rem;outline:none}
+  .pal-search:focus{border-color:var(--c1)}
+  .cat{font-family:'JetBrains Mono';font-size:.63rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:.75rem .25rem .3rem}
+  .pitem{display:flex;align-items:center;gap:.5rem;padding:.4rem .5rem;border-radius:8px;cursor:grab;font-size:.78rem;color:#cdd6e6;border:1px solid transparent;user-select:none}
   .pitem:hover{background:rgba(255,255,255,.05);border-color:var(--border)}
-  .pitem .pi{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:.85rem;background:var(--panel2);border:1px solid var(--border);flex-shrink:0}
-  .palette-hint{font-size:.7rem;color:var(--muted);line-height:1.45;margin:.9rem .3rem 0}
+  .pitem .pi{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:.8rem;background:var(--panel2);border:1px solid var(--border);flex-shrink:0}
+  .palette-hint{font-size:.69rem;color:var(--muted);line-height:1.45;margin:.85rem .25rem 0}
 
-  .viewport{position:relative;overflow:hidden;touch-action:none;cursor:grab;
-    background-color:#0a1020;
+  /* ---------- viewport & layers ---------- */
+  .viewport{position:relative;overflow:hidden;touch-action:none;cursor:grab;min-width:0;min-height:0;
+    background-color:#090f1e;
     background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
     background-size:24px 24px}
   .viewport.panning{cursor:grabbing}
   .world{position:absolute;left:0;top:0;transform-origin:0 0}
-  svg.wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+  .layer-struct,.layer-node{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
+  .layer-struct{z-index:1}
+  svg.wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:2}
+  .layer-node{z-index:3}
+  svg.wires.bubbles{z-index:4}
   svg.wires .hit{stroke:transparent;stroke-width:14;fill:none;pointer-events:stroke;cursor:pointer}
   svg.wires .flow{fill:none;stroke:rgba(255,255,255,.85);stroke-width:2;stroke-linecap:round;stroke-dasharray:1 14;opacity:0}
   .running svg.wires .flow{opacity:1;animation:flow .6s linear infinite}
   @keyframes flow{to{stroke-dashoffset:-15}}
   svg.wires .sel{filter:drop-shadow(0 0 4px #fff)}
   svg.wires .broken{stroke:var(--danger)!important;stroke-dasharray:6 5}
+  svg.wires .hidden-case{display:none}
 
-  /* ---------- nodes ---------- */
-  .node{position:absolute;min-width:150px;border-radius:11px;background:linear-gradient(180deg,#131c34,#0e1529);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.45);user-select:none;cursor:move}
-  .node.sel{border-color:var(--c1);box-shadow:0 0 0 1px var(--c1),0 10px 30px rgba(0,0,0,.5)}
-  .node.err{border-color:rgba(248,113,113,.7)}
+  /* ---------- nodes & structures ---------- */
+  .node{position:absolute;min-width:146px;border-radius:11px;background:linear-gradient(180deg,#131c34,#0e1529);border:1px solid rgba(255,255,255,.13);box-shadow:0 10px 28px rgba(0,0,0,.46);user-select:none;cursor:move;pointer-events:auto}
+  .node.hidden-case{display:none}
+  .node.sel{border-color:var(--c1);box-shadow:0 0 0 1px var(--c1),0 10px 30px rgba(0,0,0,.55)}
+  .node.err{border-color:rgba(248,113,113,.75)}
   .node.hl{box-shadow:0 0 0 2px #fde047,0 0 26px rgba(253,224,71,.5)}
   .node.flash{animation:nflash .9s ease 2}
   @keyframes nflash{50%{box-shadow:0 0 0 3px var(--danger),0 0 30px rgba(248,113,113,.6)}}
-  .nhead{display:flex;align-items:center;gap:.45rem;padding:.42rem .55rem;border-bottom:1px solid rgba(255,255,255,.07);font-size:.78rem;font-weight:600}
-  .nhead .ni{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font-size:.75rem;background:rgba(255,255,255,.07)}
+
+  .nhead{display:flex;align-items:center;gap:.4rem;padding:.38rem .52rem;border-bottom:1px solid rgba(255,255,255,.07);font-size:.77rem;font-weight:600}
+  .nhead .ni{width:19px;height:19px;border-radius:5px;display:grid;place-items:center;font-size:.72rem;background:rgba(255,255,255,.08)}
   .nhead .nx{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.95rem;line-height:1;padding:0 .15rem}
   .nhead .nx:hover{color:var(--danger)}
-  .nbody{display:flex;align-items:stretch;gap:.35rem;padding:.45rem 0}
-  .ports{display:flex;flex-direction:column;justify-content:center;gap:.55rem;min-width:16px}
-  .port{display:flex;align-items:center;gap:.3rem;font-family:'JetBrains Mono';font-size:.62rem;color:var(--muted)}
+  .nbody{display:flex;align-items:stretch;gap:.3rem;padding:.42rem 0}
+  .ports{display:flex;flex-direction:column;justify-content:center;gap:.5rem;min-width:14px}
+  .port{display:flex;align-items:center;gap:.28rem;font-family:'JetBrains Mono';font-size:.61rem;color:var(--muted);white-space:nowrap}
   .ports.in .port{margin-left:-7px}
   .ports.out .port{margin-right:-7px;flex-direction:row-reverse}
-  .term{width:13px;height:13px;border-radius:3px;border:2px solid var(--any);background:#0a1020;cursor:crosshair;flex-shrink:0;transition:transform .1s}
+  .term{width:13px;height:13px;border-radius:3px;border:2px solid var(--any);background:#0a1020;cursor:crosshair;flex-shrink:0;transition:transform .1s;display:inline-flex;align-items:center;justify-content:center;font-size:.52rem;font-weight:700;line-height:1}
   .term:hover,.term.target{transform:scale(1.35)}
   .term.filled{background:currentColor}
-  .ncontent{flex:1;display:flex;flex-direction:column;gap:.35rem;padding:0 .35rem;min-width:0}
-  .prm{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.4rem;font-size:.68rem;color:#b9c4d8}
-  .prm input[type=range]{width:100%;min-width:70px;accent-color:var(--c1);cursor:pointer}
-  .prm output{font-family:'JetBrains Mono';font-size:.66rem;color:var(--c1);min-width:46px;text-align:right}
+  .ncontent{flex:1;display:flex;flex-direction:column;gap:.35rem;padding:0 .38rem;min-width:0}
+
+  /* LabVIEW Structure Frame styling */
+  .node.struct{display:flex;flex-direction:column;background:rgba(12,18,36,.52);border-radius:12px;border:3px solid #64748b;box-shadow:inset 0 0 40px rgba(0,0,0,.35),0 14px 36px rgba(0,0,0,.45)}
+  .node.struct.struct-while{border-color:#64748b}
+  .node.struct.struct-for{border-color:#3b82f6;border-radius:8px}
+  .node.struct.struct-case{border-color:#22c55e;border-radius:8px}
+  .node.struct.struct-event{border-color:#14b8a6;border-style:dashed}
+  .node.struct.struct-sequence{border-color:#475569;border-radius:6px;
+    background-image:linear-gradient(90deg,rgba(255,255,255,.16) 50%,transparent 50%),linear-gradient(90deg,rgba(255,255,255,.16) 50%,transparent 50%);
+    background-size:14px 5px,14px 5px;background-position:0 2px,0 calc(100% - 2px);background-repeat:repeat-x}
+  .node.struct.drop-target{border-color:#38bdf8!important;box-shadow:inset 0 0 28px rgba(56,189,248,.18),0 0 0 2px #38bdf8}
+  .node.struct.struct-sequence .nhead{margin-top:6px}
+  .node.struct .nhead{background:rgba(15,23,42,.88);padding:.36rem .55rem;gap:.45rem}
+  .struct-badge{font-family:'JetBrains Mono';font-size:.64rem;padding:.1rem .4rem;border-radius:5px;background:rgba(56,189,248,.14);color:var(--c1);border:1px solid rgba(56,189,248,.3)}
+  .struct-badge.green{background:rgba(34,197,94,.16);color:#4ade80;border-color:rgba(34,197,94,.35)}
+  .struct-badge.halted{background:rgba(248,113,113,.15);color:#fca5a5;border-color:rgba(248,113,113,.4)}
+  .struct-main{flex:1;display:flex;align-items:stretch;min-height:0;position:relative}
+  .struct-main > .ports{padding:12px 0;justify-content:space-between}
+  .struct-body{flex:1;position:relative;display:flex;align-items:stretch;justify-content:space-between;min-height:0;padding:8px 0}
+  .ports.inner-out{padding-left:6px;justify-content:space-around}
+  .ports.inner-in{padding-right:6px;justify-content:space-around;align-items:flex-end}
+  .ports.inner-in .port{flex-direction:row-reverse}
+  .seq-panes{flex:1;display:flex;align-items:stretch;min-height:0;margin-bottom:4px}
+  .seq-pane{flex:1;position:relative;border-right:2px dashed rgba(148,163,184,.35);display:flex;justify-content:space-between;align-items:stretch;padding:24px 6px 10px}
+  .seq-pane:last-child{border-right:none}
+  .seq-pane.active-pane{background:rgba(56,189,248,.05)}
+  .seq-label{position:absolute;top:4px;left:8px;font-family:'JetBrains Mono';font-size:.62rem;color:#94a3b8;background:rgba(15,23,42,.8);padding:1px 6px;border-radius:4px}
+  .resize-grip{position:absolute;right:2px;bottom:2px;width:14px;height:14px;cursor:nwse-resize;z-index:5;background:linear-gradient(135deg,transparent 50%,rgba(148,163,184,.55) 50%);border-bottom-right-radius:6px}
+
+  /* Special LabVIEW terminal badges */
+  .term-sr{border-radius:2px!important;width:14px;height:14px;background:#0a1020}
+  .term-n{font-family:'JetBrains Mono';font-size:.66rem;font-weight:700;color:#60a5fa;border:1px solid #3b82f6;padding:0 .3rem;border-radius:4px;background:rgba(59,130,246,.14)}
+  .stop-toggle{background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.45);color:#fca5a5;border-radius:5px;font-family:'JetBrains Mono';font-size:.6rem;padding:1px 5px;cursor:pointer}
+  .stop-toggle.cont{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.45);color:#86efac}
+  .case-nav{display:inline-flex;align-items:center;gap:2px;background:#070b16;border:1px solid rgba(34,197,94,.4);border-radius:6px;padding:1px 4px}
+  .case-nav button,.case-nav select{background:none;border:none;color:#86efac;font-family:'JetBrains Mono';font-size:.67rem;font-weight:600;cursor:pointer;outline:none}
+  .case-nav select option{background:#0c1222}
+  .mini-btn{background:rgba(255,255,255,.07);border:1px solid var(--border);color:var(--text);font-family:'JetBrains Mono';font-size:.64rem;border-radius:5px;padding:2px 6px;cursor:pointer}
+  .mini-btn:hover{border-color:var(--c1);color:var(--c1)}
+
+  /* ---------- interactive controls & indicators ---------- */
+  .prm{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.35rem;font-size:.67rem;color:#b9c4d8}
+  .prm input[type=range]{width:100%;min-width:66px;accent-color:var(--c1);cursor:pointer}
+  .prm output{font-family:'JetBrains Mono';font-size:.65rem;color:var(--c1);min-width:44px;text-align:right}
+  .num-inp,.str-inp{width:100%;background:#060a14;border:1px solid rgba(255,255,255,.12);border-radius:6px;color:#fff;font-family:'JetBrains Mono';font-size:.74rem;padding:.24rem .42rem;outline:none}
+  .num-inp:focus{border-color:var(--num)}
+  .str-inp:focus{border-color:var(--str)}
+  .formula-node{border:2.5px solid #64748b!important;background:linear-gradient(180deg,#161f38,#0c1224)!important}
+  .formula-box{width:172px;min-height:58px;background:#050914;border:1px solid rgba(148,163,184,.28);border-radius:6px;color:#e2e8f0;font-family:'JetBrains Mono';font-size:.69rem;padding:.32rem .42rem;resize:both;outline:none;line-height:1.35}
+  .formula-box:focus{border-color:var(--c1)}
+  .formula-err{font-family:'JetBrains Mono';font-size:.61rem;color:var(--danger);display:none}
+  .ctrl-toggle{width:54px;height:28px;border-radius:999px;background:#1e293b;border:2px solid #475569;position:relative;cursor:pointer;margin:2px auto;transition:.15s}
+  .ctrl-toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#94a3b8;transition:.15s}
+  .ctrl-toggle.on{background:rgba(34,197,94,.25);border-color:#22c55e}
+  .ctrl-toggle.on::after{left:28px;background:#4ade80;box-shadow:0 0 10px #4ade80}
+  .ctrl-push{padding:.38rem .75rem;border-radius:8px;border:1px solid #3b82f6;background:linear-gradient(180deg,#1d4ed8,#1e40af);color:#fff;font-size:.74rem;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #1e3a8a;transition:.08s}
+  .ctrl-push:active,.ctrl-push.on{transform:translateY(2px);box-shadow:0 1px 0 #1e3a8a;background:linear-gradient(180deg,#38bdf8,#0284c7)}
+  .ctrl-stop{width:46px;height:46px;margin:0 auto;clip-path:polygon(30% 0%,70% 0%,100% 30%,100% 70%,70% 100%,30% 100%,0% 70%,0% 30%);background:#7f1d1d;color:#fecaca;border:none;font-family:'Space Grotesk';font-weight:700;font-size:.68rem;cursor:pointer;display:grid;place-items:center}
+  .ctrl-stop.on{background:#ef4444;color:#fff;box-shadow:0 0 16px rgba(239,68,68,.75)}
+  .arr-bank{display:flex;gap:5px;align-items:flex-end;height:74px;padding:4px 6px;background:#060a14;border-radius:7px;border:1px solid rgba(255,255,255,.07)}
+  .arr-col{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .arr-col input[type=range]{writing-mode:vertical-lr;direction:rtl;width:16px;height:52px;accent-color:var(--wave);cursor:pointer}
+  .arr-col span{font-family:'JetBrains Mono';font-size:.58rem;color:var(--wave)}
   .view canvas{display:block;border-radius:7px;background:#060a14;border:1px solid rgba(255,255,255,.06)}
-  .numview{font-family:'JetBrains Mono';font-size:1.35rem;font-weight:600;color:#fff;background:#060a14;border:1px solid rgba(255,255,255,.06);border-radius:7px;padding:.35rem .6rem;text-align:right;min-width:120px}
-  .led{width:38px;height:38px;border-radius:50%;margin:.15rem auto;background:radial-gradient(circle at 35% 30%,#3a4256,#151b29);border:2px solid #2a3245;transition:.12s}
+  .numview{font-family:'JetBrains Mono';font-size:1.25rem;font-weight:600;color:#fff;background:#060a14;border:1px solid rgba(255,255,255,.06);border-radius:7px;padding:.3rem .55rem;text-align:right;min-width:110px}
+  .strview{font-family:'JetBrains Mono';font-size:.8rem;color:#fbcfe8;background:#060a14;border:1px solid rgba(244,114,182,.32);border-radius:7px;padding:.38rem .55rem;min-width:130px;max-width:210px;overflow-wrap:anywhere}
+  .led{width:36px;height:36px;border-radius:50%;margin:.12rem auto;background:radial-gradient(circle at 35% 30%,#3a4256,#151b29);border:2px solid #2a3245;transition:.12s}
   .led.on{background:radial-gradient(circle at 35% 30%,#bbf7d0,#22c55e 55%,#15803d);box-shadow:0 0 22px rgba(34,197,94,.75);border-color:#86efac}
   .led.alarm.on{background:radial-gradient(circle at 35% 30%,#fecaca,#ef4444 55%,#991b1b);box-shadow:0 0 22px rgba(239,68,68,.8);border-color:#fca5a5}
+  .dial-svg{display:block;margin:0 auto;cursor:ns-resize;touch-action:none}
+  .tank-wrap{display:flex;align-items:flex-end;gap:8px;justify-content:center;padding:2px 4px}
+  .tank-tube{width:30px;height:86px;border-radius:6px;background:#060a14;border:1px solid rgba(255,255,255,.16);position:relative;overflow:hidden;display:flex;align-items:flex-end}
+  .tank-fill{width:100%;height:0%;background:linear-gradient(180deg,#38bdf8,#0284c7);transition:height .1s,background .2s}
+  .tank-val{font-family:'JetBrains Mono';font-size:.78rem;color:#fff;min-width:44px}
 
   /* ---------- overlays ---------- */
-  .zoombar{position:absolute;right:12px;bottom:12px;display:flex;gap:.3rem;z-index:5}
+  .zoombar{position:absolute;right:12px;bottom:12px;display:flex;gap:.3rem;z-index:10}
   .zoombar .btn{width:34px;padding:0;justify-content:center}
-  .hint{position:absolute;left:12px;bottom:12px;max-width:340px;background:rgba(12,18,34,.92);border:1px solid var(--border);border-radius:12px;padding:.7rem .85rem;font-size:.74rem;line-height:1.55;color:#c3cddf;z-index:5}
+  .hint{position:absolute;left:12px;bottom:12px;max-width:355px;background:rgba(12,18,34,.92);border:1px solid var(--border);border-radius:12px;padding:.68rem .85rem;font-size:.73rem;line-height:1.5;color:#c3cddf;z-index:10}
   .hint b{color:#fff}
-  .hint kbd{font-family:'JetBrains Mono';font-size:.66rem;background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:4px;padding:0 .3rem}
+  .hint kbd{font-family:'JetBrains Mono';font-size:.65rem;background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:4px;padding:0 .3rem}
   .hint .close{float:right;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem}
   .probe{position:fixed;pointer-events:none;z-index:50;background:#0b1224;border:1px solid var(--border);border-radius:8px;padding:.35rem .55rem;font-family:'JetBrains Mono';font-size:.68rem;color:#e2e8f0;display:none;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.5)}
-  .toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:min(520px,calc(100% - 24px));text-align:center;background:#0b1224;border:1px solid var(--c1);border-radius:10px;padding:.55rem .9rem;font-size:.8rem;z-index:60;display:none;box-shadow:0 10px 30px rgba(0,0,0,.6)}
-  .modal{position:fixed;inset:0;background:rgba(3,6,14,.7);display:none;align-items:center;justify-content:center;z-index:70;padding:1rem}
+  .toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:min(540px,calc(100% - 24px));text-align:center;background:#0b1224;border:1px solid var(--c1);border-radius:10px;padding:.52rem .9rem;font-size:.79rem;z-index:20;display:none;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  .modal{position:fixed;inset:0;background:rgba(3,6,14,.72);display:none;align-items:center;justify-content:center;z-index:70;padding:1rem}
   .modal.open{display:flex}
   .mbox{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1.1rem}
   .mbox h3{font-family:'Space Grotesk';font-size:1.05rem;margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem}
@@ -107,7 +182,7 @@
   .erritem{padding:.5rem .65rem;border-radius:8px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);font-size:.78rem;cursor:pointer}
   .erritem:hover{background:rgba(248,113,113,.15)}
 
-  footer{display:flex;align-items:center;gap:.45rem 1rem;padding:.35rem .9rem;border-top:1px solid var(--border);background:rgba(10,15,30,.92);font-family:'JetBrains Mono';font-size:.66rem;color:var(--muted);flex-wrap:wrap;min-width:0}
+  footer{display:flex;align-items:center;gap:.45rem 1rem;padding:.32rem .9rem;border-top:1px solid var(--border);background:rgba(10,15,30,.94);font-family:'JetBrains Mono';font-size:.66rem;color:var(--muted);flex-wrap:wrap;min-width:0}
   footer .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:.35rem}
   footer .dot.live{background:#22c55e;box-shadow:0 0 8px #22c55e}
   footer .dot.bad{background:var(--danger)}
@@ -115,7 +190,7 @@
   @media (max-width:760px){
     .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
     .palette{grid-row:2;border-right:none;border-top:1px solid var(--border);display:flex;gap:.3rem;overflow-x:auto;overflow-y:hidden;padding:.45rem;white-space:nowrap;min-width:0;max-width:100%}
-    .cat,.palette-hint{display:none}
+    .pal-search,.cat,.palette-hint{display:none}
     .pitem{flex-shrink:0;border-color:var(--border)}
     .hint{display:none}
     .brand small{display:none}
@@ -128,7 +203,7 @@
   <header>
     <div class="brand">
       <b>Dataflow Playground</b>
-      <small>a LabVIEW-style block diagram that runs in your browser</small>
+      <small>LabVIEW-style Structures, Controls &amp; 1 kS/s DSP in your browser</small>
     </div>
     <div class="tb">
       <button class="btn run" id="runBtn" title="Run / Stop (Ctrl+R)"></button>
@@ -136,10 +211,19 @@
       <button class="btn" id="cleanBtn" title="Clean Up Diagram (Ctrl+U)">🧹 Clean up</button>
       <select class="btn" id="presetSel" title="Load an example">
         <option value="">📂 Examples…</option>
-        <option value="filter">Noisy signal → low-pass filter</option>
-        <option value="fft">Square wave harmonics (FFT)</option>
-        <option value="am">AM modulation &amp; sidebands</option>
-        <option value="alarm">Vibration RMS alarm</option>
+        <optgroup label="LabVIEW Structures &amp; Controls">
+          <option value="while_sr">While Loop + Shift Register</option>
+          <option value="for_auto">For Loop + Auto-Indexing</option>
+          <option value="case_ctrl">Case Structure + Toggle &amp; Knob</option>
+          <option value="event_ui">Event Structure + Button &amp; Timeout</option>
+          <option value="seq_ate">Flat Sequence + Formula ATE</option>
+        </optgroup>
+        <optgroup label="DSP &amp; Instrumentation">
+          <option value="filter">Noisy signal → low-pass filter</option>
+          <option value="fft">Square wave harmonics (FFT)</option>
+          <option value="am">AM modulation &amp; sidebands</option>
+          <option value="alarm">Vibration RMS alarm</option>
+        </optgroup>
         <option value="blank">Blank diagram</option>
       </select>
       <button class="btn" id="shareBtn" title="Copy a link to this exact diagram">🔗 Share</button>
@@ -152,15 +236,15 @@
     <aside class="palette" id="palette"></aside>
     <div class="viewport" id="viewport">
       <div class="world" id="world">
-        <svg class="wires" id="wires"><g id="wireLayer"></g><g id="bubbleLayer"></g><path id="tempWire" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity="0"/></svg>
+        <div id="structLayer" class="layer-struct"></div>
+        <svg class="wires" id="wires"><g id="wireLayer"></g><path id="tempWire" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity="0"/></svg>
+        <div id="nodeLayer" class="layer-node"></div>
+        <svg class="wires bubbles" id="bubbleSvg"><g id="bubbleLayer"></g></svg>
       </div>
       <div class="hint" id="hint">
         <button class="close" onclick="this.parentElement.remove()">✕</button>
         <b>How to play</b><br>
-        Drag (or tap) blocks from the palette. Wire them by dragging from an <b>output ▸</b> to an <b>input</b>.
-        Hover a wire to probe its value, click it and press <kbd>Del</kbd> to remove it.
-        Drag empty space to pan, scroll to zoom. <kbd>Ctrl</kbd>+<kbd>R</kbd> runs, just like LabVIEW.
-        A mismatched wire turns red and the run arrow breaks.
+        Drag blocks onto the canvas or <b>inside any Structure</b> (While, For, Case, Event, Sequence). Wire outputs ▸ to inputs. Hover wires to probe values, press <kbd>Del</kbd> to delete selected items, <kbd>Ctrl+R</kbd> to Run/Stop, or pick a <b>Structure</b> preset above!
       </div>
       <div class="zoombar">
         <button class="btn" id="zoomOut" title="Zoom out">−</button>
@@ -192,22 +276,30 @@
 
 <script>
 'use strict';
-/* =========================================================================
-   Dataflow Playground — streaming dataflow engine
-   Each animation frame, every source produces k new samples (k = dt·fs),
-   nodes execute in topological order, and indicators keep their own history.
-   ========================================================================= */
 const FS = 1000;
-const TYPE_COLOR = { wave:'#c97b32', num:'#ffa53a', bool:'#3ec46d', spec:'#e05bb5', any:'#94a3b8' };
-const TYPE_NAME  = { wave:'waveform', num:'numeric', bool:'boolean', spec:'spectrum', any:'numeric or waveform' };
+const TYPE_COLOR = { wave:'#c97b32', num:'#ffa53a', bool:'#3ec46d', str:'#f472b6', spec:'#a855f7', any:'#94a3b8', any_all:'#94a3b8' };
+const TYPE_NAME  = { wave:'waveform / array', num:'numeric', bool:'boolean', str:'string', spec:'spectrum', any:'numeric or waveform', any_all:'any value' };
 const isWave = v => v instanceof Float32Array;
+const $ = id => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
 
+function inferValType(v) {
+  if (v === undefined || v === null) return undefined;
+  if (isWave(v)) return 'wave';
+  if (typeof v === 'boolean') return 'bool';
+  if (typeof v === 'string') return 'str';
+  if (typeof v === 'number') return 'num';
+  if (v && v.mags) return 'spec';
+  return undefined;
+}
 function binop(a, b, k, f) {
   if (a === undefined || b === undefined) return undefined;
   const aw = isWave(a), bw = isWave(b);
   if (!aw && !bw) return f(a, b);
-  const o = new Float32Array(k);
-  for (let i = 0; i < k; i++) o[i] = f(aw ? a[i] : a, bw ? b[i] : b);
+  const len = aw ? a.length : b.length;
+  const o = new Float32Array(len);
+  for (let i = 0; i < len; i++) o[i] = f(aw ? a[i] : a, bw ? b[i] : b);
+  if ((aw && a._snapshot) || (bw && b._snapshot)) o._snapshot = true;
   return o;
 }
 function ringPush(s, key, size, chunk) {
@@ -221,8 +313,6 @@ function ringOrdered(s, key) {
   return o;
 }
 function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
-
-// radix-2 FFT, in place
 function fft(re, im) {
   const n = re.length;
   for (let i = 1, j = 0; i < n; i++) {
@@ -247,90 +337,249 @@ function fft(re, im) {
 const FFT_N = 512;
 const HANN = Float32Array.from({ length: FFT_N }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (FFT_N - 1)));
 
+/* ---------------- safe Formula Node compiler ---------------- */
+const MATH_NAMES = ['sin','cos','tan','asin','acos','atan','atan2','sqrt','abs','pow','exp','log','log10','min','max','floor','ceil','round','sign'];
+const FORBIDDEN_RE = /\b(window|document|globalThis|self|Function|eval|fetch|XMLHttpRequest|WebSocket|import|require|process|while|for|do|class|new|delete|this|constructor|prototype|__proto__)\b|=>|\[|\]/;
+function compileFormula(code) {
+  if (!code || !code.trim()) return { fn: () => ({ y: 0, z: 0 }), err: null };
+  if (FORBIDDEN_RE.test(code)) return { fn: null, err: 'Disallowed syntax in formula' };
+  const bodyLines = [];
+  const stmts = code.split(/[;\n]+/).map(s => s.trim()).filter(Boolean);
+  for (const st of stmts) {
+    const m = st.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+    const lhs = m ? m[1] : 'y';
+    let rhs = m ? m[2] : st;
+    if (!/^[a-zA-Z0-9_.\s+\-*/%(),<>?:!&|^]+$/.test(rhs)) return { fn: null, err: `Invalid characters near "${rhs.slice(0,20)}"` };
+    if (!['x','a','b','y','z','t'].includes(lhs)) return { fn: null, err: `Use y = ... or z = ... (found ${lhs})` };
+    rhs = rhs.replace(/\^/g, '**').replace(/\bpi\b/gi, 'Math.PI').replace(/\be\b/g, 'Math.E');
+    for (const fn of MATH_NAMES) rhs = rhs.replace(new RegExp(`\\b${fn}\\b`, 'g'), `Math.${fn}`);
+    bodyLines.push(`${lhs} = (${rhs});`);
+  }
+  try {
+    const fn = new Function('x', 'a', 'b', `'use strict'; let y = 0, z = 0, t = 0;\n${bodyLines.join('\n')}\nreturn { y: Number.isFinite(y)?y:0, z: Number.isFinite(z)?z:0 };`);
+    fn(1, 1, 1);
+    return { fn, err: null };
+  } catch (err) {
+    return { fn: null, err: err.message.slice(0, 48) };
+  }
+}
+
 /* ---------------- block definitions ---------------- */
 const P = (v, min, max, step, unit = '', label) => ({ v, min, max, step, unit, label });
+const ENUM_ITEMS = ['Idle', 'Run', 'Calibrate', 'Fault'];
+
 const DEFS = {
-  sine:   { cat:'Sources', label:'Sine Wave', icon:'∿', ins:[], outs:[['out','wave']],
-            params:{ freq:P(5,0.5,200,0.5,'Hz','freq'), amp:P(1,0,3,0.05,'','amp') },
-            exec({p,s,k}){ const o=new Float32Array(k), inc=2*Math.PI*p.freq/FS; s.ph=s.ph||0;
-              for(let i=0;i<k;i++){ o[i]=p.amp*Math.sin(s.ph); s.ph+=inc; } s.ph%=2*Math.PI; return {out:o}; } },
-  square: { cat:'Sources', label:'Square Wave', icon:'⊓', ins:[], outs:[['out','wave']],
-            params:{ freq:P(10,0.5,200,0.5,'Hz','freq'), amp:P(1,0,3,0.05,'','amp'), duty:P(50,5,95,1,'%','duty') },
-            exec({p,s,k}){ const o=new Float32Array(k); s.ph=s.ph||0;
-              for(let i=0;i<k;i++){ o[i]= s.ph < p.duty/100 ? p.amp : -p.amp; s.ph=(s.ph+p.freq/FS)%1; } return {out:o}; } },
-  saw:    { cat:'Sources', label:'Sawtooth', icon:'⩘', ins:[], outs:[['out','wave']],
-            params:{ freq:P(4,0.5,200,0.5,'Hz','freq'), amp:P(1,0,3,0.05,'','amp') },
-            exec({p,s,k}){ const o=new Float32Array(k); s.ph=s.ph||0;
-              for(let i=0;i<k;i++){ o[i]=p.amp*(2*s.ph-1); s.ph=(s.ph+p.freq/FS)%1; } return {out:o}; } },
-  noise:  { cat:'Sources', label:'Gaussian Noise', icon:'≋', ins:[], outs:[['out','wave']],
-            params:{ amp:P(0.3,0,2,0.05,'σ','σ') },
-            exec({p,k}){ const o=new Float32Array(k); for(let i=0;i<k;i++) o[i]=p.amp*gauss(); return {out:o}; } },
-  control:{ cat:'Sources', label:'Numeric Control', icon:'#', ins:[], outs:[['out','num']],
-            params:{ value:P(1,-5,5,0.05,'','value') },
-            exec({p}){ return {out:p.value}; } },
+  /* === STRUCTURES === */
+  while: {
+    cat:'Structures', label:'While Loop', icon:'↻', isStructure:true, minW:280, minH:190,
+    ins:[['sr_init','any_all',0]], outs:[['sr_out','dyn'],['iter','num']],
+    innerOuts:[['i','num'],['sr_prev','dyn']], innerIns:[['sr_next','any_all',0],['stop','bool',0]],
+    params:{ period:P(120,20,2000,10,'ms','period') },
+  },
+  for: {
+    cat:'Structures', label:'For Loop', icon:'[N]', isStructure:true, minW:280, minH:190,
+    ins:[['N','num',0],['sr_init','any_all',0]], outs:[['arr','wave'],['sr_out','dyn']],
+    innerOuts:[['i','num'],['sr_prev','dyn']], innerIns:[['item','num',0],['sr_next','any_all',0]],
+    params:{ count:P(32,1,200,1,'','N') },
+  },
+  case: {
+    cat:'Structures', label:'Case Structure', icon:'◫', isStructure:true, minW:280, minH:180,
+    ins:[['sel','any_all',0],['in','any_all',0]], outs:[['out','dyn']],
+    innerOuts:[['case_in','dyn']], innerIns:[['case_out','any_all',0]],
+    params:{},
+  },
+  event: {
+    cat:'Structures', label:'Event Structure', icon:'⚡', isStructure:true, minW:280, minH:190,
+    ins:[['btn','bool',0],['watch','any_all',0]], outs:[['val','dyn'],['count','num'],['fired','bool']],
+    innerOuts:[['ev_val','dyn'],['ev_count','num'],['ev_name','str']], innerIns:[['ev_out','any_all',0]],
+    params:{ timeout:P(1000,200,5000,100,'ms','timeout') },
+  },
+  sequence: {
+    cat:'Structures', label:'Flat Sequence', icon:'🎞', isStructure:true, minW:480, minH:200,
+    ins:[['in','any_all',0]], outs:[['out','dyn']],
+    innerOuts:[], innerIns:[], params:{},
+  },
+  formula: {
+    cat:'Structures', label:'Formula Node', icon:'ƒ(x)', ins:[['x','any',0],['a','any',0],['b','any',0]], outs:[['y','dyn'],['z','dyn']],
+    params:{}, view:'formula',
+    exec({ins,s,n}){
+      if (!s._fn || s._code !== n.extra.code) {
+        const res = compileFormula(n.extra.code);
+        s._code = n.extra.code; s._fn = res.fn; s._err = res.err;
+        if (n.errEl) { n.errEl.textContent = res.err || ''; n.errEl.style.display = res.err ? 'block' : 'none'; }
+      }
+      if (!s._fn) return { y: 0, z: 0 };
+      const x = ins.x !== undefined ? ins.x : 0, a = ins.a !== undefined ? ins.a : 0, b = ins.b !== undefined ? ins.b : 0;
+      const wx = isWave(x), wa = isWave(a), wb = isWave(b);
+      if (wx || wa || wb) {
+        const len = (wx ? x : wa ? a : b).length;
+        const oy = new Float32Array(len), oz = new Float32Array(len);
+        for (let i = 0; i < len; i++) {
+          const r = s._fn(wx ? x[i] : x, wa ? a[i] : a, wb ? b[i] : b);
+          oy[i] = r.y; oz[i] = r.z;
+        }
+        if ((wx && x._snapshot) || (wa && a._snapshot) || (wb && b._snapshot)) { oy._snapshot = true; oz._snapshot = true; }
+        return { y: oy, z: oz };
+      }
+      return s._fn(x, a, b);
+    }
+  },
 
-  add:    { cat:'Math', label:'Add', icon:'+', ins:[['a','any',1],['b','any',1]], outs:[['out','dyn']], params:{},
-            exec({ins,k}){ return {out:binop(ins.a,ins.b,k,(x,y)=>x+y)}; } },
-  mul:    { cat:'Math', label:'Multiply', icon:'×', ins:[['a','any',1],['b','any',1]], outs:[['out','dyn']], params:{},
-            exec({ins,k}){ return {out:binop(ins.a,ins.b,k,(x,y)=>x*y)}; } },
-  abs:    { cat:'Math', label:'Absolute Value', icon:'|x|', ins:[['in','any',1]], outs:[['out','dyn']], params:{},
-            exec({ins}){ const x=ins.in; return {out: isWave(x) ? x.map(Math.abs) : Math.abs(x)}; } },
+  /* === CONTROLS / INPUTS === */
+  control: { cat:'Controls / Inputs', label:'Numeric Control', icon:'#', ins:[], outs:[['out','num']],
+    params:{ value:P(1,-100,100,0.5,'','val') }, view:'numctrl', exec({p}){ return { out: p.value }; } },
+  dial:    { cat:'Controls / Inputs', label:'Rotary Knob / Dial', icon:'🎛', ins:[], outs:[['out','num']],
+    params:{ value:P(40,0,100,1,'','val') }, view:'dial', exec({p}){ return { out: p.value }; } },
+  toggle:  { cat:'Controls / Inputs', label:'Toggle Switch', icon:'⏻', ins:[], outs:[['out','bool']],
+    params:{}, view:'toggle', exec({n}){ return { out: !!n.extra.on }; } },
+  button:  { cat:'Controls / Inputs', label:'Push Button', icon:'⏺', ins:[], outs:[['out','bool']],
+    params:{}, view:'button', exec({n}){
+      const on = !!(n.extra.held || (n.extra.pulseUntil && performance.now() < n.extra.pulseUntil));
+      if (n.btnEl) n.btnEl.classList.toggle('on', on);
+      return { out: on };
+    } },
+  stopbtn: { cat:'Controls / Inputs', label:'Stop Button', icon:'🛑', ins:[], outs:[['out','bool']],
+    params:{}, view:'stopbtn', exec({n}){ return { out: !!n.extra.on }; } },
+  strctrl: { cat:'Controls / Inputs', label:'String Control', icon:'Aa', ins:[], outs:[['out','str']],
+    params:{}, view:'strctrl', exec({n}){ return { out: String(n.extra.text ?? 'Hello LabVIEW') }; } },
+  enumctrl:{ cat:'Controls / Inputs', label:'Enum / Ring', icon:'▾', ins:[], outs:[['idx','num'],['text','str']],
+    params:{}, view:'enumctrl', exec({n}){ const idx = Number(n.extra.idx || 0); return { idx, text: ENUM_ITEMS[idx] || 'Idle' }; } },
+  arrctrl: { cat:'Controls / Inputs', label:'Array Slider Bank', icon:'▊', ins:[], outs:[['out','wave']],
+    params:{}, view:'arrctrl', exec({n}){
+      const arr = Float32Array.from(n.extra.arr || [1,2.5,4,2.8,1.5]);
+      arr._snapshot = true; return { out: arr };
+    } },
+  rand:    { cat:'Controls / Inputs', label:'Random (0–1)', icon:'🎲', ins:[], outs:[['out','num']],
+    params:{}, exec(){ return { out: Math.random() }; } },
+  wait:    { cat:'Controls / Inputs', label:'Wait (ms)', icon:'⏱', ins:[], outs:[['ms','num']],
+    params:{ ms:P(150,20,2000,10,'ms','ms') }, exec({p}){ return { ms: p.ms }; } },
 
-  lowpass:{ cat:'Signal Processing', label:'Low-pass Filter', icon:'⌒', ins:[['in','wave',1]], outs:[['out','wave']],
-            params:{ fc:P(15,1,200,1,'Hz','fc') },
-            exec({ins,p,s}){ const x=ins.in, o=new Float32Array(x.length), a=1-Math.exp(-2*Math.PI*p.fc/FS); s.y=s.y||0;
-              for(let i=0;i<x.length;i++){ s.y+=a*(x[i]-s.y); o[i]=s.y; } return {out:o}; } },
-  highpass:{cat:'Signal Processing', label:'High-pass Filter', icon:'⌓', ins:[['in','wave',1]], outs:[['out','wave']],
-            params:{ fc:P(20,1,200,1,'Hz','fc') },
-            exec({ins,p,s}){ const x=ins.in, o=new Float32Array(x.length), a=1-Math.exp(-2*Math.PI*p.fc/FS); s.y=s.y||0;
-              for(let i=0;i<x.length;i++){ s.y+=a*(x[i]-s.y); o[i]=x[i]-s.y; } return {out:o}; } },
-  fft:    { cat:'Signal Processing', label:'FFT Spectrum', icon:'▥', ins:[['in','wave',1]], outs:[['out','spec']], params:{},
-            exec({ins,s}){ ringPush(s,'buf',FFT_N,ins.in); const x=ringOrdered(s,'buf');
-              const re=new Float64Array(FFT_N), im=new Float64Array(FFT_N);
-              for(let i=0;i<FFT_N;i++) re[i]=x[i]*HANN[i];
-              fft(re,im); const mags=new Float32Array(FFT_N/2+1);
-              for(let i=0;i<=FFT_N/2;i++) mags[i]=Math.hypot(re[i],im[i])*4/FFT_N;
-              return {out:{mags,df:FS/FFT_N}}; } },
-  rms:    { cat:'Signal Processing', label:'RMS', icon:'√', ins:[['in','wave',1]], outs:[['out','num']], params:{},
-            exec({ins,s}){ ringPush(s,'buf',250,ins.in); let q=0; for(const v of s.buf) q+=v*v; return {out:Math.sqrt(q/s.buf.length)}; } },
-  peak:   { cat:'Signal Processing', label:'Peak |x|', icon:'⋀', ins:[['in','wave',1]], outs:[['out','num']], params:{},
-            exec({ins,s}){ ringPush(s,'buf',250,ins.in); let m=0; for(const v of s.buf) m=Math.max(m,Math.abs(v)); return {out:m}; } },
+  /* === SIGNAL SOURCES === */
+  sine:    { cat:'Signal Sources', label:'Sine Wave', icon:'∿', ins:[], outs:[['out','wave']],
+    params:{ freq:P(5,0.5,200,0.5,'Hz','freq'), amp:P(1,0,3,0.05,'','amp') },
+    exec({p,s,k}){ const o=new Float32Array(k), inc=2*Math.PI*p.freq/FS; s.ph=s.ph||0;
+      for(let i=0;i<k;i++){ o[i]=p.amp*Math.sin(s.ph); s.ph+=inc; } s.ph%=2*Math.PI; return {out:o}; } },
+  square:  { cat:'Signal Sources', label:'Square Wave', icon:'⊓', ins:[], outs:[['out','wave']],
+    params:{ freq:P(10,0.5,200,0.5,'Hz','freq'), amp:P(1,0,3,0.05,'','amp'), duty:P(50,5,95,1,'%','duty') },
+    exec({p,s,k}){ const o=new Float32Array(k); s.ph=s.ph||0;
+      for(let i=0;i<k;i++){ o[i]= s.ph < p.duty/100 ? p.amp : -p.amp; s.ph=(s.ph+p.freq/FS)%1; } return {out:o}; } },
+  saw:     { cat:'Signal Sources', label:'Sawtooth', icon:'⩘', ins:[], outs:[['out','wave']],
+    params:{ freq:P(4,0.5,200,0.5,'Hz','freq'), amp:P(1,0,3,0.05,'','amp') },
+    exec({p,s,k}){ const o=new Float32Array(k); s.ph=s.ph||0;
+      for(let i=0;i<k;i++){ o[i]=p.amp*(2*s.ph-1); s.ph=(s.ph+p.freq/FS)%1; } return {out:o}; } },
+  noise:   { cat:'Signal Sources', label:'Gaussian Noise', icon:'≋', ins:[], outs:[['out','wave']],
+    params:{ amp:P(0.3,0,2,0.05,'σ','σ') },
+    exec({p,k}){ const o=new Float32Array(k); for(let i=0;i<k;i++) o[i]=p.amp*gauss(); return {out:o}; } },
 
-  compare:{ cat:'Logic', label:'Greater Than?', icon:'>', ins:[['x','num',1]], outs:[['out','bool']],
-            params:{ thr:P(0.5,-5,5,0.05,'','limit') },
-            exec({ins,p}){ return {out: ins.x > p.thr}; } },
-  not:    { cat:'Logic', label:'Not', icon:'¬', ins:[['x','bool',1]], outs:[['out','bool']], params:{},
-            exec({ins}){ return {out:!ins.x}; } },
+  /* === MATH & COMPARISON === */
+  add:     { cat:'Math & Compare', label:'Add', icon:'+', ins:[['a','any',1],['b','any',1]], outs:[['out','dyn']], params:{},
+    exec({ins,k}){ return { out: binop(ins.a, ins.b, k, (x,y)=>x+y) }; } },
+  sub:     { cat:'Math & Compare', label:'Subtract', icon:'−', ins:[['a','any',1],['b','any',1]], outs:[['out','dyn']], params:{},
+    exec({ins,k}){ return { out: binop(ins.a, ins.b, k, (x,y)=>x-y) }; } },
+  mul:     { cat:'Math & Compare', label:'Multiply', icon:'×', ins:[['a','any',1],['b','any',1]], outs:[['out','dyn']], params:{},
+    exec({ins,k}){ return { out: binop(ins.a, ins.b, k, (x,y)=>x*y) }; } },
+  div:     { cat:'Math & Compare', label:'Divide', icon:'÷', ins:[['a','any',1],['b','any',1]], outs:[['out','dyn']], params:{},
+    exec({ins,k}){ return { out: binop(ins.a, ins.b, k, (x,y)=> y === 0 ? 0 : x/y) }; } },
+  abs:     { cat:'Math & Compare', label:'Absolute Value', icon:'|x|', ins:[['in','any',1]], outs:[['out','dyn']], params:{},
+    exec({ins}){ const x=ins.in; if(x===undefined) return {out:undefined}; if(isWave(x)){ const o=x.map(Math.abs); if(x._snapshot) o._snapshot=true; return {out:o}; } return {out:Math.abs(x)}; } },
+  select:  { cat:'Math & Compare', label:'Select (Mux)', icon:'?', ins:[['s','bool',1],['t','any_all',1],['f','any_all',1]], outs:[['out','dyn']], params:{},
+    exec({ins}){ return { out: ins.s ? ins.t : ins.f }; } },
+  compare: { cat:'Math & Compare', label:'Greater Than?', icon:'>', ins:[['x','num',1]], outs:[['out','bool']],
+    params:{ thr:P(0.5,-100,100,0.05,'','limit') }, exec({ins,p}){ return { out: ins.x > p.thr }; } },
+  equal:   { cat:'Math & Compare', label:'Equal?', icon:'=', ins:[['a','any_all',1],['b','any_all',1]], outs:[['out','bool']], params:{},
+    exec({ins}){ return { out: typeof ins.a === 'number' && typeof ins.b === 'number' ? Math.abs(ins.a - ins.b) < 1e-6 : ins.a === ins.b }; } },
+  inrange: { cat:'Math & Compare', label:'In Range?', icon:'⊢⊣', ins:[['x','num',1]], outs:[['out','bool']],
+    params:{ min:P(0,-100,100,0.5,'','min'), max:P(20,-100,100,0.5,'','max') },
+    exec({ins,p}){ return { out: ins.x >= p.min && ins.x <= p.max }; } },
 
-  chart:  { cat:'Indicators', label:'Waveform Chart', icon:'📈', ins:[['a','wave',1],['b','wave',0]], outs:[], params:{}, view:'chart',
-            exec({ins,s}){ ringPush(s,'A',1000,ins.a); if(ins.b) ringPush(s,'B',1000,ins.b); else s.B=null; } },
-  spectrum:{cat:'Indicators', label:'Spectrum Graph', icon:'📊', ins:[['x','spec',1]], outs:[], params:{ fmax:P(150,25,500,25,'Hz','f max') }, view:'spectrum',
-            exec({ins,s}){ s.spec=ins.x; } },
-  numeric:{ cat:'Indicators', label:'Numeric Indicator', icon:'0.0', ins:[['x','num',1]], outs:[], params:{}, view:'numeric',
-            exec({ins,s}){ s.val=ins.x; } },
-  led:    { cat:'Indicators', label:'LED', icon:'●', ins:[['x','bool',1]], outs:[], params:{}, view:'led',
-            exec({ins,s}){ s.on=!!ins.x; } },
-  alarm:  { cat:'Indicators', label:'Alarm LED', icon:'🔴', ins:[['x','bool',1]], outs:[], params:{}, view:'alarm',
-            exec({ins,s}){ s.on=!!ins.x; } },
+  /* === BOOLEAN LOGIC === */
+  and:     { cat:'Boolean Logic', label:'And', icon:'∧', ins:[['a','bool',1],['b','bool',1]], outs:[['out','bool']], params:{}, exec({ins}){ return { out: !!(ins.a && ins.b) }; } },
+  or:      { cat:'Boolean Logic', label:'Or', icon:'∨', ins:[['a','bool',1],['b','bool',1]], outs:[['out','bool']], params:{}, exec({ins}){ return { out: !!(ins.a || ins.b) }; } },
+  not:     { cat:'Boolean Logic', label:'Not', icon:'¬', ins:[['x','bool',1]], outs:[['out','bool']], params:{}, exec({ins}){ return { out: !ins.x }; } },
+
+  /* === SIGNAL PROCESSING & ARRAYS === */
+  lowpass: { cat:'Signal & Arrays', label:'Low-pass Filter', icon:'⌒', ins:[['in','wave',1]], outs:[['out','wave']],
+    params:{ fc:P(15,1,200,1,'Hz','fc') },
+    exec({ins,p,s}){ const x=ins.in, o=new Float32Array(x.length), a=1-Math.exp(-2*Math.PI*p.fc/FS); s.y=s.y||0;
+      for(let i=0;i<x.length;i++){ s.y+=a*(x[i]-s.y); o[i]=s.y; } if(x._snapshot) o._snapshot=true; return {out:o}; } },
+  highpass:{ cat:'Signal & Arrays', label:'High-pass Filter', icon:'⌓', ins:[['in','wave',1]], outs:[['out','wave']],
+    params:{ fc:P(20,1,200,1,'Hz','fc') },
+    exec({ins,p,s}){ const x=ins.in, o=new Float32Array(x.length), a=1-Math.exp(-2*Math.PI*p.fc/FS); s.y=s.y||0;
+      for(let i=0;i<x.length;i++){ s.y+=a*(x[i]-s.y); o[i]=x[i]-s.y; } if(x._snapshot) o._snapshot=true; return {out:o}; } },
+  fft:     { cat:'Signal & Arrays', label:'FFT Spectrum', icon:'▥', ins:[['in','wave',1]], outs:[['out','spec']], params:{},
+    exec({ins,s}){ ringPush(s,'buf',FFT_N,ins.in); const x=ringOrdered(s,'buf');
+      const re=new Float64Array(FFT_N), im=new Float64Array(FFT_N);
+      for(let i=0;i<FFT_N;i++) re[i]=x[i]*HANN[i];
+      fft(re,im); const mags=new Float32Array(FFT_N/2+1);
+      for(let i=0;i<=FFT_N/2;i++) mags[i]=Math.hypot(re[i],im[i])*4/FFT_N;
+      return { out:{ mags, df:FS/FFT_N } }; } },
+  rms:     { cat:'Signal & Arrays', label:'RMS', icon:'√', ins:[['in','wave',1]], outs:[['out','num']], params:{},
+    exec({ins,s}){ ringPush(s,'buf',250,ins.in); let q=0; for(const v of s.buf) q+=v*v; return { out: Math.sqrt(q/s.buf.length) }; } },
+  peak:    { cat:'Signal & Arrays', label:'Peak |x|', icon:'⋀', ins:[['in','wave',1]], outs:[['out','num']], params:{},
+    exec({ins,s}){ ringPush(s,'buf',250,ins.in); let m=0; for(const v of s.buf) m=Math.max(m,Math.abs(v)); return { out: m }; } },
+  arrstats:{ cat:'Signal & Arrays', label:'Array Mean & Max', icon:'μ', ins:[['in','wave',1]], outs:[['mean','num'],['max','num']], params:{},
+    exec({ins}){ const x=ins.in; if(!x||!x.length) return {mean:0,max:0};
+      let sum=0, mx=-Infinity; for(let i=0;i<x.length;i++){ sum+=x[i]; if(x[i]>mx) mx=x[i]; }
+      return { mean: sum/x.length, max: mx }; } },
+
+  /* === STRINGS === */
+  fmtstr:  { cat:'Strings', label:'Format String', icon:'"x"', ins:[['x','any_all',1]], outs:[['out','str']],
+    params:{}, view:'fmtstr',
+    exec({ins,n}){
+      const v = ins.x;
+      let core = v === undefined ? '—' : typeof v === 'number' ? (Number.isInteger(v)?String(v):v.toFixed(2)) : typeof v === 'boolean' ? (v?'TRUE':'FALSE') : isWave(v) ? `[${v.length} pts]` : String(v);
+      return { out: `${n.extra.prefix ?? ''}${core}${n.extra.suffix ?? ''}` };
+    } },
+  concat:  { cat:'Strings', label:'Concatenate', icon:'a+b', ins:[['a','str',1],['b','str',1]], outs:[['out','str']], params:{},
+    exec({ins}){ return { out: `${ins.a ?? ''}${ins.b ?? ''}` }; } },
+
+  /* === INDICATORS === */
+  chart:   { cat:'Indicators', label:'Waveform Chart', icon:'📈', ins:[['a','wave',1],['b','wave',0]], outs:[], params:{}, view:'chart',
+    exec({ins,s}){
+      if (ins.a && ins.a._snapshot) { s.snapA = ins.a; s.snapB = (ins.b && ins.b._snapshot) ? ins.b : null; s.A = null; s.B = null; }
+      else { s.snapA = null; s.snapB = null; ringPush(s,'A',1000,ins.a); if(ins.b) ringPush(s,'B',1000,ins.b); else s.B=null; }
+    } },
+  spectrum:{ cat:'Indicators', label:'Spectrum Graph', icon:'📊', ins:[['x','spec',1]], outs:[], params:{ fmax:P(150,25,500,25,'Hz','f max') }, view:'spectrum',
+    exec({ins,s}){ s.spec = ins.x; } },
+  numeric: { cat:'Indicators', label:'Numeric Indicator', icon:'0.0', ins:[['x','num',1]], outs:[], params:{}, view:'numeric',
+    exec({ins,s}){ s.val = ins.x; } },
+  gauge:   { cat:'Indicators', label:'Analog Gauge', icon:'⏲', ins:[['x','num',1]], outs:[], params:{ max:P(100,10,500,10,'','max') }, view:'gauge',
+    exec({ins,s}){ s.val = ins.x; } },
+  tank:    { cat:'Indicators', label:'Tank Level', icon:'▮', ins:[['x','num',1]], outs:[], params:{ max:P(100,10,500,10,'','max') }, view:'tank',
+    exec({ins,s}){ s.val = ins.x; } },
+  led:     { cat:'Indicators', label:'LED', icon:'●', ins:[['x','bool',1]], outs:[], params:{}, view:'led',
+    exec({ins,s}){ s.on = !!ins.x; } },
+  alarm:   { cat:'Indicators', label:'Alarm LED', icon:'🔴', ins:[['x','bool',1]], outs:[], params:{}, view:'alarm',
+    exec({ins,s}){ s.on = !!ins.x; } },
+  strind:  { cat:'Indicators', label:'String Indicator', icon:'"A"', ins:[['x','str',1]], outs:[], params:{}, view:'strind',
+    exec({ins,s}){ s.str = ins.x; } },
 };
 
 /* ---------------- graph state ---------------- */
 const G = { nodes: new Map(), wires: [], nextId: 1, nextWire: 1 };
-let order = [], errors = [], running = false, highlight = false;
+let orderMap = new Map(), errors = [], running = false, highlight = false;
 let pan = { x: 40, y: 40 }, zoom = 1;
 let selNode = null, selWire = null, hoverWire = null;
 
-const $ = id => document.getElementById(id);
-const viewport = $('viewport'), world = $('world'), wireLayer = $('wireLayer'), bubbleLayer = $('bubbleLayer'), tempWire = $('tempWire');
-const SVGNS = 'http://www.w3.org/2000/svg';
+const viewport = $('viewport'), world = $('world'), structLayer = $('structLayer'), nodeLayer = $('nodeLayer');
+const wireLayer = $('wireLayer'), bubbleLayer = $('bubbleLayer'), tempWire = $('tempWire');
 
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 2600); }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 2900); }
 
-/* ---------------- palette ---------------- */
+/* ---------------- palette with search ---------------- */
 (function buildPalette() {
-  const pal = $('palette'); let cat = '';
+  const pal = $('palette');
+  const inp = document.createElement('input');
+  inp.className = 'pal-search'; inp.placeholder = '🔍 Search blocks…';
+  pal.appendChild(inp);
+
+  const items = []; let cat = '';
   for (const [type, d] of Object.entries(DEFS)) {
-    if (d.cat !== cat) { cat = d.cat; const c = document.createElement('div'); c.className = 'cat'; c.textContent = cat; pal.appendChild(c); }
+    if (d.cat !== cat) {
+      cat = d.cat;
+      const c = document.createElement('div'); c.className = 'cat'; c.textContent = cat;
+      pal.appendChild(c); items.push({ el: c, isCat: true, cat });
+    }
     const it = document.createElement('div');
     it.className = 'pitem'; it.draggable = true;
     it.innerHTML = `<span class="pi">${d.icon}</span>${d.label}`;
@@ -338,83 +587,418 @@ function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display
     it.addEventListener('click', () => {
       const r = viewport.getBoundingClientRect();
       const w = screenToWorld(r.left + r.width / 2, r.top + r.height / 2);
-      const n = addNode(type, w.x - 80 + (Math.random() * 60 - 30), w.y - 40 + (Math.random() * 60 - 30));
+      const n = addNode(type, w.x - 90 + (Math.random() * 50 - 25), w.y - 50 + (Math.random() * 50 - 25));
       selectNode(n.id);
     });
     pal.appendChild(it);
+    items.push({ el: it, isCat: false, cat: d.cat, key: `${d.label} ${d.cat} ${type}`.toLowerCase() });
   }
+  inp.addEventListener('input', () => {
+    const q = inp.value.trim().toLowerCase();
+    const visCats = new Set();
+    items.forEach(it => {
+      if (!it.isCat) {
+        const match = !q || it.key.includes(q);
+        it.el.style.display = match ? '' : 'none';
+        if (match) visCats.add(it.cat);
+      }
+    });
+    items.forEach(it => { if (it.isCat) it.el.style.display = visCats.has(it.cat) ? '' : 'none'; });
+  });
   const h = document.createElement('div'); h.className = 'palette-hint';
-  h.innerHTML = 'Tip: open an example from the toolbar, then change a slider while it runs.';
+  h.innerHTML = 'Tip: drag blocks inside a Structure frame to nest them.';
   pal.appendChild(h);
 })();
 viewport.addEventListener('dragover', e => e.preventDefault());
 viewport.addEventListener('drop', e => {
   e.preventDefault(); const type = e.dataTransfer.getData('text/block'); if (!DEFS[type]) return;
-  const w = screenToWorld(e.clientX, e.clientY); selectNode(addNode(type, w.x - 70, w.y - 20).id);
+  const w = screenToWorld(e.clientX, e.clientY);
+  const n = addNode(type, w.x - 75, w.y - 30);
+  assignParentFromPosition(n);
+  selectNode(n.id);
 });
 
-/* ---------------- coordinates ---------------- */
+/* ---------------- coordinates & containment helpers ---------------- */
 function applyView() {
   world.style.transform = `translate(${pan.x}px,${pan.y}px) scale(${zoom})`;
   viewport.style.backgroundSize = `${24 * zoom}px ${24 * zoom}px`;
   viewport.style.backgroundPosition = `${pan.x}px ${pan.y}px`;
 }
 function screenToWorld(cx, cy) { const r = viewport.getBoundingClientRect(); return { x: (cx - r.left - pan.x) / zoom, y: (cy - r.top - pan.y) / zoom }; }
-function termPos(el) { const b = el.getBoundingClientRect(); return screenToWorld(b.left + b.width / 2, b.top + b.height / 2); }
+function termPos(el) {
+  if (!el || !el.isConnected) return { x: 0, y: 0 };
+  const b = el.getBoundingClientRect();
+  return b.width === 0 ? { x: 0, y: 0 } : screenToWorld(b.left + b.width / 2, b.top + b.height / 2);
+}
+function isDescendant(candidateId, ancestorId) {
+  let cur = G.nodes.get(candidateId);
+  while (cur && cur.parentId) {
+    if (cur.parentId === ancestorId) return true;
+    cur = G.nodes.get(cur.parentId);
+  }
+  return false;
+}
+function getDescendants(rootId) {
+  const out = [];
+  G.nodes.forEach(n => { if (isDescendant(n.id, rootId)) out.push(n); });
+  return out;
+}
+function topAncestor(id) {
+  let cur = G.nodes.get(id), guard = 0;
+  while (cur && cur.parentId && guard++ < 20) {
+    const p = G.nodes.get(cur.parentId);
+    if (!p) break;
+    cur = p;
+  }
+  return cur ? cur.id : id;
+}
+function isCaseVisible(n) {
+  let cur = n, guard = 0;
+  while (cur && cur.parentId && guard++ < 20) {
+    const par = G.nodes.get(cur.parentId);
+    if (!par) break;
+    if (par.type === 'case' && cur.frameKey !== par.extra.activeFrame) return false;
+    cur = par;
+  }
+  return true;
+}
+function findEnclosingContainer(n) {
+  const nw = n.el ? (n.el.offsetWidth || 150) : 150;
+  const nh = n.el ? (n.el.offsetHeight || 80) : 80;
+  const cx = n.x + nw / 2, cy = n.y + nh / 2;
+  let best = null, bestArea = Infinity;
+  G.nodes.forEach(s => {
+    if (!DEFS[s.type].isStructure || s.id === n.id || isDescendant(s.id, n.id) || !isCaseVisible(s)) return;
+    if (cx > s.x + 14 && cx < s.x + s.w - 14 && cy > s.y + 32 && cy < s.y + s.h - 10) {
+      const area = s.w * s.h;
+      if (area < bestArea) {
+        bestArea = area;
+        let frameKey = null;
+        if (s.type === 'case') frameKey = s.extra.activeFrame;
+        else if (s.type === 'sequence') {
+          const cnt = s.extra.frames || 3;
+          const idx = Math.min(cnt - 1, Math.max(0, Math.floor(((cx - s.x) / s.w) * cnt)));
+          frameKey = String(idx);
+        }
+        best = { parentId: s.id, frameKey };
+      }
+    }
+  });
+  return best;
+}
+function assignParentFromPosition(n) {
+  const prevP = n.parentId, prevF = n.frameKey;
+  const hit = findEnclosingContainer(n);
+  n.parentId = hit ? hit.parentId : null;
+  n.frameKey = hit ? hit.frameKey : null;
+  if (prevP !== n.parentId || prevF !== n.frameKey) refreshVisibility();
+}
+function refreshVisibility() {
+  G.nodes.forEach(n => n.el.classList.toggle('hidden-case', !isCaseVisible(n)));
+  drawWires();
+}
 
-/* ---------------- nodes ---------------- */
-function addNode(type, x, y, params, id) {
+/* ---------------- build nodes & structures ---------------- */
+function defaultExtra(type) {
+  if (type === 'while') return { condMode: 'stop' };
+  if (type === 'case') return { activeFrame: 'True', frames: ['True', 'False'] };
+  if (type === 'sequence') return { frames: 3 };
+  if (type === 'formula') return { code: 'y = sin(x / 5) + a * 0.5 + b;\nz = abs(y);' };
+  if (type === 'toggle' || type === 'stopbtn') return { on: false };
+  if (type === 'strctrl') return { text: 'Bench #1' };
+  if (type === 'enumctrl') return { idx: 1 };
+  if (type === 'arrctrl') return { arr: [1.0, 2.5, 4.0, 2.8, 1.5] };
+  if (type === 'fmtstr') return { prefix: 'Val: ', suffix: '' };
+  return {};
+}
+function addNode(type, x, y, params, id, extra, w, h, parentId, frameKey) {
   const d = DEFS[type];
-  const n = { id: id || G.nextId++, type, x: Math.round(x), y: Math.round(y), params: {}, state: {}, out: {}, outTypes: {}, el: null, terms: {} };
+  const n = {
+    id: id || G.nextId++, type, x: Math.round(x), y: Math.round(y),
+    w: w || (d.isStructure ? Math.max(d.minW || 340, type === 'sequence' ? 620 : 420) : 0),
+    h: h || (d.isStructure ? Math.max(d.minH || 210, 240) : 0),
+    parentId: parentId || null, frameKey: frameKey !== undefined ? frameKey : null,
+    params: {}, extra: Object.assign(defaultExtra(type), extra || {}),
+    state: {}, out: {}, outTypes: {}, el: null, terms: {}
+  };
   G.nextId = Math.max(G.nextId, n.id + 1);
   for (const [k, p] of Object.entries(d.params)) n.params[k] = params && params[k] !== undefined ? params[k] : p.v;
-  buildNodeEl(n); G.nodes.set(n.id, n); resolve(); return n;
+  buildNodeEl(n);
+  G.nodes.set(n.id, n);
+  resolve();
+  return n;
 }
+function portHtml(list, dir, extraClass = '') {
+  return list.map(([name, t, req]) => {
+    const isSr = name.startsWith('sr_');
+    const isI = name === 'i';
+    const cls = `term ${isSr ? 'term-sr' : ''} ${extraClass}`;
+    const inner = isSr ? (dir === 'in' ? '▼' : '▲') : (isI ? 'i' : '');
+    return `<div class="port"><span class="${cls}" data-dir="${dir}" data-port="${name}" title="${name} (${TYPE_NAME[t] || 'auto'}${dir === 'in' && !req ? ', optional' : ''})">${inner}</span><span>${name}</span></div>`;
+  }).join('');
+}
+
 function buildNodeEl(n) {
   const d = DEFS[n.type], el = document.createElement('div');
-  el.className = 'node'; el.dataset.id = n.id;
+  el.className = 'node' + (d.isStructure ? ` struct struct-${n.type}` : '') + (n.type === 'formula' ? ' formula-node' : '');
+  el.dataset.id = n.id;
   el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
-  let prm = '';
-  for (const [k, p] of Object.entries(d.params)) {
-    prm += `<label class="prm"><span>${p.label || k}</span><input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${n.params[k]}" data-k="${k}"><output>${fmtParam(n.params[k], p)}</output></label>`;
+  if (d.isStructure) { el.style.width = n.w + 'px'; el.style.height = n.h + 'px'; }
+
+  if (d.isStructure) {
+    let headExtra = '';
+    if (n.type === 'while') {
+      headExtra = `<span class="struct-badge" id="sb-${n.id}">i = 0</span>
+        <button class="stop-toggle ctrl-interactive ${n.extra.condMode==='cont'?'cont':''}" id="st-${n.id}" title="Toggle Stop Condition">${n.extra.condMode==='cont'?'↻ Cont if T':'🛑 Stop if T'}</button>
+        <button class="mini-btn ctrl-interactive" id="rst-${n.id}" title="Reset iteration counter">↺ Reset</button>`;
+    } else if (n.type === 'for') {
+      headExtra = `<span class="term-n" id="fn-${n.id}">N = ${n.params.count}</span>
+        <label class="prm ctrl-interactive" style="gap:.25rem"><input type="range" min="1" max="200" step="1" value="${n.params.count}" data-k="count" style="width:65px;min-width:65px"></label>`;
+    } else if (n.type === 'case') {
+      const opts = n.extra.frames.map(f => `<option value="${f}" ${f===n.extra.activeFrame?'selected':''}>${f}</option>`).join('');
+      headExtra = `<div class="case-nav ctrl-interactive">
+        <button type="button" id="cp-${n.id}" title="Previous Case">◀</button>
+        <select id="cs-${n.id}">${opts}</select>
+        <button type="button" id="cn-${n.id}" title="Next Case">▶</button>
+        <button type="button" id="ca-${n.id}" title="Add Custom Case">+</button>
+      </div><span class="struct-badge green" id="ce-${n.id}">Active: ${n.extra.activeFrame}</span>`;
+    } else if (n.type === 'event') {
+      headExtra = `<span class="struct-badge green" id="eb-${n.id}">Timeout</span>
+        <button class="mini-btn ctrl-interactive" id="ef-${n.id}">⚡ Fire</button>`;
+    } else if (n.type === 'sequence') {
+      headExtra = `<span class="struct-badge" id="sq-${n.id}">${n.extra.frames} Frames</span>
+        <button class="mini-btn ctrl-interactive" id="sqp-${n.id}" title="Add frame">+ Frame</button>
+        <button class="mini-btn ctrl-interactive" id="sqm-${n.id}" title="Remove last frame">−</button>`;
+    }
+
+    let bodyInner = '';
+    if (n.type === 'sequence') {
+      bodyInner = `<div class="seq-panes" id="panes-${n.id}"></div>`;
+    } else {
+      bodyInner = `<div class="struct-body">
+        <div class="ports inner-out">${portHtml(d.innerOuts, 'out')}</div>
+        <div style="flex:1"></div>
+        <div class="ports inner-in">${portHtml(d.innerIns, 'in')}</div>
+      </div>`;
+    }
+    el.innerHTML = `
+      <div class="nhead"><span class="ni">${d.icon}</span><span>${d.label}</span>${headExtra}<button class="nx" title="Delete Structure (keeps child blocks)">×</button></div>
+      <div class="struct-main">
+        <div class="ports in">${portHtml(d.ins, 'in')}</div>
+        ${bodyInner}
+        <div class="ports out">${portHtml(d.outs, 'out')}</div>
+      </div>
+      <div class="resize-grip ctrl-interactive" title="Resize structure"></div>`;
+
+    if (n.type === 'sequence') renderSequencePanes(n, el);
+    structLayer.appendChild(el);
+  } else {
+    let prm = '';
+    for (const [k, p] of Object.entries(d.params)) {
+      prm += `<label class="prm ctrl-interactive"><span>${p.label || k}</span><input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${n.params[k]}" data-k="${k}"><output>${fmtParam(n.params[k], p)}</output></label>`;
+    }
+    let view = '';
+    if (d.view === 'chart' || d.view === 'spectrum') view = `<div class="view"><canvas width="300" height="130" style="width:300px;height:130px"></canvas></div>`;
+    else if (d.view === 'numeric') view = `<div class="numview">—</div>`;
+    else if (d.view === 'strind') view = `<div class="strview">—</div>`;
+    else if (d.view === 'led' || d.view === 'alarm') view = `<div class="led ${d.view === 'alarm' ? 'alarm' : ''}"></div>`;
+    else if (d.view === 'gauge') view = `<svg class="gauge-svg" width="136" height="84" viewBox="0 0 136 84"><path d="M16 68 A52 52 0 0 1 120 68" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9" stroke-linecap="round"/><path class="g-arc" d="M16 68 A52 52 0 0 1 120 68" fill="none" stroke="#38bdf8" stroke-width="9" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36"/><line class="g-needle" x1="68" y1="68" x2="24" y2="68" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/><circle cx="68" cy="68" r="4.5" fill="#38bdf8"/><text class="g-txt" x="68" y="54" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="13" font-weight="600">0.0</text></svg>`;
+    else if (d.view === 'tank') view = `<div class="tank-wrap"><div class="tank-tube"><div class="tank-fill"></div></div><div class="tank-val">0.0</div></div>`;
+    else if (d.view === 'numctrl') view = `<input type="number" step="0.5" value="${n.params.value}" class="num-inp ctrl-interactive">`;
+    else if (d.view === 'dial') view = `<svg class="dial-svg ctrl-interactive" width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="32" fill="#0b1122" stroke="#475569" stroke-width="3"/><path class="d-arc" d="" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/><line class="d-hand" x1="42" y1="42" x2="42" y2="15" stroke="#ffa53a" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="42" r="5" fill="#cbd5e1"/><text class="d-txt" x="42" y="79" text-anchor="middle" fill="#ffa53a" font-family="JetBrains Mono" font-size="10">${n.params.value}</text></svg>`;
+    else if (d.view === 'toggle') view = `<div class="ctrl-toggle ctrl-interactive ${n.extra.on?'on':''}"></div>`;
+    else if (d.view === 'button') view = `<button type="button" class="ctrl-push ctrl-interactive">PRESS / PULSE</button>`;
+    else if (d.view === 'stopbtn') view = `<button type="button" class="ctrl-stop ctrl-interactive ${n.extra.on?'on':''}">STOP</button>`;
+    else if (d.view === 'strctrl') view = `<input type="text" class="str-inp ctrl-interactive" value="${String(n.extra.text||'').replace(/"/g,'&quot;')}">`;
+    else if (d.view === 'enumctrl') view = `<select class="str-inp ctrl-interactive">${ENUM_ITEMS.map((lbl,ix)=>`<option value="${ix}" ${ix===Number(n.extra.idx||0)?'selected':''}>${ix}: ${lbl}</option>`).join('')}</select>`;
+    else if (d.view === 'arrctrl') {
+      const a = n.extra.arr || [1,2.5,4,2.8,1.5];
+      view = `<div class="arr-bank ctrl-interactive">${a.map((v,ix)=>`<div class="arr-col"><input type="range" min="0" max="5" step="0.1" value="${v}" data-ai="${ix}"><span>${Number(v).toFixed(1)}</span></div>`).join('')}</div>`;
+    } else if (d.view === 'fmtstr') {
+      view = `<div style="display:flex;gap:4px;align-items:center"><input class="str-inp ctrl-interactive" style="width:62px" placeholder="pre" value="${String(n.extra.prefix||'').replace(/"/g,'&quot;')}" data-fk="prefix"><input class="str-inp ctrl-interactive" style="width:52px" placeholder="suf" value="${String(n.extra.suffix||'').replace(/"/g,'&quot;')}" data-fk="suffix"></div>`;
+    } else if (d.view === 'formula') {
+      view = `<textarea class="formula-box ctrl-interactive" rows="3" spellcheck="false">${n.extra.code || ''}</textarea><div class="formula-err"></div>`;
+    }
+
+    el.innerHTML = `
+      <div class="nhead"><span class="ni">${d.icon}</span><span>${d.label}</span><button class="nx" title="Delete">×</button></div>
+      <div class="nbody">
+        <div class="ports in">${portHtml(d.ins, 'in')}</div>
+        <div class="ncontent">${prm}${view}</div>
+        <div class="ports out">${portHtml(d.outs, 'out')}</div>
+      </div>`;
+    nodeLayer.appendChild(el);
   }
-  let view = '';
-  if (d.view === 'chart') view = `<div class="view"><canvas width="300" height="130" style="width:300px;height:130px"></canvas></div>`;
-  if (d.view === 'spectrum') view = `<div class="view"><canvas width="300" height="130" style="width:300px;height:130px"></canvas></div>`;
-  if (d.view === 'numeric') view = `<div class="numview">—</div>`;
-  if (d.view === 'led' || d.view === 'alarm') view = `<div class="led ${d.view === 'alarm' ? 'alarm' : ''}"></div>`;
-  const portHtml = (list, dir) => list.map(([name, t, req]) =>
-    `<div class="port"><span class="term" data-dir="${dir}" data-port="${name}" title="${name} (${TYPE_NAME[t] || 'auto'}${dir === 'in' && !req ? ', optional' : ''})"></span><span>${name}</span></div>`).join('');
-  el.innerHTML = `
-    <div class="nhead"><span class="ni">${d.icon}</span><span>${d.label}</span><button class="nx" title="Delete">×</button></div>
-    <div class="nbody">
-      <div class="ports in">${portHtml(d.ins, 'in')}</div>
-      <div class="ncontent">${prm}${view}</div>
-      <div class="ports out">${portHtml(d.outs, 'out')}</div>
-    </div>`;
+
+  n.el = el;
+  bindNodeControls(n);
+}
+
+function renderSequencePanes(n, el = n.el) {
+  const wrap = el.querySelector(`#panes-${n.id}`);
+  if (!wrap) return;
+  const cnt = Math.max(2, Math.min(4, Number(n.extra.frames || 3)));
+  wrap.innerHTML = '';
+  for (let i = 0; i < cnt; i++) {
+    const pane = document.createElement('div');
+    pane.className = 'seq-pane'; pane.dataset.frame = String(i);
+    pane.innerHTML = `
+      <span class="seq-label">Frame ${i}</span>
+      <div class="ports inner-out">${portHtml([[`f${i}_in`, 'dyn']], 'out')}</div>
+      <div class="ports inner-in">${portHtml([[`f${i}_out`, 'any_all', 0]], 'in')}</div>`;
+    wrap.appendChild(pane);
+  }
+}
+
+function bindNodeControls(n) {
+  const d = DEFS[n.type], el = n.el;
+  n.terms = {};
   el.querySelectorAll('.term').forEach(t => { n.terms[t.dataset.dir + ':' + t.dataset.port] = t; });
-  el.querySelectorAll('input[type=range]').forEach(inp => {
+
+  el.querySelectorAll('input[type=range][data-k]').forEach(inp => {
     inp.addEventListener('input', () => {
       const k = inp.dataset.k; n.params[k] = parseFloat(inp.value);
-      inp.nextElementSibling.textContent = fmtParam(n.params[k], d.params[k]);
+      if (inp.nextElementSibling) inp.nextElementSibling.textContent = fmtParam(n.params[k], d.params[k]);
+      if (n.type === 'for' && k === 'count') { const fn = $(`fn-${n.id}`); if (fn) fn.textContent = `N = ${n.params.count}`; }
+      if (n.type === 'control' && n.numInpEl) n.numInpEl.value = n.params.value;
     });
   });
-  el.querySelector('.nx').addEventListener('click', e => { e.stopPropagation(); deleteNode(n.id); });
-  if (d.view === 'chart' || d.view === 'spectrum') {
+
+  if (d.view === 'numctrl') {
+    const ni = el.querySelector('.num-inp'); n.numInpEl = ni;
+    ni.addEventListener('input', () => {
+      const v = parseFloat(ni.value);
+      if (!Number.isNaN(v)) {
+        n.params.value = v;
+        const sl = el.querySelector('input[type=range]');
+        if (sl) { sl.value = v; if (sl.nextElementSibling) sl.nextElementSibling.textContent = fmtParam(v, d.params.value); }
+      }
+    });
+  } else if (d.view === 'dial') {
+    const svg = el.querySelector('.dial-svg'); n.dialSvg = svg;
+    const drawDial = val => {
+      const pct = Math.max(0, Math.min(1, val / 100));
+      const ang = (-135 + pct * 270) * Math.PI / 180;
+      svg.querySelector('.d-hand').setAttribute('x2', 42 + 25 * Math.sin(ang));
+      svg.querySelector('.d-hand').setAttribute('y2', 42 - 25 * Math.cos(ang));
+      svg.querySelector('.d-txt').textContent = Math.round(val);
+    };
+    drawDial(n.params.value);
+    svg.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      const sy = e.clientY, sv = n.params.value;
+      const mv = ev => { n.params.value = Math.round(Math.max(0, Math.min(100, sv + (sy - ev.clientY) * 0.55))); drawDial(n.params.value); };
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    });
+  } else if (d.view === 'toggle') {
+    const tg = el.querySelector('.ctrl-toggle');
+    tg.addEventListener('click', () => { n.extra.on = !n.extra.on; tg.classList.toggle('on', n.extra.on); });
+  } else if (d.view === 'button') {
+    const bt = el.querySelector('.ctrl-push'); n.btnEl = bt;
+    bt.addEventListener('pointerdown', () => { n.extra.held = true; n.extra.pulseUntil = performance.now() + 260; bt.classList.add('on'); });
+    window.addEventListener('pointerup', () => { n.extra.held = false; });
+  } else if (d.view === 'stopbtn') {
+    const st = el.querySelector('.ctrl-stop');
+    st.addEventListener('click', () => { n.extra.on = !n.extra.on; st.classList.toggle('on', n.extra.on); });
+  } else if (d.view === 'strctrl') {
+    el.querySelector('.str-inp').addEventListener('input', e => { n.extra.text = e.target.value; });
+  } else if (d.view === 'enumctrl') {
+    el.querySelector('select').addEventListener('change', e => { n.extra.idx = Number(e.target.value); });
+  } else if (d.view === 'arrctrl') {
+    el.querySelectorAll('input[data-ai]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const ix = Number(inp.dataset.ai), val = parseFloat(inp.value);
+        n.extra.arr[ix] = val; inp.nextElementSibling.textContent = val.toFixed(1);
+      });
+    });
+  } else if (d.view === 'fmtstr') {
+    el.querySelectorAll('input[data-fk]').forEach(inp => {
+      inp.addEventListener('input', () => { n.extra[inp.dataset.fk] = inp.value; });
+    });
+  } else if (d.view === 'formula') {
+    const box = el.querySelector('.formula-box'); n.errEl = el.querySelector('.formula-err');
+    box.addEventListener('input', () => { n.extra.code = box.value; n.state._code = null; });
+  } else if (d.view === 'chart' || d.view === 'spectrum') {
     const c = el.querySelector('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = 300 * dpr; c.height = 130 * dpr; n.canvas = c; n.dpr = dpr;
   }
-  n.numEl = el.querySelector('.numview'); n.ledEl = el.querySelector('.led');
+
+  n.numEl = el.querySelector('.numview');
+  n.strEl = el.querySelector('.strview');
+  n.ledEl = el.querySelector('.led');
+  n.gaugeEl = el.querySelector('.gauge-svg');
+  n.tankEl = el.querySelector('.tank-wrap');
+
+  if (n.type === 'while') {
+    $(`st-${n.id}`).addEventListener('click', () => {
+      n.extra.condMode = n.extra.condMode === 'stop' ? 'cont' : 'stop';
+      const b = $(`st-${n.id}`);
+      b.classList.toggle('cont', n.extra.condMode === 'cont');
+      b.textContent = n.extra.condMode === 'cont' ? '↻ Cont if T' : '🛑 Stop if T';
+    });
+    $(`rst-${n.id}`).addEventListener('click', () => {
+      n.state.iter = 0; n.state.stopped = false; n.state.srVal = undefined;
+      toast('While Loop reset to i = 0');
+    });
+  } else if (n.type === 'case') {
+    const switchCase = target => { n.extra.activeFrame = target; $(`cs-${n.id}`).value = target; resolve(); refreshVisibility(); };
+    $(`cs-${n.id}`).addEventListener('change', e => switchCase(e.target.value));
+    $(`cp-${n.id}`).addEventListener('click', () => { const f = n.extra.frames, ix = f.indexOf(n.extra.activeFrame); switchCase(f[(ix - 1 + f.length) % f.length]); });
+    $(`cn-${n.id}`).addEventListener('click', () => { const f = n.extra.frames, ix = f.indexOf(n.extra.activeFrame); switchCase(f[(ix + 1) % f.length]); });
+    $(`ca-${n.id}`).addEventListener('click', () => {
+      const nf = String(n.extra.frames.length); n.extra.frames.push(nf);
+      const opt = document.createElement('option'); opt.value = nf; opt.textContent = nf;
+      $(`cs-${n.id}`).appendChild(opt); switchCase(nf);
+    });
+  } else if (n.type === 'event') {
+    $(`ef-${n.id}`).addEventListener('click', () => { n.extra.manualFire = true; });
+  } else if (n.type === 'sequence') {
+    $(`sqp-${n.id}`).addEventListener('click', () => {
+      if ((n.extra.frames || 3) >= 4) return toast('Max 4 sequence frames.');
+      n.extra.frames = (n.extra.frames || 3) + 1; n.w += 180; n.el.style.width = n.w + 'px';
+      renderSequencePanes(n); $(`sq-${n.id}`).textContent = `${n.extra.frames} Frames`;
+      el.querySelectorAll('.term').forEach(t => { n.terms[t.dataset.dir + ':' + t.dataset.port] = t; });
+      resolve();
+    });
+    $(`sqm-${n.id}`).addEventListener('click', () => {
+      if ((n.extra.frames || 3) <= 2) return toast('Min 2 sequence frames.');
+      const rmIdx = String(n.extra.frames - 1);
+      G.nodes.forEach(c => { if (c.parentId === n.id && c.frameKey === rmIdx) { c.parentId = null; c.frameKey = null; } });
+      G.wires = G.wires.filter(w => !((w.from[0]===n.id && w.from[1].startsWith(`f${rmIdx}_`)) || (w.to[0]===n.id && w.to[1].startsWith(`f${rmIdx}_`))));
+      n.extra.frames--; $(`sq-${n.id}`).textContent = `${n.extra.frames} Frames`;
+      renderSequencePanes(n); el.querySelectorAll('.term').forEach(t => { n.terms[t.dataset.dir + ':' + t.dataset.port] = t; });
+      resolve();
+    });
+  }
+
+  const grip = el.querySelector('.resize-grip');
+  if (grip) {
+    grip.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      const sx = e.clientX, sy = e.clientY, ow = n.w, oh = n.h;
+      const mv = ev => {
+        n.w = Math.max(d.minW || 260, Math.round(ow + (ev.clientX - sx) / zoom));
+        n.h = Math.max(d.minH || 180, Math.round(oh + (ev.clientY - sy) / zoom));
+        n.el.style.width = n.w + 'px'; n.el.style.height = n.h + 'px'; drawWires();
+      };
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    });
+  }
+
+  el.querySelector('.nx').addEventListener('click', e => { e.stopPropagation(); deleteNode(n.id); });
   el.addEventListener('pointerdown', e => onNodePointerDown(e, n));
-  world.appendChild(el); n.el = el;
 }
+
 function fmtParam(v, p) { const dec = p.step < 0.1 ? 2 : p.step < 1 ? 1 : 0; return v.toFixed(dec) + (p.unit ? ' ' + p.unit : ''); }
 function deleteNode(id) {
   const n = G.nodes.get(id); if (!n) return;
+  G.nodes.forEach(c => { if (c.parentId === id) { c.parentId = null; c.frameKey = null; } });
   n.el.remove(); G.nodes.delete(id);
   G.wires = G.wires.filter(w => w.from[0] !== id && w.to[0] !== id);
   if (selNode === id) selNode = null;
-  resolve();
+  resolve(); refreshVisibility();
 }
 function selectNode(id) {
   selNode = id; selWire = null;
@@ -422,72 +1006,229 @@ function selectNode(id) {
   drawWires();
 }
 
-/* ---------------- wires & type resolution ---------------- */
-function wireInto(id, port) { return G.wires.find(w => w.to[0] === id && w.to[1] === port); }
-function reaches(fromId, targetId) { // is targetId reachable downstream of fromId?
+/* ---------------- wires, recursive scopes & type checking ---------------- */
+function wireInto(id, port, frameKey) {
+  return G.wires.find(w => w.to[0] === id && w.to[1] === port && (frameKey === undefined || w.frameKey === frameKey));
+}
+function wiresIntoAny(id, port) { return G.wires.filter(w => w.to[0] === id && w.to[1] === port); }
+function reachesSibling(fromId, targetId) {
   const stack = [fromId], seen = new Set();
-  while (stack.length) { const c = stack.pop(); if (c === targetId) return true; if (seen.has(c)) continue; seen.add(c);
-    G.wires.forEach(w => { if (w.from[0] === c) stack.push(w.to[0]); }); }
+  while (stack.length) {
+    const c = stack.pop(); if (c === targetId) return true; if (seen.has(c)) continue; seen.add(c);
+    G.wires.forEach(w => {
+      if (w.from[0] === c && !isDescendant(w.from[0], w.to[0]) && !isDescendant(w.to[0], w.from[0])) {
+        stack.push(w.to[0]);
+      }
+    });
+  }
   return false;
 }
 function connect(from, to) {
-  if (from[0] === to[0]) return toast('A block can’t feed itself.');
-  if (reaches(to[0], from[0])) return toast('That would make a loop. In LabVIEW, feedback needs a shift register 🙂');
-  G.wires = G.wires.filter(w => !(w.to[0] === to[0] && w.to[1] === to[1])); // an input has one source
-  G.wires.push({ id: G.nextWire++, from, to });
+  if (from[0] === to[0] && from[1] === to[1]) return toast('Cannot wire a pin to itself.');
+  const dstNode = G.nodes.get(to[0]);
+  const fKey = (dstNode && dstNode.type === 'case' && to[1] === 'case_out') ? dstNode.extra.activeFrame : null;
+  // Allow parent structure <-> child internal tunnel/shift-register wiring; check sibling cycles otherwise
+  if (from[0] !== to[0] && !isDescendant(from[0], to[0]) && !isDescendant(to[0], from[0]) && reachesSibling(to[0], from[0])) {
+    return toast('Feedback wire requires a Shift Register on a While/For Loop.');
+  }
+  G.wires = G.wires.filter(w => !(w.to[0] === to[0] && w.to[1] === to[1] && (w.frameKey || null) === fKey));
+  G.wires.push({ id: G.nextWire++, from, to, frameKey: fKey });
   resolve();
 }
-function compatible(src, dst) { return dst === 'any' ? (src === 'wave' || src === 'num') : src === dst; }
+function compatible(src, dst) {
+  if (!src) return true;
+  if (dst === 'any_all') return ['wave', 'num', 'bool', 'str', 'spec'].includes(src);
+  if (dst === 'any') return src === 'wave' || src === 'num';
+  return src === dst;
+}
+function getOutPortDeclaredType(node, port) {
+  const d = DEFS[node.type];
+  const all = [...(d.outs || []), ...(d.innerOuts || [])];
+  if (node.type === 'sequence' && /^f\d+_in$/.test(port)) return 'dyn';
+  const hit = all.find(x => x[0] === port);
+  return hit ? hit[1] : 'any';
+}
+function getInPortDefs(node) {
+  const d = DEFS[node.type];
+  const list = [...(d.ins || [])];
+  if (d.innerIns) list.push(...d.innerIns);
+  if (node.type === 'sequence') {
+    for (let i = 0; i < (node.extra.frames || 3); i++) list.push([`f${i}_out`, 'any_all', 0]);
+  }
+  return list;
+}
+function topoSortScope(parentId, frameKey) {
+  const members = [...G.nodes.values()].filter(n => (n.parentId || null) === (parentId || null) && (frameKey === null || (n.frameKey || null) === frameKey));
+  const ids = new Set(members.map(m => m.id));
+  const indeg = new Map(); members.forEach(m => indeg.set(m.id, 0));
+  const edges = new Map(); members.forEach(m => edges.set(m.id, []));
 
-function resolve() {
-  // topological order (Kahn)
-  const indeg = new Map(); G.nodes.forEach((_, id) => indeg.set(id, 0));
-  G.wires.forEach(w => indeg.set(w.to[0], indeg.get(w.to[0]) + 1));
+  for (const w of G.wires) {
+    let u = w.from[0], v = w.to[0];
+    if (u === v) continue;
+    // Lift descendant references to their direct child inside this scope
+    const lift = id => {
+      let cur = G.nodes.get(id), guard = 0;
+      while (cur && guard++ < 20) {
+        if (ids.has(cur.id)) return cur.id;
+        if (!cur.parentId) return null;
+        cur = G.nodes.get(cur.parentId);
+      }
+      return null;
+    };
+    u = lift(u); v = lift(v);
+    if (u && v && u !== v) { edges.get(u).push(v); indeg.set(v, indeg.get(v) + 1); }
+  }
   const q = [...indeg].filter(([, d]) => d === 0).map(([id]) => id).sort((a, b) => G.nodes.get(a).x - G.nodes.get(b).x);
-  order = [];
-  while (q.length) { const id = q.shift(); order.push(id);
-    G.wires.filter(w => w.from[0] === id).forEach(w => { indeg.set(w.to[0], indeg.get(w.to[0]) - 1); if (!indeg.get(w.to[0])) q.push(w.to[0]); }); }
-  // types + errors
-  errors = [];
-  for (const id of order) {
+  const out = [];
+  while (q.length) {
+    const id = q.shift(); out.push(id);
+    for (const v of edges.get(id)) { indeg.set(v, indeg.get(v) - 1); if (indeg.get(v) === 0) q.push(v); }
+  }
+  // Fallback in case a cycle slipped in
+  if (out.length < members.length) members.forEach(m => { if (!out.includes(m.id)) out.push(m.id); });
+  return out;
+}
+function scopeKey(parentId, frameKey) { return `${parentId || 'root'}:${frameKey === null ? '*' : frameKey}`; }
+
+function resolveScope(parentId, frameKey) {
+  const key = scopeKey(parentId, frameKey);
+  const seq = topoSortScope(parentId, frameKey);
+  orderMap.set(key, seq);
+
+  for (const id of seq) {
     const n = G.nodes.get(id), d = DEFS[n.type];
-    let anyWave = false;
-    for (const [name, t, req] of d.ins) {
+    let anyWave = false, firstKnownType = null;
+
+    // 1. Check outer inputs (for structs, check outer ins first before resolving inner scopes!)
+    const inDefs = d.isStructure ? d.ins : getInPortDefs(n);
+    for (const [name, t, req] of inDefs) {
       const w = wireInto(id, name);
       if (!w) { if (req) errors.push({ id, msg: `${d.label}: input “${name}” is unwired` }); continue; }
-      const src = G.nodes.get(w.from[0]); const st = src.outTypes[w.from[1]];
+      const src = G.nodes.get(w.from[0]);
+      const st = src ? (src.outTypes[w.from[1]] || 'any') : 'any';
       w.type = st; w.ok = compatible(st, t);
       if (st === 'wave') anyWave = true;
-      if (!w.ok) errors.push({ id, msg: `Type mismatch: ${DEFS[src.type].label} gives a ${TYPE_NAME[st]}, but ${d.label} “${name}” needs a ${TYPE_NAME[t]}` });
+      if (!firstKnownType && st && st !== 'any' && st !== 'any_all') firstKnownType = st;
+      if (!w.ok) errors.push({ id, msg: `Type mismatch: ${DEFS[src.type].label} gives ${TYPE_NAME[st] || st}, ${d.label} “${name}” needs ${TYPE_NAME[t]}` });
     }
-    for (const [name, t] of d.outs) n.outTypes[name] = t === 'dyn' ? (anyWave ? 'wave' : 'num') : t;
+
+    if (d.isStructure) {
+      // Derive inner output types BEFORE resolving child subdiagrams
+      if (n.type === 'while' || n.type === 'for') {
+        const wInit = wireInto(id, 'sr_init');
+        const srType = wInit ? (G.nodes.get(wInit.from[0])?.outTypes[wInit.from[1]] || 'num') : 'num';
+        n.outTypes.i = 'num';
+        n.outTypes.sr_prev = srType === 'dyn' || srType === 'any' || srType === 'any_all' ? 'num' : srType;
+        n.outTypes.sr_out = n.outTypes.sr_prev;
+        if (n.type === 'while') n.outTypes.iter = 'num';
+        else n.outTypes.arr = 'wave';
+      } else if (n.type === 'case') {
+        const wIn = wireInto(id, 'in');
+        const inType = wIn ? (G.nodes.get(wIn.from[0])?.outTypes[wIn.from[1]] || 'num') : 'num';
+        n.outTypes.case_in = inType;
+        n.outTypes.out = inType;
+      } else if (n.type === 'event') {
+        const wWatch = wireInto(id, 'watch');
+        const wt = wWatch ? (G.nodes.get(wWatch.from[0])?.outTypes[wWatch.from[1]] || 'num') : 'num';
+        n.outTypes.ev_val = wt; n.outTypes.ev_count = 'num'; n.outTypes.ev_name = 'str';
+        n.outTypes.val = wt; n.outTypes.count = 'num'; n.outTypes.fired = 'bool';
+      } else if (n.type === 'sequence') {
+        const wIn = wireInto(id, 'in');
+        let curT = wIn ? (G.nodes.get(wIn.from[0])?.outTypes[wIn.from[1]] || 'num') : 'num';
+        const cnt = n.extra.frames || 3;
+        for (let fi = 0; fi < cnt; fi++) {
+          n.outTypes[`f${fi}_in`] = curT;
+          resolveScope(id, String(fi));
+          const wfOut = wireInto(id, `f${fi}_out`);
+          if (wfOut) {
+            const src = G.nodes.get(wfOut.from[0]);
+            curT = src ? (src.outTypes[wfOut.from[1]] || curT) : curT;
+          }
+        }
+        n.outTypes.out = curT;
+      }
+
+      if (n.type === 'case') {
+        for (const f of n.extra.frames) resolveScope(id, f);
+      } else if (n.type !== 'sequence') {
+        resolveScope(id, null);
+      }
+
+      // Now check inner inputs & refine outer output types
+      const innerIns = [...(d.innerIns || [])];
+      if (n.type === 'sequence') {
+        for (let fi = 0; fi < (n.extra.frames || 3); fi++) innerIns.push([`f${fi}_out`, 'any_all', 0]);
+      }
+      for (const [name, t] of innerIns) {
+        const ws = wiresIntoAny(id, name);
+        for (const w of ws) {
+          const src = G.nodes.get(w.from[0]);
+          const st = src ? (src.outTypes[w.from[1]] || 'any') : 'any';
+          w.type = st; w.ok = compatible(st, t);
+          if (!w.ok) errors.push({ id, msg: `Type mismatch on ${d.label} “${name}”: ${TYPE_NAME[st]} vs ${TYPE_NAME[t]}` });
+          if (name === 'sr_next' && w.ok) { n.outTypes.sr_out = st; n.outTypes.sr_prev = st; }
+          if (name === 'case_out' && w.ok && w.frameKey === n.extra.activeFrame) n.outTypes.out = st;
+          if (name === 'ev_out' && w.ok) n.outTypes.val = st;
+        }
+      }
+      if (n.type === 'sequence') {
+        const lastWf = wireInto(id, `f${(n.extra.frames || 3) - 1}_out`);
+        if (lastWf && lastWf.ok) n.outTypes.out = lastWf.type;
+      }
+    } else {
+      for (const [name, t] of d.outs) {
+        if (t !== 'dyn') n.outTypes[name] = t;
+        else if (n.type === 'select') {
+          const wt = wireInto(id, 't'), wf = wireInto(id, 'f');
+          const tt = wt ? G.nodes.get(wt.from[0])?.outTypes[wt.from[1]] : null;
+          const ft = wf ? G.nodes.get(wf.from[0])?.outTypes[wf.from[1]] : null;
+          n.outTypes[name] = tt || ft || 'num';
+        } else {
+          n.outTypes[name] = anyWave ? 'wave' : (firstKnownType || 'num');
+        }
+      }
+    }
   }
+}
+
+function resolve() {
+  orderMap = new Map(); errors = [];
+  resolveScope(null, null);
+
   G.nodes.forEach(n => n.el.classList.toggle('err', errors.some(e => e.id === n.id)));
-  // terminal colours
   G.nodes.forEach(n => {
-    const d = DEFS[n.type];
-    d.ins.forEach(([name, t]) => { const el = n.terms['in:' + name], w = wireInto(n.id, name);
-      el.style.color = el.style.borderColor = TYPE_COLOR[w && w.ok ? w.type : t] || TYPE_COLOR.any; el.classList.toggle('filled', !!w); });
-    d.outs.forEach(([name]) => { const el = n.terms['out:' + name], t = n.outTypes[name] || 'any';
-      el.style.color = el.style.borderColor = TYPE_COLOR[t]; el.classList.toggle('filled', G.wires.some(w => w.from[0] === n.id && w.from[1] === name)); });
+    const inDefs = getInPortDefs(n);
+    inDefs.forEach(([name, t]) => {
+      const el = n.terms['in:' + name]; if (!el) return;
+      const fKey = (n.type === 'case' && name === 'case_out') ? n.extra.activeFrame : undefined;
+      const w = wireInto(n.id, name, fKey);
+      el.style.color = el.style.borderColor = TYPE_COLOR[w && w.ok ? w.type : t] || TYPE_COLOR.any;
+      el.classList.toggle('filled', !!w);
+    });
+    const outPorts = [...(DEFS[n.type].outs || []), ...(DEFS[n.type].innerOuts || [])];
+    if (n.type === 'sequence') for (let i = 0; i < (n.extra.frames || 3); i++) outPorts.push([`f${i}_in`, 'dyn']);
+    outPorts.forEach(([name]) => {
+      const el = n.terms['out:' + name]; if (!el) return;
+      const t = n.outTypes[name] || 'any';
+      el.style.color = el.style.borderColor = TYPE_COLOR[t] || TYPE_COLOR.any;
+      el.classList.toggle('filled', G.wires.some(w => w.from[0] === n.id && w.from[1] === name));
+    });
   });
   rebuildWireEls(); updateStatus();
 }
 
 function rebuildWireEls() {
-  if (hoverWire && !G.wires.includes(hoverWire)) {
-    hoverWire = null;
-    $('probe').style.display = 'none';
-  }
+  if (hoverWire && !G.wires.includes(hoverWire)) { hoverWire = null; $('probe').style.display = 'none'; }
   wireLayer.innerHTML = '';
   for (const w of G.wires) {
     const g = document.createElementNS(SVGNS, 'g');
     const mk = cls => { const p = document.createElementNS(SVGNS, 'path'); if (cls) p.setAttribute('class', cls); p.setAttribute('fill', 'none'); g.appendChild(p); return p; };
-    const color = w.ok ? TYPE_COLOR[w.type] : '#f87171';
+    const color = w.ok ? (TYPE_COLOR[w.type] || TYPE_COLOR.any) : '#f87171';
     const thick = w.type === 'wave' || w.type === 'spec';
     w.outer = mk(w.ok ? '' : 'broken'); w.outer.setAttribute('stroke', color); w.outer.setAttribute('stroke-width', thick ? 5 : 2.5);
     w.inner = null;
-    if (thick && w.ok) { w.inner = mk(); w.inner.setAttribute('stroke', '#0a1020'); w.inner.setAttribute('stroke-width', 1.4); } // LabVIEW-style double line for arrays
+    if (thick && w.ok) { w.inner = mk(); w.inner.setAttribute('stroke', '#0a1020'); w.inner.setAttribute('stroke-width', 1.4); }
     w.flow = mk('flow');
     w.hit = mk('hit');
     w.hit.addEventListener('pointerdown', e => { e.stopPropagation(); selWire = w.id; selNode = null; G.nodes.forEach(n => n.el.classList.remove('sel')); drawWires(); });
@@ -498,40 +1239,59 @@ function rebuildWireEls() {
   }
   drawWires();
 }
-function bez(a, b) { const dx = Math.max(40, Math.abs(b.x - a.x) * 0.5); return `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`; }
+function bez(a, b) {
+  const dx = Math.max(36, Math.abs(b.x - a.x) * 0.5);
+  return `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`;
+}
 function bezPoint(a, b, t) {
-  const dx = Math.max(40, Math.abs(b.x - a.x) * 0.5), p1 = { x: a.x + dx, y: a.y }, p2 = { x: b.x - dx, y: b.y }, u = 1 - t;
+  const dx = Math.max(36, Math.abs(b.x - a.x) * 0.5), p1 = { x: a.x + dx, y: a.y }, p2 = { x: b.x - dx, y: b.y }, u = 1 - t;
   return { x: u*u*u*a.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*b.x, y: u*u*u*a.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*b.y };
+}
+function isWireVisible(w) {
+  const a = G.nodes.get(w.from[0]), b = G.nodes.get(w.to[0]);
+  if (!a || !b || !isCaseVisible(a) || !isCaseVisible(b)) return false;
+  if (w.frameKey && b.type === 'case' && w.to[1] === 'case_out' && b.extra.activeFrame !== w.frameKey) return false;
+  return true;
 }
 function wireEnds(w) {
   const a = G.nodes.get(w.from[0]), b = G.nodes.get(w.to[0]);
-  return [termPos(a.terms['out:' + w.from[1]]), termPos(b.terms['in:' + w.to[1]])];
+  return [a ? termPos(a.terms['out:' + w.from[1]]) : {x:0,y:0}, b ? termPos(b.terms['in:' + w.to[1]]) : {x:0,y:0}];
 }
 function drawWires() {
   for (const w of G.wires) {
+    const vis = isWireVisible(w);
+    if (w.g) w.g.classList.toggle('hidden-case', !vis);
+    if (!vis) continue;
     const [a, b] = wireEnds(w); w.a = a; w.b = b; const d = bez(a, b);
     [w.outer, w.inner, w.flow, w.hit].forEach(p => p && p.setAttribute('d', d));
     w.outer.classList.toggle('sel', w.id === selWire);
   }
 }
 
-/* ---------------- interaction ---------------- */
+/* ---------------- interaction & pan/zoom ---------------- */
 let drag = null;
 function onNodePointerDown(e, n) {
   const t = e.target;
-  e.stopPropagation(); // never let a node interaction start a pan
-  if (t.closest('input,button,select')) return;
+  e.stopPropagation();
+  if (t.closest('.ctrl-interactive,input,button,select,textarea')) return;
   if (t.classList.contains('term')) return startWireDrag(e, n, t);
   selectNode(n.id);
-  drag = { kind: 'node', n, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y };
+  const children = DEFS[n.type].isStructure ? getDescendants(n.id) : [];
+  drag = {
+    kind: 'node', n, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y,
+    children: children.map(c => ({ n: c, ox: c.x, oy: c.y }))
+  };
 }
 function startWireDrag(e, n, t) {
   const dir = t.dataset.dir, port = t.dataset.port;
-  if (dir === 'in') { // pick up an existing wire from its input end, or start a new one backwards
-    const w = wireInto(n.id, port);
-    if (w) { G.wires = G.wires.filter(x => x !== w); resolve(); const src = G.nodes.get(w.from[0]);
-      drag = { kind: 'wire', dir: 'out', node: src.id, port: w.from[1], anchor: src.terms['out:' + w.from[1]] }; }
-    else drag = { kind: 'wire', dir: 'in', node: n.id, port, anchor: t };
+  if (dir === 'in') {
+    const fKey = (n.type === 'case' && port === 'case_out') ? n.extra.activeFrame : undefined;
+    const w = wireInto(n.id, port, fKey);
+    if (w) {
+      G.wires = G.wires.filter(x => x !== w); resolve();
+      const src = G.nodes.get(w.from[0]);
+      drag = { kind: 'wire', dir: 'out', node: src.id, port: w.from[1], anchor: src.terms['out:' + w.from[1]] };
+    } else drag = { kind: 'wire', dir: 'in', node: n.id, port, anchor: t };
   } else drag = { kind: 'wire', dir: 'out', node: n.id, port, anchor: t };
   tempWire.setAttribute('opacity', 1); moveTempWire(e);
 }
@@ -550,9 +1310,16 @@ viewport.addEventListener('pointerdown', e => {
 window.addEventListener('pointermove', e => {
   if (!drag) return;
   if (drag.kind === 'pan') { pan.x = drag.ox + e.clientX - drag.sx; pan.y = drag.oy + e.clientY - drag.sy; applyView(); }
-  else if (drag.kind === 'node') { const n = drag.n; n.x = Math.round(drag.ox + (e.clientX - drag.sx) / zoom); n.y = Math.round(drag.oy + (e.clientY - drag.sy) / zoom);
-    n.el.style.left = n.x + 'px'; n.el.style.top = n.y + 'px'; drawWires(); }
-  else if (drag.kind === 'wire') moveTempWire(e);
+  else if (drag.kind === 'node') {
+    const dx = Math.round((e.clientX - drag.sx) / zoom), dy = Math.round((e.clientY - drag.sy) / zoom);
+    const n = drag.n; n.x = drag.ox + dx; n.y = drag.oy + dy;
+    n.el.style.left = n.x + 'px'; n.el.style.top = n.y + 'px';
+    drag.children.forEach(c => { c.n.x = c.ox + dx; c.n.y = c.oy + dy; c.n.el.style.left = c.n.x + 'px'; c.n.el.style.top = c.n.y + 'px'; });
+    document.querySelectorAll('.node.struct.drop-target').forEach(el => el.classList.remove('drop-target'));
+    const hit = findEnclosingContainer(n);
+    if (hit) G.nodes.get(hit.parentId)?.el.classList.add('drop-target');
+    drawWires();
+  } else if (drag.kind === 'wire') moveTempWire(e);
 });
 window.addEventListener('pointerup', e => {
   if (drag && drag.kind === 'wire') {
@@ -565,10 +1332,15 @@ window.addEventListener('pointerup', e => {
       drag.dir === 'out' ? connect(mine, other) : connect(other, mine);
     }
   }
-  if (drag && drag.kind === 'node') resolve(); // left→right order may change
+  if (drag && drag.kind === 'node') {
+    document.querySelectorAll('.node.struct.drop-target').forEach(el => el.classList.remove('drop-target'));
+    assignParentFromPosition(drag.n);
+    resolve();
+  }
   drag = null; viewport.classList.remove('panning');
 });
 viewport.addEventListener('wheel', e => {
+  if (e.target.closest && e.target.closest('textarea,select,.palette')) return;
   e.preventDefault();
   const r = viewport.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
   const nz = Math.min(1.8, Math.max(0.2, zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
@@ -579,9 +1351,13 @@ function zoomBy(f) { const r = viewport.getBoundingClientRect(), mx = r.width / 
 function fitView() {
   if (!G.nodes.size) { pan = { x: 40, y: 40 }; zoom = 1; applyView(); return; }
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  G.nodes.forEach(n => { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x + n.el.offsetWidth); y1 = Math.max(y1, n.y + n.el.offsetHeight); });
-  const r = viewport.getBoundingClientRect(), pad = Math.min(50, Math.round(Math.min(r.width, r.height) * 0.08));
-  zoom = Math.min(1.15, Math.max(0.2, Math.min((r.width - pad * 2) / Math.max(1, x1 - x0), (r.height - pad * 2) / Math.max(1, y1 - y0))));
+  G.nodes.forEach(n => {
+    if (!isCaseVisible(n)) return;
+    const w = n.w || n.el.offsetWidth || 150, h = n.h || n.el.offsetHeight || 80;
+    x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x + w); y1 = Math.max(y1, n.y + h);
+  });
+  const r = viewport.getBoundingClientRect(), pad = Math.min(48, Math.round(Math.min(r.width, r.height) * 0.08));
+  zoom = Math.min(1.1, Math.max(0.2, Math.min((r.width - pad * 2) / Math.max(1, x1 - x0), (r.height - pad * 2) / Math.max(1, y1 - y0))));
   pan.x = (r.width - (x1 - x0) * zoom) / 2 - x0 * zoom; pan.y = (r.height - (y1 - y0) * zoom) / 2 - y0 * zoom;
   applyView(); drawWires();
 }
@@ -590,7 +1366,7 @@ $('zoomIn').onclick = () => zoomBy(1.15); $('zoomOut').onclick = () => zoomBy(1 
 
 window.addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input,select,textarea')) { if (!(e.ctrlKey || e.metaKey)) return; }
-  if ((e.key === 'Delete' || e.key === 'Backspace')) {
+  if (e.key === 'Delete' || e.key === 'Backspace') {
     if (selWire) { G.wires = G.wires.filter(w => w.id !== selWire); selWire = null; resolve(); e.preventDefault(); }
     else if (selNode) { deleteNode(selNode); e.preventDefault(); }
   }
@@ -602,10 +1378,7 @@ window.addEventListener('keydown', e => {
 const RUN_ICON = `<svg viewBox="0 0 24 24"><path d="M5 3l15 9-15 9z" fill="#e8edf7"/></svg>`;
 const RUNNING_ICON = `<svg viewBox="0 0 24 24"><path d="M5 3l15 9-15 9z" fill="#22c55e"/><path d="M5 3l15 9-15 9z" fill="none" stroke="#bbf7d0" stroke-width="1"/></svg>`;
 const BROKEN_ICON = `<svg viewBox="0 0 24 24"><path d="M5 3l7 4.2-2 4 3 1.6L5 21z" fill="#94a3b8"/><path d="M14 8.4L20 12l-6 3.6 1.5-3.4z" fill="#94a3b8"/></svg>`;
-function toggleRun() {
-  if (errors.length) return showErrors();
-  running = !running; updateStatus();
-}
+function toggleRun() { if (errors.length) return showErrors(); running = !running; updateStatus(); }
 function showErrors() {
   $('errList').innerHTML = errors.map(er => `<div class="erritem" data-id="${er.id}">${er.msg}</div>`).join('');
   $('errList').querySelectorAll('.erritem').forEach(it => it.onclick = () => {
@@ -615,17 +1388,35 @@ function showErrors() {
   $('errModal').classList.add('open');
 }
 $('runBtn').onclick = toggleRun;
-$('hlBtn').onclick = () => { highlight = !highlight; $('hlBtn').classList.toggle('on', highlight); hl.idx = -1; hl.t0 = 0; if (!highlight) { G.nodes.forEach(n => n.el.classList.remove('hl')); bubbleLayer.innerHTML = ''; } };
+$('hlBtn').onclick = () => {
+  highlight = !highlight; $('hlBtn').classList.toggle('on', highlight);
+  hl.idx = -1; hl.t0 = 0;
+  if (!highlight) { G.nodes.forEach(n => n.el.classList.remove('hl')); bubbleLayer.innerHTML = ''; }
+};
 function cleanUp() {
-  const depth = new Map(); order.forEach(id => depth.set(id, 0));
-  for (const id of order) G.wires.filter(w => w.from[0] === id).forEach(w => depth.set(w.to[0], Math.max(depth.get(w.to[0]) || 0, depth.get(id) + 1)));
+  const rootSeq = orderMap.get(scopeKey(null, null)) || [];
+  const depth = new Map(); rootSeq.forEach(id => depth.set(id, 0));
+  for (const id of rootSeq) {
+    G.wires.forEach(w => {
+      const u = topAncestor(w.from[0]), v = topAncestor(w.to[0]);
+      if (u === id && v !== id && depth.has(v)) depth.set(v, Math.max(depth.get(v), depth.get(u) + 1));
+    });
+  }
   const cols = [];
-  order.forEach(id => { const d = depth.get(id); (cols[d] = cols[d] || []).push(id); });
+  rootSeq.forEach(id => { const d = depth.get(id); (cols[d] = cols[d] || []).push(id); });
   let x = 40;
   cols.forEach(col => {
     let y = 40, maxW = 0;
-    col.forEach(id => { const n = G.nodes.get(id); n.x = x; n.y = y; n.el.style.left = x + 'px'; n.el.style.top = y + 'px'; y += n.el.offsetHeight + 34; maxW = Math.max(maxW, n.el.offsetWidth); });
-    x += maxW + 90;
+    col.forEach(id => {
+      const n = G.nodes.get(id), dx = x - n.x, dy = y - n.y;
+      n.x = x; n.y = y; n.el.style.left = x + 'px'; n.el.style.top = y + 'px';
+      if (DEFS[n.type].isStructure) {
+        getDescendants(n.id).forEach(c => { c.x += dx; c.y += dy; c.el.style.left = c.x + 'px'; c.el.style.top = c.y + 'px'; });
+      }
+      const w = n.w || n.el.offsetWidth || 150, h = n.h || n.el.offsetHeight || 80;
+      y += h + 32; maxW = Math.max(maxW, w);
+    });
+    x += maxW + 76;
   });
   resolve(); fitView();
 }
@@ -642,33 +1433,160 @@ function updateStatus() {
   $('stCounts').textContent = `${G.nodes.size} nodes · ${G.wires.length} wires`;
 }
 
-/* ---------------- engine tick ---------------- */
-function tick(dt) {
-  const k = Math.max(1, Math.min(100, Math.round(dt * FS)));
-  for (const id of order) {
-    const n = G.nodes.get(id), d = DEFS[n.type], ins = {};
-    for (const [name] of d.ins) { const w = wireInto(id, name); ins[name] = w ? G.nodes.get(w.from[0]).out[w.from[1]] : undefined; }
-    n.out = d.exec({ ins, p: n.params, s: n.state, k }) || {};
+/* ---------------- recursive engine execution ---------------- */
+function readInputVal(nodeId, port, frameKey) {
+  const w = wireInto(nodeId, port, frameKey);
+  if (!w) return undefined;
+  const src = G.nodes.get(w.from[0]);
+  return src && src.out ? src.out[w.from[1]] : undefined;
+}
+function executeScope(parentId, frameKey, k, dt) {
+  const seq = orderMap.get(scopeKey(parentId, frameKey)) || [];
+  for (const id of seq) executeNode(G.nodes.get(id), k, dt);
+}
+function executeNode(n, k, dt) {
+  if (!n) return;
+  const d = DEFS[n.type];
+  if (!d.isStructure) {
+    const ins = {};
+    for (const [name] of d.ins) ins[name] = readInputVal(n.id, name);
+    n.out = d.exec({ ins, p: n.params, s: n.state, k, n }) || {};
+    return;
+  }
+
+  /* === STRUCTURE EXECUTION === */
+  const s = n.state;
+  if (n.type === 'while') {
+    const initVal = readInputVal(n.id, 'sr_init');
+    if (s.iter === undefined) {
+      s.iter = 0; s.srVal = initVal !== undefined ? initVal : 0; s.accMs = 0; s.stopped = false;
+      n.out = { i: 0, sr_prev: s.srVal, sr_out: s.srVal, iter: 0 };
+      executeScope(n.id, null, k, dt);
+      const nx = readInputVal(n.id, 'sr_next');
+      if (nx !== undefined) s.srVal = nx;
+      const stVal = readInputVal(n.id, 'stop');
+      const condStop = n.extra.condMode === 'cont' ? (stVal !== undefined && !stVal) : !!stVal;
+      if (condStop) s.stopped = true;
+    } else {
+      const waitChild = [...G.nodes.values()].find(c => c.parentId === n.id && c.type === 'wait');
+      const period = Math.max(20, waitChild ? (waitChild.params.ms || 120) : n.params.period);
+      const stNow = readInputVal(n.id, 'stop');
+      const wantStop = n.extra.condMode === 'cont' ? (stNow !== undefined && !stNow) : !!stNow;
+      if (!wantStop && s.stopped) s.stopped = false; // Interactive resume when user un-toggles STOP
+      if (!s.stopped) {
+        s.accMs += dt * 1000;
+        let steps = 0;
+        while (s.accMs >= period && steps < 5 && !s.stopped) {
+          s.accMs -= period; steps++; s.iter++;
+          n.out = { i: s.iter, sr_prev: s.srVal, sr_out: s.srVal, iter: s.iter };
+          executeScope(n.id, null, k, dt);
+          const nx = readInputVal(n.id, 'sr_next');
+          if (nx !== undefined) s.srVal = nx;
+          const stIter = readInputVal(n.id, 'stop');
+          if (n.extra.condMode === 'cont' ? (stIter !== undefined && !stIter) : !!stIter) s.stopped = true;
+        }
+      }
+    }
+    n.out = { i: s.iter, sr_prev: s.srVal, sr_out: s.srVal, iter: s.iter };
+    const badge = $(`sb-${n.id}`);
+    if (badge) { badge.textContent = s.stopped ? `⏸ i = ${s.iter}` : `i = ${s.iter}`; badge.classList.toggle('halted', !!s.stopped); }
+  }
+  else if (n.type === 'for') {
+    const extN = readInputVal(n.id, 'N');
+    const count = Math.max(1, Math.min(200, Math.round(extN !== undefined ? extN : n.params.count)));
+    const fnBadge = $(`fn-${n.id}`); if (fnBadge) fnBadge.textContent = `N = ${count}`;
+    let sr = readInputVal(n.id, 'sr_init');
+    if (sr === undefined) sr = 0;
+    const arr = new Float32Array(count); arr._snapshot = true;
+    for (let idx = 0; idx < count; idx++) {
+      n.out = { i: idx, sr_prev: sr, arr, sr_out: sr };
+      executeScope(n.id, null, 1, dt);
+      const itVal = readInputVal(n.id, 'item');
+      arr[idx] = typeof itVal === 'number' ? itVal : isWave(itVal) ? itVal[0] : idx;
+      const srNext = readInputVal(n.id, 'sr_next');
+      if (srNext !== undefined) sr = srNext;
+    }
+    n.out = { i: count - 1, sr_prev: sr, arr, sr_out: sr };
+  }
+  else if (n.type === 'case') {
+    const sel = readInputVal(n.id, 'sel'), inV = readInputVal(n.id, 'in');
+    let fKey = n.extra.activeFrame;
+    if (sel !== undefined) {
+      const fList = n.extra.frames;
+      if (typeof sel === 'boolean') fKey = fList.includes(sel ? 'True' : 'False') ? (sel ? 'True' : 'False') : fList[0];
+      else if (typeof sel === 'number') {
+        const sMatch = fList.find(f => f === String(Math.round(sel)));
+        fKey = sMatch || (fList.includes(sel !== 0 ? 'True' : 'False') ? (sel !== 0 ? 'True' : 'False') : fList[0]);
+      } else {
+        const strMatch = fList.find(f => f.toLowerCase() === String(sel).toLowerCase());
+        fKey = strMatch || fList[0];
+      }
+    }
+    s.execFrame = fKey;
+    const ce = $(`ce-${n.id}`); if (ce) ce.textContent = `Running: ${fKey}`;
+    const cIn = inV !== undefined ? inV : 0;
+    n.out = { case_in: cIn, out: cIn };
+    executeScope(n.id, fKey, k, dt);
+    const cOut = readInputVal(n.id, 'case_out', fKey);
+    n.out = { case_in: cIn, out: cOut !== undefined ? cOut : cIn };
+  }
+  else if (n.type === 'event') {
+    const btn = readInputVal(n.id, 'btn'), watch = readInputVal(n.id, 'watch');
+    if (s.count === undefined) { s.count = 0; s.timerMs = 0; s.pulseMs = 0; s.evName = 'Ready'; s.lastVal = watch; }
+    s.timerMs += dt * 1000; s.pulseMs = Math.max(0, s.pulseMs - dt * 1000);
+    let firedEvent = null;
+    if (n.extra.manualFire) { firedEvent = 'Manual Fire'; n.extra.manualFire = false; }
+    else if (btn && !s.prevBtn) firedEvent = 'Button Click';
+    else if (watch !== undefined && s.hasWatch && (typeof watch === 'number' && typeof s.prevWatch === 'number' ? Math.abs(watch - s.prevWatch) > 1e-4 : watch !== s.prevWatch)) firedEvent = 'Value Change';
+    else if (s.timerMs >= n.params.timeout) firedEvent = 'Timeout';
+    s.prevBtn = !!btn; if (watch !== undefined) { s.prevWatch = watch; s.hasWatch = true; }
+
+    if (firedEvent) {
+      s.count++; s.evName = firedEvent; s.timerMs = 0; s.pulseMs = 280;
+      const eb = $(`eb-${n.id}`); if (eb) eb.textContent = `${firedEvent} (#${s.count})`;
+    }
+    const baseVal = watch !== undefined ? watch : s.count;
+    n.out = { ev_val: baseVal, ev_count: s.count, ev_name: s.evName, val: s.lastVal ?? baseVal, count: s.count, fired: s.pulseMs > 0 };
+    if (firedEvent || s.lastOut === undefined) {
+      executeScope(n.id, null, k, dt);
+      const eo = readInputVal(n.id, 'ev_out');
+      s.lastOut = eo !== undefined ? eo : baseVal;
+    }
+    n.out = { ev_val: baseVal, ev_count: s.count, ev_name: s.evName, val: s.lastOut, count: s.count, fired: s.pulseMs > 0 };
+  }
+  else if (n.type === 'sequence') {
+    const cnt = n.extra.frames || 3;
+    let carry = readInputVal(n.id, 'in');
+    if (carry === undefined) carry = 0;
+    n.out = Object.assign({}, n.out);
+    for (let i = 0; i < cnt; i++) {
+      n.out[`f${i}_in`] = carry;
+      executeScope(n.id, String(i), k, dt);
+      const fo = readInputVal(n.id, `f${i}_out`);
+      if (fo !== undefined) carry = fo;
+    }
+    n.out.out = carry;
   }
 }
 
-/* ---------------- indicator drawing ---------------- */
+/* ---------------- indicator rendering ---------------- */
 function drawChart(n) {
   const c = n.canvas, g = c.getContext('2d'), W = c.width, H = c.height, s = n.state, dpr = n.dpr;
   g.clearRect(0, 0, W, H);
   g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1;
   for (let i = 1; i < 10; i++) { const x = i * W / 10; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
   for (let i = 1; i < 4; i++) { const y = i * H / 4; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-  if (!s.A) { g.fillStyle = '#5b6780'; g.font = `${11 * dpr}px JetBrains Mono`; g.fillText('waiting for data…', 10 * dpr, 20 * dpr); return; }
-  const A = ringOrdered(s, 'A'), B = s.B ? ringOrdered(s, 'B') : null;
+  const A = s.snapA ? s.snapA : s.A ? ringOrdered(s, 'A') : null;
+  const B = s.snapA ? s.snapB : s.B ? ringOrdered(s, 'B') : null;
+  if (!A) { g.fillStyle = '#5b6780'; g.font = `${11 * dpr}px JetBrains Mono`; g.fillText('waiting for data…', 10 * dpr, 20 * dpr); return; }
   let m = 0; for (const v of A) m = Math.max(m, Math.abs(v)); if (B) for (const v of B) m = Math.max(m, Math.abs(v));
-  s.scale = s.scale ? s.scale + (Math.max(0.1, m * 1.15) - s.scale) * 0.08 : Math.max(0.1, m * 1.15);
+  s.scale = s.scale ? s.scale + (Math.max(0.1, m * 1.15) - s.scale) * 0.14 : Math.max(0.1, m * 1.15);
   const trace = (arr, col) => { g.strokeStyle = col; g.lineWidth = 1.6 * dpr; g.beginPath();
-    for (let i = 0; i < arr.length; i++) { const x = i / (arr.length - 1) * W, y = H / 2 - arr[i] / s.scale * (H / 2 - 4); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); };
+    for (let i = 0; i < arr.length; i++) { const x = arr.length <= 1 ? W/2 : i / (arr.length - 1) * W, y = H / 2 - arr[i] / s.scale * (H / 2 - 4); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); };
   trace(A, '#38bdf8'); if (B) trace(B, '#fbbf24');
   g.fillStyle = '#7d8aa3'; g.font = `${9.5 * dpr}px JetBrains Mono`;
-  g.fillText(`+${s.scale.toFixed(2)}`, 4 * dpr, 11 * dpr); g.fillText(`−${s.scale.toFixed(2)}`, 4 * dpr, H - 4 * dpr); g.fillText('1 s', W - 22 * dpr, H - 4 * dpr);
-  g.fillStyle = '#38bdf8'; g.fillText('■ a', W - 62 * dpr, 11 * dpr); if (B) { g.fillStyle = '#fbbf24'; g.fillText('■ b', W - 30 * dpr, 11 * dpr); }
+  g.fillText(`+${s.scale.toFixed(2)}`, 4 * dpr, 11 * dpr); g.fillText(`−${s.scale.toFixed(2)}`, 4 * dpr, H - 4 * dpr);
+  g.fillText(s.snapA ? `${A.length} pts` : '1 s', W - (s.snapA ? 38 : 22) * dpr, H - 4 * dpr);
 }
 function drawSpectrum(n) {
   const c = n.canvas, g = c.getContext('2d'), W = c.width, H = c.height, s = n.state, dpr = n.dpr;
@@ -680,11 +1598,11 @@ function drawSpectrum(n) {
   g.strokeStyle = 'rgba(255,255,255,.06)';
   for (let i = 1; i < 5; i++) { const x = i * W / 5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H - 12 * dpr); g.stroke(); }
   const plotH = H - 14 * dpr, grad = g.createLinearGradient(0, 0, 0, plotH);
-  grad.addColorStop(0, 'rgba(224,91,181,.75)'); grad.addColorStop(1, 'rgba(224,91,181,.08)');
+  grad.addColorStop(0, 'rgba(168,85,247,.75)'); grad.addColorStop(1, 'rgba(168,85,247,.08)');
   g.beginPath(); g.moveTo(0, plotH);
   for (let i = 0; i < nb; i++) g.lineTo(i * df / fmax * W, plotH - mags[i] / s.scale * (plotH - 6));
   g.lineTo((nb - 1) * df / fmax * W, plotH); g.closePath(); g.fillStyle = grad; g.fill();
-  g.strokeStyle = '#f0abdc'; g.lineWidth = 1.3 * dpr; g.beginPath();
+  g.strokeStyle = '#d8b4fe'; g.lineWidth = 1.3 * dpr; g.beginPath();
   for (let i = 0; i < nb; i++) { const x = i * df / fmax * W, y = plotH - mags[i] / s.scale * (plotH - 6); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
   g.fillStyle = '#7d8aa3'; g.font = `${9.5 * dpr}px JetBrains Mono`;
   for (let i = 0; i <= 5; i++) { const f = fmax * i / 5, lbl = f.toFixed(0); g.fillText(lbl, Math.min(W - lbl.length * 6 * dpr, i * W / 5 + 2 * dpr), H - 2 * dpr); }
@@ -696,36 +1614,55 @@ function drawIndicators() {
     if (v === 'chart') drawChart(n);
     else if (v === 'spectrum') drawSpectrum(n);
     else if (v === 'numeric') n.numEl.textContent = typeof n.state.val === 'number' ? n.state.val.toFixed(3) : '—';
-    else n.ledEl.classList.toggle('on', !!n.state.on);
+    else if (v === 'strind') n.strEl.textContent = n.state.str !== undefined ? String(n.state.str) : '—';
+    else if (v === 'led' || v === 'alarm') n.ledEl.classList.toggle('on', !!n.state.on);
+    else if (v === 'gauge' && n.gaugeEl) {
+      const val = typeof n.state.val === 'number' ? n.state.val : 0, max = n.params.max || 100;
+      const pct = Math.max(0, Math.min(1, val / max)), ang = (-90 + pct * 180) * Math.PI / 180;
+      n.gaugeEl.querySelector('.g-arc').setAttribute('stroke-dashoffset', (163.36 * (1 - pct)).toFixed(1));
+      n.gaugeEl.querySelector('.g-needle').setAttribute('x2', 68 + 44 * Math.sin(ang));
+      n.gaugeEl.querySelector('.g-needle').setAttribute('y2', 68 - 44 * Math.cos(ang));
+      n.gaugeEl.querySelector('.g-txt').textContent = val.toFixed(1);
+    } else if (v === 'tank' && n.tankEl) {
+      const val = typeof n.state.val === 'number' ? n.state.val : 0, max = n.params.max || 100;
+      const pct = Math.max(0, Math.min(100, (val / max) * 100));
+      const fill = n.tankEl.querySelector('.tank-fill');
+      fill.style.height = pct + '%';
+      fill.style.background = pct > 85 ? 'linear-gradient(180deg,#f87171,#dc2626)' : pct > 60 ? 'linear-gradient(180deg,#fbbf24,#d97706)' : 'linear-gradient(180deg,#38bdf8,#0284c7)';
+      n.tankEl.querySelector('.tank-val').textContent = val.toFixed(1);
+    }
   });
 }
 function describe(v, type) {
   if (v === undefined) return 'no data yet (press Run)';
-  if (type === 'bool') return v ? 'TRUE' : 'FALSE';
-  if (type === 'num') return v.toFixed(4);
-  if (type === 'spec') { let m = 0, mi = 0; v.mags.forEach((x, i) => { if (i && x > m) { m = x; mi = i; } }); return `spectrum · ${v.mags.length} bins · peak ${(mi * v.df).toFixed(1)} Hz`; }
+  const t = type && type !== 'dyn' && type !== 'any' && type !== 'any_all' ? type : inferValType(v);
+  if (t === 'bool') return v ? 'TRUE' : 'FALSE';
+  if (t === 'num') return Number(v).toFixed(4);
+  if (t === 'str') return `"${v}"`;
+  if (t === 'spec' && v.mags) { let m = 0, mi = 0; v.mags.forEach((x, i) => { if (i && x > m) { m = x; mi = i; } }); return `spectrum · ${v.mags.length} bins · peak ${(mi * v.df).toFixed(1)} Hz`; }
   if (isWave(v)) { let lo = Infinity, hi = -Infinity; v.forEach(x => { lo = Math.min(lo, x); hi = Math.max(hi, x); });
-    return `waveform · ${v.length} new samples · min ${lo.toFixed(2)} · max ${hi.toFixed(2)}`; }
+    return `${v._snapshot ? '1D array' : 'waveform'} · ${v.length} pts · min ${lo.toFixed(2)} · max ${hi.toFixed(2)}`; }
   return String(v);
 }
 
-/* ---------------- highlight execution (LabVIEW's light bulb) ---------------- */
-const hl = { idx: -1, t0: 0, STEP: 650 };
+/* ---------------- highlight execution ---------------- */
+const hl = { idx: -1, t0: 0, STEP: 600 };
 function drawHighlight(now) {
   bubbleLayer.innerHTML = '';
-  if (!highlight || !running || errors.length || !order.length) {
+  const allExec = [...G.nodes.keys()].filter(id => isCaseVisible(G.nodes.get(id)));
+  if (!highlight || !running || errors.length || !allExec.length) {
     G.nodes.forEach(n => n.el.classList.remove('hl'));
     return;
   }
-  if (now - hl.t0 > hl.STEP) { hl.idx = (hl.idx + 1) % order.length; hl.t0 = now; }
-  const cur = order[hl.idx], t = Math.min(1, (now - hl.t0) / hl.STEP);
+  if (now - hl.t0 > hl.STEP) { hl.idx = (hl.idx + 1) % allExec.length; hl.t0 = now; }
+  const cur = allExec[hl.idx], t = Math.min(1, (now - hl.t0) / hl.STEP);
   G.nodes.forEach(n => n.el.classList.toggle('hl', n.id === cur));
-  G.wires.filter(w => w.from[0] === cur && w.a).forEach(w => {
+  G.wires.filter(w => w.from[0] === cur && w.a && isWireVisible(w)).forEach(w => {
     const p = bezPoint(w.a, w.b, t), src = G.nodes.get(cur);
     const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', 6);
     c.setAttribute('fill', '#fde047'); c.setAttribute('stroke', '#0a1020'); c.setAttribute('stroke-width', 2); bubbleLayer.appendChild(c);
     const v = src.out[w.from[1]], txt = document.createElementNS(SVGNS, 'text');
-    let lbl = w.type === 'num' ? (v !== undefined ? v.toFixed(3) : '—') : w.type === 'bool' ? (v ? 'T' : 'F') : w.type === 'spec' ? '[spectrum]' : `[${v ? v.length : 0}] wfm`;
+    let lbl = typeof v === 'number' ? v.toFixed(2) : typeof v === 'boolean' ? (v ? 'T' : 'F') : typeof v === 'string' ? `"${v.slice(0,12)}"` : isWave(v) ? `[${v.length}]` : '[spec]';
     txt.textContent = lbl; txt.setAttribute('x', p.x + 9); txt.setAttribute('y', p.y - 9);
     txt.setAttribute('fill', '#fde047'); txt.setAttribute('font-size', '11'); txt.setAttribute('font-family', 'JetBrains Mono'); bubbleLayer.appendChild(txt);
   });
@@ -734,48 +1671,142 @@ function drawHighlight(now) {
 /* ---------------- main loop ---------------- */
 let last = performance.now(), fpsAcc = 0, fpsN = 0;
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (running && !errors.length) tick(dt);
+  const dt = Math.min(0.1, Math.max(0.008, (now - last) / 1000)); last = now;
+  if (running && !errors.length) {
+    const k = Math.max(1, Math.min(100, Math.round(dt * FS)));
+    executeScope(null, null, k, dt);
+  }
   drawIndicators(); drawWires(); drawHighlight(now);
-  if (hoverWire) { const src = G.nodes.get(hoverWire.from[0]); const pr = $('probe');
-    pr.style.display = 'block'; pr.textContent = `probe › ${describe(src && src.out[hoverWire.from[1]], hoverWire.type)}`; }
+  if (hoverWire) {
+    const src = G.nodes.get(hoverWire.from[0]); const pr = $('probe');
+    pr.style.display = 'block'; pr.textContent = `probe › ${describe(src && src.out[hoverWire.from[1]], hoverWire.type)}`;
+  }
   fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { $('stFps').textContent = `${Math.round(fpsN / fpsAcc)} fps`; fpsAcc = 0; fpsN = 0; }
   requestAnimationFrame(frame);
 }
 
 /* ---------------- presets & share links ---------------- */
 const PRESETS = {
-  filter: { nodes: [
-      [1,'sine',40,40,{freq:5,amp:1}], [2,'noise',40,250,{amp:0.35}], [3,'add',330,150], [4,'lowpass',540,150,{fc:12}],
-      [5,'chart',820,30], [6,'rms',820,300], [7,'numeric',1060,290] ],
+  while_sr: {
+    nodes: [
+      [1,'control',20,20,{value:0}],
+      [2,'control',20,130,{value:2.5}],
+      [3,'stopbtn',20,245,{}],
+      [4,'while',245,20,{period:120},{condMode:'stop'},475,310],
+      [5,'add',430,85,{},{},0,0,4,null],
+      [6,'wait',350,210,{ms:120},{},0,0,4,null],
+      [7,'gauge',795,10,{max:100}],
+      [8,'numeric',795,195,{}],
+      [9,'numeric',795,295,{}],
+    ],
+    wires: [[1,'out',4,'sr_init'],[4,'sr_prev',5,'a'],[2,'out',5,'b'],[5,'out',4,'sr_next'],[3,'out',4,'stop'],[4,'sr_out',7,'x'],[4,'sr_out',8,'x'],[4,'iter',9,'x']],
+    note: 'While Loop + Shift Register: accumulates Step each 120 ms Wait tick. Toggle the red STOP button to halt or resume!'
+  },
+  for_auto: {
+    nodes: [
+      [1,'for',30,40,{count:64},{},460,295],
+      [2,'formula',195,120,{},{code:'y = 2 * sin(2 * pi * x / 12) * exp(-x / 28);\nz = abs(y);'},0,0,1,null],
+      [3,'chart',565,20,{}],
+      [4,'arrstats',565,235,{}],
+      [5,'numeric',810,210,{}],
+      [6,'numeric',810,305,{}],
+    ],
+    wires: [[1,'i',2,'x'],[2,'y',1,'item'],[1,'arr',3,'a'],[1,'arr',4,'in'],[4,'mean',5,'x'],[4,'max',6,'x']],
+    note: 'For Loop + Auto-Indexing: runs 64 iterations of Formula Node and plots the full 64-pt damped sine wave!'
+  },
+  case_ctrl: {
+    nodes: [
+      [1,'toggle',20,40,{},{on:true}],
+      [2,'dial',20,185,{value:42}],
+      [3,'case',215,40,{},{activeFrame:'True',frames:['True','False']},490,260],
+      [4,'control',325,185,{value:2},{},0,0,3,'True'],
+      [5,'mul',535,115,{},{},0,0,3,'True'],
+      [6,'control',325,185,{value:0.5},{},0,0,3,'False'],
+      [7,'mul',535,115,{},{},0,0,3,'False'],
+      [8,'tank',775,20,{max:100}],
+      [9,'fmtstr',775,215,{},{prefix:'Level: ',suffix:' %'}],
+      [10,'strind',1015,215,{}],
+    ],
+    wires: [[1,'out',3,'sel'],[2,'out',3,'in'],[3,'case_in',5,'a'],[4,'out',5,'b'],[5,'out',3,'case_out','True'],[3,'case_in',7,'a'],[6,'out',7,'b'],[7,'out',3,'case_out','False'],[3,'out',8,'x'],[3,'out',9,'x'],[9,'out',10,'x']],
+    note: 'Case Structure: flip the Toggle Switch or click ◀ / ▶ on the Case header to switch between ×2 and ×0.5 branches!'
+  },
+  event_ui: {
+    nodes: [
+      [1,'button',20,55,{}],
+      [2,'dial',20,190,{value:36}],
+      [3,'event',220,45,{timeout:500},{},460,255],
+      [4,'fmtstr',360,125,{},{prefix:'Last: ',suffix:''},0,0,3,null],
+      [5,'strind',755,35,{}],
+      [6,'led',755,145,{}],
+      [7,'numeric',755,255,{}],
+    ],
+    wires: [[1,'out',3,'btn'],[2,'out',3,'watch'],[3,'ev_name',4,'x'],[4,'out',3,'ev_out'],[3,'val',5,'x'],[3,'fired',6,'x'],[3,'count',7,'x']],
+    note: 'Event Structure: fires on Timeout (500 ms), Push Button click, ⚡ Fire button, or rotating the Dial!'
+  },
+  seq_ate: {
+    nodes: [
+      [1,'dial',20,115,{value:25}],
+      [2,'sequence',205,35,{},{frames:3},825,285],
+      [3,'control',255,190,{value:1.5},{},0,0,2,'0'],
+      [4,'add',280,95,{},{},0,0,2,'0'],
+      [5,'formula',515,105,{},{code:'y = x * 0.25 + 1.0;'},0,0,2,'1'],
+      [6,'inrange',800,110,{min:4,max:20},{},0,0,2,'2'],
+      [7,'numeric',1095,35,{}],
+      [8,'led',1095,150,{}],
+      [9,'not',1095,260,{}],
+      [10,'alarm',1265,250,{}],
+    ],
+    wires: [[1,'out',2,'in'],[2,'f0_in',4,'a'],[3,'out',4,'b'],[4,'out',2,'f0_out'],[2,'f1_in',5,'x'],[5,'y',2,'f1_out'],[2,'f2_in',6,'x'],[6,'out',2,'f2_out'],[5,'y',7,'x'],[2,'out',8,'x'],[2,'out',9,'x'],[9,'out',10,'x']],
+    note: 'Flat Sequence ATE: runs Frame 0 (offset) → Frame 1 (Formula scaling) → Frame 2 (4–20mA range check) in strict order!'
+  },
+  filter: {
+    nodes: [[1,'sine',40,40,{freq:5,amp:1}],[2,'noise',40,250,{amp:0.35}],[3,'add',330,150],[4,'lowpass',540,150,{fc:12}],[5,'chart',820,30],[6,'rms',820,300],[7,'numeric',1060,290]],
     wires: [[1,'out',3,'a'],[2,'out',3,'b'],[3,'out',4,'in'],[3,'out',5,'a'],[4,'out',5,'b'],[4,'out',6,'in'],[6,'out',7,'x']],
-    note: 'Blue is the noisy input, amber is filtered. Drag the filter’s fc slider and watch the trade-off between noise and lag.' },
-  fft: { nodes: [ [1,'square',40,120,{freq:20,amp:1,duty:50}], [2,'fft',340,250], [3,'spectrum',580,230,{fmax:250}], [4,'chart',580,0] ],
+    note: 'Blue is the noisy input, amber is filtered. Drag the filter’s fc slider and watch the trade-off between noise and lag.'
+  },
+  fft: {
+    nodes: [[1,'square',40,120,{freq:20,amp:1,duty:50}],[2,'fft',340,250],[3,'spectrum',580,230,{fmax:250}],[4,'chart',580,0]],
     wires: [[1,'out',2,'in'],[2,'out',3,'x'],[1,'out',4,'a']],
-    note: 'A square wave is a sum of odd harmonics: peaks at 20, 60, 100, 140 Hz… Try the duty slider and watch even harmonics appear.' },
-  am: { nodes: [
-      [1,'sine',40,20,{freq:50,amp:1}], [2,'sine',40,220,{freq:3,amp:0.6}], [3,'control',40,420,{value:1}],
-      [4,'add',330,300], [5,'mul',540,120], [6,'chart',780,0], [7,'fft',780,300], [8,'spectrum',1000,280,{fmax:100}] ],
+    note: 'Square wave harmonics: peaks at 20, 60, 100, 140 Hz… Change the duty slider and watch even harmonics appear!'
+  },
+  am: {
+    nodes: [[1,'sine',40,20,{freq:50,amp:1}],[2,'sine',40,220,{freq:3,amp:0.6}],[3,'control',40,420,{value:1}],[4,'add',330,300],[5,'mul',540,120],[6,'chart',780,0],[7,'fft',780,300],[8,'spectrum',1000,280,{fmax:100}]],
     wires: [[2,'out',4,'a'],[3,'out',4,'b'],[1,'out',5,'a'],[4,'out',5,'b'],[5,'out',6,'a'],[4,'out',6,'b'],[5,'out',7,'in'],[7,'out',8,'x']],
-    note: 'Amplitude modulation: the 3 Hz envelope rides on a 50 Hz carrier, and the spectrum shows sidebands at 47 and 53 Hz.' },
-  alarm: { nodes: [
-      [1,'sine',40,30,{freq:10,amp:0.6}], [2,'noise',40,240,{amp:0.15}], [3,'add',320,140], [4,'rms',530,250],
-      [5,'compare',740,250,{thr:0.5}], [6,'alarm',1020,260], [7,'numeric',740,420], [8,'chart',530,0] ],
+    note: 'AM modulation: the 3 Hz envelope rides on a 50 Hz carrier, producing sidebands at 47 and 53 Hz.'
+  },
+  alarm: {
+    nodes: [[1,'sine',40,30,{freq:10,amp:0.6}],[2,'noise',40,240,{amp:0.15}],[3,'add',320,140],[4,'rms',530,250],[5,'compare',740,250,{thr:0.5}],[6,'alarm',1020,260],[7,'numeric',740,420],[8,'chart',530,0]],
     wires: [[1,'out',3,'a'],[2,'out',3,'b'],[3,'out',4,'in'],[4,'out',5,'x'],[5,'out',6,'x'],[4,'out',7,'x'],[3,'out',8,'a']],
-    note: 'A tiny condition-monitoring loop. Push the sine amplitude above ~0.7 and the vibration RMS trips the alarm.' },
-  blank: { nodes: [], wires: [], note: 'Blank diagram. Drag blocks in from the palette.' },
+    note: 'Vibration RMS monitor: push Sine amp above ~0.7 to trip the Alarm LED!'
+  },
+  blank: { nodes: [], wires: [], note: 'Blank diagram. Drag Structures, Controls & DSP blocks in from the palette.' },
 };
-function clearGraph() { G.nodes.forEach(n => n.el.remove()); G.nodes.clear(); G.wires = []; G.nextId = 1; selNode = selWire = null; }
+
+function clearGraph() {
+  G.nodes.forEach(n => n.el.remove()); G.nodes.clear();
+  G.wires = []; G.nextId = 1; selNode = selWire = null;
+}
 function loadGraph(spec) {
   clearGraph();
-  spec.nodes.forEach(([id, type, x, y, params]) => DEFS[type] && addNode(type, x, y, params, id));
-  spec.wires.forEach(([a, ap, b, bp]) => { if (G.nodes.has(a) && G.nodes.has(b)) G.wires.push({ id: G.nextWire++, from: [a, ap], to: [b, bp] }); });
-  resolve(); requestAnimationFrame(fitView);
+  spec.nodes.forEach(([id, type, x, y, params, extra, w, h, pId, fKey]) => {
+    if (DEFS[type]) addNode(type, x, y, params, id, extra, w, h, pId, fKey);
+  });
+  spec.wires.forEach(([a, ap, b, bp, fKey]) => {
+    if (G.nodes.has(a) && G.nodes.has(b)) G.wires.push({ id: G.nextWire++, from: [a, ap], to: [b, bp], frameKey: fKey || null });
+  });
+  resolve(); refreshVisibility(); requestAnimationFrame(fitView);
   if (spec.note) toast(spec.note);
 }
-$('presetSel').onchange = e => { const k = e.target.value; if (!k) return; loadGraph(PRESETS[k]); running = k !== 'blank'; updateStatus(); e.target.value = ''; history.replaceState(null, '', location.pathname); };
+$('presetSel').onchange = e => {
+  const k = e.target.value; if (!k) return;
+  loadGraph(PRESETS[k]); running = k !== 'blank'; updateStatus();
+  e.target.value = ''; history.replaceState(null, '', location.pathname);
+};
 $('shareBtn').onclick = async () => {
-  const spec = { nodes: [...G.nodes.values()].map(n => [n.id, n.type, n.x, n.y, n.params]), wires: G.wires.map(w => [w.from[0], w.from[1], w.to[0], w.to[1]]) };
+  const spec = {
+    nodes: [...G.nodes.values()].map(n => [n.id, n.type, n.x, n.y, n.params, n.extra, n.w, n.h, n.parentId, n.frameKey]),
+    wires: G.wires.map(w => w.frameKey ? [w.from[0], w.from[1], w.to[0], w.to[1], w.frameKey] : [w.from[0], w.from[1], w.to[0], w.to[1]])
+  };
   const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(spec)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   history.replaceState(null, '', '#g=' + b64);
   try { await navigator.clipboard.writeText(location.href); toast('Link copied. Anyone opening it gets this exact diagram.'); }
@@ -788,14 +1819,13 @@ function loadFromHash() {
     const padded = raw.padEnd(Math.ceil(raw.length / 4) * 4, '=');
     const json = decodeURIComponent(escape(atob(padded)));
     const spec = JSON.parse(json); spec.note = 'Loaded a shared diagram.'; loadGraph(spec); return true;
-  }
-  catch { toast('That share link looks broken. Loading an example instead.'); return false; }
+  } catch { toast('That share link looks broken. Loading an example instead.'); return false; }
 }
 
 /* ---------------- boot ---------------- */
 applyView();
 const presetKey = new URLSearchParams(location.search).get('preset');
-if (!loadFromHash()) loadGraph(PRESETS[presetKey] || PRESETS.filter);
+if (!loadFromHash()) loadGraph(PRESETS[presetKey] || PRESETS.while_sr);
 running = errors.length === 0 && presetKey !== 'blank'; updateStatus();
 window.addEventListener('resize', () => drawWires());
 requestAnimationFrame(frame);
