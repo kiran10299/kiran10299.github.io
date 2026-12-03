@@ -33,8 +33,8 @@
   --grad:linear-gradient(120deg,var(--c1),var(--c2) 55%,var(--c3));
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+html{scroll-behavior:smooth;overflow-x:clip;max-width:100%}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:clip;max-width:100%}
 a{color:inherit;text-decoration:none}
 ::selection{background:var(--c2);color:#fff}
 #net{position:fixed;inset:0;z-index:-2}
@@ -129,7 +129,7 @@ section{padding:6rem 6vw;position:relative}
 
 /* client projects */
 .filters{display:flex;gap:.6rem;flex-wrap:wrap;margin:-1.5rem 0 2rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.4rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:1.4rem}
 .card{padding:1.8rem;position:relative;overflow:hidden;transition:transform .35s,border-color .35s;display:flex;flex-direction:column}
 .card::before{content:'';position:absolute;inset:0;border-radius:20px;padding:1px;background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:.35s;pointer-events:none}
 .card:hover{transform:translateY(-8px)}
@@ -171,7 +171,7 @@ section{padding:6rem 6vw;position:relative}
 .flow-arrow{color:var(--c1);font-size:.8rem;opacity:.7}
 .blog-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.6rem}
 .blog-footer{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:auto}
-.blog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1.6rem}
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:1.6rem}
 
 /* workbench live interactive demos */
 .demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1.6rem}
@@ -252,7 +252,7 @@ body.estop-tripped::after{content:'';position:fixed;inset:0;pointer-events:none;
 .gear5-pill.open{display:flex}
 
 /* skills */
-.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.4rem}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:1.4rem}
 .skill{padding:1.8rem;transition:.3s}
 .skill:hover{transform:translateY(-5px);border-color:rgba(167,139,250,.4)}
 .skill .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--grad);color:#0a0e1a;font-size:1.2rem;margin-bottom:1rem}
@@ -296,7 +296,7 @@ html[data-theme=light] .orbit .chip,html[data-theme=light] #toTop{background:rgb
 html[data-theme=light] .blog-flow,html[data-theme=light] .vibe-hud div{background:rgba(255,255,255,.75)}
 html[data-theme=light] .tag{background:rgba(8,145,178,.10);color:#0e7490;border-color:rgba(8,145,178,.25)}
 html[data-theme=light] .tag.v{background:rgba(124,58,237,.10);color:#6d28d9;border-color:rgba(124,58,237,.25)}
-html[data-theme=light] .btn-ghost{background:rgba(255,255,255,.7)}
+html[data-theme=light] .btn-ghost{background:rgba(255,255,255,.78);color:#0f172a;border-color:rgba(15,23,42,.18)}
 html[data-theme=light] .hero h1{text-shadow:none}
 html[data-theme=light] .modal-box{background:#fff}
 html[data-theme=light] .modal-backdrop{background:rgba(15,23,42,.55)}
@@ -379,29 +379,81 @@ nav ul a.active::after{width:100%}
 footer,.footer{position:relative}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:linear-gradient(var(--c1),var(--c2));border-radius:10px;border:2px solid var(--bg)}
 /* ===== RESPONSIVE SAFETY ===== */
-nav{gap:1rem}
-nav ul{flex-wrap:nowrap}
+nav{gap:.85rem}
+nav ul{flex-wrap:nowrap;gap:clamp(.9rem,1.35vw,1.75rem)}
 nav ul a{white-space:nowrap}
-@media(max-width:1180px){
-  nav ul{position:fixed;top:64px;right:0;left:0;flex-direction:column;gap:0;background:rgba(7,11,22,.97);display:none;padding:1rem 6vw;max-height:calc(100vh - 64px);overflow-y:auto}
+.mob-only-li{display:none}
+@media(max-width:1260px){
+  nav ul{position:fixed;top:64px;right:0;left:0;flex-direction:column;gap:0;background:rgba(7,11,22,.97);display:none;padding:1rem 6vw;max-height:calc(100vh - 64px);overflow-y:auto;z-index:55;border-bottom:1px solid var(--border)}
   nav ul.open{display:flex}
   nav ul li{padding:.8rem 0;border-bottom:1px solid var(--border)}
+  .mob-only-li{display:block}
   .menu-btn{display:block}
 }
 @media(max-width:900px){.hero{padding-top:6rem;padding-bottom:3rem}.hero-inner,.about,.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){
+  nav{padding:.75rem 4vw}
+  .gh-lbl,.sfx-lbl{display:none}
+}
 @media(max-width:560px){
-  section{padding:4rem 5vw}
-  .stats{grid-template-columns:1fr 1fr;gap:.8rem}
-  .stat{padding:1.1rem .6rem}
+  section{padding:3.6rem 4.5vw}
+  .hero h1{font-size:clamp(2.15rem,9.2vw,3.4rem);letter-spacing:-1px}
+  .stats{grid-template-columns:1fr 1fr;gap:.75rem}
+  .stat{padding:1.05rem .6rem}
   .grid{grid-template-columns:1fr}
-  .timeline{padding-left:1.6rem}
-  .tl::before{left:-1.55rem}
+  .timeline{padding-left:1.5rem}
+  .tl{padding:1.35rem}
+  .tl::before{left:-1.5rem}
   .tl-head{flex-direction:column}
   .cta .btn{width:100%;justify-content:center}
-  #toTop{right:.8rem;bottom:5.8rem}
+  .demo-card,.lab-card,.blog-featured{padding:1.15rem;border-radius:16px}
+  .crew-stage{flex-direction:column!important;text-align:center;gap:.75rem!important}
+  .speech-bubble::before{display:none}
+  .edu{flex-direction:column;text-align:center;gap:.7rem;padding:1.35rem}
+  .vibe-hud{grid-template-columns:1fr 1fr;font-size:.74rem}
+  .modal-box{padding:1.25rem}
 }
-.wrap,.hero-inner,.grid>*,.skills>*,.stats>*{min-width:0}
+@media(max-width:480px){
+  .cmd-lbl,.nav-gh-btn{display:none!important}
+  .nav-right-ctrls{gap:.35rem!important}
+  .nav-pill-btn,#cmdPalBtn{padding:.34rem .5rem!important;font-size:.74rem!important}
+  .theme-btn{width:34px;height:34px}
+  #luffyBotFab{right:.75rem;bottom:.75rem}
+  .luffy-fab-btn{width:58px;height:58px}
+  .luffy-fab-btn canvas{width:58px;height:58px}
+  #toTop{right:.95rem!important;bottom:5rem!important;width:40px;height:40px}
+  #luffyBotDrawer{right:.6rem;left:.6rem;width:auto;bottom:4.9rem;height:min(500px,72dvh)}
+  #achToast{left:.6rem;right:.6rem;max-width:none;bottom:5.1rem}
+  #gear5Banner{left:.6rem;right:.6rem;top:4.35rem;font-size:.68rem;justify-content:space-between}
+}
+.wrap,.hero-inner,.grid>*,.skills>*,.stats>*,.lab-grid>*{min-width:0}
 h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}
+
+/* Flagship HIL Hero + Filterable 2-Column Workbench Grid */
+.hil-hero-row{display:flex;justify-content:space-between;align-items:center;gap:1.35rem;flex-wrap:wrap}
+.hil-hero-grid{flex:1 1 260px;min-width:0}
+.hil-hero-cta{display:flex;flex-direction:column;gap:.58rem;flex:0 1 245px;min-width:0}
+@media(max-width:640px){.hil-hero-cta{flex:1 1 100%;width:100%}}
+.lab-filters{display:flex;gap:.48rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.lab-filter-btn{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted);padding:.38rem .85rem;border-radius:99px;font-size:.8rem;cursor:pointer;transition:.2s;font-family:'Inter',sans-serif;white-space:nowrap}
+.lab-filter-btn:hover{color:var(--text);background:rgba(255,255,255,.08)}
+.lab-filter-btn.active{background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(167,139,250,.2));color:#38bdf8;border-color:rgba(56,189,248,.45);font-weight:600}
+.lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem;margin-bottom:1.5rem}
+@media(max-width:860px){.lab-grid{grid-template-columns:1fr}}
+.lab-card{padding:1.45rem;border-radius:18px;display:flex;flex-direction:column;height:100%;transition:transform .35s var(--ease),border-color .35s}
+.lab-card.is-hidden{display:none}
+.lab-card h3{font-family:'Space Grotesk';font-size:1.2rem;margin-bottom:.42rem;line-height:1.28}
+.lab-card p.lab-desc{font-size:.87rem;color:var(--muted);line-height:1.55;margin-bottom:.75rem}
+.lab-actions{margin-top:auto;padding-top:.95rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.lab-actions .btn{font-size:.82rem;padding:.52rem .92rem;justify-content:center;flex:1 1 auto}
+@media(max-width:480px){.lab-actions .btn-primary{flex:1 1 100%}}
+
+html[data-theme=light] .lab-card,html[data-theme=light] .demo-card{background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(241,245,249,.94))!important;color:#0f172a;border-color:rgba(15,23,42,.12)!important}
+html[data-theme=light] .lab-card .iso-badge,html[data-theme=light] .demo-card .iso-badge{background:rgba(16,185,129,.12);color:#047857}
+html[data-theme=light] .crew-stage,html[data-theme=light] .speech-bubble{background:#f1f5f9!important;color:#0f172a!important;border-color:rgba(15,23,42,.12)!important}
+html[data-theme=light] #crewQuote{color:#1e293b!important}
+html[data-theme=light] .lab-filter-btn,html[data-theme=light] .filter-btn{background:rgba(255,255,255,.78);color:#334155}
+html[data-theme=light] .lab-filter-btn.active,html[data-theme=light] .filter-btn.active{background:rgba(8,145,178,.14);color:#0e7490;border-color:#0891b2}
 
 /* ===== LUFFY BOT, ANIMATED CREW, ACHIEVEMENTS, WANTED POSTER & FRIDAY BENCH ===== */
 #workbench .demo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -549,12 +601,14 @@ html[data-theme=light] .bot-inp-row input{background:#fff;color:#0f172a}
     <li><a href="#blog">Blog</a></li>
     <li><a href="#skills">Skills</a></li>
     <li><a href="#contact">Contact</a></li>
+    <li class="mob-only-li"><a href="#workbench" onclick="event.preventDefault();document.getElementById('menu').classList.remove('open');openPassportModal()">🏆 Explorer Passport &amp; Wanted Poster</a></li>
+    <li class="mob-only-li"><a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub Profile (@kiran10299)</a></li>
   </ul>
-  <div style="display:flex;align-items:center;gap:.55rem">
-    <button type="button" class="btn btn-ghost" id="cmdPalBtn" onclick="openCmdPalette('search')" style="padding:.4rem .78rem;font-size:.82rem;display:inline-flex;align-items:center;gap:.42rem"><i class="fas fa-magnifying-glass"></i> Explore &amp; Sim <kbd class="cp-kbd" style="font-family:'JetBrains Mono';font-size:.66rem;padding:.05rem .34rem;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid var(--border)">Ctrl+K</kbd></button>
+  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.5rem">
+    <button type="button" class="btn btn-ghost" id="cmdPalBtn" onclick="openCmdPalette('search')" style="padding:.4rem .78rem;font-size:.82rem;display:inline-flex;align-items:center;gap:.42rem"><i class="fas fa-magnifying-glass"></i> <span class="cmd-lbl">Explore &amp; Sim</span> <kbd class="cp-kbd" style="font-family:'JetBrains Mono';font-size:.66rem;padding:.05rem .34rem;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid var(--border)">Ctrl+K</kbd></button>
     <button type="button" class="btn btn-ghost nav-pill-btn" id="achNavBtn" onclick="openPassportModal()" title="Lab Explorer Achievements &amp; Wanted Poster">🏆 <span id="achNavCount">0/8</span></button>
     <button type="button" class="btn btn-ghost nav-pill-btn" id="sfxToggleBtn" onclick="toggleLabSfx()" title="Industrial Rack SFX: OFF (Click to enable synthesized sounds)">🔇 <span class="sfx-lbl">SFX</span></button>
-    <a href="https://github.com/kiran10299" target="_blank" class="btn btn-ghost" style="padding:.4rem .85rem;font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem"><i class="fab fa-github"></i> GitHub</a>
+    <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer" class="btn btn-ghost nav-gh-btn" style="padding:.4rem .82rem;font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem" title="GitHub Profile"><i class="fab fa-github"></i> <span class="gh-lbl">GitHub</span></a>
     <button class="theme-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
     <button class="menu-btn" id="menuBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
   </div>
@@ -701,16 +755,16 @@ html[data-theme=light] .bot-inp-row input{background:#fff;color:#0f172a}
     </div>
 
     <!-- Flagship Split-Screen Virtual HIL Rack Banner -->
-    <div class="demo-card glass reveal" style="margin-bottom:1.5rem;border:1px solid rgba(56,189,248,.48);background:linear-gradient(135deg,rgba(15,23,42,.95),rgba(30,58,138,.45))">
+    <div class="demo-card glass reveal" style="margin-bottom:1.35rem;border:1px solid rgba(56,189,248,.48);background:linear-gradient(135deg,rgba(15,23,42,.95),rgba(30,58,138,.45))">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
         <span class="badge" style="margin:0;background:rgba(56,189,248,.18);color:#38bdf8;border-color:rgba(56,189,248,.45)">
           <i class="fas fa-microchip"></i> LIVE VIRTUAL TEST RACK &middot; 3 SIMULATORS ON ONE SCREEN
         </span>
         <span class="iso-badge zone-a">BROADCASTCHANNEL SCPI HIL BUS</span>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
-        <div style="flex:1;min-width:280px">
-          <h3 style="font-family:'Space Grotesk';font-size:1.45rem;margin-bottom:.45rem">Split-Screen Virtual HIL Rack &mdash; LabVIEW &harr; 2D SLAM &harr; OmniComm</h3>
+      <div class="hil-hero-row">
+        <div class="hil-hero-grid">
+          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">Split-Screen Virtual HIL Rack &mdash; LabVIEW &harr; 2D SLAM &harr; OmniComm</h3>
           <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
             Don't juggle three browser tabs &mdash; launch all three engines docked side-by-side on one screen over a live <code>BroadcastChannel</code> SCPI bus. Rotate the <b>Dataflow Knob</b> to drive the <b>2D LiDAR Robot</b> while <b>OmniComm</b> sniffs live packets and register values, or trigger 1-click <b>HIL E-Stop</b> &amp; speed sweeps!
           </p>
@@ -722,257 +776,173 @@ html[data-theme=light] .bot-inp-row input{background:#fff;color:#0f172a}
             <span class="tag">Zero Backend</span>
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:.6rem;min-width:245px">
-          <a href="hil-rack.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.2rem">
+        <div class="hil-hero-cta">
+          <a href="hil-rack.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.15rem">
             <i class="fas fa-table-columns"></i> Launch Split-Screen HIL Rack
           </a>
-          <a href="dataflow.html?preset=spaghetti" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1.05rem;border-color:rgba(250,204,21,.45);color:#fef08a">
+          <a href="dataflow.html?preset=spaghetti" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1rem;border-color:rgba(250,204,21,.45);color:#fef08a">
             <i class="fas fa-wand-magic-sparkles"></i> 🍝 Try 2014 Spaghetti VI Detox
           </a>
         </div>
       </div>
     </div>
 
-    <!-- Flagship Interactive LabVIEW Tool Banner: Dataflow Playground -->
-    <div class="demo-card glass reveal" style="margin-bottom:1.5rem;border:1px solid rgba(255,165,58,.38);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(69,26,3,.36))">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
-        <span class="badge" style="margin:0;background:rgba(255,165,58,.15);color:#ffa53a;border-color:rgba(255,165,58,.4)">
-          <i class="fas fa-diagram-project"></i> NEW INTERACTIVE LABVIEW ENGINE &middot; DATAFLOW PLAYGROUND
-        </span>
-        <span class="iso-badge zone-a">WHILE / FOR / CASE / EVENT / SEQUENCE + DSP</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
-        <div style="flex:1;min-width:280px">
-          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">Dataflow Playground &mdash; LabVIEW-Style Block Diagram &amp; Front Panel</h3>
-          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
-            Wire up <b>While Loops</b> (with Shift Registers &amp; Stop Conditions), <b>For Loops</b> (Auto-Indexing Tunnels), <b>Case</b>, <b>Event</b> &amp; <b>Flat Sequence</b> structures, closed-loop <b>PID Controller + Thermal Plant</b>, live <b>Mic / WebSerial DAQ</b>, <b>Cross-Tab HIL Bus</b>, <code>Ctrl+E</code> Front Panel view, <b>3-Mission ATE Debug Lab</b>, and 1 kS/s FFT DSP.
-          </p>
-          <div class="tags" style="margin-bottom:.2rem">
-            <span class="tag v">While &amp; For Loops</span>
-            <span class="tag v">Ctrl+E Front Panel</span>
-            <span class="tag v">PID + Thermal Plant</span>
-            <span class="tag v">Live Mic / Serial DAQ</span>
-            <span class="tag v">Cross-Tab HIL Bus</span>
-            <span class="tag">3-Mission ATE Debug Lab</span>
-          </div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:.55rem;min-width:245px">
-          <a href="dataflow.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.68rem 1.2rem">
-            <i class="fas fa-play"></i> Launch Dataflow Playground
-          </a>
-          <a href="dataflow.html?preset=pid_loop&amp;view=fp" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1.05rem">
-            <i class="fas fa-sliders"></i> Try PID Control Loop (Front Panel)
-          </a>
-          <a href="dataflow.html?mode=challenge" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1.05rem;border-color:rgba(251,191,36,.35);color:#fcd34d">
-            <i class="fas fa-trophy"></i> Try 3-Mission ATE Debug Lab
-          </a>
-        </div>
-      </div>
+    <!-- Workbench Domain Filter Pills -->
+    <div class="lab-filters reveal" id="labFilters">
+      <button type="button" class="lab-filter-btn active" data-lcat="all" onclick="filterLabs('all')">All Labs (7)</button>
+      <button type="button" class="lab-filter-btn" data-lcat="ate" onclick="filterLabs('ate')"><i class="fas fa-diagram-project"></i> LabVIEW &amp; ATE</button>
+      <button type="button" class="lab-filter-btn" data-lcat="robotics" onclick="filterLabs('robotics')"><i class="fas fa-robot"></i> Robotics &amp; Comms</button>
+      <button type="button" class="lab-filter-btn" data-lcat="vision" onclick="filterLabs('vision')"><i class="fas fa-eye"></i> Computer Vision</button>
+      <button type="button" class="lab-filter-btn" data-lcat="ai" onclick="filterLabs('ai')"><i class="fas fa-wand-magic-sparkles"></i> AI Assistant</button>
     </div>
 
-    <!-- Flagship Open-Source Tool Banner: OmniComm Studio -->
-    <div class="demo-card glass reveal" style="margin-bottom:1.5rem;border:1px solid rgba(34,211,238,.35);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(8,47,73,.45))">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
-        <span class="badge" style="margin:0;background:rgba(34,211,238,.15);color:#22d3ee;border-color:rgba(34,211,238,.4)">
-          <i class="fas fa-satellite-dish"></i> NEW OPEN-SOURCE FLAGSHIP &middot; OMNICOMM STUDIO v1.0
-        </span>
-        <span class="iso-badge zone-a">9 PROTOCOLS + VISION STREAMING</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
-        <div style="flex:1;min-width:280px">
-          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">Universal Device, Fieldbus &amp; Camera Communicator</h3>
-          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
-            All-in-one open-source hardware engineering console &amp; Python SDK supporting <b>SCPI/VISA</b>, <b>RS-232/UART</b>, <b>Modbus RTU (RS-485)</b>, <b>Modbus TCP</b>, <b>TCP/IP</b>, <b>UDP</b>, <b>Telnet</b>, <b>CAN Bus 2.0A/B</b>, and <b>USB / DirectShow / TCP Camera</b> frame inspection &mdash; complete with direct browser WebSerial/WebRTC hardware access, live CRC-16 calculator, register map, and instant Read / Write / Query execution.
-          </p>
-          <div class="tags" style="margin-bottom:.2rem">
-            <span class="tag v">SCPI / VISA</span>
-            <span class="tag v">RS-232 / RS-485</span>
-            <span class="tag v">Modbus RTU &amp; TCP</span>
-            <span class="tag v">CAN Bus 2.0A/B</span>
-            <span class="tag">TCP / UDP / Telnet</span>
-            <span class="tag v">USB &amp; TCP Camera Vision</span>
-          </div>
+    <!-- Filterable 2-Column Flagship Labs Grid -->
+    <div class="lab-grid" id="labGrid">
+      <!-- 1. Dataflow Playground -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(255,165,58,.38);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(69,26,3,.36))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(255,165,58,.15);color:#ffa53a;border-color:rgba(255,165,58,.4)"><i class="fas fa-diagram-project"></i> DATAFLOW PLAYGROUND</span>
+          <span class="iso-badge zone-a">WHILE / FOR / CASE + DSP</span>
         </div>
-        <div style="display:flex;flex-direction:column;gap:.65rem;min-width:230px">
-          <a href="omnicomm.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.2rem">
-            <i class="fas fa-bolt"></i> Launch OmniComm Studio
-          </a>
-          <a href="https://github.com/kiran10299/Universal-Device-Communicator" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:center;font-size:0.85rem;padding:.55rem 1.1rem">
-            <i class="fab fa-github"></i> View Python SDK &amp; Source
-          </a>
+        <h3>LabVIEW-Style Block Diagram &amp; Front Panel</h3>
+        <p class="lab-desc">Wire <b>While/For Loops</b> (Shift Registers, Auto-Indexing), <b>Case/Event/Sequence</b> structures, closed-loop <b>PID + Thermal Plant</b>, live <b>Mic / Serial DAQ</b>, <code>Ctrl+E</code> Front Panel, and <b>3-Mission ATE Debug Lab</b>.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">While &amp; For Loops</span>
+          <span class="tag v">Ctrl+E Front Panel</span>
+          <span class="tag v">PID Control</span>
+          <span class="tag">3-Mission Lab</span>
+        </div>
+        <div class="lab-actions">
+          <a href="dataflow.html" class="btn btn-primary"><i class="fas fa-play"></i> Launch Dataflow</a>
+          <a href="dataflow.html?preset=pid_loop&amp;view=fp" class="btn btn-ghost"><i class="fas fa-sliders"></i> PID Loop</a>
+          <a href="dataflow.html?mode=challenge" class="btn btn-ghost" style="border-color:rgba(251,191,36,.35);color:#fcd34d"><i class="fas fa-trophy"></i> Debug Lab</a>
         </div>
       </div>
-    </div>
 
-    <!-- Flagship 4th Pillar Banner: 2D LiDAR & Occupancy Grid SLAM Sandbox -->
-    <div class="demo-card glass reveal" style="margin-bottom:1.5rem;border:1px solid rgba(16,185,129,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(6,78,59,.38))">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
-        <span class="badge" style="margin:0;background:rgba(16,185,129,.16);color:#34d399;border-color:rgba(16,185,129,.42)">
-          <i class="fas fa-robot"></i> 4TH CAREER PILLAR &middot; AUTONOMOUS ROBOTICS SANDBOX
-        </span>
-        <span class="iso-badge zone-a">360° LIDAR + LOG-ODDS SLAM + A*</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
-        <div style="flex:1;min-width:280px">
-          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">2D LiDAR &amp; Occupancy Grid SLAM Simulator</h3>
-          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
-            Real-time browser robotics sandbox featuring a <b>360° raycasting 2D LiDAR</b> (configurable beams, FOV, range &amp; Gaussian noise), <b>Bayesian Log-Odds Occupancy Grid SLAM</b> (Bresenham free-space clearing + obstacle hit reinforcement), autonomous <b>Frontier Exploration</b> with 8-connected inflated <b>A* Path Planning</b>, 4 floorplan environments, interactive obstacle painting, and WASD / touch D-pad teleop.
-          </p>
-          <div class="tags" style="margin-bottom:.2rem">
-            <span class="tag v">360° Raycast LiDAR</span>
-            <span class="tag v">Bayesian Log-Odds SLAM</span>
-            <span class="tag v">Frontier Auto-Explore</span>
-            <span class="tag">Inflated A* Planner</span>
-            <span class="tag">Differential Drive</span>
-            <span class="tag v">Draw / Erase Obstacles</span>
-          </div>
+      <!-- 2. OmniComm Studio -->
+      <div class="lab-card glass reveal" data-lab-cat="robotics" style="border:1px solid rgba(34,211,238,.35);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(8,47,73,.45))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(34,211,238,.15);color:#22d3ee;border-color:rgba(34,211,238,.4)"><i class="fas fa-satellite-dish"></i> OMNICOMM STUDIO v1.0</span>
+          <span class="iso-badge zone-a">9 PROTOCOLS + CAM</span>
         </div>
-        <div style="display:flex;flex-direction:column;gap:.65rem;min-width:240px">
-          <a href="slam.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.2rem;background:linear-gradient(135deg,#10b981,#22d3ee)">
-            <i class="fas fa-compass"></i> Launch 2D LiDAR SLAM
-          </a>
-          <a href="slam.html?preset=warehouse&amp;auto=1" class="btn btn-ghost" style="justify-content:center;font-size:0.85rem;padding:.55rem 1.1rem">
-            <i class="fas fa-route"></i> Watch Warehouse Auto-SLAM
-          </a>
+        <h3>Universal Device, Fieldbus &amp; Camera Communicator</h3>
+        <p class="lab-desc">Hardware console &amp; Python SDK supporting <b>SCPI/VISA</b>, <b>RS-232/485</b>, <b>Modbus RTU/TCP</b>, <b>TCP/UDP/Telnet</b>, <b>CAN Bus 2.0A/B</b>, and <b>USB/TCP Camera</b> inspection with WebSerial &amp; CRC-16 calculator.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">SCPI / VISA</span>
+          <span class="tag v">Modbus RTU/TCP</span>
+          <span class="tag v">CAN 2.0A/B</span>
+          <span class="tag">WebSerial</span>
+        </div>
+        <div class="lab-actions">
+          <a href="omnicomm.html" class="btn btn-primary"><i class="fas fa-bolt"></i> Launch OmniComm</a>
+          <a href="https://github.com/kiran10299/Universal-Device-Communicator" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Python SDK</a>
         </div>
       </div>
-    </div>
 
-    <!-- Flagship Vision & Metrology Lab Banner -->
-    <div class="demo-card glass reveal" style="margin-bottom:1.5rem;border:1px solid rgba(56,189,248,.4);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(12,74,110,.38))">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
-        <span class="badge" style="margin:0;background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.42)">
-          <i class="fas fa-microscope"></i> OPTICAL METROLOGY &amp; COMPUTER VISION WORKBENCH
-        </span>
-        <span class="iso-badge zone-a">OTSU + MORPHOLOGY + µm CALIPER</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
-        <div style="flex:1;min-width:280px">
-          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">Wear-Scar Vision Lab &mdash; Browser Optical Metrology Pipeline</h3>
-          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
-            Inspired by NI Vision Assistant &amp; my Ducom YOLOv5 tribology system: inspect optical wear scars in real time using <b>Contrast Gain</b>, <b>Gaussian Blur</b>, <b>Auto-Otsu Segmentation</b>, <b>Morphological Cleanup</b>, <b>Connected-Component Principal Axes (Dx / Dy µm)</b>, interactive <b>µm Caliper</b>, custom image/webcam input, and 1-click <b>QA Certificate PNG</b> export.
-          </p>
-          <div class="tags" style="margin-bottom:.2rem">
-            <span class="tag v">Otsu &amp; Sobel Edges</span>
-            <span class="tag v">Morphology Open/Close</span>
-            <span class="tag v">µm Ellipse Fit</span>
-            <span class="tag">Webcam &amp; File Upload</span>
-            <span class="tag v">QA Certificate Export</span>
-          </div>
+      <!-- 3. 2D LiDAR SLAM -->
+      <div class="lab-card glass reveal" data-lab-cat="robotics" style="border:1px solid rgba(16,185,129,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(6,78,59,.38))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(16,185,129,.16);color:#34d399;border-color:rgba(16,185,129,.42)"><i class="fas fa-robot"></i> AUTONOMOUS ROBOTICS</span>
+          <span class="iso-badge zone-a">360° LIDAR + SLAM + A*</span>
         </div>
-        <div style="display:flex;flex-direction:column;gap:.65rem;min-width:245px">
-          <a href="vision.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.2rem">
-            <i class="fas fa-crosshairs"></i> Launch Vision Metrology Lab
-          </a>
-          <a href="vision.html?specimen=galling" class="btn btn-ghost" style="justify-content:center;font-size:0.85rem;padding:.55rem 1.1rem">
-            <i class="fas fa-triangle-exclamation"></i> Inspect Galling Fault (FAIL)
-          </a>
+        <h3>2D LiDAR &amp; Occupancy Grid SLAM Simulator</h3>
+        <p class="lab-desc">Real-time <b>360° raycasting 2D LiDAR</b>, <b>Bayesian Log-Odds Occupancy Grid SLAM</b>, autonomous <b>Frontier Exploration</b> with inflated <b>A* Path Planning</b>, obstacle painting, and WASD / touch D-pad teleop.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">360° LiDAR</span>
+          <span class="tag v">Bayesian SLAM</span>
+          <span class="tag">Frontier A*</span>
+          <span class="tag v">4 Maps</span>
+        </div>
+        <div class="lab-actions">
+          <a href="slam.html" class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#22d3ee)"><i class="fas fa-compass"></i> Launch 2D SLAM</a>
+          <a href="slam.html?preset=warehouse&amp;auto=1" class="btn btn-ghost"><i class="fas fa-route"></i> Auto-Explore Warehouse</a>
         </div>
       </div>
-    </div>
 
-    <!-- Flagship Biometric Computer Vision Banner: Smart Posture & Drowsiness AI Monitor -->
-    <div id="cvLabs" class="demo-card glass reveal" style="margin-bottom:1.5rem;border:1px solid rgba(20,184,166,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(13,148,136,.32))">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
-        <span class="badge" style="margin:0;background:rgba(20,184,166,.16);color:#5eead4;border-color:rgba(20,184,166,.42)">
-          <i class="fas fa-eye"></i> BIOMETRIC COMPUTER VISION &middot; ERGONOMICS MONITOR
-        </span>
-        <span class="iso-badge zone-a">468-PT FACEMESH + EAR/MAR + 3D POSE</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
-        <div style="flex:1;min-width:280px">
-          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">Smart Posture &amp; Drowsiness AI Monitor &mdash; EAR &amp; Cervical Spine Lab</h3>
-          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
-            Improvised browser edition of my OpenCV + MediaPipe ergonomics monitor: test real-time <b>Eye Aspect Ratio (EAR)</b> microsleep detection, <b>MAR yawn alerts</b>, <code>solvePnP</code> <b>3D Head Pose (Pitch/Yaw/Roll)</b>, <b>C1&ndash;C7 cervical spine load biomechanics</b>, and scrolling EAR waveforms &mdash; with zero-camera simulation or opt-in <b>MediaPipe FaceLandmarker</b> webcam tracking.
-          </p>
-          <div class="tags" style="margin-bottom:.2rem">
-            <span class="tag v">EAR Microsleep Alarm</span>
-            <span class="tag v">3D Head Pose (solvePnP)</span>
-            <span class="tag v">Cervical Load Model</span>
-            <span class="tag">Zero-Cam Sim + Webcam</span>
-            <span class="tag v">20-20-20 Eye Break</span>
-          </div>
+      <!-- 4. Wear-Scar Vision Metrology Lab -->
+      <div class="lab-card glass reveal" data-lab-cat="vision" style="border:1px solid rgba(56,189,248,.4);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(12,74,110,.38))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.42)"><i class="fas fa-microscope"></i> OPTICAL METROLOGY</span>
+          <span class="iso-badge zone-a">OTSU + µm CALIPER</span>
         </div>
-        <div style="display:flex;flex-direction:column;gap:.55rem;min-width:245px">
-          <a href="posture.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.68rem 1.2rem;background:linear-gradient(135deg,#14b8a6,#38bdf8)">
-            <i class="fas fa-eye"></i> Launch Posture &amp; Drowsiness Lab
-          </a>
-          <a href="posture.html?state=drowsy" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1.05rem;border-color:rgba(244,63,94,.42);color:#fda4af">
-            <i class="fas fa-bed"></i> Try Microsleep Alert Sim
-          </a>
-          <a href="https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1.05rem">
-            <i class="fab fa-github"></i> View Python Source
-          </a>
+        <h3>Wear-Scar Vision Lab &mdash; Browser Optical Pipeline</h3>
+        <p class="lab-desc">Inspired by NI Vision &amp; Ducom YOLOv5 tribology: inspect optical wear scars using <b>Contrast Gain</b>, <b>Gaussian Blur</b>, <b>Auto-Otsu</b>, <b>Morphology</b>, <b>µm Ellipse Axes</b>, interactive Caliper &amp; QA Certificate PNG export.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">Otsu &amp; Sobel</span>
+          <span class="tag v">Morphology</span>
+          <span class="tag v">µm Ellipse Fit</span>
+          <span class="tag">QA Certificate</span>
+        </div>
+        <div class="lab-actions">
+          <a href="vision.html" class="btn btn-primary"><i class="fas fa-crosshairs"></i> Launch Vision Lab</a>
+          <a href="vision.html?specimen=galling" class="btn btn-ghost"><i class="fas fa-triangle-exclamation"></i> Galling Fault (FAIL)</a>
         </div>
       </div>
-    </div>
 
-    <!-- Flagship Hand Kinematics Banner: AI Hand Gesture PC Controller -->
-    <div class="demo-card glass reveal" style="margin-bottom:1.5rem;border:1px solid rgba(232,121,249,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(112,26,117,.36))">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
-        <span class="badge" style="margin:0;background:rgba(232,121,249,.16);color:#f5d0fe;border-color:rgba(232,121,249,.42)">
-          <i class="fas fa-hand-sparkles"></i> REAL-TIME HAND KINEMATICS &middot; VIRTUAL OS SANDBOX
-        </span>
-        <span class="iso-badge zone-a">21-PT LANDMARKS + AIR SCROLL + HIL BRIDGE</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
-        <div style="flex:1;min-width:280px">
-          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">AI Hand Gesture PC Controller &mdash; Virtual OS &amp; SLAM Teleop</h3>
-          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
-            Steer an interactive <b>Virtual Desktop OS</b> (pointer movement, target clicking, right-click context menu, draggable node, volume HUD, and yellow-zone <b>Peace-Sign Air Scroll</b>) using 21-point synthesized hand kinematics, custom finger-curl sliders, EMA cursor smoothing, optional <b>Cross-Tab 2D SLAM HIL</b> control, or opt-in <b>MediaPipe HandLandmarker</b> webcam tracking.
-          </p>
-          <div class="tags" style="margin-bottom:.2rem">
-            <span class="tag v">21-Point Hand Skeleton</span>
-            <span class="tag v">Pinch Click &amp; Drag</span>
-            <span class="tag v">Peace-Sign Air Scroll</span>
-            <span class="tag">EMA Jitter Smoother</span>
-            <span class="tag v">SLAM HIL Bridge</span>
-          </div>
+      <!-- 5. Smart Posture & Drowsiness AI Monitor -->
+      <div id="cvLabs" class="lab-card glass reveal" data-lab-cat="vision" style="border:1px solid rgba(20,184,166,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(13,148,136,.32))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(20,184,166,.16);color:#5eead4;border-color:rgba(20,184,166,.42)"><i class="fas fa-eye"></i> BIOMETRIC CV · ERGONOMICS</span>
+          <span class="iso-badge zone-a">468-PT FACEMESH + EAR</span>
         </div>
-        <div style="display:flex;flex-direction:column;gap:.55rem;min-width:245px">
-          <a href="gesture.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.68rem 1.2rem;background:linear-gradient(135deg,#e879f9,#38bdf8)">
-            <i class="fas fa-hand-pointer"></i> Launch Hand Gesture Controller
-          </a>
-          <a href="gesture.html?gesture=scroll" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1.05rem;border-color:rgba(250,204,21,.45);color:#fef08a">
-            <i class="fas fa-hand-peace"></i> Try Peace-Sign Air Scroll
-          </a>
-          <a href="https://github.com/kiran10299/AI-Hand-Gesture-Controller" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1.05rem">
-            <i class="fab fa-github"></i> View Python Source
-          </a>
+        <h3>Smart Posture &amp; Drowsiness AI Monitor</h3>
+        <p class="lab-desc">Test <b>Eye Aspect Ratio (EAR)</b> microsleep alerts, <b>MAR yawns</b>, <code>solvePnP</code> <b>3D Head Pose</b>, and <b>C1&ndash;C7 cervical spine load</b> in a zero-camera simulator or opt-in <b>MediaPipe FaceLandmarker</b> mode.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">EAR Microsleep</span>
+          <span class="tag v">solvePnP 3D Pose</span>
+          <span class="tag v">Spine Load</span>
+          <span class="tag">Opt-In Webcam</span>
+        </div>
+        <div class="lab-actions">
+          <a href="posture.html" class="btn btn-primary" style="background:linear-gradient(135deg,#14b8a6,#38bdf8)"><i class="fas fa-eye"></i> Launch Posture Lab</a>
+          <a href="posture.html?state=drowsy" class="btn btn-ghost" style="border-color:rgba(244,63,94,.42);color:#fda4af"><i class="fas fa-bed"></i> Microsleep Sim</a>
+          <a href="https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
         </div>
       </div>
-    </div>
 
-    <!-- Flagship Android & Visual AI Assistant Banner: NexusAI -->
-    <div class="demo-card glass reveal" style="margin-bottom:1.5rem;border:1px solid rgba(167,139,250,.38);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(46,16,101,.42))">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
-        <span class="badge" style="margin:0;background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.4)">
-          <i class="fab fa-android"></i> ANDROID &amp; WEB SUPER-APP &middot; DOST.AI PERSONAL ASSISTANT
-        </span>
-        <span class="iso-badge zone-a">VISUAL AI + LIVE SEARCH + ENGILAB</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
-        <div style="flex:1;min-width:280px">
-          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">Dost.ai &mdash; Visual Personal Assistant &amp; Search Engine for Engineers &amp; Youth</h3>
-          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
-            Daily-utility Android &amp; Web AI Personal Assistant combining <b>Cloud AI + Gemini 2.0 Flash</b>, <b>Live Multi-Engine Search (Wikipedia, GitHub &amp; Web)</b>, <b>Interactive Signal/FFT Oscilloscopes</b>, <b>4&ndash;20mA / Ohm / RC Filter Calculators</b>, <b>Voice Recognition &amp; TTS</b>, and a <b>Pomodoro Deep-Work &amp; Habit Co-Pilot</b>.
-          </p>
-          <div class="tags" style="margin-bottom:.2rem">
-            <span class="tag v">Visual AI Assistant</span>
-            <span class="tag v">Live Multi-Engine Search</span>
-            <span class="tag v">Interactive Signal Plotter</span>
-            <span class="tag">4-20mA &amp; EngiLab</span>
-            <span class="tag v">Voice Mic &amp; TTS</span>
-            <span class="tag v">Android APK &amp; PWA</span>
-          </div>
+      <!-- 6. AI Hand Gesture PC Controller -->
+      <div class="lab-card glass reveal" data-lab-cat="vision" style="border:1px solid rgba(232,121,249,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(112,26,117,.36))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(232,121,249,.16);color:#f5d0fe;border-color:rgba(232,121,249,.42)"><i class="fas fa-hand-sparkles"></i> 21-PT HAND KINEMATICS</span>
+          <span class="iso-badge zone-a">VIRTUAL OS + HIL BRIDGE</span>
         </div>
-        <div style="display:flex;flex-direction:column;gap:.65rem;min-width:230px">
-          <a href="dost-ai.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.2rem">
-            <i class="fas fa-wand-magic-sparkles"></i> Launch Dost.ai Assistant
-          </a>
-          <a href="https://github.com/kiran10299/NexusAI-Android-Assistant" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:center;font-size:0.85rem;padding:.55rem 1.1rem">
-            <i class="fab fa-android"></i> Android Repo &amp; APK
-          </a>
+        <h3>AI Hand Gesture PC Controller &amp; Virtual OS</h3>
+        <p class="lab-desc">Steer an interactive <b>Virtual Desktop OS</b> (pointer move, pinch click, right-click menu, fist drag, volume HUD, yellow-zone <b>Air Scroll</b>) via 21-point hand kinematics, EMA smoother, <b>SLAM HIL</b>, or opt-in MediaPipe webcam.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">21 Landmarks</span>
+          <span class="tag v">Air Scroll</span>
+          <span class="tag">EMA Smoother</span>
+          <span class="tag v">SLAM HIL</span>
+        </div>
+        <div class="lab-actions">
+          <a href="gesture.html" class="btn btn-primary" style="background:linear-gradient(135deg,#e879f9,#38bdf8)"><i class="fas fa-hand-pointer"></i> Launch Gesture OS</a>
+          <a href="gesture.html?gesture=scroll" class="btn btn-ghost" style="border-color:rgba(250,204,21,.45);color:#fef08a"><i class="fas fa-hand-peace"></i> Air Scroll</a>
+          <a href="https://github.com/kiran10299/AI-Hand-Gesture-Controller" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
+        </div>
+      </div>
+
+      <!-- 7. Dost.ai Assistant -->
+      <div class="lab-card glass reveal" data-lab-cat="ai" style="grid-column:1 / -1;border:1px solid rgba(167,139,250,.38);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(46,16,101,.42))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.4)"><i class="fab fa-android"></i> ANDROID &amp; WEB SUPER-APP &middot; DOST.AI</span>
+          <span class="iso-badge zone-a">VISUAL AI + LIVE SEARCH + ENGILAB</span>
+        </div>
+        <div class="hil-hero-row">
+          <div class="hil-hero-grid">
+            <h3>Dost.ai &mdash; Visual Personal Assistant &amp; EngiLab</h3>
+            <p class="lab-desc" style="margin-bottom:.65rem">Daily-utility Android &amp; Web AI assistant combining <b>Live Multi-Engine Search (Wikipedia, GitHub &amp; Web)</b>, <b>Interactive Signal/FFT Oscilloscopes</b>, <b>4&ndash;20 mA / Ohm / RC Calculators</b>, Voice Recognition &amp; TTS, and Pomodoro focus tools.</p>
+            <div class="tags" style="margin-top:.2rem">
+              <span class="tag v">Visual AI</span>
+              <span class="tag v">Multi-Engine Search</span>
+              <span class="tag v">Signal Plotter</span>
+              <span class="tag">4-20mA EngiLab</span>
+              <span class="tag v">Android APK &amp; PWA</span>
+            </div>
+          </div>
+          <div class="hil-hero-cta">
+            <a href="dost-ai.html" class="btn btn-primary" style="justify-content:center;font-size:.88rem;padding:.65rem 1.1rem"><i class="fas fa-wand-magic-sparkles"></i> Launch Dost.ai Assistant</a>
+            <a href="https://github.com/kiran10299/NexusAI-Android-Assistant" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:center;font-size:.84rem;padding:.5rem 1rem"><i class="fab fa-android"></i> Android Repo &amp; APK</a>
+          </div>
         </div>
       </div>
     </div>
@@ -1648,6 +1618,17 @@ function getRepoCategory(r) {
   return 'tools';
 }
 
+function filterLabs(cat) {
+  document.querySelectorAll('.lab-filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lcat === cat);
+  });
+  document.querySelectorAll('#labGrid .lab-card').forEach(card => {
+    const show = cat === 'all' || card.dataset.labCat === cat;
+    card.classList.toggle('is-hidden', !show);
+    if (show) card.classList.add('show');
+  });
+}
+
 function filterRepos(cat) {
   currentCategory = cat;
   document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -2114,7 +2095,7 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
   top.addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'})});
   addEventListener('mousemove',function(e){spot.style.left=e.clientX+'px';spot.style.top=e.clientY+'px';
     var g=e.target.closest&&e.target.closest('.glass');if(g){var r=g.getBoundingClientRect();g.style.setProperty('--mx',(e.clientX-r.left)+'px');g.style.setProperty('--my',(e.clientY-r.top)+'px')}},{passive:true});
-  var links=[].slice.call(document.querySelectorAll('nav ul a[href^="#"]')),secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+  var links=[].slice.call(document.querySelectorAll('nav ul a[href^="#"]')).filter(function(a){return a.getAttribute('href').length>1;}),secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){var i=secs.indexOf(en.target);links.forEach(function(l,j){l.classList.toggle('active',j===i)})}})},{rootMargin:'-45% 0px -50% 0px'});secs.forEach(function(s){s&&io.observe(s)})}
 })();
 </script>

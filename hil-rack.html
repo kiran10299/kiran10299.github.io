@@ -72,12 +72,27 @@ header.rack-bar{
 .pane-bar a{color:var(--c1);text-decoration:underline}
 .rack-pane iframe{flex:1;width:100%;height:100%;border:none;background:#060a14}
 
+.rack-tabs{display:none;gap:.38rem;padding:.45rem .65rem;background:rgba(10,16,32,.96);border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0}
+.rack-tab{padding:.34rem .68rem;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-family:'JetBrains Mono';font-size:.71rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.rack-tab.active{border-color:var(--c1);background:rgba(56,189,248,.16);color:#f8fafc}
+
 @media (max-width: 1024px){
   html,body{height:auto;overflow:auto}
   .rack-app{height:auto;min-height:100vh}
+  .rack-tabs{display:flex}
   .rack-grid{grid-template-columns:1fr;grid-template-rows:auto;height:auto}
   .rack-pane.tall{grid-row:auto}
   .rack-pane{height:470px}
+  .rack-grid.bay-1 .rack-pane:not([data-bay="bay1"]),
+  .rack-grid.bay-2 .rack-pane:not([data-bay="bay2"]),
+  .rack-grid.bay-3 .rack-pane:not([data-bay="bay3"]){display:none}
+  .rack-grid.bay-1 .rack-pane,.rack-grid.bay-2 .rack-pane,.rack-grid.bay-3 .rack-pane{height:max(460px,calc(100dvh - 155px))}
+}
+@media (max-width: 640px){
+  header.rack-bar{padding:.48rem .65rem;gap:.4rem}
+  .rack-brand small{display:none}
+  .rbtn{padding:.3rem .52rem;font-size:.71rem}
+  .pane-bar{flex-wrap:wrap;padding:.35rem .55rem}
 }
 </style>
 </head>
@@ -102,8 +117,15 @@ header.rack-bar{
     <a class="rbtn" href="index.html#workbench">← Portfolio</a>
   </header>
 
-  <main class="rack-grid">
-    <section class="rack-pane tall">
+  <nav class="rack-tabs" id="rackTabs" aria-label="Switch Rack Bay">
+    <button type="button" class="rack-tab" data-b="bay1" onclick="setMobileBay('bay1')">Bay 1 · Dataflow</button>
+    <button type="button" class="rack-tab" data-b="bay2" onclick="setMobileBay('bay2')">Bay 2 · 2D SLAM</button>
+    <button type="button" class="rack-tab" data-b="bay3" onclick="setMobileBay('bay3')">Bay 3 · OmniComm</button>
+    <button type="button" class="rack-tab" data-b="all" onclick="setMobileBay('all')">All 3 Stacked</button>
+  </nav>
+
+  <main class="rack-grid" id="rackGrid">
+    <section class="rack-pane tall" data-bay="bay1">
       <div class="pane-bar">
         <span><b>BAY 1 · LabVIEW Dataflow HIL Controller</b> (Dial drives <code>SLM:SPEED</code>, Chart plots min LiDAR)</span>
         <a href="dataflow.html?preset=hil_slam" target="_blank">Pop Out ↗</a>
@@ -111,7 +133,7 @@ header.rack-bar{
       <iframe id="frDf" src="dataflow.html?preset=hil_slam&amp;embed=1" title="Dataflow Playground HIL"></iframe>
     </section>
 
-    <section class="rack-pane">
+    <section class="rack-pane" data-bay="bay2">
       <div class="pane-bar">
         <span><b>BAY 2 · 2D LiDAR &amp; SLAM Target Unit</b> (Responds live to SCPI speed, pose &amp; E-Stop commands)</span>
         <a href="slam.html?preset=warehouse" target="_blank">Pop Out ↗</a>
@@ -119,7 +141,7 @@ header.rack-bar{
       <iframe id="frSlam" src="slam.html?preset=warehouse&amp;embed=1" title="2D LiDAR SLAM Simulator"></iframe>
     </section>
 
-    <section class="rack-pane">
+    <section class="rack-pane" data-bay="bay3">
       <div class="pane-bar">
         <span><b>BAY 3 · OmniComm SCPI / Bus Sniffer</b> (Live TX/RX frame monitor + Register Map)</span>
         <a href="omnicomm.html?mode=hil" target="_blank">Pop Out ↗</a>
@@ -164,6 +186,18 @@ function toggleHilStop() {
   b.innerHTML = hilPaused ? '<i class="fas fa-play"></i> 🔑 Re-Arm SLAM' : '<i class="fas fa-octagon-exclamation"></i> ⚠ HIL E-Stop';
   sendHilCmd(hilPaused ? 'SLM:PAUSE' : 'SLM:RESUME');
 }
+function setMobileBay(bay) {
+  const g = document.getElementById('rackGrid');
+  if (!g) return;
+  g.classList.remove('bay-1', 'bay-2', 'bay-3');
+  if (bay === 'bay1') g.classList.add('bay-1');
+  else if (bay === 'bay2') g.classList.add('bay-2');
+  else if (bay === 'bay3') g.classList.add('bay-3');
+  document.querySelectorAll('#rackTabs .rack-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.b === bay);
+  });
+}
+setMobileBay(window.innerWidth <= 768 ? 'bay1' : 'all');
 </script>
 </body>
 </html>

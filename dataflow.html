@@ -240,6 +240,13 @@
     .brand small{display:none}
     footer .spacer{display:none}
   }
+  @media (max-width:640px){
+    header{padding:.45rem .6rem;gap:.4rem}
+    .btn{height:30px;padding:0 .48rem;font-size:.72rem}
+    select.btn{max-width:148px}
+    .fp-grid{grid-template-columns:1fr}
+    .fp-card.wide{grid-column:span 1}
+  }
   body.embed .palette,body.embed .hint,body.embed .brand,body.embed header > a{display:none!important}
   body.embed .main{grid-template-columns:1fr!important}
   .node.anim-move{transition:left .52s cubic-bezier(.22,1,.36,1),top .52s cubic-bezier(.22,1,.36,1)}
