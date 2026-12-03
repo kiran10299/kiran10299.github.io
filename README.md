@@ -1,0 +1,137 @@
+<div align="center">
+
+# ⚡ Kiran Shivakumar — Interactive Engineering Portfolio & Live Browser Labs
+
+**LabVIEW ATE · Embedded Fieldbus · Robotics & 2D SLAM · Optical & Biometric Computer Vision**
+
+[![Live Site](https://img.shields.io/badge/Live%20Portfolio-kiran10299.github.io-38bdf8?style=for-the-badge&logo=githubpages&logoColor=white)](https://kiran10299.github.io/)
+[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-8%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench)
+[![Architecture](https://img.shields.io/badge/Stack-Zero--Backend%20Vanilla%20JS-a78bfa?style=for-the-badge)](#architecture--cross-tab-hil-bus)
+[![Auto PDF](https://img.shields.io/badge/Resume%20PDF-GitHub%20Actions-f59e0b?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/kiran10299/kiran10299.github.io/blob/master/.github/workflows/resume.yml)
+
+<br/>
+
+[![Portfolio Preview](og-preview.png)](https://kiran10299.github.io/)
+
+</div>
+
+---
+
+## 👋 Overview
+
+Welcome to the source repository for **[kiran10299.github.io](https://kiran10299.github.io/)** — a zero-backend interactive engineering showcase and live simulation workbench built by **Kiran Shivakumar** (*B.E. Mechatronics, Bengaluru* · *Application Engineer at Ducom Aerospace*, formerly *LabVIEW Developer at Access Automation* with **5+ years** across aerospace, nuclear, power, and tribology test systems for organizations such as **ISRO (SAC)**, **NPCIL**, **Tata Power**, and **LG India**).
+
+Rather than displaying only static project screenshots, almost every discipline on this site includes a real, inspectable in-browser engineering tool: wire up a LabVIEW block diagram, drive a Bayesian 2D LiDAR SLAM robot, inspect optical wear scars in micrometres, test EAR drowsiness biometrics, or steer a Virtual OS with 21-landmark hand tracking.
+
+---
+
+## 🧪 Interactive Browser Workbench
+
+All **8 interactive web labs** run directly in your browser with zero server backend:
+
+| # | Live Lab | Highlights &amp; Protocols | Source Project / Concept |
+| :-: | :--- | :--- | :--- |
+| 1 | **[Split-Screen Virtual HIL Rack](https://kiran10299.github.io/hil-rack.html)** | Docks **Dataflow Playground**, **2D SLAM**, and **OmniComm** side-by-side over `BroadcastChannel`, plus 1-click **HIL E-Stop**, speed sweep &amp; live pose queries | `hil-rack.html` |
+| 2 | **[Dataflow Playground](https://kiran10299.github.io/dataflow.html)** | LabVIEW-style Block Diagram &amp; `Ctrl+E` Front Panel, **While / For / Case / Event / Flat Sequence** structures, **Shift Registers**, **PID + Thermal Plant**, **Mic / WebSerial DAQ**, **3-Mission ATE Debug Lab** (`?mode=challenge`), and **🍝 2014 Spaghetti VI Detox** (`Ctrl+U`) | `dataflow.html` |
+| 3 | **[OmniComm Studio](https://kiran10299.github.io/omnicomm.html)** | Universal device communicator for **SCPI/VISA**, **RS-232**, **Modbus RTU/TCP**, **TCP/UDP/Telnet**, **CAN Bus 2.0A/B**, **USB/TCP Camera**, CRC-16 calculator, WebSerial, and live HIL bus sniffer | [Universal-Device-Communicator](https://github.com/kiran10299/Universal-Device-Communicator) |
+| 4 | **[2D LiDAR &amp; SLAM Sandbox](https://kiran10299.github.io/slam.html)** | **360° Raycast 2D LiDAR**, **Bayesian Log-Odds Occupancy Grid**, **Frontier Auto-Exploration**, inflated **A\* path planner**, obstacle painter &amp; WASD teleop | [2D-LiDAR-SLAM-Simulator](https://github.com/kiran10299/2D-LiDAR-SLAM-Simulator) |
+| 5 | **[Wear-Scar Vision Metrology Lab](https://kiran10299.github.io/vision.html)** | NI Vision / OpenCV pipeline: **Contrast Gain**, **Gaussian Blur**, **Auto-Otsu Segmentation**, **Morphology Open/Close**, **Sobel Edges**, principal-axis **µm ellipse caliper** &amp; QA PNG certificate export | Tribology YOLOv5 + PyQt5 + OpenCV |
+| 6 | **[Smart Posture &amp; Drowsiness AI Monitor](https://kiran10299.github.io/posture.html)** | Zero-camera **3D FaceMesh** + `solvePnP` Pitch/Yaw/Roll simulator, **EAR** microsleep &amp; **MAR** yawn detection, **C1–C7 cervical spine load** profile, live oscilloscope &amp; opt-in **MediaPipe FaceLandmarker** webcam mode | [Smart-Posture-Drowsiness-Monitor](https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor) |
+| 7 | **[AI Hand Gesture PC Controller](https://kiran10299.github.io/gesture.html)** | **21-landmark** interactive Virtual Hand &amp; clickable finger kinematics driving a **Virtual Desktop OS** (EMA cursor, pinch click, right-click menu, **yellow-zone Peace-Sign air scroll**, fist drag, volume HUD) + opt-in **MediaPipe HandLandmarker** + **SLAM HIL Bridge** | [AI-Hand-Gesture-Controller](https://github.com/kiran10299/AI-Hand-Gesture-Controller) |
+| 8 | **[Dost.ai Personal Assistant](https://kiran10299.github.io/dost-ai.html)** | Visual AI assistant, multi-engine web search, interactive signal/FFT oscilloscope, 4–20 mA / Ohm / RC filter calculators, Voice Mic &amp; TTS | [NexusAI-Android-Assistant](https://github.com/kiran10299/NexusAI-Android-Assistant) |
+
+> **Hardware Privacy Guarantee:** Webcam (`getUserMedia`), Microphone, WebSerial, and synthesized audio alarms in `dataflow.html`, `vision.html`, `posture.html`, and `gesture.html` are strictly **opt-in and off by default** — every workbench works immediately in Interactive Simulation Mode with zero hardware prompts.
+
+---
+
+## 🔗 Architecture &amp; Cross-Tab Virtual HIL Bus
+
+Multiple labs communicate in real time across tabs (or across docked iframes inside `hil-rack.html`) using the native browser `BroadcastChannel('ks_hil_bus_v1')`:
+
+```text
+  ┌─────────────────────────┐       SCPI Frames        ┌──────────────────────────┐
+  │   dataflow.html (G)     │ ───────────────────────► │      slam.html           │
+  │   gesture.html (21-pt)  │                          │  2D LiDAR + Log-Odds     │
+  └────────────┬────────────┘                          └────────────┬─────────────┘
+               │                                                    │
+               └──────────────────────►  ┌──────────────────────────▼─────────────┐
+                                         │           omnicomm.html                │
+                                         │   Live SCPI Packet & Register Sniffer  │
+                                         └────────────────────────────────────────┘
+```
+
+| SCPI Frame | Originator | Action on `slam.html` |
+| :--- | :--- | :--- |
+| `SLM:SPEED <0.1..1.0>` | Dataflow Knob / Gesture Index Move | Sets closed-loop mobile robot drive velocity |
+| `SLM:AUTO 1` / `0` | Gesture Peace Sign / HIL Rack | Toggles autonomous Frontier Exploration + A\* |
+| `SLM:POSE?` | Dataflow Query / HIL Rack | Returns current `(x, y, heading_deg, map_pct)` telemetry |
+| `SLM:PAUSE` | Gesture Open Palm | Pauses autonomous navigation cleanly |
+| `SLM:ESTOP` | HIL Rack E-Stop / Gesture Fist | Triggers immediate emergency stop interlock |
+
+---
+
+## 📖 Engineering Blog &amp; Case Studies
+
+- **[Wear Scar Detection with YOLO, Python and LabVIEW](https://kiran10299.github.io/blog-wear-scar-yolo-labview.html)** — Automating optical tribology wear-scar measurements using YOLOv5, PyQt5 camera daemons, and LabVIEW binary TCP sequencing.
+- **[Designing a Hardware Abstraction Layer (HAL) for Mixed-Vendor Test Systems](https://kiran10299.github.io/blog-hal-mixed-vendor-ate.html)** — Decoupling Keysight, Yokogawa, HIOKI, Anritsu, EXFO, and Modbus PLCs from ATE sequences with simulated CI drivers.
+- **[Building a LabVIEW Dataflow Engine in Vanilla JavaScript](https://kiran10299.github.io/blog-labview-dataflow-browser.html)** — Recursive Kahn topological execution, Shift Registers, discrete PID anti-windup, and `Ctrl+E` Front Panel synchronization.
+
+---
+
+## 🎮 Interactive Shortcuts &amp; Easter Eggs
+
+| Shortcut / Control | Where | What Happens |
+| :--- | :--- | :--- |
+| `Ctrl+K` (or **Explore &amp; Sim**) | Main Portfolio (`index.html`) | Global command palette, **Stack &amp; Spec Matcher**, and **Throw a Lab Crisis (30s Sim)** with printable Thermal Field Ticket |
+| `⚙ Engineer / 💡 Plain English / 🏴‍☠️ Straw-Hat` | Hero Bar (`index.html`) | Live 3-mode perspective translator rewriting technical copy into plain English or One Piece engineering lore |
+| `⚠ E-STOP (5 kV Interlock)` | Workbench / Footer (`index.html`) | Halts ambient particle field and opens an interactive Mitsubishi FX5U PLC discharge fault console |
+| **Luffy 5× Click** or **Konami Code** | Straw-Hat Card / Anywhere | Triggers temporary *Gear 5 Vibe Overload* on the EdgeVibe-Pro monitor with a 1-click **Serious Mode** restore |
+| `Ctrl+E` | `dataflow.html` | Toggles seamlessly between Block Diagram and live Front Panel UI |
+| `Ctrl+U` (Clean Up Diagram) | `dataflow.html?preset=spaghetti` | Refactors the deliberately chaotic *2014 Intern Spaghetti VI* into clean left-to-right dataflow with confetti toast |
+| `C` Key | `posture.html` | Calibrates personal desk height (`Pitch / Yaw / Roll` zero baseline) |
+
+---
+
+## 📄 Automated Resume PDF Pipeline
+
+This repository maintains a print-optimized 2-page A4 engineering resume at [`resume.html`](resume.html) alongside pre-rendered PDFs (`KIRAN_SHIVAKUMAR_RESUME.pdf` and `resume.pdf`).
+The GitHub Actions workflow [`.github/workflows/resume.yml`](.github/workflows/resume.yml) automatically regenerates and commits updated PDFs using headless Google Chrome both on pushes to `resume.html` and on the 1st of every month so experience calculations remain up to date.
+
+---
+
+## 📁 Repository Map
+
+```text
+kiran10299.github.io/
+├── .github/workflows/resume.yml       # Automated Chrome PDF build action
+├── index.html                         # Main interactive portfolio & showcase
+├── hil-rack.html                      # 3-bay Split-Screen Virtual HIL Rack
+├── dataflow.html                      # LabVIEW-style block diagram & Front Panel engine
+├── omnicomm.html                      # OmniComm Studio (9 protocols + camera + HIL sniffer)
+├── slam.html                          # 2D LiDAR & Bayesian Occupancy Grid SLAM sandbox
+├── vision.html                        # Optical wear-scar metrology pipeline lab
+├── posture.html                       # Smart Posture & Drowsiness AI Monitor (EAR + 3D pose)
+├── gesture.html                       # AI Hand Gesture PC Controller (21-pt Virtual OS + HIL)
+├── dost-ai.html / nexus-ai.html       # Dost.ai Visual AI Assistant & EngiLab calculators
+├── blog-wear-scar-yolo-labview.html   # Case study: YOLO + PyQt5 + LabVIEW TCP metrology
+├── blog-hal-mixed-vendor-ate.html     # Guide: Mixed-vendor ATE Hardware Abstraction Layer
+├── blog-labview-dataflow-browser.html # Architecture: JS topological dataflow & PID runtime
+├── resume.html                        # Printable A4 engineering resume source
+├── KIRAN_SHIVAKUMAR_RESUME.pdf        # Auto-built downloadable resume PDF
+├── og-preview.png                     # Open Graph / README preview card (1200x630)
+└── README.md                          # Repository documentation
+```
+
+---
+
+## 🚀 Run Locally
+
+Because `BroadcastChannel`, `WebSerial`, dynamic ES modules, and opt-in webcam tracking require an HTTP(S) origin rather than `file://`, serve the repository with any static HTTP server:
+
+```bash
+git clone https://github.com/kiran10299/kiran10299.github.io.git
+cd kiran10299.github.io
+python -m http.server 8000
+```
+
+Then open **`http://localhost:8000`** in Chrome or Edge.

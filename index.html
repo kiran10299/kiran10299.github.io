@@ -143,8 +143,8 @@ section{padding:6rem 6vw;position:relative}
 .card p{color:var(--muted);font-size:.92rem;flex:1;position:relative;z-index:2}
 .card .tags{position:relative;z-index:2}
 .card .icon{position:absolute;top:1.5rem;right:1.5rem;font-size:1.6rem;opacity:.15;pointer-events:none}
-.card .links{margin-top:1rem;display:flex;align-items:center;gap:1rem;font-size:.85rem;color:var(--c1);position:relative;z-index:10}
-.card .links a{display:inline-flex;align-items:center;gap:.4rem;color:var(--c1);cursor:pointer;position:relative;z-index:12;text-decoration:none;transition:color .2s}
+.card .links{margin-top:1rem;display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .8rem;font-size:.82rem;color:var(--c1);position:relative;z-index:10}
+.card .links a{display:inline-flex;align-items:center;gap:.38rem;color:var(--c1);cursor:pointer;position:relative;z-index:12;text-decoration:none;transition:color .2s;white-space:nowrap}
 .card .links a:hover{color:#fff;text-decoration:underline}
 .stars{color:var(--muted);font-size:.8rem}
 
@@ -738,6 +738,78 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
       </div>
     </div>
 
+    <!-- Flagship Biometric Computer Vision Banner: Smart Posture & Drowsiness AI Monitor -->
+    <div id="cvLabs" class="demo-card glass reveal" style="margin-bottom:1.5rem;border:1px solid rgba(20,184,166,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(13,148,136,.32))">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
+        <span class="badge" style="margin:0;background:rgba(20,184,166,.16);color:#5eead4;border-color:rgba(20,184,166,.42)">
+          <i class="fas fa-eye"></i> BIOMETRIC COMPUTER VISION &middot; ERGONOMICS MONITOR
+        </span>
+        <span class="iso-badge zone-a">468-PT FACEMESH + EAR/MAR + 3D POSE</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
+        <div style="flex:1;min-width:280px">
+          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">Smart Posture &amp; Drowsiness AI Monitor &mdash; EAR &amp; Cervical Spine Lab</h3>
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
+            Improvised browser edition of my OpenCV + MediaPipe ergonomics monitor: test real-time <b>Eye Aspect Ratio (EAR)</b> microsleep detection, <b>MAR yawn alerts</b>, <code>solvePnP</code> <b>3D Head Pose (Pitch/Yaw/Roll)</b>, <b>C1&ndash;C7 cervical spine load biomechanics</b>, and scrolling EAR waveforms &mdash; with zero-camera simulation or opt-in <b>MediaPipe FaceLandmarker</b> webcam tracking.
+          </p>
+          <div class="tags" style="margin-bottom:.2rem">
+            <span class="tag v">EAR Microsleep Alarm</span>
+            <span class="tag v">3D Head Pose (solvePnP)</span>
+            <span class="tag v">Cervical Load Model</span>
+            <span class="tag">Zero-Cam Sim + Webcam</span>
+            <span class="tag v">20-20-20 Eye Break</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.55rem;min-width:245px">
+          <a href="posture.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.68rem 1.2rem;background:linear-gradient(135deg,#14b8a6,#38bdf8)">
+            <i class="fas fa-eye"></i> Launch Posture &amp; Drowsiness Lab
+          </a>
+          <a href="posture.html?state=drowsy" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1.05rem;border-color:rgba(244,63,94,.42);color:#fda4af">
+            <i class="fas fa-bed"></i> Try Microsleep Alert Sim
+          </a>
+          <a href="https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1.05rem">
+            <i class="fab fa-github"></i> View Python Source
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flagship Hand Kinematics Banner: AI Hand Gesture PC Controller -->
+    <div class="demo-card glass reveal" style="margin-bottom:1.5rem;border:1px solid rgba(232,121,249,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(112,26,117,.36))">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
+        <span class="badge" style="margin:0;background:rgba(232,121,249,.16);color:#f5d0fe;border-color:rgba(232,121,249,.42)">
+          <i class="fas fa-hand-sparkles"></i> REAL-TIME HAND KINEMATICS &middot; VIRTUAL OS SANDBOX
+        </span>
+        <span class="iso-badge zone-a">21-PT LANDMARKS + AIR SCROLL + HIL BRIDGE</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
+        <div style="flex:1;min-width:280px">
+          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">AI Hand Gesture PC Controller &mdash; Virtual OS &amp; SLAM Teleop</h3>
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
+            Steer an interactive <b>Virtual Desktop OS</b> (pointer movement, target clicking, right-click context menu, draggable node, volume HUD, and yellow-zone <b>Peace-Sign Air Scroll</b>) using 21-point synthesized hand kinematics, custom finger-curl sliders, EMA cursor smoothing, optional <b>Cross-Tab 2D SLAM HIL</b> control, or opt-in <b>MediaPipe HandLandmarker</b> webcam tracking.
+          </p>
+          <div class="tags" style="margin-bottom:.2rem">
+            <span class="tag v">21-Point Hand Skeleton</span>
+            <span class="tag v">Pinch Click &amp; Drag</span>
+            <span class="tag v">Peace-Sign Air Scroll</span>
+            <span class="tag">EMA Jitter Smoother</span>
+            <span class="tag v">SLAM HIL Bridge</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.55rem;min-width:245px">
+          <a href="gesture.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.68rem 1.2rem;background:linear-gradient(135deg,#e879f9,#38bdf8)">
+            <i class="fas fa-hand-pointer"></i> Launch Hand Gesture Controller
+          </a>
+          <a href="gesture.html?gesture=scroll" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1.05rem;border-color:rgba(250,204,21,.45);color:#fef08a">
+            <i class="fas fa-hand-peace"></i> Try Peace-Sign Air Scroll
+          </a>
+          <a href="https://github.com/kiran10299/AI-Hand-Gesture-Controller" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1.05rem">
+            <i class="fab fa-github"></i> View Python Source
+          </a>
+        </div>
+      </div>
+    </div>
+
     <!-- Flagship Android & Visual AI Assistant Banner: NexusAI -->
     <div class="demo-card glass reveal" style="margin-bottom:1.5rem;border:1px solid rgba(167,139,250,.38);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(46,16,101,.42))">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
@@ -1300,12 +1372,16 @@ async function sendQuickInquiry(e){
 /* ---------------- Ctrl+K Command Palette & JD-to-Proof Matcher ---------------- */
 const CMD_ITEMS=[
   ...clientProjects.map((p,idx)=>({kind:'Project',title:`${p.client} — ${p.title}`,sub:`${p.domain} · ${p.hw.concat(p.protocols||[]).join(', ')}`,action:()=>{closeCmdPalette();openProjectModal(idx);}})),
+  {kind:'Live Lab',title:'Split-Screen Virtual HIL Rack — Dataflow ↔ SLAM ↔ OmniComm',sub:'3 docked simulators sharing live BroadcastChannel SCPI frames + 1-click HIL E-Stop',href:'hil-rack.html'},
   {kind:'Live Lab',title:'Dataflow Playground — LabVIEW Structures & DSP',sub:'While/For/Case/Event/Sequence, Shift Registers, Formula Node, Live Mic/Serial DAQ, HIL Bus',href:'dataflow.html'},
   {kind:'Live Lab',title:'PID Thermal Control Loop (Ctrl+E Front Panel)',sub:'Closed-loop PID + anti-windup + 1st-order plant + dual BD/FP sync',href:'dataflow.html?preset=pid_loop&view=fp'},
   {kind:'Live Lab',title:'3-Mission Broken ATE Debug Challenge Lab',sub:'Diagnose PID oscillation, 60 Hz hum interference & 4-20 mA formula fault + Certificate',href:'dataflow.html?mode=challenge'},
   {kind:'Live Lab',title:'OmniComm Studio — Universal Protocol & HIL Console',sub:'SCPI/VISA, RS-232/485, Modbus RTU/TCP, CAN Bus 2.0, USB Cam & Browser HIL Bus',href:'omnicomm.html'},
   {kind:'Live Lab',title:'2D LiDAR & Occupancy Grid SLAM Sandbox',sub:'360° LiDAR raycaster, Bayesian log-odds SLAM, frontier auto-explore & inflated A*',href:'slam.html'},
   {kind:'Live Lab',title:'Wear-Scar Vision Lab — Optical Metrology Pipeline',sub:'Contrast, Blur, Auto-Otsu, Morphology Open/Close, Sobel & principal-axis µm caliper',href:'vision.html'},
+  {kind:'Live Lab',title:'Smart Posture & Drowsiness AI Monitor',sub:'EAR/MAR fatigue biometrics, solvePnP 3D head pose, cervical spine load & opt-in MediaPipe cam',href:'posture.html'},
+  {kind:'Live Lab',title:'AI Hand Gesture PC Controller & Virtual OS Sandbox',sub:'21-landmark hand kinematics, yellow-zone air scroll, pinch click, EMA smoother & SLAM HIL bridge',href:'gesture.html'},
+  {kind:'Live Lab',title:'Dost.ai — Visual Personal Assistant & EngiLab',sub:'Visual AI, live multi-engine search, oscilloscope plotter & 4-20mA calculators',href:'dost-ai.html'},
   {kind:'Blog',title:'Building a LabVIEW Dataflow Engine in Vanilla JS',sub:'Kahn topological sort, Shift Registers, PID anti-windup & 60 fps Front Panel',href:'blog-labview-dataflow-browser.html'},
   {kind:'Blog',title:'Designing a Hardware Abstraction Layer (HAL) for Mixed-Vendor ATE',sub:'Decoupling Keysight, Yokogawa, HIOKI, Modbus PLCs & simulated CI drivers',href:'blog-hal-mixed-vendor-ate.html'},
   {kind:'Blog',title:'Wear Scar Detection with YOLO, Python & LabVIEW',sub:'Ducom tribology automated optical measurement replacing manual microscopy',href:'blog-wear-scar-yolo-labview.html'},
@@ -1347,7 +1423,8 @@ const JD_MATRIX=[
   {skill:'Industrial Fieldbus (Modbus RTU/TCP, RS-485, RS-232, CAN)',keys:['modbus','rs485','rs-485','rs232','rs-232','can bus','canbus','serial','uart','tcp/ip','udp','fieldbus','scada'],proof:'Delivered NPCIL ADAM-4050/4060 RS-485 & GACL 19× GM10 TCP/IP SCADA + OmniComm Studio.',link:'omnicomm.html',linkLbl:'Open OmniComm Studio',projIdx:1},
   {skill:'PLC Interlocks & Industrial DAQ',keys:['plc','fx5u','mitsubishi','adam','interlock','daq','data acquisition','sensor'],proof:'Integrated Mitsubishi FX5U PLCs & Advantech ADAM modules for Tata Power & LG India safety interlocks.',link:'index.html#projects',linkLbl:'Inspect Tata Power Bench',projIdx:2},
   {skill:'Python Automation & Desktop UI (PyQt5)',keys:['python','pyqt','pyqt5','desktop','ctypes','ipc','scripting'],proof:'Built OpenATE-Engine, EdgeVibe-Pro, Ducom PyQt5 camera daemons & Straw-Hat Reminders.',link:'omnicomm.html',linkLbl:'Inspect Python SDK',projIdx:7},
-  {skill:'Computer Vision & Optical Metrology (OpenCV, YOLO)',keys:['opencv','yolo','yolov5','yolov8','mediapipe','deepsort','computer vision','vision','wear scar','metrology','camera'],proof:'Deployed YOLOv5 + OpenCV wear-scar measurement (cutting cycle time 85%) & human tracking pipeline.',link:'vision.html',linkLbl:'Launch Vision Lab',projIdx:7},
+  {skill:'Computer Vision & Optical Metrology (OpenCV, YOLO)',keys:['opencv','yolo','yolov5','yolov8','deepsort','computer vision','vision','wear scar','metrology','camera'],proof:'Deployed YOLOv5 + OpenCV wear-scar measurement (cutting cycle time 85%) & human tracking pipeline.',link:'vision.html',linkLbl:'Launch Vision Lab',projIdx:7},
+  {skill:'MediaPipe Biometrics & Gesture HCI (FaceMesh, Hand Landmarks)',keys:['mediapipe','facemesh','hand tracking','gesture','posture','drowsiness','ear','head pose','ergonomics','pyautogui'],proof:'Built real-time EAR/MAR drowsiness monitor with solvePnP 3D head pose & 21-landmark AI Hand Gesture OS controller.',link:'posture.html',linkLbl:'Try Posture & Gesture Labs',projIdx:7},
   {skill:'Autonomous Robotics (ROS, SLAM, LiDAR, Gazebo, RViz)',keys:['ros','slam','lidar','gazebo','rviz','navigation','path planning','a*','robotics'],proof:'Built ROS land-robot SLAM mapping/video stack + live browser 2D LiDAR & Occupancy Grid SLAM.',link:'slam.html',linkLbl:'Launch 2D LiDAR SLAM',projIdx:8},
   {skill:'Signal Processing, Vibration FFT & Closed-Loop PID',keys:['fft','dsp','vibration','signal processing','pid','control loop','filtering','kurtosis'],proof:'Implemented 1 kS/s FFT spectrum analyzers, EdgeVibe-Pro predictive DSP & closed-loop PID controller.',link:'dataflow.html?preset=pid_loop&view=fp',linkLbl:'Try Live PID Loop'}
 ];
@@ -1406,6 +1483,15 @@ function filterRepos(cat) {
   renderRepos(filtered);
 }
 
+const LIVE_DEMO_MAP={
+  'Smart-Posture-Drowsiness-Monitor':'posture.html',
+  'AI-Hand-Gesture-Controller':'gesture.html',
+  '2D-LiDAR-SLAM-Simulator':'slam.html',
+  'Universal-Device-Communicator':'omnicomm.html',
+  'NexusAI-Android-Assistant':'dost-ai.html',
+  'Dost.ai-Personal-Assistant':'dost-ai.html'
+};
+
 function renderRepos(list){
   const grid = document.getElementById('repoGrid');
   if(!list || !list.length){
@@ -1420,6 +1506,7 @@ function renderRepos(list){
      <div class="tags">${(r.topics||[]).slice(0,5).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
      <div class="links">
        <a href="${esc(r.html_url)}" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> View code</a>
+       ${LIVE_DEMO_MAP[r.name]?`<a href="${LIVE_DEMO_MAP[r.name]}" style="color:#34d399;font-weight:600"><i class="fas fa-bolt"></i> Live Demo</a>`:''}
        <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer" style="color:var(--muted);font-size:0.8rem;margin-left:auto"><i class="fas fa-arrow-up-right-from-square"></i> @kiran10299</a>
        ${r.stargazers_count?`<span class="stars"><i class="fas fa-star"></i> ${r.stargazers_count}</span>`:''}
      </div>
@@ -2404,16 +2491,19 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     setTimeout(openOwnerDashboard, 400);
   }
 
-  // Track High-Value Clicks (Resume PDF, Dataflow Playground, OmniComm Studio, 2D SLAM, Vision Lab, Blog, Dost.ai, LinkedIn, Email)
-  document.querySelectorAll('a[href*="RESUME"], a[href*="dataflow"], a[href*="omnicomm"], a[href*="slam"], a[href*="vision"], a[href*="blog-labview"], a[href*="dost-ai"], a[href*="linkedin.com"], a[href^="mailto:"]').forEach(a => {
+  // Track High-Value Clicks (Resume PDF, HIL Rack, Dataflow Playground, OmniComm Studio, 2D SLAM, Vision Lab, Posture Lab, Gesture Lab, Blog, Dost.ai, LinkedIn, Email)
+  document.querySelectorAll('a[href*="RESUME"], a[href*="hil-rack"], a[href*="dataflow"], a[href*="omnicomm"], a[href*="slam"], a[href*="vision"], a[href*="posture"], a[href*="gesture"], a[href*="blog-labview"], a[href*="dost-ai"], a[href*="linkedin.com"], a[href^="mailto:"]').forEach(a => {
     a.addEventListener('click', function() {
       const href = a.getAttribute('href') || '';
       if (href.includes('RESUME')) recordPortfolioEvent('Downloaded / Viewed Resume PDF', false);
+      else if (href.includes('hil-rack')) recordPortfolioEvent('Launched Split-Screen HIL Rack', false);
       else if (href.includes('mode=challenge')) recordPortfolioEvent('Launched ATE Debug Challenge Lab', false);
       else if (href.includes('dataflow')) recordPortfolioEvent('Launched Dataflow Playground', false);
       else if (href.includes('omnicomm')) recordPortfolioEvent('Launched OmniComm Studio', false);
       else if (href.includes('slam')) recordPortfolioEvent('Launched 2D LiDAR SLAM Sandbox', false);
       else if (href.includes('vision')) recordPortfolioEvent('Launched Wear-Scar Vision Lab', false);
+      else if (href.includes('posture')) recordPortfolioEvent('Launched Posture & Drowsiness Lab', false);
+      else if (href.includes('gesture')) recordPortfolioEvent('Launched Hand Gesture Controller', false);
       else if (href.includes('blog-labview')) recordPortfolioEvent('Read Dataflow Architecture Blog', false);
       else if (href.includes('dost-ai')) recordPortfolioEvent('Launched Dost.ai Assistant', false);
       else if (href.includes('linkedin')) recordPortfolioEvent('Clicked LinkedIn Profile', false);

@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Hand Gesture PC Controller · 21-Landmark Virtual OS &amp; MediaPipe Lab | Kiran Shivakumar</title>
+<meta name="description" content="Interactive 21-landmark MediaPipe Hand Kinematics &amp; Virtual OS Desktop Controller: point cursor, thumb-index pinch left-click, middle pinch context menu, two-finger yellow-zone air scroll, fist drag, volume control &amp; SLAM HIL bridge." />
+<meta property="og:title" content="AI Hand Gesture PC Controller — 21-Landmark Computer Vision Lab" />
+<meta property="og:description" content="Steer an interactive Virtual Desktop OS using synthesized 21-point hand kinematics or opt-in MediaPipe webcam tracking, with EMA cursor smoothing and Cross-Tab SLAM HIL control." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://kiran10299.github.io/gesture.html" />
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+:root{
+  --bg:#070b16;--bg2:#0c1324;--panel:#0f172a;--panel2:#131f38;--border:rgba(148,163,184,.16);
+  --text:#e8edf7;--muted:#8b97b0;--c1:#38bdf8;--c2:#a78bfa;--pink:#e879f9;--emerald:#10b981;--amber:#f59e0b;--rose:#f43f5e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+
+.app{display:flex;flex-direction:column;min-height:100vh}
+header{
+  display:flex;align-items:center;gap:.65rem 1rem;flex-wrap:wrap;
+  padding:.6rem 1rem;background:rgba(10,16,32,.92);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);position:sticky;top:0;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:.65rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--pink),var(--c2));color:#060a14;display:grid;place-items:center;font-weight:700}
+.brand b{font-family:'Space Grotesk';font-size:1rem;letter-spacing:-.01em}
+.brand small{display:block;font-size:.7rem;color:var(--muted)}
+.tb{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;flex:1}
+.btn{
+  display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .75rem;border-radius:8px;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.77rem;font-weight:600;
+  cursor:pointer;transition:.16s;color:var(--text);white-space:nowrap;
+}
+.btn:hover{border-color:rgba(232,121,249,.5);background:rgba(232,121,249,.1)}
+.btn.on{border-color:rgba(232,121,249,.65);background:rgba(232,121,249,.18);color:#f5d0fe}
+.btn.hil-on{border-color:rgba(16,185,129,.65);background:rgba(16,185,129,.18);color:#6ee7b7}
+.btn.primary{background:linear-gradient(135deg,#e879f9,#38bdf8);color:#060a14;border:none;font-weight:700}
+.btn.primary:hover{filter:brightness(1.07)}
+.spacer{flex:1}
+
+.workspace{display:grid;grid-template-columns:275px 1fr 285px;flex:1;min-height:0}
+@media(max-width:1280px){.workspace{grid-template-columns:265px 1fr}.right-col{grid-column:1 / -1;border-left:none!important;border-top:1px solid var(--border)}}
+@media(max-width:860px){.workspace{grid-template-columns:1fr}.left-col{border-right:none!important;border-bottom:1px solid var(--border)}}
+
+.left-col,.right-col{background:var(--bg2);padding:.85rem .9rem;display:flex;flex-direction:column;gap:.75rem;overflow-y:auto}
+.left-col{border-right:1px solid var(--border)}
+.right-col{border-left:1px solid var(--border)}
+
+.panel-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:.72rem .82rem;display:flex;flex-direction:column;gap:.48rem}
+.sec-lbl{font-family:'JetBrains Mono';font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--pink);display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:.38rem}
+.preset-btn{
+  padding:.4rem .48rem;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.03);
+  font-size:.72rem;font-weight:600;text-align:left;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:.32rem;
+}
+.preset-btn:hover{border-color:rgba(232,121,249,.5);background:rgba(232,121,249,.08)}
+.preset-btn.active{border-color:rgba(232,121,249,.7);background:rgba(232,121,249,.18);color:#f5d0fe}
+
+.prm{display:grid;grid-template-columns:86px 1fr 48px;align-items:center;gap:.38rem;font-family:'JetBrains Mono';font-size:.69rem;color:var(--muted)}
+.prm input[type=range]{width:100%;accent-color:var(--pink);cursor:pointer}
+.prm output{text-align:right;color:var(--text);font-weight:600}
+.chk-row{display:flex;align-items:center;justify-content:space-between;font-size:.74rem;color:#cbd5e1;cursor:pointer;padding:.12rem 0}
+.chk-row input{accent-color:var(--pink);width:14px;height:14px;cursor:pointer}
+
+.stage-col{padding:.9rem 1rem;display:flex;flex-direction:column;gap:.8rem;min-width:0;overflow-y:auto}
+.stage-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:.85rem}
+@media(max-width:1100px){.stage-grid{grid-template-columns:1fr}}
+.cv-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.cv-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.cv-head h2{font-family:'Space Grotesk';font-size:.87rem;font-weight:700;display:flex;align-items:center;gap:.45rem}
+.tag-pill{font-family:'JetBrains Mono';font-size:.65rem;padding:.16rem .48rem;border-radius:6px;background:rgba(232,121,249,.12);color:#f5d0fe;border:1px solid rgba(232,121,249,.3)}
+.cv-wrap{position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#040812}
+#handCanvas{display:block;width:100%;height:420px;object-fit:contain;cursor:crosshair;touch-action:none}
+
+/* Virtual Desktop OS Sandbox */
+.virt-desktop{
+  position:relative;height:420px;border-radius:10px;overflow:hidden;
+  background:radial-gradient(circle at 80% 15%, rgba(167,139,250,0.16), transparent 45%),
+             radial-gradient(circle at 15% 85%, rgba(56,189,248,0.14), transparent 45%),
+             #060b18;
+  border:1px solid rgba(56,189,248,0.22);user-select:none;
+}
+.virt-desktop.grid-bg{
+  background-image:linear-gradient(rgba(56,189,248,.07) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(56,189,248,.07) 1px,transparent 1px);
+  background-size:26px 26px;
+  background-color:#050a16;
+}
+.os-topbar{
+  height:32px;background:rgba(15,23,42,.92);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 .65rem;font-family:'JetBrains Mono';font-size:.68rem;
+}
+.vol-wrap{display:flex;align-items:center;gap:.4rem;min-width:130px}
+.vol-bar{flex:1;height:6px;border-radius:99px;background:#1e293b;overflow:hidden}
+.vol-fill{height:100%;width:68%;background:linear-gradient(90deg,var(--c1),var(--pink));transition:width .1s}
+
+.os-body{
+  display:grid;grid-template-columns:1fr 1.08fr;gap:.55rem;padding:.55rem .6rem 60px .6rem;height:calc(100% - 32px);
+}
+@media(max-width:600px){.os-body{grid-template-columns:1fr;overflow-y:auto}}
+.os-win{
+  background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.18);border-radius:10px;
+  padding:.5rem .58rem;display:flex;flex-direction:column;gap:.4rem;min-height:0;
+}
+.win-hdr{display:flex;align-items:center;justify-content:space-between;gap:.35rem;font-family:'JetBrains Mono';font-size:.63rem;color:var(--c1);border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:.28rem;white-space:nowrap}
+.target-pad{
+  position:relative;flex:1;min-height:132px;border-radius:8px;background:#070c1a;border:1px dashed rgba(56,189,248,.22);overflow:hidden;
+}
+.target-btn{
+  position:absolute;padding:.38rem .65rem;border-radius:8px;border:1px solid rgba(16,185,129,.7);
+  background:linear-gradient(135deg,rgba(16,185,129,.28),rgba(56,189,248,.22));color:#ecfdf5;
+  font-family:'Space Grotesk';font-weight:700;font-size:.76rem;cursor:pointer;transition:transform .12s;
+  box-shadow:0 0 14px rgba(16,185,129,.25);
+}
+.target-btn:hover{transform:scale(1.05)}
+.relay-row{display:flex;align-items:center;justify-content:space-between;gap:.4rem;font-family:'JetBrains Mono';font-size:.69rem}
+.code-scroll{
+  flex:1;overflow-y:auto;background:#050914;border:1px solid rgba(255,255,255,.07);border-radius:8px;
+  padding:.45rem .55rem;font-family:'JetBrains Mono';font-size:.66rem;line-height:1.48;color:#cbd5e1;
+}
+.code-scroll b{color:#38bdf8}.code-scroll i{color:#e879f9;font-style:normal}.code-scroll em{color:#34d399;font-style:normal}
+.scroll-track{height:4px;border-radius:99px;background:#1e293b;overflow:hidden}
+.scroll-thumb{height:100%;width:0%;background:var(--amber);transition:width .08s}
+
+.drag-widget{
+  position:absolute;left:14px;top:358px;width:205px;
+  background:rgba(30,41,59,.95);border:1.5px solid rgba(167,139,250,.58);border-radius:10px;
+  padding:.38rem .55rem;font-family:'JetBrains Mono';font-size:.65rem;z-index:12;
+  box-shadow:0 10px 26px rgba(0,0,0,.45);
+}
+.drag-widget.grabbed{border-color:#fde047;box-shadow:0 0 20px rgba(250,204,21,.35)}
+
+.ctx-menu{
+  position:absolute;display:none;flex-direction:column;min-width:168px;background:#0f172a;
+  border:1px solid rgba(232,121,249,.5);border-radius:9px;padding:.3rem;z-index:25;box-shadow:0 14px 30px rgba(0,0,0,.6);
+}
+.ctx-menu.open{display:flex}
+.ctx-menu button{
+  text-align:left;background:transparent;border:none;padding:.38rem .55rem;border-radius:6px;
+  font-size:.72rem;cursor:pointer;color:#e2e8f0;display:flex;align-items:center;gap:.4rem;
+}
+.ctx-menu button:hover{background:rgba(232,121,249,.18);color:#fff}
+
+.virt-cursor{
+  position:absolute;width:18px;height:18px;border-radius:50%;pointer-events:none;z-index:30;
+  transform:translate(-50%,-50%);border:2px solid #fff;background:rgba(232,121,249,.45);
+  box-shadow:0 0 14px rgba(232,121,249,.8);
+}
+.virt-cursor::after{
+  content:attr(data-tag);position:absolute;left:18px;top:-4px;padding:1px 5px;border-radius:4px;
+  background:rgba(7,11,22,.9);border:1px solid rgba(232,121,249,.55);color:#f5d0fe;
+  font-family:'JetBrains Mono';font-size:.58rem;white-space:nowrap;
+}
+.click-ripple{
+  position:absolute;width:10px;height:10px;border-radius:50%;border:2px solid #38bdf8;pointer-events:none;
+  z-index:28;transform:translate(-50%,-50%);opacity:0;
+}
+.click-ripple.pop{animation:rip .45s ease-out forwards}
+@keyframes rip{0%{width:8px;height:8px;opacity:1}100%{width:44px;height:44px;opacity:0}}
+
+.cam-banner{display:none;background:rgba(232,121,249,.1);border:1px solid rgba(232,121,249,.35);border-radius:10px;padding:.48rem .75rem;font-family:'JetBrains Mono';font-size:.72rem;color:#f5d0fe;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.cam-banner.show{display:flex}
+.cam-banner.err{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.42);color:#fde68a}
+
+.verdict-box{
+  border-radius:12px;padding:.76rem .85rem;text-align:center;border:1px solid rgba(232,121,249,.48);
+  background:linear-gradient(135deg,rgba(232,121,249,.16),rgba(76,29,149,.28));
+}
+.verdict-box small{display:block;font-family:'JetBrains Mono';font-size:.62rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.verdict-box strong{font-family:'Space Grotesk';font-size:1.18rem;color:#f5d0fe;display:block;margin:.18rem 0}
+.verdict-box span{font-family:'JetBrains Mono';font-size:.69rem;color:#cbd5e1}
+
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:.46rem}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:.48rem .6rem}
+.kpi small{display:block;font-family:'JetBrains Mono';font-size:.59rem;color:var(--muted);text-transform:uppercase}
+.kpi b{font-family:'JetBrains Mono';font-size:.88rem;color:var(--text)}
+
+.hil-map{font-family:'JetBrains Mono';font-size:.68rem;color:#94a3b8;line-height:1.5;background:#070c1a;padding:.48rem .58rem;border-radius:8px;border:1px solid rgba(255,255,255,.07)}
+.log-box{
+  background:#060a15;border:1px solid var(--border);border-radius:10px;padding:.52rem .62rem;
+  font-family:'JetBrains Mono';font-size:.67rem;color:#94a3b8;max-height:145px;overflow-y:auto;display:flex;flex-direction:column;gap:.25rem;
+}
+.log-row{line-height:1.35;border-left:2px solid var(--pink);padding-left:.42rem}
+.log-row.hil{border-left-color:var(--emerald);color:#a7f3d0}
+
+footer{
+  display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;padding:.38rem 1rem;
+  border-top:1px solid var(--border);background:rgba(10,16,32,.94);font-family:'JetBrains Mono';font-size:.68rem;color:var(--muted);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 8px var(--pink);display:inline-block;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-ic"><i class="fas fa-hand-sparkles"></i></div>
+      <div>
+        <b>AI Hand Gesture PC Controller</b>
+        <small>21-Landmark Hand Kinematics &middot; Virtual OS Desktop &middot; SLAM HIL Bridge</small>
+      </div>
+    </div>
+    <div class="tb">
+      <button id="btnSimMode" class="btn on" onclick="setInputMode('sim')"><i class="fas fa-hand"></i> Virtual Hand Simulator</button>
+      <button id="btnCamMode" class="btn" onclick="setInputMode('webcam')"><i class="fas fa-video"></i> Enable Live Webcam (MediaPipe)</button>
+      <button id="btnHil" class="btn" onclick="toggleHilBridge()"><i class="fas fa-robot"></i> Bridge to 2D SLAM (HIL): OFF</button>
+      <a href="slam.html" target="_blank" rel="noopener noreferrer" class="btn"><i class="fas fa-compass"></i> Open 2D SLAM</a>
+      <button class="btn" onclick="resetSandbox()"><i class="fas fa-rotate-left"></i> Reset Sandbox</button>
+      <div class="spacer"></div>
+      <a href="https://github.com/kiran10299/AI-Hand-Gesture-Controller" target="_blank" rel="noopener noreferrer" class="btn"><i class="fab fa-github"></i> Python Source</a>
+      <a href="index.html#workbench" class="btn"><i class="fas fa-arrow-left"></i> Portfolio</a>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Column: Gesture Presets, 5-Finger Kinematics & DSP Smoother -->
+    <aside class="left-col">
+      <div class="panel-card">
+        <div class="sec-lbl"><span><i class="fas fa-hand-pointer"></i> Gesture Presets</span><span>1-Click</span></div>
+        <div class="preset-grid">
+          <button id="pre_move" class="preset-btn active" onclick="applyPreset('move')">☝ Pointer Move</button>
+          <button id="pre_lclick" class="preset-btn" onclick="applyPreset('lclick')">🤏 Left Click</button>
+          <button id="pre_rclick" class="preset-btn" onclick="applyPreset('rclick')">👌 Right Click</button>
+          <button id="pre_scroll" class="preset-btn" onclick="applyPreset('scroll')">✌️ Air Scroll</button>
+          <button id="pre_drag" class="preset-btn" onclick="applyPreset('drag')">✊ Grab &amp; Drag</button>
+          <button id="pre_palm" class="preset-btn" onclick="applyPreset('palm')">🖐 Open Palm</button>
+          <button id="pre_volup" class="preset-btn" onclick="applyPreset('volup')">👍 Volume Up</button>
+          <button id="pre_voldown" class="preset-btn" onclick="applyPreset('voldown')">👎 Vol Down</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="sec-lbl"><span><i class="fas fa-sliders"></i> Finger Kinematics</span><span id="kinLock">SIM</span></div>
+        <div class="prm"><span>Thumb Ext</span><input id="slF0" type="range" min="0" max="100" value="35" oninput="onFingerSlider()" /><output id="outF0">35%</output></div>
+        <div class="prm"><span>Index Ext</span><input id="slF1" type="range" min="0" max="100" value="100" oninput="onFingerSlider()" /><output id="outF1">100%</output></div>
+        <div class="prm"><span>Middle Ext</span><input id="slF2" type="range" min="0" max="100" value="10" oninput="onFingerSlider()" /><output id="outF2">10%</output></div>
+        <div class="prm"><span>Ring Ext</span><input id="slF3" type="range" min="0" max="100" value="8" oninput="onFingerSlider()" /><output id="outF3">8%</output></div>
+        <div class="prm"><span>Pinky Ext</span><input id="slF4" type="range" min="0" max="100" value="8" oninput="onFingerSlider()" /><output id="outF4">8%</output></div>
+        <div class="prm"><span>Pinch Gap</span><input id="slPinch" type="range" min="0.015" max="0.160" value="0.125" step="0.005" oninput="onFingerSlider()" /><output id="outPinch">0.125</output></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="sec-lbl"><span><i class="fas fa-wave-square"></i> DSP Smoother &amp; HUD</span><span>PyAutoGUI</span></div>
+        <div class="prm"><span>EMA Alpha</span><input id="slAlpha" type="range" min="0.08" max="0.65" value="0.26" step="0.02" oninput="syncDspLabels()" /><output id="outAlpha">0.26</output></div>
+        <div class="prm"><span>Cooldown</span><input id="slCd" type="range" min="180" max="800" value="360" step="20" oninput="syncDspLabels()" /><output id="outCd">360ms</output></div>
+        <div class="prm"><span>Pinch Cut</span><input id="slCut" type="range" min="0.04" max="0.14" value="0.075" step="0.005" oninput="syncDspLabels()" /><output id="outCut">0.075</output></div>
+        <label class="chk-row"><span>Show Active Zone Frame</span><input id="chkFrame" type="checkbox" checked /></label>
+        <label class="chk-row"><span>Show Yellow Air-Scroll Zones</span><input id="chkScrollZones" type="checkbox" checked /></label>
+        <label class="chk-row"><span>Show 21 Landmark IDs</span><input id="chkIds" type="checkbox" checked /></label>
+      </div>
+    </aside>
+
+    <!-- Center Stage: 21-Landmark Hand HUD + Interactive Virtual OS Desktop -->
+    <main class="stage-col">
+      <div id="camBanner" class="cam-banner">
+        <span id="camBannerText"><i class="fas fa-circle-info"></i> Virtual Hand Simulator active — move pointer over the Left HUD to steer!</span>
+        <button class="btn" style="padding:.25rem .55rem;font-size:.7rem" onclick="setInputMode('sim')">Switch to Simulator</button>
+      </div>
+
+      <div class="stage-grid">
+        <div class="cv-card">
+          <div class="cv-head">
+            <h2><i class="fas fa-hand-dots" style="color:var(--pink)"></i> 21-Landmark Vision HUD (Steer Here)</h2>
+            <span id="hudPill" class="tag-pill">DRAG / HOVER CANVAS TO STEER</span>
+          </div>
+          <div class="cv-wrap">
+            <canvas id="handCanvas" width="480" height="420"></canvas>
+          </div>
+        </div>
+
+        <div class="cv-card">
+          <div class="cv-head">
+            <h2><i class="fas fa-desktop" style="color:var(--c1)"></i> Interactive Virtual Desktop OS</h2>
+            <span id="osModePill" class="tag-pill" style="background:rgba(56,189,248,.12);color:var(--c1);border-color:rgba(56,189,248,.3)">CURSOR ARMED</span>
+          </div>
+
+          <div id="virtDesktop" class="virt-desktop grid-bg">
+            <div class="os-topbar">
+              <span><b>AntigravityOS</b> &middot; <span id="osClock">15:30 IST</span></span>
+              <div class="vol-wrap">
+                <i class="fas fa-volume-high" style="color:var(--pink)"></i>
+                <div class="vol-bar"><div id="volFill" class="vol-fill"></div></div>
+                <b id="volVal">68%</b>
+              </div>
+            </div>
+
+            <div class="os-body">
+              <div class="os-win">
+                <div class="win-hdr"><span><i class="fas fa-bullseye"></i> TARGET &amp; RELAY PAD</span><span id="hitBadge">0 Hits</span></div>
+                <div id="targetPad" class="target-pad">
+                  <button id="targetBtn" class="target-btn" style="left:42px;top:48px" onclick="hitTarget()">🎯 Target Hit</button>
+                </div>
+                <div class="relay-row">
+                  <button class="btn" style="padding:.25rem .5rem;font-size:.66rem" onclick="toggleOsRelay()">Relay: <b id="osRelayTxt" style="color:#10b981">ON</b></button>
+                  <button class="btn" style="padding:.25rem .5rem;font-size:.66rem" onclick="fireManualPinch()">Test Pinch</button>
+                </div>
+              </div>
+
+            <div class="os-win">
+                <div class="win-hdr"><span><i class="fas fa-code"></i> gesture_mouse.py</span><span id="scrollPct">0%</span></div>
+                <div id="codeScrollBox" class="code-scroll">
+<b>import</b> cv2, mediapipe <b>as</b> mp, pyautogui<br/>
+<i># 21-Point Hand Landmark Tracker</i><br/>
+hands = mp.solutions.hands.Hands(max_num_hands=<em>1</em>)<br/>
+smooth_alpha = <em>0.26</em><br/>
+scroll_top_y, scroll_bot_y = <em>0.25</em>, <em>0.75</em><br/><br/>
+<b>while</b> cap.isOpened():<br/>
+&nbsp;&nbsp;lm = results.multi_hand_landmarks[<em>0</em>]<br/>
+&nbsp;&nbsp;thumb_idx_d = hypot(lm[<em>4</em>], lm[<em>8</em>])<br/>
+&nbsp;&nbsp;thumb_mid_d = hypot(lm[<em>4</em>], lm[<em>12</em>])<br/><br/>
+&nbsp;&nbsp;<b>if</b> index_up <b>and not</b> middle_up:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<em># EMA jitter-free cursor move</em><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;cx += alpha * (target_x - cx)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;cy += alpha * (target_y - cy)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;pyautogui.moveTo(cx, cy)<br/><br/>
+&nbsp;&nbsp;<b>if</b> thumb_idx_d &lt; pinch_cutoff:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;pyautogui.click()<br/>
+&nbsp;&nbsp;<b>elif</b> thumb_mid_d &lt; pinch_cutoff:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;pyautogui.rightClick()<br/>
+&nbsp;&nbsp;<b>elif</b> index_up <b>and</b> middle_up:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<em># Peace Sign Air Scroll bounds</em><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<b>if</b> hy &lt; scroll_top_y: pyautogui.scroll(<em>+60</em>)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<b>elif</b> hy &gt; scroll_bot_y: pyautogui.scroll(<em>-60</em>)<br/>
+&nbsp;&nbsp;<b>elif</b> all_curled_fist:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;pyautogui.dragTo(cx, cy)
+                </div>
+                <div class="scroll-track"><div id="scrollThumb" class="scroll-thumb"></div></div>
+              </div>
+            </div>
+
+            <div id="dragWidget" class="drag-widget">
+              <div style="display:flex;justify-content:space-between;color:#c4b5fd;margin-bottom:.1rem">
+                <span><i class="fas fa-up-down-left-right"></i> Draggable Node</span>
+                <b>✊ FIST</b>
+              </div>
+              <div style="color:#94a3b8">Pos: <b id="dragPosTxt">14, 358</b></div>
+            </div>
+
+            <div id="virtCtxMenu" class="ctx-menu">
+              <button onclick="ctxAction('grid')"><i class="fas fa-border-all"></i> Toggle Neon Grid</button>
+              <button onclick="ctxAction('vol50')"><i class="fas fa-volume-low"></i> Reset Volume 50%</button>
+              <button onclick="ctxAction('slam')"><i class="fas fa-robot"></i> Send SLAM Pulse</button>
+              <button onclick="ctxAction('close')"><i class="fas fa-xmark"></i> Close Menu</button>
+            </div>
+
+            <div id="clickRipple" class="click-ripple"></div>
+            <div id="virtCursor" class="virt-cursor" data-tag="MOVE" style="left:50%;top:50%"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Column: Gesture State Machine, KPIs, HIL Bridge & Event Log -->
+    <aside class="right-col">
+      <div class="verdict-box">
+        <small>CLASSIFIED GESTURE ACTION</small>
+        <strong id="verdictTitle">CURSOR MOVE</strong>
+        <span id="verdictSub">Index pointer extended · EMA cursor tracking active</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><small>Smoothed X,Y</small><b id="kpiXY">50%, 50%</b></div>
+        <div class="kpi"><small>Thumb–Index d</small><b id="kpiD1">0.125</b></div>
+        <div class="kpi"><small>Thumb–Mid d</small><b id="kpiD2">0.145</b></div>
+        <div class="kpi"><small>Fingers Up</small><b id="kpiMask">0-1-0-0-0</b></div>
+        <div class="kpi"><small>Clicks Fired</small><b id="kpiClicks">0</b></div>
+        <div class="kpi"><small>Target Hits</small><b id="kpiHits">0</b></div>
+        <div class="kpi"><small>Scroll Pos</small><b id="kpiScroll">0%</b></div>
+        <div class="kpi"><small>Cooldown</small><b id="kpiCool">READY</b></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="sec-lbl"><span><i class="fas fa-diagram-project"></i> Cross-Tab SLAM HIL Map</span><span>BroadcastChannel</span></div>
+        <div class="hil-map">
+          <div>☝ <b>Move</b> &rarr; <code>SLM:SPEED &lt;0.1..0.9&gt;</code></div>
+          <div>✌️ <b>Peace</b> &rarr; <code>SLM:AUTO 1</code> (Auto-SLAM)</div>
+          <div>🖐 <b>Palm</b> &rarr; <code>SLM:PAUSE</code></div>
+          <div>✊ <b>Fist</b> &rarr; <code>SLM:ESTOP</code></div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="flex:1;min-height:0">
+        <div class="sec-lbl">
+          <span><i class="fas fa-terminal"></i> Gesture &amp; HIL Console</span>
+          <button class="btn" style="padding:.15rem .45rem;font-size:.66rem" onclick="clearLog()">Clear</button>
+        </div>
+        <div id="eventLog" class="log-box"></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <span><span class="dot"></span><span id="footStatus">Engine Ready · Interactive 21-Landmark Simulator (Zero Camera Until Clicked)</span></span>
+    <span>HIL Channel: <b>ks_hil_bus_v1</b> (<span id="footHil">STANDBY</span>)</span>
+    <div class="spacer"></div>
+    <span>Python OpenCV + MediaPipe HandLandmarker Browser Edition · Kiran Shivakumar</span>
+  </footer>
+</div>
+
+<video id="webcamVideo" playsinline muted style="display:none"></video>
+
+<script>
+(() => {
+  const handCanvas = document.getElementById('handCanvas');
+  const hCtx = handCanvas.getContext('2d');
+  const virtDesktop = document.getElementById('virtDesktop');
+  const virtCursor = document.getElementById('virtCursor');
+  const clickRipple = document.getElementById('clickRipple');
+  const dragWidget = document.getElementById('dragWidget');
+  const codeScrollBox = document.getElementById('codeScrollBox');
+  const videoEl = document.getElementById('webcamVideo');
+
+  let hilChannel = null;
+  try { hilChannel = new BroadcastChannel('ks_hil_bus_v1'); } catch {}
+
+  const BONES = [
+    [0,1],[1,2],[2,3],[3,4],
+    [0,5],[5,6],[6,7],[7,8],
+    [5,9],[9,10],[10,11],[11,12],
+    [9,13],[13,14],[14,15],[15,16],
+    [13,17],[17,18],[18,19],[19,20],[0,17]
+  ];
+
+  const state = {
+    mode: 'sim', // 'sim' | 'webcam'
+    preset: 'move',
+    hilOn: false,
+    handX: 0.50, handY: 0.48,
+    smoothX: 0.50, smoothY: 0.48,
+    fingers: [0.35, 1.0, 0.10, 0.08, 0.08], // thumb, index, mid, ring, pinky (0..1)
+    pinchGap: 0.125,
+    midPinchGap: 0.145,
+    thumbDir: 1, // +1 up, -1 down for volup/voldown
+    clicks: 0,
+    hits: 0,
+    volume: 68,
+    relayOn: true,
+    lastClickTs: 0,
+    lastHilTs: 0,
+    dragOffsetX: 14, dragOffsetY: 358,
+    scrollAnimDir: 0,
+    webcamLandmarks: null,
+    handLandmarker: null,
+    mediaStream: null,
+    camBusy: false,
+    classified: 'CURSOR MOVE',
+    prevTag: ''
+  };
+
+  function getDsp() {
+    return {
+      alpha: parseFloat(document.getElementById('slAlpha').value),
+      cooldown: parseInt(document.getElementById('slCd').value, 10),
+      pinchCut: parseFloat(document.getElementById('slCut').value)
+    };
+  }
+
+  window.syncDspLabels = () => {
+    const d = getDsp();
+    document.getElementById('outAlpha').textContent = d.alpha.toFixed(2);
+    document.getElementById('outCd').textContent = d.cooldown + 'ms';
+    document.getElementById('outCut').textContent = d.pinchCut.toFixed(3);
+  };
+
+  function logEvent(msg, hil = false) {
+    const box = document.getElementById('eventLog');
+    const ts = new Date().toLocaleTimeString('en-IN', { hour12: false });
+    const row = document.createElement('div');
+    row.className = 'log-row' + (hil ? ' hil' : '');
+    row.textContent = `[${ts}] ${msg}`;
+    box.prepend(row);
+    while (box.children.length > 40) box.removeChild(box.lastChild);
+  }
+  window.clearLog = () => { document.getElementById('eventLog').innerHTML = ''; logEvent('Console cleared.'); };
+
+  function emitHil(cmd) {
+    if (!state.hilOn || !hilChannel) return;
+    const now = performance.now();
+    if (now - state.lastHilTs < 240) return;
+    state.lastHilTs = now;
+    try { hilChannel.postMessage({ type: 'scpi_tx', source: 'AI Hand Gesture Controller', cmd }); } catch {}
+    logEvent(`HIL TX -> ${cmd}`, true);
+  }
+
+  window.toggleHilBridge = () => {
+    state.hilOn = !state.hilOn;
+    const btn = document.getElementById('btnHil');
+    btn.classList.toggle('hil-on', state.hilOn);
+    btn.innerHTML = `<i class="fas fa-robot"></i> Bridge to 2D SLAM (HIL): ${state.hilOn ? 'ON' : 'OFF'}`;
+    document.getElementById('footHil').textContent = state.hilOn ? 'ACTIVE TX' : 'STANDBY';
+    logEvent(state.hilOn ? 'SLAM HIL BroadcastChannel TX armed (ks_hil_bus_v1).' : 'SLAM HIL BroadcastChannel paused.', state.hilOn);
+  };
+
+  window.applyPreset = (name) => {
+    state.preset = name;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('pre_' + name)?.classList.add('active');
+
+    const presets = {
+      move:    { f: [35, 100, 10, 8, 8],    pinch: 0.125, midPinch: 0.145, dir: 1,  x: 0.52, y: 0.48 },
+      lclick:  { f: [80, 90, 12, 8, 8],     pinch: 0.032, midPinch: 0.120, dir: 1,  x: 0.31, y: 0.42 },
+      rclick:  { f: [75, 18, 92, 10, 8],    pinch: 0.110, midPinch: 0.032, dir: 1,  x: 0.56, y: 0.48 },
+      scroll:  { f: [25, 100, 100, 8, 8],   pinch: 0.140, midPinch: 0.145, dir: 1,  x: 0.72, y: 0.24 },
+      drag:    { f: [10, 10, 10, 10, 10],   pinch: 0.095, midPinch: 0.095, dir: 1,  x: 0.44, y: 0.58 },
+      palm:    { f: [95, 100, 100, 100, 100],pinch: 0.150, midPinch: 0.160, dir: 1, x: 0.50, y: 0.50 },
+      volup:   { f: [100, 10, 10, 10, 10],  pinch: 0.125, midPinch: 0.135, dir: 1,  x: 0.50, y: 0.42 },
+      voldown: { f: [100, 10, 10, 10, 10],  pinch: 0.125, midPinch: 0.135, dir: -1, x: 0.50, y: 0.62 }
+    };
+    const cfg = presets[name] || presets.move;
+    cfg.f.forEach((v, idx) => {
+      document.getElementById('slF' + idx).value = v;
+      document.getElementById('outF' + idx).textContent = v + '%';
+      state.fingers[idx] = v / 100;
+    });
+    document.getElementById('slPinch').value = cfg.pinch;
+    document.getElementById('outPinch').textContent = cfg.pinch.toFixed(3);
+    state.pinchGap = cfg.pinch;
+    state.midPinchGap = cfg.midPinch;
+    state.thumbDir = cfg.dir;
+    if (state.mode === 'sim') {
+      state.handX = cfg.x; state.handY = cfg.y;
+      state.smoothX = cfg.x; state.smoothY = cfg.y;
+    }
+    if (name === 'lclick') fireLeftClickAtCursor(true);
+    if (name === 'rclick') fireRightClickAtCursor(true);
+    if (name === 'scroll') {
+      codeScrollBox.scrollTop = 140;
+      updateScrollBar();
+    }
+    logEvent(`Loaded gesture preset: ${name.toUpperCase()}`);
+  };
+
+  window.onFingerSlider = () => {
+    for (let i = 0; i < 5; i++) {
+      const v = parseInt(document.getElementById('slF' + i).value, 10);
+      document.getElementById('outF' + i).textContent = v + '%';
+      state.fingers[i] = v / 100;
+    }
+    state.pinchGap = parseFloat(document.getElementById('slPinch').value);
+    document.getElementById('outPinch').textContent = state.pinchGap.toFixed(3);
+    state.midPinchGap = Math.max(0.05, state.pinchGap + 0.03);
+    state.thumbDir = 1;
+  };
+
+  function spawnRipple(px, py, color = '#38bdf8') {
+    clickRipple.style.left = px + 'px';
+    clickRipple.style.top = py + 'px';
+    clickRipple.style.borderColor = color;
+    clickRipple.classList.remove('pop');
+    void clickRipple.offsetWidth;
+    clickRipple.classList.add('pop');
+  }
+
+  function fireLeftClickAtCursor(force = false) {
+    const d = getDsp();
+    const now = performance.now();
+    if (!force && now - state.lastClickTs < d.cooldown) return;
+    state.lastClickTs = now;
+    state.clicks++;
+
+    const w = virtDesktop.clientWidth || 420;
+    const h = virtDesktop.clientHeight || 420;
+    const cx = state.smoothX * w;
+    const cy = state.smoothY * h;
+    spawnRipple(cx, cy, '#38bdf8');
+
+    // Hit test against Target Button or allow general click on Target
+    const tBtn = document.getElementById('targetBtn');
+    const dr = virtDesktop.getBoundingClientRect();
+    const tr = tBtn.getBoundingClientRect();
+    const tx = tr.left - dr.left + tr.width * 0.5;
+    const ty = tr.top - dr.top + tr.height * 0.5;
+    if (Math.hypot(cx - tx, cy - ty) < 75 || state.preset === 'lclick') {
+      hitTarget();
+    } else {
+      logEvent(`Pinch Left-Click fired at (${Math.round(state.smoothX * 100)}%, ${Math.round(state.smoothY * 100)}%)`);
+    }
+  }
+
+  function fireRightClickAtCursor(force = false) {
+    const d = getDsp();
+    const now = performance.now();
+    if (!force && now - state.lastClickTs < d.cooldown) return;
+    state.lastClickTs = now;
+    state.clicks++;
+
+    const w = virtDesktop.clientWidth || 420;
+    const h = virtDesktop.clientHeight || 420;
+    const cx = Math.min(w - 175, Math.max(12, state.smoothX * w));
+    const cy = Math.min(h - 140, Math.max(40, state.smoothY * h));
+    spawnRipple(cx, cy, '#e879f9');
+    const menu = document.getElementById('virtCtxMenu');
+    menu.style.left = cx + 'px';
+    menu.style.top = cy + 'px';
+    menu.classList.add('open');
+    logEvent('Middle-Pinch Right-Click -> opened Virtual OS Context Menu');
+  }
+
+  window.fireManualPinch = () => fireLeftClickAtCursor(true);
+
+  window.hitTarget = () => {
+    state.hits++;
+    document.getElementById('hitBadge').textContent = state.hits + ' Hits';
+    const pad = document.getElementById('targetPad');
+    const btn = document.getElementById('targetBtn');
+    const maxX = Math.max(20, (pad.clientWidth || 160) - 96);
+    const maxY = Math.max(20, (pad.clientHeight || 140) - 36);
+    btn.style.left = Math.round(10 + Math.random() * maxX) + 'px';
+    btn.style.top = Math.round(10 + Math.random() * maxY) + 'px';
+    logEvent(`Target Hit! Total score: ${state.hits}`);
+  };
+
+  window.toggleOsRelay = () => {
+    state.relayOn = !state.relayOn;
+    const el = document.getElementById('osRelayTxt');
+    el.textContent = state.relayOn ? 'ON' : 'OFF';
+    el.style.color = state.relayOn ? '#10b981' : '#f43f5e';
+    logEvent(`Virtual OS Lab Relay switched ${state.relayOn ? 'ON' : 'OFF'}.`);
+  };
+
+  window.ctxAction = (act) => {
+    document.getElementById('virtCtxMenu').classList.remove('open');
+    if (act === 'grid') virtDesktop.classList.toggle('grid-bg');
+    else if (act === 'vol50') setVolume(50);
+    else if (act === 'slam') {
+      if (hilChannel) hilChannel.postMessage({ type: 'scpi_tx', source: 'Gesture Context Menu', cmd: 'SLM:SPEED 0.45' });
+      logEvent('Context Action -> Dispatched SLM:SPEED 0.45 on HIL bus.', true);
+    }
+  };
+
+  function setVolume(v) {
+    state.volume = Math.max(0, Math.min(100, v));
+    document.getElementById('volVal').textContent = Math.round(state.volume) + '%';
+    document.getElementById('volFill').style.width = state.volume + '%';
+  }
+
+  function updateScrollBar() {
+    const maxS = Math.max(1, codeScrollBox.scrollHeight - codeScrollBox.clientHeight);
+    const pct = Math.round((codeScrollBox.scrollTop / maxS) * 100);
+    document.getElementById('scrollPct').textContent = pct + '%';
+    document.getElementById('scrollThumb').style.width = pct + '%';
+    document.getElementById('kpiScroll').textContent = pct + '%';
+  }
+  codeScrollBox.addEventListener('scroll', updateScrollBar);
+
+  window.resetSandbox = () => {
+    state.clicks = 0; state.hits = 0;
+    setVolume(68);
+    document.getElementById('hitBadge').textContent = '0 Hits';
+    state.dragOffsetX = 14; state.dragOffsetY = 358;
+    dragWidget.style.left = '14px'; dragWidget.style.top = '358px';
+    document.getElementById('dragPosTxt').textContent = '14, 358';
+    document.getElementById('virtCtxMenu').classList.remove('open');
+    codeScrollBox.scrollTop = 0;
+    updateScrollBar();
+    applyPreset('move');
+    logEvent('Sandbox state reset to defaults.');
+  };
+
+  /* Steer Virtual 21-Landmark Hand directly on Hand Canvas */
+  function steerFromPointer(e) {
+    if (state.mode !== 'sim') return;
+    const r = handCanvas.getBoundingClientRect();
+    const nx = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
+    const ny = Math.max(0.08, Math.min(0.92, (e.clientY - r.top) / r.height));
+    state.handX = nx; state.handY = ny;
+  }
+  handCanvas.addEventListener('pointermove', steerFromPointer);
+  handCanvas.addEventListener('pointerdown', e => {
+    steerFromPointer(e);
+    if (state.mode === 'sim' && state.preset === 'move') fireLeftClickAtCursor(false);
+  });
+
+  function buildSimulatedLandmarks() {
+    const [tExt, iExt, mExt, rExt, pExt] = state.fingers;
+    const cx = state.handX, cy = state.handY;
+    const scale = 0.24;
+    const lm = new Array(21);
+    lm[0] = { x: cx, y: cy + scale * 0.62 };
+
+    // Helper for 4-joint finger column
+    function fingerChain(baseX, baseY, ext, spreadX, curlScale) {
+      const len = 0.22 + ext * 0.68;
+      const tipLift = state.thumbDir < 0 && spreadX < -0.25 ? -1 : 1;
+      const dx = spreadX * (0.3 + ext * 0.35);
+      const pts = [];
+      for (let k = 1; k <= 4; k++) {
+        const frac = k / 4;
+        const bend = (1 - ext) * (k >= 3 ? (k - 2) * 0.14 * curlScale : 0);
+        pts.push({
+          x: cx + (baseX + dx * frac) * scale,
+          y: cy + (baseY - tipLift * len * frac + bend) * scale
+        });
+      }
+      return pts;
+    }
+
+    // Thumb points (1..4)
+    const thumbUpSign = state.preset === 'voldown' ? -1 : 1;
+    lm[1] = { x: cx - 0.16 * scale, y: cy + 0.42 * scale };
+    lm[2] = { x: cx - 0.30 * scale, y: cy + (0.20 - 0.12 * tExt * thumbUpSign) * scale };
+    lm[3] = { x: cx - (0.36 + 0.12 * tExt) * scale, y: cy + (0.04 - 0.22 * tExt * thumbUpSign) * scale };
+    lm[4] = { x: cx - (0.32 + 0.20 * tExt) * scale, y: cy - (0.12 + 0.28 * tExt * thumbUpSign) * scale };
+
+    // Four main fingers
+    const idxPts = fingerChain(-0.18, 0.08, iExt, -0.14, 1.0);
+    const midPts = fingerChain(-0.04, 0.04, mExt,  0.00, 1.0);
+    const rngPts = fingerChain( 0.10, 0.08, rExt,  0.12, 1.0);
+    const pnkPts = fingerChain( 0.22, 0.16, pExt,  0.22, 1.0);
+
+    for (let k = 0; k < 4; k++) {
+      lm[5 + k] = idxPts[k];
+      lm[9 + k] = midPts[k];
+      lm[13 + k] = rngPts[k];
+      lm[17 + k] = pnkPts[k];
+    }
+
+    // Pull thumb & target tip smoothly toward configured pinch gap in sim mode
+    if (state.pinchGap < 0.08) {
+      const mx = (lm[4].x + lm[8].x) * 0.5, my = (lm[4].y + lm[8].y) * 0.5;
+      lm[4] = { x: mx - state.pinchGap * 0.35, y: my };
+      lm[8] = { x: mx + state.pinchGap * 0.35, y: my };
+    }
+    if (state.midPinchGap < 0.08) {
+      const mx = (lm[4].x + lm[12].x) * 0.5, my = (lm[4].y + lm[12].y) * 0.5;
+      lm[4] = { x: mx - state.midPinchGap * 0.35, y: my };
+      lm[12] = { x: mx + state.midPinchGap * 0.35, y: my };
+    }
+    return lm;
+  }
+
+  function showBanner(text, isErr = false) {
+    const b = document.getElementById('camBanner');
+    b.className = 'cam-banner show' + (isErr ? ' err' : '');
+    document.getElementById('camBannerText').innerHTML = `<i class="fas ${isErr ? 'fa-triangle-exclamation' : 'fa-video'}"></i> ${text}`;
+  }
+
+  function stopWebcam() {
+    if (state.mediaStream) {
+      state.mediaStream.getTracks().forEach(t => t.stop());
+      state.mediaStream = null;
+    }
+    videoEl.srcObject = null;
+    state.webcamLandmarks = null;
+  }
+
+  window.setInputMode = async (mode) => {
+    if (mode === 'sim') {
+      stopWebcam();
+      state.mode = 'sim';
+      document.getElementById('btnSimMode').classList.add('on');
+      document.getElementById('btnCamMode').classList.remove('on');
+      document.getElementById('hudPill').textContent = 'DRAG / HOVER CANVAS TO STEER';
+      document.getElementById('kinLock').textContent = 'SIM';
+      document.getElementById('footStatus').textContent = 'Engine Ready · Interactive 21-Landmark Simulator (Zero Camera Until Clicked)';
+      document.getElementById('camBanner').classList.remove('show');
+      logEvent('Switched to Virtual Hand Simulator.');
+      return;
+    }
+
+    if (state.camBusy) return;
+    state.camBusy = true;
+    showBanner('Requesting webcam permission & loading MediaPipe HandLandmarker…');
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Browser webcam API unavailable here.');
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } });
+      state.mediaStream = stream;
+      videoEl.srcObject = stream;
+      await videoEl.play();
+
+      if (!state.handLandmarker) {
+        const pkg = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+        const { HandLandmarker, FilesetResolver } = pkg;
+        const resolver = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+        state.handLandmarker = await HandLandmarker.createFromOptions(resolver, {
+          baseOptions: {
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+            delegate: 'GPU'
+          },
+          runningMode: 'VIDEO',
+          numHands: 1
+        });
+      }
+
+      state.mode = 'webcam';
+      document.getElementById('btnCamMode').classList.add('on');
+      document.getElementById('btnSimMode').classList.remove('on');
+      document.getElementById('hudPill').textContent = 'MEDIAPIPE 21-PT LIVE WEBCAM';
+      document.getElementById('kinLock').textContent = 'CAM';
+      document.getElementById('footStatus').textContent = 'Live Webcam Active · MediaPipe HandLandmarker 21 Points';
+      showBanner('Live Hand Tracking active — point index finger to move cursor, pinch to click, Peace sign to scroll!');
+      logEvent('MediaPipe HandLandmarker webcam stream initialized.');
+    } catch (err) {
+      stopWebcam();
+      state.mode = 'sim';
+      document.getElementById('btnSimMode').classList.add('on');
+      document.getElementById('btnCamMode').classList.remove('on');
+      showBanner(`Webcam/MediaPipe unavailable (${err.message || 'denied'}) — using Virtual Hand Simulator.`, true);
+      logEvent(`Webcam fallback: ${err.message || 'denied'}`);
+    } finally {
+      state.camBusy = false;
+    }
+  };
+
+  function drawHandHud(lm, modeTag) {
+    const w = handCanvas.width, h = handCanvas.height;
+    if (state.mode === 'webcam' && videoEl.readyState >= 2) {
+      hCtx.save();
+      hCtx.translate(w, 0);
+      hCtx.scale(-1, 1);
+      hCtx.drawImage(videoEl, 0, 0, w, h);
+      hCtx.restore();
+      hCtx.fillStyle = 'rgba(7,11,22,0.28)';
+      hCtx.fillRect(0, 0, w, h);
+    } else {
+      hCtx.fillStyle = '#050a16';
+      hCtx.fillRect(0, 0, w, h);
+      hCtx.strokeStyle = 'rgba(232,121,249,0.06)';
+      hCtx.lineWidth = 1;
+      for (let x = 0; x < w; x += 28) { hCtx.beginPath(); hCtx.moveTo(x, 0); hCtx.lineTo(x, h); hCtx.stroke(); }
+      for (let y = 0; y < h; y += 28) { hCtx.beginPath(); hCtx.moveTo(0, y); hCtx.lineTo(w, y); hCtx.stroke(); }
+    }
+
+    // Active Mapping Frame
+    if (document.getElementById('chkFrame').checked) {
+      hCtx.setLineDash([6, 4]);
+      hCtx.strokeStyle = 'rgba(56,189,248,0.45)';
+      hCtx.lineWidth = 1.5;
+      hCtx.strokeRect(w * 0.12, h * 0.12, w * 0.76, h * 0.76);
+      hCtx.setLineDash([]);
+      hCtx.fillStyle = 'rgba(56,189,248,0.72)';
+      hCtx.font = '10px "JetBrains Mono"';
+      hCtx.fillText('ACTIVE CURSOR MAP ROI', w * 0.12 + 6, h * 0.12 + 14);
+    }
+
+    // Yellow Air-Scroll Boundary Lines (Gesture_mouse.py signature HUD!)
+    if (document.getElementById('chkScrollZones').checked) {
+      const isScroll = modeTag.includes('SCROLL');
+      const topY = h * 0.29, botY = h * 0.75;
+      if (isScroll) {
+        hCtx.fillStyle = 'rgba(250,204,21,0.12)';
+        hCtx.fillRect(0, 0, w, topY);
+        hCtx.fillRect(0, botY, w, h - botY);
+      }
+      hCtx.strokeStyle = isScroll ? '#fde047' : 'rgba(250,204,21,0.55)';
+      hCtx.lineWidth = isScroll ? 2.5 : 1.5;
+      hCtx.beginPath(); hCtx.moveTo(0, topY); hCtx.lineTo(w, topY);
+      hCtx.moveTo(0, botY); hCtx.lineTo(w, botY);
+      hCtx.stroke();
+      hCtx.fillStyle = isScroll ? '#fef08a' : 'rgba(250,204,21,0.75)';
+      hCtx.font = 'bold 10px "JetBrains Mono"';
+      hCtx.fillText('▲ SCROLL UP ZONE (Peace Sign Above)', 14, topY - 8);
+      hCtx.fillText('▼ SCROLL DOWN ZONE (Peace Sign Below)', 14, botY + 15);
+    }
+
+    // Draw skeletal bones
+    hCtx.strokeStyle = '#38bdf8';
+    hCtx.lineWidth = 2.6;
+    BONES.forEach(([a, b]) => {
+      hCtx.beginPath();
+      hCtx.moveTo(lm[a].x * w, lm[a].y * h);
+      hCtx.lineTo(lm[b].x * w, lm[b].y * h);
+      hCtx.stroke();
+    });
+
+    // Pinch distance vector line (#4 <-> #8)
+    hCtx.strokeStyle = state.pinchGap < getDsp().pinchCut ? '#10b981' : '#e879f9';
+    hCtx.lineWidth = 2;
+    hCtx.setLineDash([4, 3]);
+    hCtx.beginPath();
+    hCtx.moveTo(lm[4].x * w, lm[4].y * h);
+    hCtx.lineTo(lm[8].x * w, lm[8].y * h);
+    hCtx.stroke();
+    hCtx.setLineDash([]);
+
+    // Draw 21 landmark nodes
+    const tips = new Set([4, 8, 12, 16, 20]);
+    const showIds = document.getElementById('chkIds').checked;
+    lm.forEach((p, idx) => {
+      const px = p.x * w, py = p.y * h;
+      const isTip = tips.has(idx);
+      hCtx.fillStyle = isTip ? '#e879f9' : '#38bdf8';
+      hCtx.beginPath(); hCtx.arc(px, py, isTip ? 5.5 : 3.4, 0, Math.PI * 2); hCtx.fill();
+      if (isTip) {
+        hCtx.strokeStyle = 'rgba(245,208,254,0.85)';
+        hCtx.lineWidth = 1.5;
+        hCtx.beginPath(); hCtx.arc(px, py, 9, 0, Math.PI * 2); hCtx.stroke();
+      }
+      if (showIds && (isTip || idx === 0 || idx === 9)) {
+        hCtx.fillStyle = '#fde047';
+        hCtx.font = 'bold 9px "JetBrains Mono"';
+        hCtx.fillText(String(idx), px + 8, py + 3);
+      }
+    });
+
+    // HUD Corner Pill
+    hCtx.fillStyle = 'rgba(7,11,22,0.84)';
+    hCtx.fillRect(12, h - 42, 224, 30);
+    hCtx.strokeStyle = 'rgba(232,121,249,0.4)'; hCtx.lineWidth = 1;
+    hCtx.strokeRect(12, h - 42, 224, 30);
+    hCtx.fillStyle = '#f5d0fe'; hCtx.font = 'bold 10px "JetBrains Mono"';
+    hCtx.fillText(`MODE: ${modeTag}`, 20, h - 23);
+  }
+
+  let lastTs = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.1, (now - lastTs) / 1000);
+    lastTs = now;
+    const dsp = getDsp();
+
+    // Update OS topbar clock
+    document.getElementById('osClock').textContent = new Date().toLocaleTimeString('en-IN', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' IST';
+
+    let lm;
+    if (state.mode === 'webcam' && state.handLandmarker && videoEl.readyState >= 2) {
+      try {
+        const res = state.handLandmarker.detectForVideo(videoEl, now);
+        if (res.landmarks && res.landmarks.length) {
+          const raw = res.landmarks[0].map(p => ({ x: 1 - p.x, y: p.y }));
+          lm = raw;
+          state.webcamLandmarks = raw;
+          state.handX = raw[8].x;
+          state.handY = raw[8].y;
+          state.fingers = [
+            Math.abs(raw[4].x - raw[3].x) > 0.03 ? 1 : 0.1,
+            raw[8].y < raw[6].y ? 1 : 0.1,
+            raw[12].y < raw[10].y ? 1 : 0.1,
+            raw[16].y < raw[14].y ? 1 : 0.1,
+            raw[20].y < raw[18].y ? 1 : 0.1
+          ];
+          state.pinchGap = Math.hypot(raw[4].x - raw[8].x, raw[4].y - raw[8].y);
+          state.midPinchGap = Math.hypot(raw[4].x - raw[12].x, raw[4].y - raw[12].y);
+          state.thumbDir = raw[4].y < raw[2].y ? 1 : -1;
+        }
+      } catch {}
+    }
+    if (!lm) lm = state.webcamLandmarks || buildSimulatedLandmarks();
+
+    // Classify Gesture
+    const [tU, iU, mU, rU, pU] = state.fingers.map(v => v >= 0.55);
+    const maskStr = `${tU?1:0}-${iU?1:0}-${mU?1:0}-${rU?1:0}-${pU?1:0}`;
+    let tag = 'CURSOR MOVE', sub = 'Index pointer extended · EMA cursor tracking active';
+
+    if (state.pinchGap < dsp.pinchCut) {
+      tag = 'LEFT CLICK (PINCH)';
+      sub = `Thumb–Index gap ${state.pinchGap.toFixed(3)} < ${dsp.pinchCut.toFixed(3)} trigger`;
+      if (state.mode === 'webcam' || state.prevTag !== tag) fireLeftClickAtCursor(false);
+    } else if (state.midPinchGap < dsp.pinchCut) {
+      tag = 'RIGHT CLICK (MID-PINCH)';
+      sub = `Thumb–Middle gap ${state.midPinchGap.toFixed(3)} < ${dsp.pinchCut.toFixed(3)} menu trigger`;
+      if (state.mode === 'webcam' || state.prevTag !== tag) fireRightClickAtCursor(false);
+    } else if (iU && mU && !rU && !pU) {
+      const inTop = state.handY < 0.29, inBot = state.handY > 0.75;
+      tag = inTop ? 'AIR SCROLL UP ▲' : inBot ? 'AIR SCROLL DOWN ▼' : 'AIR SCROLL READY';
+      sub = inTop || inBot ? 'Peace sign inside yellow boundary — scrolling document' : 'Move hand above/below yellow lines to scroll';
+      if (inTop) codeScrollBox.scrollTop = Math.max(0, codeScrollBox.scrollTop - 110 * dt);
+      else if (inBot) codeScrollBox.scrollTop = Math.min(codeScrollBox.scrollHeight, codeScrollBox.scrollTop + 110 * dt);
+      updateScrollBar();
+      emitHil('SLM:AUTO 1');
+    } else if (tU && iU && mU && rU && pU) {
+      tag = 'PAUSED (OPEN PALM)';
+      sub = 'All 5 digits extended — cursor safely frozen';
+      emitHil('SLM:PAUSE');
+    } else if (!tU && !iU && !mU && !rU && !pU) {
+      tag = 'GRAB & DRAG (FIST)';
+      sub = 'Closed fist — dragging Virtual OS telemetry node';
+      dragWidget.classList.add('grabbed');
+      const w = virtDesktop.clientWidth || 420, h = virtDesktop.clientHeight || 420;
+      state.dragOffsetX = Math.max(8, Math.min(w - 190, state.smoothX * w - 90));
+      state.dragOffsetY = Math.max(40, Math.min(h - 56, state.smoothY * h - 22));
+      dragWidget.style.left = Math.round(state.dragOffsetX) + 'px';
+      dragWidget.style.top = Math.round(state.dragOffsetY) + 'px';
+      document.getElementById('dragPosTxt').textContent = `${Math.round(state.dragOffsetX)}, ${Math.round(state.dragOffsetY)}`;
+      emitHil('SLM:ESTOP');
+    } else if (tU && !iU && !mU && !rU && !pU) {
+      const up = state.thumbDir >= 0;
+      tag = up ? 'VOLUME UP (+)' : 'VOLUME DOWN (-)';
+      sub = up ? 'Thumbs-up ramping Virtual OS volume' : 'Thumbs-down attenuating Virtual OS volume';
+      setVolume(state.volume + (up ? 28 : -28) * dt);
+    } else {
+      dragWidget.classList.remove('grabbed');
+      const spd = Math.max(0.1, Math.min(0.9, 1 - state.smoothY)).toFixed(2);
+      if (state.preset === 'move') emitHil(`SLM:SPEED ${spd}`);
+    }
+    if (!tag.includes('GRAB')) dragWidget.classList.remove('grabbed');
+
+    // Apply EMA Cursor Smoothing (frozen in Open Palm)
+    if (!tag.includes('PAUSED')) {
+      state.smoothX += dsp.alpha * (state.handX - state.smoothX);
+      state.smoothY += dsp.alpha * (state.handY - state.smoothY);
+    }
+    virtCursor.style.left = (state.smoothX * 100).toFixed(1) + '%';
+    virtCursor.style.top = (state.smoothY * 100).toFixed(1) + '%';
+    virtCursor.setAttribute('data-tag', tag.split(' ')[0]);
+
+    // Update Verdict & KPIs
+    document.getElementById('verdictTitle').textContent = tag;
+    document.getElementById('verdictSub').textContent = sub;
+    document.getElementById('osModePill').textContent = tag;
+    document.getElementById('kpiXY').textContent = `${Math.round(state.smoothX * 100)}%, ${Math.round(state.smoothY * 100)}%`;
+    document.getElementById('kpiD1').textContent = state.pinchGap.toFixed(3);
+    document.getElementById('kpiD2').textContent = state.midPinchGap.toFixed(3);
+    document.getElementById('kpiMask').textContent = maskStr;
+    document.getElementById('kpiClicks').textContent = state.clicks;
+    document.getElementById('kpiHits').textContent = state.hits;
+    document.getElementById('kpiCool').textContent = (performance.now() - state.lastClickTs < dsp.cooldown) ? 'LOCKED' : 'READY';
+
+    drawHandHud(lm, tag);
+    state.prevTag = tag;
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('beforeunload', stopWebcam);
+
+  syncDspLabels();
+  const qGest = new URLSearchParams(window.location.search).get('gesture');
+  const validG = ['move', 'lclick', 'rclick', 'scroll', 'drag', 'volup', 'voldown', 'palm'];
+  const initG = validG.includes(qGest) ? qGest : 'move';
+  applyPreset(initG);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Posture &amp; Drowsiness AI Monitor · EAR &amp; 3D Head Pose Lab | Kiran Shivakumar</title>
+<meta name="description" content="Interactive Computer Vision ergonomics and fatigue telemetry workbench: 468-point FaceMesh EAR/MAR biometrics, solvePnP 3D head pose estimation, cervical spine load biomechanics, strip-chart oscilloscope &amp; opt-in MediaPipe live webcam tracking." />
+<meta property="og:title" content="Smart Posture &amp; Drowsiness AI Monitor — Interactive Computer Vision Lab" />
+<meta property="og:description" content="Explore Eye Aspect Ratio (EAR) microsleep alerts, MAR yawn detection, solvePnP 3D head pose &amp; cervical spine mechanics in-browser with zero-camera simulation or opt-in MediaPipe webcam tracking." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://kiran10299.github.io/posture.html" />
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+:root{
+  --bg:#070b16;--bg2:#0c1324;--panel:#0f172a;--panel2:#131f38;--border:rgba(148,163,184,.16);
+  --text:#e8edf7;--muted:#8b97b0;--c1:#38bdf8;--c2:#a78bfa;--teal:#14b8a6;--emerald:#10b981;--amber:#f59e0b;--rose:#f43f5e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+
+.app{display:flex;flex-direction:column;min-height:100vh}
+header{
+  display:flex;align-items:center;gap:.65rem 1rem;flex-wrap:wrap;
+  padding:.6rem 1rem;background:rgba(10,16,32,.92);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);position:sticky;top:0;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:.65rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--teal),var(--c1));color:#060a14;display:grid;place-items:center;font-weight:700}
+.brand b{font-family:'Space Grotesk';font-size:1rem;letter-spacing:-.01em}
+.brand small{display:block;font-size:.7rem;color:var(--muted)}
+.tb{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;flex:1}
+.btn{
+  display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .75rem;border-radius:8px;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.77rem;font-weight:600;
+  cursor:pointer;transition:.16s;color:var(--text);white-space:nowrap;
+}
+.btn:hover{border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.09)}
+.btn.on{border-color:rgba(20,184,166,.6);background:rgba(20,184,166,.18);color:#5eead4}
+.btn.warn-on{border-color:rgba(244,63,94,.6);background:rgba(244,63,94,.18);color:#fda4af}
+.btn.primary{background:linear-gradient(135deg,#14b8a6,#38bdf8);color:#060a14;border:none;font-weight:700}
+.btn.primary:hover{filter:brightness(1.07)}
+.spacer{flex:1}
+
+.workspace{display:grid;grid-template-columns:280px 1fr 295px;flex:1;min-height:0}
+@media(max-width:1240px){.workspace{grid-template-columns:265px 1fr}.right-col{grid-column:1 / -1;border-left:none!important;border-top:1px solid var(--border)}}
+@media(max-width:860px){.workspace{grid-template-columns:1fr}.left-col{border-right:none!important;border-bottom:1px solid var(--border)}}
+
+.left-col,.right-col{background:var(--bg2);padding:.85rem .9rem;display:flex;flex-direction:column;gap:.75rem;overflow-y:auto}
+.left-col{border-right:1px solid var(--border)}
+.right-col{border-left:1px solid var(--border)}
+
+.panel-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:.75rem .85rem;display:flex;flex-direction:column;gap:.5rem}
+.sec-lbl{font-family:'JetBrains Mono';font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--teal);display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.preset-btn{
+  padding:.42rem .5rem;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.03);
+  font-size:.73rem;font-weight:600;text-align:left;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:.35rem;
+}
+.preset-btn:hover{border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.08)}
+.preset-btn.active{border-color:rgba(20,184,166,.65);background:rgba(20,184,166,.16);color:#5eead4}
+.preset-btn.danger.active{border-color:rgba(244,63,94,.7);background:rgba(244,63,94,.18);color:#fda4af}
+.preset-btn.span2{grid-column:1 / -1}
+
+.prm{display:grid;grid-template-columns:96px 1fr 48px;align-items:center;gap:.4rem;font-family:'JetBrains Mono';font-size:.7rem;color:var(--muted)}
+.prm input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer}
+.prm output{text-align:right;color:var(--text);font-weight:600}
+.chk-row{display:flex;align-items:center;justify-content:space-between;font-size:.76rem;color:#cbd5e1;cursor:pointer;padding:.15rem 0}
+.chk-row input{accent-color:var(--teal);width:15px;height:15px;cursor:pointer}
+
+.stage-col{padding:.9rem 1rem;display:flex;flex-direction:column;gap:.85rem;min-width:0;overflow-y:auto}
+.stage-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:.85rem}
+@media(max-width:1060px){.stage-grid{grid-template-columns:1fr}}
+.cv-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.cv-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.cv-head h2{font-family:'Space Grotesk';font-size:.88rem;font-weight:700;display:flex;align-items:center;gap:.45rem}
+.tag-pill{font-family:'JetBrains Mono';font-size:.66rem;padding:.16rem .5rem;border-radius:6px;background:rgba(20,184,166,.12);color:#5eead4;border:1px solid rgba(20,184,166,.3)}
+.cv-wrap{position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.07);background:#040812}
+.cv-wrap canvas{display:block;width:100%;height:auto}
+
+.wave-box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.7rem .85rem;display:flex;flex-direction:column;gap:.4rem}
+.wave-box canvas{width:100%;height:110px;display:block;border-radius:8px;background:#050914;border:1px solid rgba(255,255,255,.06)}
+
+.cam-banner{display:none;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:.5rem .75rem;font-family:'JetBrains Mono';font-size:.73rem;color:#bae6fd;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.cam-banner.show{display:flex}
+.cam-banner.err{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.42);color:#fde68a}
+
+.verdict-box{
+  border-radius:12px;padding:.78rem .85rem;text-align:center;border:1px solid rgba(16,185,129,.42);
+  background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(6,78,59,.25));transition:.2s;
+}
+.verdict-box.warn{border-color:rgba(245,158,11,.55);background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(120,53,15,.28))}
+.verdict-box.fail{border-color:rgba(244,63,94,.65);background:linear-gradient(135deg,rgba(244,63,94,.24),rgba(136,19,55,.32));animation:pulseFail 1.1s infinite}
+@keyframes pulseFail{0%,100%{box-shadow:0 0 0 0 rgba(244,63,94,.35)}50%{box-shadow:0 0 22px 2px rgba(244,63,94,.28)}}
+.verdict-box small{display:block;font-family:'JetBrains Mono';font-size:.63rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.verdict-box strong{font-family:'Space Grotesk';font-size:1.2rem;letter-spacing:.03em;color:#34d399;display:block;margin:.18rem 0}
+.verdict-box.warn strong{color:#fbbf24}
+.verdict-box.fail strong{color:#fb7185}
+.verdict-box span{font-family:'JetBrains Mono';font-size:.7rem;color:#cbd5e1}
+
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:.48rem}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:.5rem .62rem}
+.kpi small{display:block;font-family:'JetBrains Mono';font-size:.6rem;color:var(--muted);text-transform:uppercase}
+.kpi b{font-family:'JetBrains Mono';font-size:.92rem;color:var(--text)}
+
+.log-box{
+  background:#060a15;border:1px solid var(--border);border-radius:10px;padding:.55rem .65rem;
+  font-family:'JetBrains Mono';font-size:.68rem;color:#94a3b8;max-height:175px;overflow-y:auto;display:flex;flex-direction:column;gap:.28rem;
+}
+.log-row{line-height:1.38;border-left:2px solid var(--teal);padding-left:.45rem}
+.log-row.warn{border-left-color:var(--amber);color:#fde68a}
+.log-row.crit{border-left-color:var(--rose);color:#fecdd3}
+
+footer{
+  display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;padding:.38rem 1rem;
+  border-top:1px solid var(--border);background:rgba(10,16,32,.94);font-family:'JetBrains Mono';font-size:.68rem;color:var(--muted);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald);display:inline-block;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-ic"><i class="fas fa-eye"></i></div>
+      <div>
+        <b>Smart Posture &amp; Drowsiness AI Monitor</b>
+        <small>EAR Biometrics &middot; solvePnP 3D Head Pose &middot; Cervical Spine Telemetry</small>
+      </div>
+    </div>
+    <div class="tb">
+      <button id="btnSimMode" class="btn on" onclick="setInputMode('sim')"><i class="fas fa-sliders"></i> Interactive Simulator</button>
+      <button id="btnCamMode" class="btn" onclick="setInputMode('webcam')"><i class="fas fa-video"></i> Enable Live Webcam (MediaPipe)</button>
+      <button id="btnCalibrate" class="btn" onclick="calibratePose()"><i class="fas fa-crosshairs"></i> Calibrate Desk (C)</button>
+      <button id="btnAudio" class="btn" onclick="toggleAudio()"><i class="fas fa-volume-xmark"></i> Audio Alarm: OFF</button>
+      <button class="btn primary" onclick="exportReport()"><i class="fas fa-file-export"></i> Export Report</button>
+      <div class="spacer"></div>
+      <a href="https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor" target="_blank" rel="noopener noreferrer" class="btn"><i class="fab fa-github"></i> Python Source</a>
+      <a href="index.html#workbench" class="btn"><i class="fas fa-arrow-left"></i> Portfolio</a>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Column: Scenarios, Biomechanics & Thresholds -->
+    <aside class="left-col">
+      <div class="panel-card">
+        <div class="sec-lbl"><span><i class="fas fa-flask"></i> Scenario Presets</span><span>1-Click</span></div>
+        <div class="preset-grid">
+          <button id="pre_alert" class="preset-btn active" onclick="applyPreset('alert')">✅ Alert &amp; Upright</button>
+          <button id="pre_slouch" class="preset-btn" onclick="applyPreset('slouch')">🪑 Forward Slouch</button>
+          <button id="pre_drowsy" class="preset-btn danger" onclick="applyPreset('drowsy')">😴 Microsleep</button>
+          <button id="pre_yawn" class="preset-btn" onclick="applyPreset('yawn')">🥱 Yawn / Fatigue</button>
+          <button id="pre_distracted" class="preset-btn span2" onclick="applyPreset('distracted')">👀 Looking Away (+32° Yaw Distraction)</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="sec-lbl"><span><i class="fas fa-head-side"></i> Biomechanics Simulator</span><span id="simLockLbl">LIVE</span></div>
+        <div class="prm"><span>Head Pitch</span><input id="slPitch" type="range" min="-35" max="25" value="0" step="1" oninput="onSimSlider()" /><output id="outPitch">0°</output></div>
+        <div class="prm"><span>Head Yaw</span><input id="slYaw" type="range" min="-45" max="45" value="0" step="1" oninput="onSimSlider()" /><output id="outYaw">0°</output></div>
+        <div class="prm"><span>Head Roll</span><input id="slRoll" type="range" min="-25" max="25" value="0" step="1" oninput="onSimSlider()" /><output id="outRoll">0°</output></div>
+        <div class="prm"><span>Eye EAR</span><input id="slEar" type="range" min="0.08" max="0.36" value="0.31" step="0.01" oninput="onSimSlider()" /><output id="outEar">0.31</output></div>
+        <div class="prm"><span>Mouth MAR</span><input id="slMar" type="range" min="0.10" max="0.85" value="0.18" step="0.01" oninput="onSimSlider()" /><output id="outMar">0.18</output></div>
+        <div style="display:flex;gap:.45rem;align-items:center;justify-content:space-between;margin-top:.15rem">
+          <button class="btn" style="padding:.3rem .6rem;font-size:.72rem" onclick="triggerBlink()"><i class="fas fa-eye-slash"></i> Blink Now</button>
+          <label class="chk-row" style="gap:.4rem"><span>Auto-Blink</span><input id="chkAutoBlink" type="checkbox" checked /></label>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="sec-lbl"><span><i class="fas fa-sliders"></i> Detector Thresholds</span><span>Py Config</span></div>
+        <div class="prm"><span>EAR Cutoff</span><input id="thEar" type="range" min="0.14" max="0.28" value="0.22" step="0.01" oninput="syncThresholdLabels()" /><output id="outThEar">0.22</output></div>
+        <div class="prm"><span>Hold Time</span><input id="thHold" type="range" min="0.5" max="3.0" value="1.2" step="0.1" oninput="syncThresholdLabels()" /><output id="outThHold">1.2s</output></div>
+        <div class="prm"><span>Slouch Angle</span><input id="thSlouch" type="range" min="-25" max="-5" value="-14" step="1" oninput="syncThresholdLabels()" /><output id="outThSlouch">-14°</output></div>
+        <div class="prm"><span>MAR Yawn</span><input id="thMar" type="range" min="0.35" max="0.75" value="0.55" step="0.01" oninput="syncThresholdLabels()" /><output id="outThMar">0.55</output></div>
+      </div>
+    </aside>
+
+    <!-- Center Stage: FaceMesh + Cervical Spine + Strip-Chart Waveform -->
+    <main class="stage-col">
+      <div id="camBanner" class="cam-banner">
+        <span id="camBannerText"><i class="fas fa-circle-info"></i> Simulator Mode active — zero webcam access until you click Enable Live Webcam.</span>
+        <button class="btn" style="padding:.25rem .55rem;font-size:.7rem" onclick="setInputMode('sim')">Switch to Simulator</button>
+      </div>
+
+      <div class="stage-grid">
+        <div class="cv-card">
+          <div class="cv-head">
+            <h2><i class="fas fa-face-viewfinder" style="color:var(--teal)"></i> 468-Point FaceMesh &amp; solvePnP 3D Pose HUD</h2>
+            <span id="modePill" class="tag-pill">SIMULATOR · 60 FPS</span>
+          </div>
+          <div class="cv-wrap">
+            <canvas id="faceCanvas" width="560" height="380"></canvas>
+          </div>
+        </div>
+
+        <div class="cv-card">
+          <div class="cv-head">
+            <h2><i class="fas fa-person" style="color:var(--c1)"></i> Cervical Spine Load Profile</h2>
+            <span id="loadBadge" class="tag-pill">4.5 kg C1–C7 LOAD</span>
+          </div>
+          <div class="cv-wrap">
+            <canvas id="spineCanvas" width="320" height="380"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="wave-box">
+        <div class="cv-head">
+          <h2><i class="fas fa-wave-square" style="color:var(--c2)"></i> Live Biometric Telemetry Oscilloscope (EAR Aperture &amp; Rel Pitch)</h2>
+          <span class="tag-pill" style="background:rgba(167,139,250,.12);color:#c4b5fd;border-color:rgba(167,139,250,.3)">EAR = (‖p2−p6‖ + ‖p3−p5‖) / (2‖p1−p4‖)</span>
+        </div>
+        <canvas id="waveCanvas" width="760" height="110"></canvas>
+      </div>
+    </main>
+
+    <!-- Right Column: Verdict, Telemetry KPIs & Event Log -->
+    <aside class="right-col">
+      <div id="verdictBox" class="verdict-box">
+        <small>ERGONOMIC &amp; FATIGUE VERDICT</small>
+        <strong id="verdictTitle">OPTIMAL ERGONOMICS</strong>
+        <span id="verdictSub">Upright cervical alignment · Alert eye aperture</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><small>Live EAR</small><b id="kpiEar">0.310</b></div>
+        <div class="kpi"><small>Live MAR</small><b id="kpiMar">0.180</b></div>
+        <div class="kpi"><small>Rel Pitch / Yaw</small><b id="kpiPose">0.0° / 0.0°</b></div>
+        <div class="kpi"><small>Cervical Load</small><b id="kpiLoad">4.5 kg</b></div>
+        <div class="kpi"><small>Microsleeps</small><b id="kpiMicrosleeps">0</b></div>
+        <div class="kpi"><small>Slouch Alerts</small><b id="kpiSlouches">0</b></div>
+        <div class="kpi"><small>Ergonomic Score</small><b id="kpiScore">100%</b></div>
+        <div class="kpi"><small>20-20-20 Eye Break</small><b id="kpiBreak">19:58</b></div>
+      </div>
+
+      <div class="panel-card" style="flex:1;min-height:0">
+        <div class="sec-lbl">
+          <span><i class="fas fa-terminal"></i> Biometric Event Log</span>
+          <button class="btn" style="padding:.15rem .45rem;font-size:.66rem" onclick="clearLog()">Clear</button>
+        </div>
+        <div id="eventLog" class="log-box"></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <span><span class="dot"></span><span id="footStatus">Engine Ready · Interactive Simulator (No Camera Used)</span></span>
+    <span>Baseline Offset: <b id="footCal">0.0° / 0.0° / 0.0°</b></span>
+    <div class="spacer"></div>
+    <span>Python OpenCV + MediaPipe FaceMesh Browser Edition · Kiran Shivakumar</span>
+  </footer>
+</div>
+
+<video id="webcamVideo" playsinline muted style="display:none"></video>
+
+<script>
+(() => {
+  const faceCanvas = document.getElementById('faceCanvas');
+  const fCtx = faceCanvas.getContext('2d');
+  const spineCanvas = document.getElementById('spineCanvas');
+  const sCtx = spineCanvas.getContext('2d');
+  const waveCanvas = document.getElementById('waveCanvas');
+  const wCtx = waveCanvas.getContext('2d');
+  const videoEl = document.getElementById('webcamVideo');
+
+  const state = {
+    mode: 'sim', // 'sim' | 'webcam'
+    preset: 'alert',
+    rawPitch: 0, rawYaw: 0, rawRoll: 0,
+    basePitch: 0, baseYaw: 0, baseRoll: 0,
+    targetEar: 0.31, liveEar: 0.31,
+    targetMar: 0.18, liveMar: 0.18,
+    blinkTimer: 2.2, blinkPhase: 0,
+    drowsyHoldSec: 0,
+    microsleepActive: false, slouchActive: false, yawnActive: false, distractedActive: false,
+    microsleepCount: 0, slouchCount: 0, yawnCount: 0,
+    ergonomicScore: 100,
+    eyeBreakSec: 20 * 60,
+    audioOn: false,
+    lastChimeTs: 0,
+    audioCtx: null,
+    mediaStream: null,
+    faceLandmarker: null,
+    lastLandmarks: null,
+    camBusy: false,
+    wave: [],
+    prevStateTag: 'OPTIMAL'
+  };
+
+  function getThresholds() {
+    return {
+      earCut: parseFloat(document.getElementById('thEar').value),
+      holdSec: parseFloat(document.getElementById('thHold').value),
+      slouchDeg: parseFloat(document.getElementById('thSlouch').value),
+      marCut: parseFloat(document.getElementById('thMar').value)
+    };
+  }
+
+  window.syncThresholdLabels = () => {
+    const th = getThresholds();
+    document.getElementById('outThEar').textContent = th.earCut.toFixed(2);
+    document.getElementById('outThHold').textContent = th.holdSec.toFixed(1) + 's';
+    document.getElementById('outThSlouch').textContent = th.slouchDeg + '°';
+    document.getElementById('outThMar').textContent = th.marCut.toFixed(2);
+  };
+
+  function logEvent(msg, level = 'info') {
+    const box = document.getElementById('eventLog');
+    const ts = new Date().toLocaleTimeString('en-IN', { hour12: false });
+    const row = document.createElement('div');
+    row.className = 'log-row' + (level === 'warn' ? ' warn' : level === 'crit' ? ' crit' : '');
+    row.textContent = `[${ts}] ${msg}`;
+    box.prepend(row);
+    while (box.children.length > 40) box.removeChild(box.lastChild);
+  }
+  window.clearLog = () => { document.getElementById('eventLog').innerHTML = ''; logEvent('Event log cleared.'); };
+
+  function seedWave(mode) {
+    state.wave = [];
+    for (let i = 0; i < 120; i++) {
+      let ear = 0.31 + Math.sin(i * 0.25) * 0.008;
+      let pitch = 0;
+      let status = 'ok';
+      if (mode === 'drowsy') {
+        if (i > 68) {
+          ear = 0.13 + Math.sin(i * 0.4) * 0.004;
+          pitch = -6;
+          status = i > 85 ? 'crit' : 'warn';
+        }
+      } else if (mode === 'slouch') {
+        pitch = i > 50 ? -21 : -12;
+        if (i > 58) status = 'warn';
+      } else if (mode === 'yawn') {
+        ear = 0.25;
+        if (i > 65) status = 'warn';
+      }
+      state.wave.push({ ear, pitch, status });
+    }
+  }
+
+  window.applyPreset = (name) => {
+    state.preset = name;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('pre_' + name)?.classList.add('active');
+
+    const map = {
+      alert:      { p: 0,   y: 0,  r: 0,  ear: 0.31, mar: 0.18, auto: true,  hold: 0 },
+      slouch:     { p: -21, y: 0,  r: 2,  ear: 0.30, mar: 0.18, auto: true,  hold: 0 },
+      drowsy:     { p: -6,  y: 0,  r: -3, ear: 0.13, mar: 0.20, auto: false, hold: 1.45 },
+      yawn:       { p: 4,   y: 0,  r: 0,  ear: 0.25, mar: 0.72, auto: true,  hold: 0 },
+      distracted: { p: -2,  y: 32, r: 4,  ear: 0.30, mar: 0.18, auto: true,  hold: 0 }
+    };
+    const cfg = map[name] || map.alert;
+    document.getElementById('slPitch').value = cfg.p;
+    document.getElementById('slYaw').value = cfg.y;
+    document.getElementById('slRoll').value = cfg.r;
+    document.getElementById('slEar').value = cfg.ear;
+    document.getElementById('slMar').value = cfg.mar;
+    document.getElementById('chkAutoBlink').checked = cfg.auto;
+
+    if (state.mode === 'sim') {
+      state.rawPitch = cfg.p; state.rawYaw = cfg.y; state.rawRoll = cfg.r;
+      state.targetEar = cfg.ear; state.liveEar = cfg.ear;
+      state.targetMar = cfg.mar; state.liveMar = cfg.mar;
+      state.drowsyHoldSec = cfg.hold;
+      syncSimOutputs();
+      seedWave(name);
+      logEvent(`Loaded scenario preset: ${name.toUpperCase()}`);
+    }
+  };
+
+  function syncSimOutputs() {
+    document.getElementById('outPitch').textContent = document.getElementById('slPitch').value + '°';
+    document.getElementById('outYaw').textContent = document.getElementById('slYaw').value + '°';
+    document.getElementById('outRoll').textContent = document.getElementById('slRoll').value + '°';
+    document.getElementById('outEar').textContent = parseFloat(document.getElementById('slEar').value).toFixed(2);
+    document.getElementById('outMar').textContent = parseFloat(document.getElementById('slMar').value).toFixed(2);
+  }
+
+  window.onSimSlider = () => {
+    syncSimOutputs();
+    if (state.mode !== 'sim') return;
+    state.rawPitch = parseFloat(document.getElementById('slPitch').value);
+    state.rawYaw = parseFloat(document.getElementById('slYaw').value);
+    state.rawRoll = parseFloat(document.getElementById('slRoll').value);
+    state.targetEar = parseFloat(document.getElementById('slEar').value);
+    state.liveEar = state.targetEar;
+    state.targetMar = parseFloat(document.getElementById('slMar').value);
+    state.liveMar = state.targetMar;
+  };
+
+  window.triggerBlink = () => {
+    if (state.mode !== 'sim') return;
+    state.blinkPhase = 1.0;
+  };
+
+  window.calibratePose = () => {
+    state.basePitch = state.rawPitch;
+    state.baseYaw = state.rawYaw;
+    state.baseRoll = state.rawRoll;
+    document.getElementById('footCal').textContent =
+      `${state.basePitch.toFixed(1)}° / ${state.baseYaw.toFixed(1)}° / ${state.baseRoll.toFixed(1)}°`;
+    logEvent(`Desk posture calibrated (zero baseline set at Pitch ${state.basePitch.toFixed(1)}°, Yaw ${state.baseYaw.toFixed(1)}°)`);
+  };
+
+  window.toggleAudio = () => {
+    state.audioOn = !state.audioOn;
+    const btn = document.getElementById('btnAudio');
+    if (state.audioOn) {
+      btn.classList.add('warn-on');
+      btn.innerHTML = '<i class="fas fa-volume-high"></i> Audio Alarm: ON';
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.audioCtx = new AC();
+      }
+      logEvent('Web Audio acoustic alarm armed (explicit opt-in).');
+    } else {
+      btn.classList.remove('warn-on');
+      btn.innerHTML = '<i class="fas fa-volume-xmark"></i> Audio Alarm: OFF';
+      logEvent('Web Audio acoustic alarm muted.');
+    }
+  };
+
+  function maybePlayChime() {
+    if (!state.audioOn || !state.audioCtx) return;
+    const now = performance.now();
+    if (now - state.lastChimeTs < 1400) return;
+    state.lastChimeTs = now;
+    try {
+      if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+      const osc = state.audioCtx.createOscillator();
+      const gain = state.audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(880, state.audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(620, state.audioCtx.currentTime + 0.18);
+      gain.gain.setValueAtTime(0.08, state.audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + 0.22);
+      osc.connect(gain); gain.connect(state.audioCtx.destination);
+      osc.start(); osc.stop(state.audioCtx.currentTime + 0.24);
+    } catch {}
+  }
+
+  window.exportReport = () => {
+    const relPitch = state.rawPitch - state.basePitch;
+    const relYaw = state.rawYaw - state.baseYaw;
+    const loadKg = 4.5 + 0.52 * Math.max(0, -relPitch);
+    const payload = {
+      generatedAt: new Date().toISOString(),
+      sourceProject: 'https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor',
+      inputMode: state.mode,
+      telemetry: {
+        liveEAR: +state.liveEar.toFixed(3),
+        liveMAR: +state.liveMar.toFixed(3),
+        relativePitchDeg: +relPitch.toFixed(1),
+        relativeYawDeg: +relYaw.toFixed(1),
+        cervicalLoadKg: +loadKg.toFixed(2),
+        microsleepEvents: state.microsleepCount,
+        slouchAlerts: state.slouchCount,
+        ergonomicScorePct: Math.round(state.ergonomicScore)
+      },
+      thresholds: getThresholds()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'posture_ergonomic_telemetry_report.json';
+    a.click();
+    logEvent('Exported JSON ergonomic telemetry report.');
+  };
+
+  function showBanner(text, isErr = false) {
+    const b = document.getElementById('camBanner');
+    b.className = 'cam-banner show' + (isErr ? ' err' : '');
+    document.getElementById('camBannerText').innerHTML = `<i class="fas ${isErr ? 'fa-triangle-exclamation' : 'fa-video'}"></i> ${text}`;
+  }
+
+  function stopWebcam() {
+    if (state.mediaStream) {
+      state.mediaStream.getTracks().forEach(t => t.stop());
+      state.mediaStream = null;
+    }
+    videoEl.srcObject = null;
+    state.lastLandmarks = null;
+  }
+
+  window.setInputMode = async (mode) => {
+    if (mode === 'sim') {
+      stopWebcam();
+      state.mode = 'sim';
+      document.getElementById('btnSimMode').classList.add('on');
+      document.getElementById('btnCamMode').classList.remove('on');
+      document.getElementById('modePill').textContent = 'SIMULATOR · 60 FPS';
+      document.getElementById('simLockLbl').textContent = 'LIVE';
+      document.getElementById('footStatus').textContent = 'Engine Ready · Interactive Simulator (No Camera Used)';
+      document.getElementById('camBanner').classList.remove('show');
+      onSimSlider();
+      logEvent('Switched to zero-camera Interactive Simulator.');
+      return;
+    }
+
+    if (state.camBusy) return;
+    state.camBusy = true;
+    showBanner('Requesting webcam permission & loading MediaPipe FaceLandmarker…');
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Browser webcam API unavailable on this context.');
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } });
+      state.mediaStream = stream;
+      videoEl.srcObject = stream;
+      await videoEl.play();
+
+      if (!state.faceLandmarker) {
+        const visionPkg = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+        const { FaceLandmarker, FilesetResolver } = visionPkg;
+        const filesetResolver = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+        state.faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
+          baseOptions: {
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+            delegate: 'GPU'
+          },
+          outputFacialTransformationMatrixes: true,
+          runningMode: 'VIDEO',
+          numFaces: 1
+        });
+      }
+
+      state.mode = 'webcam';
+      document.getElementById('btnCamMode').classList.add('on');
+      document.getElementById('btnSimMode').classList.remove('on');
+      document.getElementById('modePill').textContent = 'MEDIAPIPE WEBCAM LIVE';
+      document.getElementById('simLockLbl').textContent = 'CAM LOCK';
+      document.getElementById('footStatus').textContent = 'Live Webcam Active · MediaPipe 468-pt FaceLandmarker';
+      showBanner('Live Webcam active — press C to calibrate desk posture baseline.');
+      logEvent('MediaPipe FaceLandmarker webcam stream initialized.');
+    } catch (err) {
+      stopWebcam();
+      state.mode = 'sim';
+      document.getElementById('btnSimMode').classList.add('on');
+      document.getElementById('btnCamMode').classList.remove('on');
+      showBanner(`Webcam/MediaPipe unavailable (${err.message || 'permission denied'}) — safely using Interactive Simulator.`, true);
+      logEvent(`Webcam fallback: ${err.message || 'denied'}`, 'warn');
+    } finally {
+      state.camBusy = false;
+    }
+  };
+
+  function dist2(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  function computeEAR(lm, idx) {
+    const [p1, p2, p3, p4, p5, p6] = idx.map(i => lm[i]);
+    const horiz = dist2(p1, p4);
+    if (horiz < 1e-5) return 0.3;
+    return (dist2(p2, p6) + dist2(p3, p5)) / (2 * horiz);
+  }
+  function computeMAR(lm) {
+    const w = dist2(lm[61], lm[291]);
+    const h1 = dist2(lm[13], lm[14]);
+    const h2 = dist2(lm[81], lm[178]);
+    const h3 = dist2(lm[311], lm[402]);
+    return w > 1e-5 ? (h1 + h2 + h3) / (3 * w) : 0.18;
+  }
+
+  /* 3D wire-mesh projector for crisp Simulator HUD */
+  function project3D(pt, yawDeg, pitchDeg, rollDeg, cx, cy, scale) {
+    const yaw = yawDeg * Math.PI / 180;
+    const pitch = pitchDeg * Math.PI / 180;
+    const roll = rollDeg * Math.PI / 180;
+
+    let { x, y, z } = pt;
+    // Roll around Z
+    const x1 = x * Math.cos(roll) - y * Math.sin(roll);
+    const y1 = x * Math.sin(roll) + y * Math.cos(roll);
+    // Pitch around X (negative pitch tips head forward/down -> +Y image)
+    const y2 = y1 * Math.cos(-pitch) - z * Math.sin(-pitch);
+    const z2 = y1 * Math.sin(-pitch) + z * Math.cos(-pitch);
+    // Yaw around Y
+    const x3 = x1 * Math.cos(yaw) + z2 * Math.sin(yaw);
+    const z3 = -x1 * Math.sin(yaw) + z2 * Math.cos(yaw);
+
+    const f = 4.2;
+    const p = f / (f + z3 * 0.45);
+    return { x: cx + x3 * scale * p, y: cy + y2 * scale * p, z: z3 };
+  }
+
+  const JAW_RING = [
+    [0,-1.08,0.12],[0.38,-1.02,0.08],[0.68,-0.80,0.0],[0.84,-0.42,-0.1],
+    [0.86,0.05,-0.12],[0.78,0.52,-0.06],[0.55,0.88,0.08],[0.26,1.10,0.20],
+    [0,1.16,0.24],[-0.26,1.10,0.20],[-0.55,0.88,0.08],[-0.78,0.52,-0.06],
+    [-0.86,0.05,-0.12],[-0.84,-0.42,-0.1],[-0.68,-0.80,0.0],[-0.38,-1.02,0.08]
+  ];
+
+  function drawSimulatorFace(w, h) {
+    fCtx.fillStyle = '#050a16';
+    fCtx.fillRect(0, 0, w, h);
+
+    // Subtle cyberpunk grid
+    fCtx.strokeStyle = 'rgba(56,189,248,0.06)';
+    fCtx.lineWidth = 1;
+    for (let x = 0; x < w; x += 28) { fCtx.beginPath(); fCtx.moveTo(x, 0); fCtx.lineTo(x, h); fCtx.stroke(); }
+    for (let y = 0; y < h; y += 28) { fCtx.beginPath(); fCtx.moveTo(0, y); fCtx.lineTo(w, y); fCtx.stroke(); }
+
+    const cx = w * 0.5, cy = h * 0.52, scale = 122;
+    const yaw = state.rawYaw, pitch = state.rawPitch, roll = state.rawRoll;
+    const P = (x, y, z) => project3D({ x, y, z }, yaw, pitch, roll, cx, cy, scale);
+
+    // Jaw contour
+    const jawPts = JAW_RING.map(([x, y, z]) => P(x, y, z));
+    fCtx.strokeStyle = state.microsleepActive ? 'rgba(244,63,94,0.8)' : 'rgba(20,184,166,0.65)';
+    fCtx.lineWidth = 2;
+    fCtx.beginPath();
+    jawPts.forEach((p, i) => i ? fCtx.lineTo(p.x, p.y) : fCtx.moveTo(p.x, p.y));
+    fCtx.closePath();
+    fCtx.stroke();
+
+    // Inner facial wireframe ribs
+    const ribs = [
+      [[-0.68,-0.46,0.16],[0,-0.52,0.34],[0.68,-0.46,0.16]],
+      [[-0.74,0.12,0.12],[-0.36,0.22,0.34],[0,0.20,0.52],[0.36,0.22,0.34],[0.74,0.12,0.12]],
+      [[0,-1.08,0.12],[0,-0.45,0.36],[0,-0.10,0.44],[0,0.18,0.62],[0,0.42,0.42],[0,1.16,0.24]],
+      [[-0.36,-0.24,0.36],[-0.55,0.50,0.18]],
+      [[0.36,-0.24,0.36],[0.55,0.50,0.18]]
+    ];
+    fCtx.strokeStyle = 'rgba(56,189,248,0.22)';
+    fCtx.lineWidth = 1;
+    ribs.forEach(line => {
+      fCtx.beginPath();
+      line.map(([x,y,z]) => P(x,y,z)).forEach((p, i) => i ? fCtx.lineTo(p.x, p.y) : fCtx.moveTo(p.x, p.y));
+      fCtx.stroke();
+    });
+
+    // Brows
+    const lBrow = [[-0.58,-0.38,0.24],[-0.42,-0.46,0.33],[-0.22,-0.40,0.34]].map(([x,y,z]) => P(x,y,z));
+    const rBrow = [[0.22,-0.40,0.34],[0.42,-0.46,0.33],[0.58,-0.38,0.24]].map(([x,y,z]) => P(x,y,z));
+    fCtx.strokeStyle = '#94a3b8';
+    fCtx.lineWidth = 2.2;
+    [lBrow, rBrow].forEach(br => {
+      fCtx.beginPath();
+      br.forEach((p, i) => i ? fCtx.lineTo(p.x, p.y) : fCtx.moveTo(p.x, p.y));
+      fCtx.stroke();
+    });
+
+    // Eyes with exact 6-point EAR landmarks (p1..p6)
+    const ear = Math.max(0.04, state.liveEar);
+    const eyeHalfH = Math.min(0.11, (ear - 0.06) * 0.34);
+    const drawEye = (signX) => {
+      const ex = signX * 0.37, ey = -0.20, ez = 0.35;
+      const pts3 = [
+        [ex - 0.16, ey, ez - 0.04],              // p1
+        [ex - 0.06, ey - eyeHalfH, ez],          // p2
+        [ex + 0.06, ey - eyeHalfH, ez],          // p3
+        [ex + 0.16, ey, ez - 0.04],              // p4
+        [ex + 0.06, ey + eyeHalfH, ez],          // p5
+        [ex - 0.06, ey + eyeHalfH, ez]           // p6
+      ];
+      const pts = pts3.map(([x, y, z]) => P(x, y, z));
+      fCtx.strokeStyle = ear < getThresholds().earCut ? '#fb7185' : '#38bdf8';
+      fCtx.lineWidth = 2;
+      fCtx.beginPath();
+      pts.forEach((p, i) => i ? fCtx.lineTo(p.x, p.y) : fCtx.moveTo(p.x, p.y));
+      fCtx.closePath();
+      fCtx.stroke();
+
+      // Iris when open
+      if (ear > 0.14) {
+        const iris = P(ex, ey, ez);
+        fCtx.fillStyle = 'rgba(56,189,248,0.85)';
+        fCtx.beginPath(); fCtx.arc(iris.x, iris.y, 4.5, 0, Math.PI * 2); fCtx.fill();
+      }
+      // Landmark dots
+      pts.forEach((p, idx) => {
+        fCtx.fillStyle = '#fde047';
+        fCtx.beginPath(); fCtx.arc(p.x, p.y, 2.3, 0, Math.PI * 2); fCtx.fill();
+        if (signX > 0 && idx < 4) {
+          fCtx.fillStyle = 'rgba(253,224,71,0.75)';
+          fCtx.font = '9px "JetBrains Mono"';
+          fCtx.fillText('p' + (idx + 1), p.x + 4, p.y - 4);
+        }
+      });
+    };
+    drawEye(-1);
+    drawEye(1);
+
+    // Dynamic mouth (MAR)
+    const marH = Math.min(0.24, Math.max(0.015, (state.liveMar - 0.12) * 0.30));
+    const mouthPts = [
+      [-0.27, 0.50, 0.34], [-0.10, 0.48 - marH * 0.55, 0.38], [0, 0.49 - marH * 0.65, 0.40],
+      [0.10, 0.48 - marH * 0.55, 0.38], [0.27, 0.50, 0.34],
+      [0.12, 0.51 + marH * 0.85, 0.38], [0, 0.52 + marH, 0.39], [-0.12, 0.51 + marH * 0.85, 0.38]
+    ].map(([x, y, z]) => P(x, y, z));
+    fCtx.strokeStyle = state.yawnActive ? '#fbbf24' : '#a78bfa';
+    fCtx.fillStyle = state.yawnActive ? 'rgba(251,191,36,0.2)' : 'rgba(167,139,250,0.12)';
+    fCtx.lineWidth = 2;
+    fCtx.beginPath();
+    mouthPts.forEach((p, i) => i ? fCtx.lineTo(p.x, p.y) : fCtx.moveTo(p.x, p.y));
+    fCtx.closePath();
+    fCtx.fill();
+    fCtx.stroke();
+
+    // solvePnP 3D RGB Axis projection from Nose Tip
+    const nose = P(0, 0.14, 0.64);
+    const axisX = P(0.42, 0.14, 0.64);
+    const axisY = P(0, -0.28, 0.64);
+    const axisZ = P(0, 0.14, 1.32);
+    const drawAxis = (end, color, lbl, lx = 4, ly = 3) => {
+      fCtx.strokeStyle = color; fCtx.lineWidth = 2.6;
+      fCtx.beginPath(); fCtx.moveTo(nose.x, nose.y); fCtx.lineTo(end.x, end.y); fCtx.stroke();
+      fCtx.fillStyle = color; fCtx.font = 'bold 10px "JetBrains Mono"';
+      fCtx.fillText(lbl, end.x + lx, end.y + ly);
+    };
+    drawAxis(axisX, '#f43f5e', 'X');
+    drawAxis(axisY, '#10b981', 'Y');
+    drawAxis(axisZ, '#38bdf8', 'Z (Gaze)', -48, 16);
+
+    drawHudChrome(w, h);
+  }
+
+  function drawWebcamFace(w, h) {
+    fCtx.save();
+    fCtx.translate(w, 0);
+    fCtx.scale(-1, 1);
+    fCtx.drawImage(videoEl, 0, 0, w, h);
+    fCtx.restore();
+
+    fCtx.fillStyle = 'rgba(7,11,22,0.22)';
+    fCtx.fillRect(0, 0, w, h);
+
+    if (state.lastLandmarks) {
+      const lm = state.lastLandmarks;
+      const drawRing = (indices, col) => {
+        fCtx.strokeStyle = col; fCtx.lineWidth = 2;
+        fCtx.beginPath();
+        indices.forEach((i, k) => {
+          const px = (1 - lm[i].x) * w, py = lm[i].y * h;
+          k ? fCtx.lineTo(px, py) : fCtx.moveTo(px, py);
+        });
+        fCtx.closePath(); fCtx.stroke();
+      };
+      drawRing([33,160,158,133,153,144], '#38bdf8');
+      drawRing([362,385,387,263,373,380], '#38bdf8');
+      drawRing([61,13,291,14], '#a78bfa');
+
+      // Sparse mesh glow points
+      fCtx.fillStyle = 'rgba(20,184,166,0.55)';
+      for (let i = 0; i < lm.length; i += 4) {
+        fCtx.fillRect((1 - lm[i].x) * w - 1, lm[i].y * h - 1, 2, 2);
+      }
+      // Nose ray
+      const nose = lm[1];
+      const nx = (1 - nose.x) * w, ny = nose.y * h;
+      fCtx.strokeStyle = '#38bdf8'; fCtx.lineWidth = 3;
+      fCtx.beginPath(); fCtx.moveTo(nx, ny);
+      fCtx.lineTo(nx - state.rawYaw * 1.4, ny - state.rawPitch * 1.4);
+      fCtx.stroke();
+    }
+    drawHudChrome(w, h);
+  }
+
+  function drawHudChrome(w, h) {
+    const col = state.microsleepActive ? '#f43f5e' : state.slouchActive ? '#f59e0b' : '#14b8a6';
+    fCtx.strokeStyle = col; fCtx.lineWidth = 2.4;
+    const L = 18, m = 10;
+    [[m, m, 1, 1], [w - m, m, -1, 1], [m, h - m, 1, -1], [w - m, h - m, -1, -1]].forEach(([x, y, dx, dy]) => {
+      fCtx.beginPath(); fCtx.moveTo(x, y + dy * L); fCtx.lineTo(x, y); fCtx.lineTo(x + dx * L, y); fCtx.stroke();
+    });
+
+    // Telemetry corner pill
+    fCtx.fillStyle = 'rgba(7,11,22,0.82)';
+    fCtx.fillRect(14, 14, 232, 46);
+    fCtx.strokeStyle = 'rgba(56,189,248,0.32)'; fCtx.lineWidth = 1;
+    fCtx.strokeRect(14, 14, 232, 46);
+    fCtx.fillStyle = '#5eead4'; fCtx.font = 'bold 10px "JetBrains Mono"';
+    const relP = state.rawPitch - state.basePitch;
+    const relY = state.rawYaw - state.baseYaw;
+    fCtx.fillText(`EAR: ${state.liveEar.toFixed(3)}   MAR: ${state.liveMar.toFixed(3)}`, 22, 31);
+    fCtx.fillStyle = '#cbd5e1'; fCtx.font = '10px "JetBrains Mono"';
+    fCtx.fillText(`PITCH: ${relP.toFixed(1)}°  YAW: ${relY.toFixed(1)}°  ROLL: ${state.rawRoll.toFixed(0)}°`, 22, 49);
+
+    if (state.microsleepActive) {
+      fCtx.strokeStyle = 'rgba(244,63,94,0.85)';
+      fCtx.lineWidth = 6;
+      fCtx.strokeRect(3, 3, w - 6, h - 6);
+      fCtx.fillStyle = 'rgba(244,63,94,0.9)';
+      fCtx.fillRect(w * 0.5 - 125, h - 42, 250, 26);
+      fCtx.fillStyle = '#fff';
+      fCtx.font = 'bold 11px "JetBrains Mono"';
+      fCtx.fillText('⚠ MICROSLEEP ALARM · WAKE UP', w * 0.5 - 104, h - 25);
+    }
+  }
+
+  function drawSpineProfile(relPitch) {
+    const w = spineCanvas.width, h = spineCanvas.height;
+    sCtx.fillStyle = '#050a16';
+    sCtx.fillRect(0, 0, w, h);
+
+    // Desk & monitor right side
+    sCtx.fillStyle = '#1e293b';
+    sCtx.fillRect(195, 290, 115, 10);
+    sCtx.fillRect(256, 232, 10, 58);
+    sCtx.strokeStyle = '#38bdf8'; sCtx.lineWidth = 2.5;
+    sCtx.beginPath(); sCtx.moveTo(240, 152); sCtx.lineTo(255, 234); sCtx.stroke();
+
+    // Chair backrest left
+    sCtx.strokeStyle = '#334155'; sCtx.lineWidth = 7; sCtx.lineCap = 'round';
+    sCtx.beginPath(); sCtx.moveTo(64, 185); sCtx.lineTo(54, 325); sCtx.stroke();
+
+    // C7 base & bending cervical neck
+    const baseX = 104, baseY = 305;
+    const bendRad = Math.max(-0.62, Math.min(0.45, -relPitch * Math.PI / 180));
+    const torsoTopX = 108, torsoTopY = 220;
+
+    // Torso stem
+    sCtx.strokeStyle = '#475569'; sCtx.lineWidth = 10;
+    sCtx.beginPath(); sCtx.moveTo(baseX, baseY); sCtx.lineTo(torsoTopX, torsoTopY); sCtx.stroke();
+
+    // Cervical vertebrae C7 -> C1
+    const segs = 7, neckLen = 76;
+    const isSlouch = relPitch <= getThresholds().slouchDeg;
+    const neckColor = isSlouch ? '#f43f5e' : relPitch < -7 ? '#f59e0b' : '#10b981';
+
+    let hx = torsoTopX, hy = torsoTopY;
+    const nodes = [{ x: hx, y: hy }];
+    for (let i = 1; i <= segs; i++) {
+      const a = bendRad * (i / segs) * 1.15;
+      hx += Math.sin(a) * (neckLen / segs);
+      hy -= Math.cos(a) * (neckLen / segs);
+      nodes.push({ x: hx, y: hy });
+    }
+    sCtx.strokeStyle = neckColor; sCtx.lineWidth = 4;
+    sCtx.beginPath();
+    nodes.forEach((n, i) => i ? sCtx.lineTo(n.x, n.y) : sCtx.moveTo(n.x, n.y));
+    sCtx.stroke();
+    nodes.forEach(n => {
+      sCtx.fillStyle = '#e2e8f0';
+      sCtx.beginPath(); sCtx.arc(n.x, n.y, 3, 0, Math.PI * 2); sCtx.fill();
+    });
+
+    // Head silhouette + Gaze ray
+    const headX = hx + Math.sin(bendRad) * 18;
+    const headY = hy - 22;
+    sCtx.fillStyle = 'rgba(30,41,59,0.9)';
+    sCtx.strokeStyle = neckColor; sCtx.lineWidth = 2.4;
+    sCtx.beginPath(); sCtx.arc(headX, headY, 26, 0, Math.PI * 2); sCtx.fill(); sCtx.stroke();
+
+    // Vertical reference line
+    sCtx.setLineDash([4, 4]);
+    sCtx.strokeStyle = 'rgba(148,163,184,0.35)'; sCtx.lineWidth = 1.2;
+    sCtx.beginPath(); sCtx.moveTo(torsoTopX, torsoTopY); sCtx.lineTo(torsoTopX, 75); sCtx.stroke();
+    // Gaze line
+    sCtx.strokeStyle = '#38bdf8';
+    sCtx.beginPath(); sCtx.moveTo(headX + 20, headY - 4);
+    sCtx.lineTo(headX + 20 + Math.cos(bendRad) * 85, headY - 4 + Math.sin(bendRad) * 85);
+    sCtx.stroke();
+    sCtx.setLineDash([]);
+
+    const loadKg = 4.5 + 0.52 * Math.max(0, -relPitch);
+    document.getElementById('loadBadge').textContent = `${loadKg.toFixed(1)} kg C1–C7 LOAD`;
+    sCtx.fillStyle = neckColor; sCtx.font = 'bold 12px "JetBrains Mono"';
+    sCtx.fillText(`NECK TILT: ${relPitch.toFixed(1)}°`, 16, 26);
+    sCtx.fillStyle = '#94a3b8'; sCtx.font = '11px "JetBrains Mono"';
+    sCtx.fillText(`SPINE FORCE: ${loadKg.toFixed(1)} kg`, 16, 44);
+    sCtx.fillText(`MONITOR DISTANCE: 55 cm`, 16, h - 14);
+  }
+
+  function drawWave() {
+    const w = waveCanvas.width, h = waveCanvas.height;
+    wCtx.fillStyle = '#050914';
+    wCtx.fillRect(0, 0, w, h);
+
+    const th = getThresholds();
+    const earToY = e => h - 12 - ((Math.max(0.05, Math.min(0.4, e)) - 0.05) / 0.35) * (h - 24);
+
+    // Alarm shading bands
+    const n = state.wave.length;
+    if (n > 1) {
+      for (let i = 0; i < n; i++) {
+        const s = state.wave[i];
+        const x = (i / (n - 1)) * w;
+        const bw = w / n + 1;
+        if (s.status === 'crit') { wCtx.fillStyle = 'rgba(244,63,94,0.18)'; wCtx.fillRect(x, 0, bw, h); }
+        else if (s.status === 'warn') { wCtx.fillStyle = 'rgba(245,158,11,0.11)'; wCtx.fillRect(x, 0, bw, h); }
+      }
+    }
+
+    // Threshold cutoff line
+    const yCut = earToY(th.earCut);
+    wCtx.setLineDash([5, 4]);
+    wCtx.strokeStyle = 'rgba(244,63,94,0.65)'; wCtx.lineWidth = 1.2;
+    wCtx.beginPath(); wCtx.moveTo(0, yCut); wCtx.lineTo(w, yCut); wCtx.stroke();
+    wCtx.setLineDash([]);
+    wCtx.fillStyle = 'rgba(253,164,175,0.85)'; wCtx.font = '9px "JetBrains Mono"';
+    wCtx.fillText(`EAR CUTOFF (${th.earCut.toFixed(2)})`, 8, Math.max(11, yCut - 4));
+
+    if (n < 2) return;
+
+    // Relative Pitch trace (violet)
+    wCtx.strokeStyle = '#a78bfa'; wCtx.lineWidth = 1.5;
+    wCtx.beginPath();
+    state.wave.forEach((pt, i) => {
+      const x = (i / (n - 1)) * w;
+      const y = h * 0.5 - (pt.pitch / 35) * (h * 0.35);
+      i ? wCtx.lineTo(x, y) : wCtx.moveTo(x, y);
+    });
+    wCtx.stroke();
+
+    // EAR trace (cyan)
+    wCtx.strokeStyle = '#38bdf8'; wCtx.lineWidth = 2.2;
+    wCtx.beginPath();
+    state.wave.forEach((pt, i) => {
+      const x = (i / (n - 1)) * w;
+      const y = earToY(pt.ear);
+      i ? wCtx.lineTo(x, y) : wCtx.moveTo(x, y);
+    });
+    wCtx.stroke();
+  }
+
+  let lastTs = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.1, (now - lastTs) / 1000);
+    lastTs = now;
+
+    // 1. Acquire frame/kinematics
+    if (state.mode === 'webcam' && state.faceLandmarker && videoEl.readyState >= 2) {
+      try {
+        const res = state.faceLandmarker.detectForVideo(videoEl, now);
+        if (res.faceLandmarks && res.faceLandmarks.length) {
+          const lm = res.faceLandmarks[0];
+          state.lastLandmarks = lm;
+          state.liveEar = (computeEAR(lm, [33,160,158,133,153,144]) + computeEAR(lm, [362,385,387,263,373,380])) * 0.5;
+          state.liveMar = computeMAR(lm);
+          if (res.facialTransformationMatrixes && res.facialTransformationMatrixes.length) {
+            const m = res.facialTransformationMatrixes[0].data;
+            state.rawPitch = Math.atan2(-m[9], Math.hypot(m[8], m[10])) * 180 / Math.PI;
+            state.rawYaw   = Math.atan2(m[2], m[10]) * 180 / Math.PI;
+            state.rawRoll  = Math.atan2(m[4], m[0]) * 180 / Math.PI;
+          } else {
+            state.rawYaw = (lm[1].x - 0.5) * -70;
+            state.rawPitch = (0.5 - lm[1].y) * 55;
+            state.rawRoll = Math.atan2(lm[263].y - lm[33].y, lm[263].x - lm[33].x) * 180 / Math.PI;
+          }
+        }
+      } catch {}
+    } else {
+      // Natural auto-blink simulation
+      if (document.getElementById('chkAutoBlink').checked && state.targetEar > 0.2) {
+        state.blinkTimer -= dt;
+        if (state.blinkTimer <= 0) { state.blinkPhase = 1.0; state.blinkTimer = 2.6 + Math.random() * 2.2; }
+      }
+      if (state.blinkPhase > 0) {
+        state.blinkPhase = Math.max(0, state.blinkPhase - dt * 5.2);
+        const dip = Math.sin(state.blinkPhase * Math.PI);
+        state.liveEar = state.targetEar * (1 - 0.72 * dip);
+      } else {
+        state.liveEar += (state.targetEar - state.liveEar) * Math.min(1, dt * 10);
+      }
+      state.liveMar += (state.targetMar - state.liveMar) * Math.min(1, dt * 10);
+    }
+
+    // 2. Evaluate Fatigue & Ergonomics
+    const th = getThresholds();
+    const relPitch = state.rawPitch - state.basePitch;
+    const relYaw = state.rawYaw - state.baseYaw;
+
+    if (state.liveEar < th.earCut) state.drowsyHoldSec += dt;
+    else state.drowsyHoldSec = Math.max(0, state.drowsyHoldSec - dt * 3);
+
+    const prevMicro = state.microsleepActive;
+    const prevSlouch = state.slouchActive;
+    state.microsleepActive = state.drowsyHoldSec >= th.holdSec;
+    state.slouchActive = relPitch <= th.slouchDeg;
+    state.yawnActive = state.liveMar >= th.marCut;
+    state.distractedActive = Math.abs(relYaw) >= 22;
+
+    if (state.microsleepActive && !prevMicro) {
+      state.microsleepCount++;
+      logEvent(`CRITICAL: Microsleep detected (EAR ${state.liveEar.toFixed(2)} < ${th.earCut} for ${th.holdSec.toFixed(1)}s)!`, 'crit');
+    }
+    if (state.slouchActive && !prevSlouch) {
+      state.slouchCount++;
+      logEvent(`WARNING: Cervical forward slouch (${relPitch.toFixed(1)}° <= ${th.slouchDeg}°).`, 'warn');
+    }
+
+    // Update Verdict UI
+    const vbox = document.getElementById('verdictBox');
+    const vTitle = document.getElementById('verdictTitle');
+    const vSub = document.getElementById('verdictSub');
+    let waveStat = 'ok';
+    let targetScore = 100;
+    if (state.microsleepActive) {
+      vbox.className = 'verdict-box fail';
+      vTitle.textContent = 'CRITICAL: MICROSLEEP ALERT';
+      vSub.textContent = `Eyes closed ${state.drowsyHoldSec.toFixed(1)}s (> ${th.holdSec.toFixed(1)}s threshold) — Audio Alert`;
+      waveStat = 'crit'; targetScore = 24;
+      maybePlayChime();
+    } else if (state.slouchActive) {
+      vbox.className = 'verdict-box warn';
+      vTitle.textContent = 'CERVICAL SLOUCH WARNING';
+      vSub.textContent = `Downward neck tilt ${relPitch.toFixed(1)}° compressing C1–C7 spine`;
+      waveStat = 'warn'; targetScore = 62;
+    } else if (state.yawnActive) {
+      vbox.className = 'verdict-box warn';
+      vTitle.textContent = 'YAWN / FATIGUE DETECTED';
+      vSub.textContent = `Mouth Aspect Ratio ${state.liveMar.toFixed(2)} — consider hydration & rest`;
+      waveStat = 'warn'; targetScore = 76;
+    } else if (state.distractedActive) {
+      vbox.className = 'verdict-box warn';
+      vTitle.textContent = 'DISTRACTED GAZE';
+      vSub.textContent = `Head Yaw ${relYaw.toFixed(1)}° away from primary workstation`;
+      waveStat = 'warn'; targetScore = 82;
+    } else {
+      vbox.className = 'verdict-box';
+      vTitle.textContent = 'OPTIMAL ERGONOMICS';
+      vSub.textContent = 'Upright cervical alignment · Alert eye aperture';
+    }
+    state.ergonomicScore += (targetScore - state.ergonomicScore) * Math.min(1, dt * 4);
+
+    // 20-20-20 Timer & KPIs
+    state.eyeBreakSec = Math.max(0, state.eyeBreakSec - dt);
+    const mins = String(Math.floor(state.eyeBreakSec / 60)).padStart(2, '0');
+    const secs = String(Math.floor(state.eyeBreakSec % 60)).padStart(2, '0');
+    const loadKg = 4.5 + 0.52 * Math.max(0, -relPitch);
+
+    document.getElementById('kpiEar').textContent = state.liveEar.toFixed(3);
+    document.getElementById('kpiMar').textContent = state.liveMar.toFixed(3);
+    document.getElementById('kpiPose').textContent = `${relPitch.toFixed(1)}° / ${relYaw.toFixed(1)}°`;
+    document.getElementById('kpiLoad').textContent = `${loadKg.toFixed(1)} kg`;
+    document.getElementById('kpiMicrosleeps').textContent = state.microsleepCount;
+    document.getElementById('kpiSlouches').textContent = state.slouchCount;
+    document.getElementById('kpiScore').textContent = Math.round(state.ergonomicScore) + '%';
+    document.getElementById('kpiBreak').textContent = `${mins}:${secs}`;
+
+    // Push wave sample ~30 Hz cadence
+    if (!state._waveAcc) state._waveAcc = 0;
+    state._waveAcc += dt;
+    if (state._waveAcc >= 0.04) {
+      state._waveAcc = 0;
+      state.wave.push({ ear: state.liveEar, pitch: relPitch, status: waveStat });
+      if (state.wave.length > 130) state.wave.shift();
+    }
+
+    // 3. Render Canvases
+    if (state.mode === 'webcam' && videoEl.readyState >= 2) drawWebcamFace(faceCanvas.width, faceCanvas.height);
+    else drawSimulatorFace(faceCanvas.width, faceCanvas.height);
+    drawSpineProfile(relPitch);
+    drawWave();
+
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('keydown', e => {
+    if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+    if (e.key.toLowerCase() === 'c') calibratePose();
+  });
+  window.addEventListener('beforeunload', stopWebcam);
+
+  // Init from query (?state=drowsy|slouch|yawn|distracted|alert)
+  syncThresholdLabels();
+  const qState = new URLSearchParams(window.location.search).get('state');
+  const initialPreset = ['alert', 'slouch', 'drowsy', 'yawn', 'distracted'].includes(qState) ? qState : 'alert';
+  applyPreset(initialPreset);
+  if (initialPreset === 'drowsy') {
+    state.microsleepCount = 1;
+    logEvent('Pre-loaded Microsleep simulation (?state=drowsy).', 'crit');
+  } else {
+    logEvent('Initialized Smart Posture & Drowsiness AI Monitor.');
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
