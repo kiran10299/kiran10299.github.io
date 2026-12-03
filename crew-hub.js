@@ -10,7 +10,9 @@
     { id: 'drowsy',    icon: '😴', title: 'Caught Napping on Shift',    bounty: 180000000, desc: 'Triggered the EAR Microsleep Alarm in Posture Lab.' },
     { id: 'gesture',   icon: '🤏', title: '21-Landmark Force User',     bounty: 220000000, desc: 'Landed >= 2 pinch target hits in AI Hand Gesture OS.' },
     { id: 'gear5',     icon: '👒', title: 'Fifth Emperor of the Lab',   bounty: 500000000, desc: 'Awakened Gear 5 via Meat Meter, 5x Tap, or Konami Code.' },
-    { id: 'crisis',    icon: '🧯', title: 'Chaos-Proof Engineer',       bounty: 400000000, desc: 'Survived all 3 emergencies in the 30s Lab Crisis Simulator.' }
+    { id: 'crisis',    icon: '🧯', title: 'Chaos-Proof Engineer',       bounty: 400000000, desc: 'Survived all 3 emergencies in the 30s Lab Crisis Simulator.' },
+    { id: 'speedtrap', icon: '🚗', title: 'Radar Speed Enforcer',       bounty: 200000000, desc: 'Clocked speeders (or Thousand Sunny!) across Speed-Trap Radar gates.' },
+    { id: 'arcade',    icon: '🎮', title: 'Bug-Free Run Arrow',         bounty: 350000000, desc: 'Scored >= 100 pts in Luffy vs. Broken Run Arrows Mini-Arcade.' }
   ];
 
   /* -------------------- 1. OPT-IN INDUSTRIAL RACK SFX (MUTED BY DEFAULT) -------------------- */
@@ -663,9 +665,12 @@
     ctx.fillText(`LAB RECORD (${unlockedSet.size}/${ACH_DEFS.length} ACHIEVEMENTS):`, 40, 476);
 
     const unlockedDefs = ACH_DEFS.filter(a => unlockedSet.has(a.id));
-    const lines = unlockedDefs.length
+    let lines = unlockedDefs.length
       ? unlockedDefs.slice(0, 5).map(a => `• ${a.title} (+฿${Math.round(a.bounty / 1e6)}M)`)
       : ['• Suspected of inspecting live VIs & hardware', '• Tip: Trip E-Stop, fix Friday Bench & feed Luffy!'];
+    let arcBest = 0;
+    try { arcBest = parseInt(localStorage.getItem('ks_arcade_best_v1') || '0', 10) || 0; } catch {}
+    if (arcBest > 0) lines = lines.slice(0, 4).concat([`• Mini-Arcade High Score: ${arcBest} pts`]);
     ctx.font = '12px "JetBrains Mono", monospace';
     lines.forEach((ln, idx) => ctx.fillText(ln.slice(0, 48), 40, 498 + idx * 18));
 
@@ -929,6 +934,38 @@
         { label: '🏴‍☠️ Straw-Hat Portfolio Mode', fn: () => { if (window.setAudienceMode) setAudienceMode('pirate'); } },
         { label: '🔍 Ctrl+K Command Palette', fn: () => { if (window.openCmdPalette) openCmdPalette('search'); } }
       ]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('play') || q.includes('game') || q.includes('arcade')) {
+      setBotSpeaker('luffy');
+      const msg = 'SHISHISHI! Ready to dodge flying broken LabVIEW Run Arrows & 5 kV sparks? Score 100+ pts in 30 seconds to unlock a new Wanted Trophy!';
+      appendBotMessage('bot', 'luffy', msg, [{ label: '🎮 Launch Luffy Mini-Arcade', fn: () => window.openLuffyArcade() }]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('cli') || q.includes('terminal') || q.includes('console') || q.includes('quake') || q.includes('scpi')) {
+      setBotSpeaker('luffy');
+      const msg = 'Opening the Drop-Down Quake Hardware CLI (` key)! Try typing neofetch, scpi *IDN?, modbus read 40001, or gear5!';
+      appendBotMessage('bot', 'luffy', msg, [{ label: '💻 Drop Quake CLI (`)', fn: () => window.toggleQuakeCli(true) }]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('speed') || q.includes('radar') || q.includes('traffic') || q.includes('sunny')) {
+      setBotSpeaker('luffy');
+      const msg = 'Uh oh — we bolted a turbojet onto the Thousand Sunny on the 4-Lane Highway! See if Kiran\'s Euclidean Centroid Speed-Trap Radar clocks us across Gate A & B!';
+      appendBotMessage('bot', 'luffy', msg, [{ label: '🚗 Launch Speed-Trap Radar', href: 'speed-trap.html' }]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('qr') || q.includes('phone') || q.includes('install') || q.includes('pwa') || q.includes('mobile')) {
+      setBotSpeaker('luffy');
+      const msg = 'Beam any lab straight to your phone with an offline QR code, or install this workbench as a standalone PWA app!';
+      appendBotMessage('bot', 'luffy', msg, [{ label: '📱 Open QR & Install PWA', fn: () => { if (window.openQrModal) window.openQrModal(); } }]);
       speakText(msg);
       return;
     }
@@ -1221,6 +1258,243 @@
     };
   }
 
+  /* -------------------- 11. QUAKE-STYLE DROP-DOWN HARDWARE CLI (` KEY) -------------------- */
+  let cliOpen = false;
+  const cliHist = [];
+  let cliHistPos = 0;
+
+  function cliWrite(lines, cls = 'cli-line') {
+    const out = document.getElementById('quakeCliOut');
+    if (!out) return;
+    (Array.isArray(lines) ? lines : [lines]).forEach(txt => {
+      const div = document.createElement('div');
+      div.className = cls;
+      div.textContent = txt;
+      out.appendChild(div);
+    });
+    out.scrollTop = out.scrollHeight;
+  }
+
+  window.toggleQuakeCli = function(force) {
+    cliOpen = typeof force === 'boolean' ? force : !cliOpen;
+    const el = document.getElementById('quakeCli');
+    if (el) el.classList.toggle('open', cliOpen);
+    if (cliOpen) {
+      playSfx('relay');
+      setTimeout(() => document.getElementById('quakeCliInp')?.focus(), 100);
+    }
+  };
+
+  window.runCliCmd = function(raw) {
+    const cmd = (raw || '').trim();
+    if (!cmd) return;
+    cliHist.push(cmd);
+    cliHistPos = cliHist.length;
+    cliWrite(`kiran@sunny-bench:~$ ${cmd}`, 'cli-line cmd');
+    playSfx('chat');
+
+    const parts = cmd.split(/\s+/);
+    const root = parts[0].toLowerCase();
+    const arg = parts.slice(1).join(' ');
+
+    if (root === 'help' || root === '?') {
+      cliWrite([
+        'Commands: neofetch | ls labs | open <hil|dataflow|omnicomm|slam|vision|posture|gesture|speed|dost|resume>',
+        '          scpi <*IDN? | :MEAS:VOLT? | :SYST:ERR?> | modbus read <reg>',
+        '          play | qr | bounty | gear5 | estop | rearm | zoro | pirate | clear | exit'
+      ], 'cli-line ok');
+    } else if (root === 'clear') {
+      const out = document.getElementById('quakeCliOut');
+      if (out) out.innerHTML = '';
+    } else if (root === 'exit' || root === 'quit') {
+      window.toggleQuakeCli(false);
+    } else if (root === 'neofetch') {
+      cliWrite([
+        '        ___         Kiran Shivakumar @ kiran10299.github.io',
+        '     .-/###\\-.      ------------------------------------------',
+        '    /  ====   \\     Role     : Application Engineer (5+ Years)',
+        '   |__(  o_o )_|    Edu      : B.E. Mechatronics, Bengaluru',
+        '     \\  ===  /      Stack    : LabVIEW (DQMH/QMH), Python, ROS, OpenCV',
+        '      `-----`       LiveLabs : 9 Interactive Browser Workbenches',
+        `                    Bounty   : ฿ ${formatBerries(calcBounty())} (${unlockedSet.size}/${ACH_DEFS.length})`
+      ], 'cli-line ok');
+    } else if (root === 'ls') {
+      cliWrite([
+        'hil-rack.html   dataflow.html   omnicomm.html   slam.html',
+        'vision.html     posture.html    gesture.html    speed-trap.html   dost-ai.html'
+      ]);
+    } else if (root === 'open') {
+      const routes = {
+        hil: 'hil-rack.html', dataflow: 'dataflow.html', omnicomm: 'omnicomm.html',
+        slam: 'slam.html', vision: 'vision.html', posture: 'posture.html',
+        gesture: 'gesture.html', speed: 'speed-trap.html', dost: 'dost-ai.html', resume: 'resume.html'
+      };
+      const dest = routes[parts[1]?.toLowerCase()];
+      if (dest) { cliWrite(`Launching ${dest} ...`, 'cli-line ok'); window.location.href = dest; }
+      else cliWrite(`Unknown target "${arg}". Try: open slam`, 'cli-line err');
+    } else if (root === 'scpi') {
+      const u = arg.toUpperCase();
+      if (u.includes('*IDN')) cliWrite('RX << Keysight Technologies,N5264B-PNA-X,MY58401029,A.14.20', 'cli-line ok');
+      else if (u.includes('VOLT')) cliWrite('RX << +230.4821E+00 VDC', 'cli-line ok');
+      else if (u.includes('CURR')) cliWrite('RX << +12.0419E-03 ADC', 'cli-line ok');
+      else if (u.includes('ERR')) cliWrite('RX << +0,"No error"', 'cli-line ok');
+      else cliWrite(`TX >> ${arg || '*NOP'}  [ACK 0.8ms]`, 'cli-line ok');
+    } else if (root === 'modbus') {
+      const reg = parseInt(parts[2] || '40001', 10) || 40001;
+      cliWrite(`TX >> [01 03 ${(reg - 40001).toString(16).padStart(4, '0').toUpperCase()} 00 02]  RX << [01 03 04 09 C4 01 F4 CRC:7B2A] -> Value=250.0 C`, 'cli-line ok');
+    } else if (root === 'play') {
+      window.toggleQuakeCli(false);
+      window.openLuffyArcade();
+    } else if (root === 'qr') {
+      window.toggleQuakeCli(false);
+      if (window.openQrModal) window.openQrModal();
+    } else if (root === 'bounty') {
+      window.toggleQuakeCli(false);
+      openPassportModal();
+    } else if (root === 'estop') {
+      if (window.triggerEstop) window.triggerEstop();
+      cliWrite('⚠ FX5U 5 kV INTERLOCK TRIPPED.', 'cli-line err');
+    } else if (root === 'rearm') {
+      if (window.rearmEstop) window.rearmEstop();
+      cliWrite('🔑 5 kV Interlock Re-Armed.', 'cli-line ok');
+    } else if (root === 'gear5') {
+      if (window.triggerGear5Mode) window.triggerGear5Mode();
+      cliWrite('👒 GEAR 5 OVERDRIVE ACTIVATED!', 'cli-line ok');
+    } else if (root === 'zoro') {
+      triggerLostZoro('"Wait... someone typed zoro in a CLI?!"');
+      cliWrite('⚔️ Zoro spawned at the footer with a broken compass.', 'cli-line ok');
+    } else if (root === 'pirate') {
+      if (window.setAudienceMode) window.setAudienceMode('pirate');
+      cliWrite('🏴‍☠️ Straw-Hat Audience Mode activated.', 'cli-line ok');
+    } else {
+      cliWrite(`sh: command not found: ${cmd} (type 'help')`, 'cli-line err');
+    }
+  };
+
+  window.handleCliSubmit = function(e) {
+    e.preventDefault();
+    const inp = document.getElementById('quakeCliInp');
+    if (!inp) return false;
+    const v = inp.value;
+    inp.value = '';
+    window.runCliCmd(v);
+    return false;
+  };
+
+  /* -------------------- 12. MINI-ARCADE: LUFFY VS BROKEN RUN ARROWS (30s) -------------------- */
+  const ARC_KEY = 'ks_arcade_best_v1';
+  const arc = {
+    open: false, running: false, x: 240, moveDir: 0,
+    score: 0, best: 0, lives: 3, timeLeft: 30,
+    items: [], spawnAcc: 0, lastTs: 0
+  };
+  try { arc.best = parseInt(localStorage.getItem(ARC_KEY) || '0', 10) || 0; } catch {}
+
+  window.setArcadeMove = dir => { arc.moveDir = dir; };
+
+  window.openLuffyArcade = function() {
+    arc.open = true;
+    document.getElementById('luffyArcadeModal')?.classList.add('open');
+    document.getElementById('arcBestVal').textContent = arc.best;
+    window.startLuffyArcade();
+  };
+
+  window.closeLuffyArcade = function() {
+    arc.open = false;
+    arc.running = false;
+    document.getElementById('luffyArcadeModal')?.classList.remove('open');
+  };
+
+  window.startLuffyArcade = function() {
+    arc.running = true;
+    arc.x = 240; arc.score = 0; arc.lives = 3; arc.timeLeft = 30;
+    arc.items = []; arc.spawnAcc = 0; arc.lastTs = performance.now();
+    document.getElementById('arcStartBtn').textContent = '↺ Restart Round';
+    document.getElementById('arcStatus').textContent = 'Catch 🍖(+25) & 🟩(+15) · Dodge 💔 & ⚡!';
+  };
+
+  function tickArcade(now) {
+    if (!arc.open) return;
+    const cv = document.getElementById('arcadeCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    const dt = Math.min(0.05, (now - (arc.lastTs || now)) / 1000);
+    arc.lastTs = now;
+
+    if (arc.running) {
+      arc.x = Math.max(30, Math.min(W - 30, arc.x + arc.moveDir * 310 * dt));
+      arc.timeLeft = Math.max(0, arc.timeLeft - dt);
+      arc.spawnAcc += dt;
+      if (arc.spawnAcc >= 0.42) {
+        arc.spawnAcc = 0;
+        const r = Math.random();
+        const type = r < 0.30 ? 'meat' : r < 0.56 ? 'subvi' : r < 0.80 ? 'broken' : 'spark';
+        arc.items.push({
+          x: 24 + Math.random() * (W - 48), y: -16,
+          vy: 135 + Math.random() * 115 + (30 - arc.timeLeft) * 2.5,
+          type
+        });
+      }
+
+      for (let i = arc.items.length - 1; i >= 0; i--) {
+        const it = arc.items[i];
+        it.y += it.vy * dt;
+        if (Math.abs(it.x - arc.x) < 28 && Math.abs(it.y - (H - 42)) < 26) {
+          arc.items.splice(i, 1);
+          if (it.type === 'meat' || it.type === 'subvi') {
+            arc.score += it.type === 'meat' ? 25 : 15;
+            playSfx('espresso');
+            if (arc.score >= 100) window.unlockLabAchievement('arcade');
+          } else {
+            arc.lives--;
+            playSfx('estop');
+          }
+        } else if (it.y > H + 20) {
+          arc.items.splice(i, 1);
+        }
+      }
+
+      if (arc.lives <= 0 || arc.timeLeft <= 0) {
+        arc.running = false;
+        if (arc.score > arc.best) {
+          arc.best = arc.score;
+          try { localStorage.setItem(ARC_KEY, String(arc.best)); } catch {}
+          syncAchievementUi();
+        }
+        document.getElementById('arcStatus').textContent = arc.lives <= 0
+          ? `💥 Magic Smoke Escaped! Score: ${arc.score} (Best ${arc.best})`
+          : `🏁 Shift Complete! Score: ${arc.score} (Best ${arc.best})`;
+      }
+    }
+
+    // Draw Arcade Canvas
+    ctx.fillStyle = '#070b16'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(56,189,248,0.08)'; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // Falling objects
+    ctx.textAlign = 'center';
+    arc.items.forEach(it => {
+      ctx.font = '20px sans-serif';
+      const glyph = it.type === 'meat' ? '🍖' : it.type === 'subvi' ? '🟩' : it.type === 'broken' ? '💔' : '⚡';
+      ctx.fillText(glyph, it.x, it.y);
+    });
+
+    // Player mini-Luffy at bottom
+    ctx.save();
+    ctx.translate(arc.x - 36, H - 78);
+    const tmpCv = ctx;
+    drawAnimatedCharacter(tmpCv, 72, 76, 'luffy', { t: now / 1000, bust: true, talking: arc.running, fx: arc.score >= 100 || rig.gear5 });
+    ctx.restore();
+
+    document.getElementById('arcScoreVal').textContent = arc.score;
+    document.getElementById('arcBestVal').textContent = arc.best;
+    document.getElementById('arcTimeVal').textContent = Math.ceil(arc.timeLeft) + 's';
+    document.getElementById('arcLivesVal').textContent = '❤️'.repeat(Math.max(0, arc.lives)) || '💀';
+  }
+
   /* -------------------- 10. UNIFIED 60 FPS ANIMATION LOOP -------------------- */
   function loop(nowMs) {
     const t = nowMs / 1000;
@@ -1262,6 +1536,7 @@
       }
     }
 
+    tickArcade(nowMs);
     renderBenchCanvas();
     requestAnimationFrame(loop);
   }
@@ -1273,14 +1548,36 @@
     syncMagicSmokeTelemetry();
     updateHakiMeter();
 
+    // Pointer drag steering inside Mini-Arcade
+    const acv = document.getElementById('arcadeCanvas');
+    if (acv) {
+      acv.addEventListener('pointermove', e => {
+        if (!arc.open || !arc.running) return;
+        const r = acv.getBoundingClientRect();
+        arc.x = Math.max(30, Math.min(acv.width - 30, ((e.clientX - r.left) / r.width) * acv.width));
+      });
+    }
+
+    const cliInp = document.getElementById('quakeCliInp');
+    if (cliInp) {
+      cliInp.addEventListener('keydown', e => {
+        if (e.key === 'ArrowUp' && cliHist.length) {
+          e.preventDefault(); cliHistPos = Math.max(0, cliHistPos - 1); cliInp.value = cliHist[cliHistPos] || '';
+        } else if (e.key === 'ArrowDown' && cliHist.length) {
+          e.preventDefault(); cliHistPos = Math.min(cliHist.length, cliHistPos + 1); cliInp.value = cliHist[cliHistPos] || '';
+        }
+      });
+    }
+
     // Seed welcoming opening message from Captain Luffy
     appendBotMessage(
       'bot',
       'luffy',
-      'Yo! Welcome to Kiran\'s Hardware, LabVIEW, Robotics & AI Playground! Ask me for a 30s tour, a LabVIEW joke, where Zoro wandered off to, or tap any quick chip below!',
+      'Yo! Welcome to Kiran\'s Hardware, LabVIEW, Robotics & AI Playground! Ask me for a 30s tour, a LabVIEW joke, press ` for the Hardware CLI, or say "play a game" for Luffy vs Broken Run Arrows!',
       [
         { label: '🎛️ 3-Bay HIL Rack', href: 'hil-rack.html' },
-        { label: '🍝 2014 Spaghetti VI Detox', href: 'dataflow.html?preset=spaghetti' },
+        { label: '🎮 Play Mini-Arcade', fn: () => window.openLuffyArcade() },
+        { label: '💻 Drop CLI (`)', fn: () => window.toggleQuakeCli(true) },
         { label: '📜 Wanted Poster', fn: openPassportModal }
       ]
     );
@@ -1297,11 +1594,25 @@
   }
 
   window.addEventListener('keydown', e => {
+    const inField = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+    if (e.key === '`' && !e.ctrlKey && !e.metaKey && (!inField || document.activeElement?.id === 'quakeCliInp')) {
+      e.preventDefault();
+      window.toggleQuakeCli();
+      return;
+    }
+    if (arc.open && (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a')) arc.moveDir = -1;
+    if (arc.open && (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd')) arc.moveDir = 1;
     if (e.key === 'Escape') {
       closePassportModal();
       toggleLabHealthPopover(false);
+      window.closeLuffyArcade();
+      if (cliOpen) window.toggleQuakeCli(false);
       if (botOpen) toggleLuffyBot(false);
+      if (window.closeQrModal) window.closeQrModal();
     }
+  });
+  window.addEventListener('keyup', e => {
+    if (arc.open && ['ArrowLeft', 'ArrowRight', 'a', 'A', 'd', 'D'].includes(e.key)) arc.moveDir = 0;
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

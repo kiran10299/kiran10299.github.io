@@ -1,0 +1,55 @@
+const CACHE_NAME = 'ks-labs-v1';
+const CORE_SHELL = [
+  './',
+  './index.html',
+  './crew-hub.js',
+  './lab-nav.js',
+  './manifest.json',
+  './hil-rack.html',
+  './dataflow.html',
+  './omnicomm.html',
+  './slam.html',
+  './vision.html',
+  './posture.html',
+  './gesture.html',
+  './speed-trap.html',
+  './dost-ai.html',
+  './resume.html',
+  './og-preview.png'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_SHELL)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+
+  // Network-first with cache fallback so fresh GitHub Pages deploys apply immediately
+  event.respondWith(
+    fetch(req)
+      .then(res => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then(cached => cached || caches.match('./index.html')))
+  );
+});

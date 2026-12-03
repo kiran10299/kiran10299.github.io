@@ -22,6 +22,7 @@
 <meta name="twitter:description" content="Specialising in LabVIEW Test & Measurement, Robotics (ROS, SLAM) and Computer Vision. Bengaluru, India.">
 <meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png">
 
+<link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -584,6 +585,53 @@ html[data-theme=light] #luffyBotDrawer,html[data-theme=light] #labHealthPopover,
 html[data-theme=light] .bot-msg p{color:#0f172a}
 html[data-theme=light] .bot-msg.crew{background:#e2e8f0}
 html[data-theme=light] .bot-inp-row input{background:#fff;color:#0f172a}
+
+@media(max-width:920px){#cliNavBtn,#qrNavBtn{display:none!important}}
+
+/* Quake-Style Drop-Down Hardware CLI (` Key) */
+#quakeCli{
+  position:fixed;top:-440px;left:0;right:0;z-index:2700;height:min(365px,62vh);
+  background:rgba(5,9,20,.96);backdrop-filter:blur(14px);
+  border-bottom:2px solid rgba(56,189,248,.55);box-shadow:0 24px 60px rgba(0,0,0,.85);
+  display:flex;flex-direction:column;transition:top .26s var(--ease);font-family:'JetBrains Mono',monospace;
+}
+#quakeCli.open{top:0}
+.qcli-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;
+  padding:.48rem 1rem;background:rgba(15,23,42,.95);border-bottom:1px solid var(--border);font-size:.74rem;color:#7dd3fc;
+}
+.qcli-chips{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center}
+.qcli-chip{
+  padding:.18rem .48rem;border-radius:6px;border:1px solid rgba(56,189,248,.32);
+  background:rgba(56,189,248,.1);color:#bae6fd;font-size:.67rem;cursor:pointer;font-family:'JetBrains Mono';
+}
+.qcli-chip:hover{background:rgba(56,189,248,.24);color:#fff}
+#quakeCliOut{flex:1;overflow-y:auto;padding:.65rem 1rem;font-size:.75rem;line-height:1.45;color:#cbd5e1;white-space:pre-wrap}
+.cli-line{margin-bottom:.16rem}
+.cli-line.cmd{color:#fde047}
+.cli-line.ok{color:#34d399}
+.cli-line.err{color:#fda4af}
+.qcli-form{display:flex;align-items:center;gap:.5rem;padding:.52rem 1rem;background:#040711;border-top:1px solid var(--border)}
+.qcli-form span{color:#34d399;font-size:.76rem;white-space:nowrap}
+#quakeCliInp{flex:1;min-width:0;background:none;border:0;outline:none;color:#f8fafc;font-family:'JetBrains Mono';font-size:.8rem}
+html[data-theme=light] #quakeCli{background:rgba(248,250,252,.98);color:#0f172a}
+html[data-theme=light] #quakeCliOut{color:#1e293b}
+html[data-theme=light] .cli-line.ok{color:#047857}
+html[data-theme=light] .cli-line.err{color:#be123c}
+html[data-theme=light] .qcli-form{background:#e2e8f0}
+html[data-theme=light] #quakeCliInp{color:#0f172a}
+
+/* Hidden 30s Mini-Arcade: Luffy vs Broken Run Arrows */
+.arc-hud{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-bottom:.75rem}
+.arc-kpi{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;padding:.38rem .55rem;text-align:center;font-family:'JetBrains Mono';font-size:.74rem}
+.arc-kpi b{display:block;font-size:.96rem;color:#fde047}
+#arcadeCanvas{display:block;width:100%;max-width:480px;height:auto;aspect-ratio:3/2;margin:0 auto;border-radius:12px;border:1px solid rgba(56,189,248,.35);background:#070b16;touch-action:none}
+.arc-touch{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.7rem;flex-wrap:wrap}
+.arc-btn{
+  padding:.48rem .92rem;border-radius:9px;border:1px solid rgba(56,189,248,.38);background:rgba(56,189,248,.14);
+  color:#bae6fd;font-family:'JetBrains Mono';font-size:.78rem;font-weight:700;cursor:pointer;user-select:none;
+}
+.arc-btn:active{transform:scale(.96);background:rgba(56,189,248,.3)}
 </style>
 </head>
 <body>
@@ -601,14 +649,19 @@ html[data-theme=light] .bot-inp-row input{background:#fff;color:#0f172a}
     <li><a href="#blog">Blog</a></li>
     <li><a href="#skills">Skills</a></li>
     <li><a href="#contact">Contact</a></li>
+    <li class="mob-only-li"><a href="#workbench" onclick="event.preventDefault();document.getElementById('menu').classList.remove('open');toggleQuakeCli(true)">💻 Hardware CLI (<code>`</code>)</a></li>
+    <li class="mob-only-li"><a href="#workbench" onclick="event.preventDefault();document.getElementById('menu').classList.remove('open');openLuffyArcade()">🎮 Play Luffy Mini-Arcade</a></li>
+    <li class="mob-only-li"><a href="#workbench" onclick="event.preventDefault();document.getElementById('menu').classList.remove('open');openQrModal()">📱 Send to Phone QR &amp; PWA</a></li>
     <li class="mob-only-li"><a href="#workbench" onclick="event.preventDefault();document.getElementById('menu').classList.remove('open');openPassportModal()">🏆 Explorer Passport &amp; Wanted Poster</a></li>
     <li class="mob-only-li"><a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub Profile (@kiran10299)</a></li>
   </ul>
-  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.5rem">
-    <button type="button" class="btn btn-ghost" id="cmdPalBtn" onclick="openCmdPalette('search')" style="padding:.4rem .78rem;font-size:.82rem;display:inline-flex;align-items:center;gap:.42rem"><i class="fas fa-magnifying-glass"></i> <span class="cmd-lbl">Explore &amp; Sim</span> <kbd class="cp-kbd" style="font-family:'JetBrains Mono';font-size:.66rem;padding:.05rem .34rem;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid var(--border)">Ctrl+K</kbd></button>
-    <button type="button" class="btn btn-ghost nav-pill-btn" id="achNavBtn" onclick="openPassportModal()" title="Lab Explorer Achievements &amp; Wanted Poster">🏆 <span id="achNavCount">0/8</span></button>
+  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
+    <button type="button" class="btn btn-ghost" id="cmdPalBtn" onclick="openCmdPalette('search')" style="padding:.4rem .74rem;font-size:.82rem;display:inline-flex;align-items:center;gap:.42rem"><i class="fas fa-magnifying-glass"></i> <span class="cmd-lbl">Explore &amp; Sim</span> <kbd class="cp-kbd" style="font-family:'JetBrains Mono';font-size:.66rem;padding:.05rem .34rem;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid var(--border)">Ctrl+K</kbd></button>
+    <button type="button" class="btn btn-ghost nav-pill-btn" id="achNavBtn" onclick="openPassportModal()" title="Lab Explorer Achievements &amp; Wanted Poster">🏆 <span id="achNavCount">0/10</span></button>
     <button type="button" class="btn btn-ghost nav-pill-btn" id="sfxToggleBtn" onclick="toggleLabSfx()" title="Industrial Rack SFX: OFF (Click to enable synthesized sounds)">🔇 <span class="sfx-lbl">SFX</span></button>
-    <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer" class="btn btn-ghost nav-gh-btn" style="padding:.4rem .82rem;font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem" title="GitHub Profile"><i class="fab fa-github"></i> <span class="gh-lbl">GitHub</span></a>
+    <button type="button" class="btn btn-ghost nav-pill-btn" id="cliNavBtn" onclick="toggleQuakeCli()" title="Drop-Down Hardware CLI (Backtick `)" style="font-family:'JetBrains Mono'">&gt;_</button>
+    <button type="button" class="btn btn-ghost nav-pill-btn" id="qrNavBtn" onclick="openQrModal()" title="Send Lab to Phone via QR / Install PWA">📱</button>
+    <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer" class="btn btn-ghost nav-gh-btn" style="padding:.4rem .78rem;font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem" title="GitHub Profile"><i class="fab fa-github"></i> <span class="gh-lbl">GitHub</span></a>
     <button class="theme-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
     <button class="menu-btn" id="menuBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
   </div>
@@ -789,7 +842,7 @@ html[data-theme=light] .bot-inp-row input{background:#fff;color:#0f172a}
 
     <!-- Workbench Domain Filter Pills -->
     <div class="lab-filters reveal" id="labFilters">
-      <button type="button" class="lab-filter-btn active" data-lcat="all" onclick="filterLabs('all')">All Labs (7)</button>
+      <button type="button" class="lab-filter-btn active" data-lcat="all" onclick="filterLabs('all')">All Labs (8)</button>
       <button type="button" class="lab-filter-btn" data-lcat="ate" onclick="filterLabs('ate')"><i class="fas fa-diagram-project"></i> LabVIEW &amp; ATE</button>
       <button type="button" class="lab-filter-btn" data-lcat="robotics" onclick="filterLabs('robotics')"><i class="fas fa-robot"></i> Robotics &amp; Comms</button>
       <button type="button" class="lab-filter-btn" data-lcat="vision" onclick="filterLabs('vision')"><i class="fas fa-eye"></i> Computer Vision</button>
@@ -921,28 +974,43 @@ html[data-theme=light] .bot-inp-row input{background:#fff;color:#0f172a}
         </div>
       </div>
 
-      <!-- 7. Dost.ai Assistant -->
-      <div class="lab-card glass reveal" data-lab-cat="ai" style="grid-column:1 / -1;border:1px solid rgba(167,139,250,.38);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(46,16,101,.42))">
+      <!-- 7. AI Trajectory & Speed-Trap Radar -->
+      <div class="lab-card glass reveal" data-lab-cat="vision" style="border:1px solid rgba(245,158,11,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(120,53,15,.36))">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.4)"><i class="fab fa-android"></i> ANDROID &amp; WEB SUPER-APP &middot; DOST.AI</span>
-          <span class="iso-badge zone-a">VISUAL AI + LIVE SEARCH + ENGILAB</span>
+          <span class="badge" style="margin:0;background:rgba(245,158,11,.16);color:#fde68a;border-color:rgba(245,158,11,.42)"><i class="fas fa-gauge-high"></i> TRAJECTORY &amp; SPEED RADAR</span>
+          <span class="iso-badge zone-a">CENTROID + JET HEATMAP</span>
         </div>
-        <div class="hil-hero-row">
-          <div class="hil-hero-grid">
-            <h3>Dost.ai &mdash; Visual Personal Assistant &amp; EngiLab</h3>
-            <p class="lab-desc" style="margin-bottom:.65rem">Daily-utility Android &amp; Web AI assistant combining <b>Live Multi-Engine Search (Wikipedia, GitHub &amp; Web)</b>, <b>Interactive Signal/FFT Oscilloscopes</b>, <b>4&ndash;20 mA / Ohm / RC Calculators</b>, Voice Recognition &amp; TTS, and Pomodoro focus tools.</p>
-            <div class="tags" style="margin-top:.2rem">
-              <span class="tag v">Visual AI</span>
-              <span class="tag v">Multi-Engine Search</span>
-              <span class="tag v">Signal Plotter</span>
-              <span class="tag">4-20mA EngiLab</span>
-              <span class="tag v">Android APK &amp; PWA</span>
-            </div>
-          </div>
-          <div class="hil-hero-cta">
-            <a href="dost-ai.html" class="btn btn-primary" style="justify-content:center;font-size:.88rem;padding:.65rem 1.1rem"><i class="fas fa-wand-magic-sparkles"></i> Launch Dost.ai Assistant</a>
-            <a href="https://github.com/kiran10299/NexusAI-Android-Assistant" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:center;font-size:.84rem;padding:.5rem 1rem"><i class="fab fa-android"></i> Android Repo &amp; APK</a>
-          </div>
+        <h3>AI Trajectory &amp; Speed-Trap Radar</h3>
+        <p class="lab-desc">Euclidean multi-object centroid tracker with draggable calibrated <b>Gate A / B (&Delta;d/&Delta;t)</b>, gradient trajectory trails, <b>JET traffic heatmap</b>, live <code>km/h</code> histogram, opt-in video upload &amp; <b>Thousand Sunny</b> easter egg.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">Centroid Tracker</span>
+          <span class="tag v">Speed Gates</span>
+          <span class="tag v">JET Heatmap</span>
+          <span class="tag">CSV Export</span>
+        </div>
+        <div class="lab-actions">
+          <a href="speed-trap.html" class="btn btn-primary" style="background:linear-gradient(135deg,#f59e0b,#f43f5e)"><i class="fas fa-gauge-high"></i> Launch Speed-Trap</a>
+          <a href="https://github.com/kiran10299/AI-Trajectory-Speed-Estimator" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
+        </div>
+      </div>
+
+      <!-- 8. Dost.ai Assistant -->
+      <div class="lab-card glass reveal" data-lab-cat="ai" style="border:1px solid rgba(167,139,250,.38);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(46,16,101,.42))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.4)"><i class="fab fa-android"></i> ANDROID &amp; WEB · DOST.AI</span>
+          <span class="iso-badge zone-a">VISUAL AI + ENGILAB</span>
+        </div>
+        <h3>Dost.ai &mdash; Visual Assistant &amp; EngiLab</h3>
+        <p class="lab-desc">Daily-utility Android &amp; Web AI assistant combining <b>Live Multi-Engine Search (Wikipedia, GitHub &amp; Web)</b>, <b>Signal/FFT Oscilloscopes</b>, <b>4&ndash;20 mA / Ohm / RC Calculators</b>, Voice Mic &amp; TTS tools.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">Visual AI</span>
+          <span class="tag v">Live Search</span>
+          <span class="tag v">Signal Plotter</span>
+          <span class="tag">4-20mA EngiLab</span>
+        </div>
+        <div class="lab-actions">
+          <a href="dost-ai.html" class="btn btn-primary"><i class="fas fa-wand-magic-sparkles"></i> Launch Dost.ai</a>
+          <a href="https://github.com/kiran10299/NexusAI-Android-Assistant" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-android"></i> Android APK</a>
         </div>
       </div>
     </div>
@@ -1525,7 +1593,9 @@ const CMD_ITEMS=[
   {kind:'Live Lab',title:'Wear-Scar Vision Lab — Optical Metrology Pipeline',sub:'Contrast, Blur, Auto-Otsu, Morphology Open/Close, Sobel & principal-axis µm caliper',href:'vision.html'},
   {kind:'Live Lab',title:'Smart Posture & Drowsiness AI Monitor',sub:'EAR/MAR fatigue biometrics, solvePnP 3D head pose, cervical spine load & opt-in MediaPipe cam',href:'posture.html'},
   {kind:'Live Lab',title:'AI Hand Gesture PC Controller & Virtual OS Sandbox',sub:'21-landmark hand kinematics, yellow-zone air scroll, pinch click, EMA smoother & SLAM HIL bridge',href:'gesture.html'},
+  {kind:'Live Lab',title:'AI Trajectory & Speed-Trap Radar Lab',sub:'Euclidean centroid tracker, draggable Gate A/B (km/h), trajectory trails, JET heatmap & Thousand Sunny',href:'speed-trap.html'},
   {kind:'Live Lab',title:'Dost.ai — Visual Personal Assistant & EngiLab',sub:'Visual AI, live multi-engine search, oscilloscope plotter & 4-20mA calculators',href:'dost-ai.html'},
+  {kind:'Tool',title:'Drop-Down Hardware CLI (` key) & Luffy Mini-Arcade',sub:'Terminal for scpi *IDN?, modbus read 40001, neofetch, open <lab>, play (Arcade) & qr (Phone QR)',action:()=>{closeCmdPalette();toggleQuakeCli(true);}},
   {kind:'Blog',title:'Building a LabVIEW Dataflow Engine in Vanilla JS',sub:'Kahn topological sort, Shift Registers, PID anti-windup & 60 fps Front Panel',href:'blog-labview-dataflow-browser.html'},
   {kind:'Blog',title:'Designing a Hardware Abstraction Layer (HAL) for Mixed-Vendor ATE',sub:'Decoupling Keysight, Yokogawa, HIOKI, Modbus PLCs & simulated CI drivers',href:'blog-hal-mixed-vendor-ate.html'},
   {kind:'Blog',title:'Wear Scar Detection with YOLO, Python & LabVIEW',sub:'Ducom tribology automated optical measurement replacing manual microscopy',href:'blog-wear-scar-yolo-labview.html'},
@@ -1567,7 +1637,7 @@ const JD_MATRIX=[
   {skill:'Industrial Fieldbus (Modbus RTU/TCP, RS-485, RS-232, CAN)',keys:['modbus','rs485','rs-485','rs232','rs-232','can bus','canbus','serial','uart','tcp/ip','udp','fieldbus','scada'],proof:'Delivered NPCIL ADAM-4050/4060 RS-485 & GACL 19× GM10 TCP/IP SCADA + OmniComm Studio.',link:'omnicomm.html',linkLbl:'Open OmniComm Studio',projIdx:1},
   {skill:'PLC Interlocks & Industrial DAQ',keys:['plc','fx5u','mitsubishi','adam','interlock','daq','data acquisition','sensor'],proof:'Integrated Mitsubishi FX5U PLCs & Advantech ADAM modules for Tata Power & LG India safety interlocks.',link:'index.html#projects',linkLbl:'Inspect Tata Power Bench',projIdx:2},
   {skill:'Python Automation & Desktop UI (PyQt5)',keys:['python','pyqt','pyqt5','desktop','ctypes','ipc','scripting'],proof:'Built OpenATE-Engine, EdgeVibe-Pro, Ducom PyQt5 camera daemons & Straw-Hat Reminders.',link:'omnicomm.html',linkLbl:'Inspect Python SDK',projIdx:7},
-  {skill:'Computer Vision & Optical Metrology (OpenCV, YOLO)',keys:['opencv','yolo','yolov5','yolov8','deepsort','computer vision','vision','wear scar','metrology','camera'],proof:'Deployed YOLOv5 + OpenCV wear-scar measurement (cutting cycle time 85%) & human tracking pipeline.',link:'vision.html',linkLbl:'Launch Vision Lab',projIdx:7},
+  {skill:'Computer Vision & Optical Metrology (OpenCV, YOLO)',keys:['opencv','yolo','yolov5','yolov8','deepsort','computer vision','vision','wear scar','metrology','camera','centroid','speed estimation','trajectory','heatmap'],proof:'Deployed YOLOv5 + OpenCV wear-scar metrology, trajectory centroid speed estimation (AI-Trajectory-Speed-Estimator), and optical inspection pipelines.',link:'vision.html',linkLbl:'Launch Vision Lab',projIdx:7},
   {skill:'MediaPipe Biometrics & Gesture HCI (FaceMesh, Hand Landmarks)',keys:['mediapipe','facemesh','hand tracking','gesture','posture','drowsiness','ear','head pose','ergonomics','pyautogui'],proof:'Built real-time EAR/MAR drowsiness monitor with solvePnP 3D head pose & 21-landmark AI Hand Gesture OS controller.',link:'posture.html',linkLbl:'Try Posture & Gesture Labs',projIdx:7},
   {skill:'Autonomous Robotics (ROS, SLAM, LiDAR, Gazebo, RViz)',keys:['ros','slam','lidar','gazebo','rviz','navigation','path planning','a*','robotics'],proof:'Built ROS land-robot SLAM mapping/video stack + live browser 2D LiDAR & Occupancy Grid SLAM.',link:'slam.html',linkLbl:'Launch 2D LiDAR SLAM',projIdx:8},
   {skill:'Signal Processing, Vibration FFT & Closed-Loop PID',keys:['fft','dsp','vibration','signal processing','pid','control loop','filtering','kurtosis'],proof:'Implemented 1 kS/s FFT spectrum analyzers, EdgeVibe-Pro predictive DSP & closed-loop PID controller.',link:'dataflow.html?preset=pid_loop&view=fp',linkLbl:'Try Live PID Loop'}
@@ -1641,6 +1711,7 @@ function filterRepos(cat) {
 const LIVE_DEMO_MAP={
   'Smart-Posture-Drowsiness-Monitor':'posture.html',
   'AI-Hand-Gesture-Controller':'gesture.html',
+  'AI-Trajectory-Speed-Estimator':'speed-trap.html',
   '2D-LiDAR-SLAM-Simulator':'slam.html',
   'Universal-Device-Communicator':'omnicomm.html',
   'NexusAI-Android-Assistant':'dost-ai.html',
@@ -2646,8 +2717,8 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     setTimeout(openOwnerDashboard, 400);
   }
 
-  // Track High-Value Clicks (Resume PDF, HIL Rack, Dataflow Playground, OmniComm Studio, 2D SLAM, Vision Lab, Posture Lab, Gesture Lab, Blog, Dost.ai, LinkedIn, Email)
-  document.querySelectorAll('a[href*="RESUME"], a[href*="hil-rack"], a[href*="dataflow"], a[href*="omnicomm"], a[href*="slam"], a[href*="vision"], a[href*="posture"], a[href*="gesture"], a[href*="blog-labview"], a[href*="dost-ai"], a[href*="linkedin.com"], a[href^="mailto:"]').forEach(a => {
+  // Track High-Value Clicks (Resume PDF, HIL Rack, Dataflow Playground, OmniComm Studio, 2D SLAM, Vision Lab, Posture Lab, Gesture Lab, Speed-Trap Radar, Blog, Dost.ai, LinkedIn, Email)
+  document.querySelectorAll('a[href*="RESUME"], a[href*="hil-rack"], a[href*="dataflow"], a[href*="omnicomm"], a[href*="slam"], a[href*="vision"], a[href*="posture"], a[href*="gesture"], a[href*="speed-trap"], a[href*="blog-labview"], a[href*="dost-ai"], a[href*="linkedin.com"], a[href^="mailto:"]').forEach(a => {
     a.addEventListener('click', function() {
       const href = a.getAttribute('href') || '';
       if (href.includes('RESUME')) recordPortfolioEvent('Downloaded / Viewed Resume PDF', false);
@@ -2659,6 +2730,7 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
       else if (href.includes('vision')) recordPortfolioEvent('Launched Wear-Scar Vision Lab', false);
       else if (href.includes('posture')) recordPortfolioEvent('Launched Posture & Drowsiness Lab', false);
       else if (href.includes('gesture')) recordPortfolioEvent('Launched Hand Gesture Controller', false);
+      else if (href.includes('speed-trap')) recordPortfolioEvent('Launched AI Speed-Trap Radar Lab', false);
       else if (href.includes('blog-labview')) recordPortfolioEvent('Read Dataflow Architecture Blog', false);
       else if (href.includes('dost-ai')) recordPortfolioEvent('Launched Dost.ai Assistant', false);
       else if (href.includes('linkedin')) recordPortfolioEvent('Clicked LinkedIn Profile', false);
@@ -2852,7 +2924,7 @@ document.querySelectorAll('a[href*="hil-rack"], a[href*="spaghetti"]').forEach(e
         <div class="eyebrow" style="margin-bottom:.15rem">STRAW-HAT ENGINEERING CLEARANCE</div>
         <h3 style="font-family:'Space Grotesk';font-size:1.35rem">Lab Explorer Passport &amp; Wanted Poster</h3>
       </div>
-      <span id="passportBountyHdr" class="badge" style="margin:0;color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.12)">฿ 30,000,000 · 0/8 Unlocked</span>
+      <span id="passportBountyHdr" class="badge" style="margin:0;color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.12)">฿ 30,000,000 · 0/10 Unlocked</span>
     </div>
     <div class="passport-grid">
       <div>
@@ -2894,6 +2966,8 @@ document.querySelectorAll('a[href*="hil-rack"], a[href*="spaghetti"]').forEach(e
   <div class="bot-msgs" id="botMessages"></div>
   <div class="bot-chips">
     <button type="button" class="bot-chip" onclick="sendBotPrompt('Give me a 30s tour')">🗺️ 30s Tour</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('play game')">🎮 Play Game</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('open cli')">💻 CLI (&#96;)</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('Tell me a LabVIEW joke')">🍝 Joke</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('Show me 2D SLAM robot')">⚔️ Ask SLAM</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('Thermal PID & Vision')">🍳 Ask PID/Vision</button>
@@ -2908,6 +2982,53 @@ document.querySelectorAll('a[href*="hil-rack"], a[href*="spaghetti"]').forEach(e
   </form>
 </div>
 
+<!-- Quake-Style Drop-Down Hardware CLI (` Key) -->
+<div id="quakeCli" role="dialog" aria-label="Sunny Bench Hardware CLI">
+  <div class="qcli-bar">
+    <span><i class="fas fa-terminal"></i> <b>SUNNY-BENCH HARDWARE CLI v2.0</b> · Backtick (<code>&#96;</code>) toggles · Esc closes</span>
+    <div class="qcli-chips">
+      <button type="button" class="qcli-chip" onclick="runCliCmd('neofetch')">neofetch</button>
+      <button type="button" class="qcli-chip" onclick="runCliCmd('scpi *IDN?')">scpi *IDN?</button>
+      <button type="button" class="qcli-chip" onclick="runCliCmd('modbus read 40001')">modbus read 40001</button>
+      <button type="button" class="qcli-chip" onclick="runCliCmd('ls labs')">ls labs</button>
+      <button type="button" class="qcli-chip" onclick="runCliCmd('play')">play</button>
+      <button type="button" class="qcli-chip" onclick="runCliCmd('qr')">qr</button>
+      <button type="button" class="qcli-chip" onclick="toggleQuakeCli(false)" style="border-color:rgba(244,63,94,.45);color:#fda4af">✕ Close</button>
+    </div>
+  </div>
+  <div id="quakeCliOut">
+    <div class="cli-line ok">Welcome to Kiran's Zero-Backend Bench Shell. Type 'help' or click a command chip above.</div>
+  </div>
+  <form class="qcli-form" onsubmit="return handleCliSubmit(event)">
+    <span>kiran@sunny-bench:~$</span>
+    <input id="quakeCliInp" type="text" placeholder="help | neofetch | scpi *IDN? | modbus read 40001 | open slam | play | qr" autocomplete="off" maxlength="140" />
+  </form>
+</div>
+
+<!-- Hidden 30s Mini-Arcade: Luffy vs Broken Run Arrows -->
+<div class="modal-backdrop" id="luffyArcadeModal" onclick="if(event.target===this)closeLuffyArcade()">
+  <div class="modal-box" style="max-width:540px">
+    <button type="button" class="modal-close" onclick="closeLuffyArcade()" aria-label="Close"><i class="fas fa-xmark"></i></button>
+    <div style="margin-bottom:.75rem">
+      <div class="eyebrow" style="margin-bottom:.15rem">30-SECOND LABVIEW &amp; ATE MINI-ARCADE</div>
+      <h3 style="font-family:'Space Grotesk';font-size:1.25rem">🎮 Luffy vs. Broken Run Arrows</h3>
+    </div>
+    <div class="arc-hud">
+      <div class="arc-kpi">SCORE<b id="arcScoreVal">0</b></div>
+      <div class="arc-kpi">BEST<b id="arcBestVal">0</b></div>
+      <div class="arc-kpi">TIME<b id="arcTimeVal">30s</b></div>
+      <div class="arc-kpi">LIVES<b id="arcLivesVal">❤️❤️❤️</b></div>
+    </div>
+    <canvas id="arcadeCanvas" width="480" height="320"></canvas>
+    <div id="arcStatus" style="font-family:'JetBrains Mono';font-size:.74rem;color:#cbd5e1;text-align:center;margin-top:.55rem">Catch 🍖(+25) &amp; 🟩(+15) · Dodge 💔 &amp; ⚡!</div>
+    <div class="arc-touch">
+      <button type="button" class="arc-btn" onpointerdown="setArcadeMove(-1)" onpointerup="setArcadeMove(0)" onpointerleave="setArcadeMove(0)" onpointercancel="setArcadeMove(0)">◀ Left</button>
+      <button type="button" class="btn btn-primary" id="arcStartBtn" onclick="startLuffyArcade()" style="padding:.46rem .95rem;font-size:.78rem">↺ Restart Round</button>
+      <button type="button" class="arc-btn" onpointerdown="setArcadeMove(1)" onpointerup="setArcadeMove(0)" onpointerleave="setArcadeMove(0)" onpointercancel="setArcadeMove(0)">Right ▶</button>
+    </div>
+  </div>
+</div>
+
 <div id="luffyBotFab">
   <div id="luffyTeaser" onclick="toggleLuffyBot(true)">
     <span id="luffyTeaserText">Oi! Wanna trip a 5 kV breaker?</span>
@@ -2917,6 +3038,7 @@ document.querySelectorAll('a[href*="hil-rack"], a[href*="spaghetti"]').forEach(e
   </button>
 </div>
 
+<script src="lab-nav.js"></script>
 <script src="crew-hub.js"></script>
 </body>
 </html>

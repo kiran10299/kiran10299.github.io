@@ -1,0 +1,23 @@
+{
+  "name": "Kiran Shivakumar — Interactive Engineering Workbench",
+  "short_name": "Kiran Labs",
+  "description": "Zero-backend interactive portfolio & 9 live browser labs spanning LabVIEW Dataflow, SCPI/Modbus HIL, 2D LiDAR SLAM, Optical Metrology & Computer Vision.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070b16",
+  "theme_color": "#070b16",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='50%25' stop-color='%23a78bfa'/%3E%3Cstop offset='100%25' stop-color='%23facc15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%23070b16'/%3E%3Ccircle cx='256' cy='256' r='186' fill='none' stroke='url(%23g)' stroke-width='22' stroke-dasharray='28 16'/%3E%3Ctext x='256' y='286' text-anchor='middle' font-family='Arial Black,sans-serif' font-size='155' font-weight='900' fill='url(%23g)'%3EKS%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "og-preview.png",
+      "sizes": "1200x630",
+      "type": "image/png"
+    }
+  ]
+}

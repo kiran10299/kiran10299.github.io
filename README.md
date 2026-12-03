@@ -5,7 +5,7 @@
 **LabVIEW ATE · Embedded Fieldbus · Robotics & 2D SLAM · Optical & Biometric Computer Vision**
 
 [![Live Site](https://img.shields.io/badge/Live%20Portfolio-kiran10299.github.io-38bdf8?style=for-the-badge&logo=githubpages&logoColor=white)](https://kiran10299.github.io/)
-[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-8%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench)
+[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-9%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench)
 [![Architecture](https://img.shields.io/badge/Stack-Zero--Backend%20Vanilla%20JS-a78bfa?style=for-the-badge)](#architecture--cross-tab-hil-bus)
 [![Auto PDF](https://img.shields.io/badge/Resume%20PDF-GitHub%20Actions-f59e0b?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/kiran10299/kiran10299.github.io/blob/master/.github/workflows/resume.yml)
 
@@ -27,7 +27,7 @@ Rather than displaying only static project screenshots, almost every discipline 
 
 ## 🧪 Interactive Browser Workbench
 
-All **8 interactive web labs** run directly in your browser with zero server backend:
+All **9 interactive web labs** run directly in your browser with zero server backend:
 
 | # | Live Lab | Highlights &amp; Protocols | Source Project / Concept |
 | :-: | :--- | :--- | :--- |
@@ -38,9 +38,10 @@ All **8 interactive web labs** run directly in your browser with zero server bac
 | 5 | **[Wear-Scar Vision Metrology Lab](https://kiran10299.github.io/vision.html)** | NI Vision / OpenCV pipeline: **Contrast Gain**, **Gaussian Blur**, **Auto-Otsu Segmentation**, **Morphology Open/Close**, **Sobel Edges**, principal-axis **µm ellipse caliper** &amp; QA PNG certificate export | Tribology YOLOv5 + PyQt5 + OpenCV |
 | 6 | **[Smart Posture &amp; Drowsiness AI Monitor](https://kiran10299.github.io/posture.html)** | Zero-camera **3D FaceMesh** + `solvePnP` Pitch/Yaw/Roll simulator, **EAR** microsleep &amp; **MAR** yawn detection, **C1–C7 cervical spine load** profile, live oscilloscope &amp; opt-in **MediaPipe FaceLandmarker** webcam mode | [Smart-Posture-Drowsiness-Monitor](https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor) |
 | 7 | **[AI Hand Gesture PC Controller](https://kiran10299.github.io/gesture.html)** | **21-landmark** interactive Virtual Hand &amp; clickable finger kinematics driving a **Virtual Desktop OS** (EMA cursor, pinch click, right-click menu, **yellow-zone Peace-Sign air scroll**, fist drag, volume HUD) + opt-in **MediaPipe HandLandmarker** + **SLAM HIL Bridge** | [AI-Hand-Gesture-Controller](https://github.com/kiran10299/AI-Hand-Gesture-Controller) |
-| 8 | **[Dost.ai Personal Assistant](https://kiran10299.github.io/dost-ai.html)** | Visual AI assistant, multi-engine web search, interactive signal/FFT oscilloscope, 4–20 mA / Ohm / RC filter calculators, Voice Mic &amp; TTS | [NexusAI-Android-Assistant](https://github.com/kiran10299/NexusAI-Android-Assistant) |
+| 8 | **[AI Trajectory &amp; Speed-Trap Radar](https://kiran10299.github.io/speed-trap.html)** | Euclidean multi-object centroid tracker, draggable calibrated **Gate A / Gate B (`v = Δd/Δt × 3.6`)**, gradient trajectory breadcrumbs, **JET Traffic Heatmap**, live `km/h` histogram, opt-in video/webcam motion tracker &amp; Thousand Sunny easter egg | [AI-Trajectory-Speed-Estimator](https://github.com/kiran10299/AI-Trajectory-Speed-Estimator) |
+| 9 | **[Dost.ai Personal Assistant](https://kiran10299.github.io/dost-ai.html)** | Visual AI assistant, multi-engine web search, interactive signal/FFT oscilloscope, 4–20 mA / Ohm / RC filter calculators, Voice Mic &amp; TTS | [NexusAI-Android-Assistant](https://github.com/kiran10299/NexusAI-Android-Assistant) |
 
-> **Hardware Privacy Guarantee:** Webcam (`getUserMedia`), Microphone, WebSerial, and synthesized audio alarms in `dataflow.html`, `vision.html`, `posture.html`, and `gesture.html` are strictly **opt-in and off by default** — every workbench works immediately in Interactive Simulation Mode with zero hardware prompts.
+> **Hardware Privacy Guarantee:** Webcam (`getUserMedia`), Microphone, WebSerial, and synthesized audio alarms in `dataflow.html`, `vision.html`, `posture.html`, `gesture.html`, and `speed-trap.html` are strictly **opt-in and off by default** — every workbench works immediately in Interactive Simulation Mode with zero hardware prompts.
 
 ---
 
@@ -86,12 +87,16 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 | `⚙ Engineer / 💡 Plain English / 🏴‍☠️ Straw-Hat` | Hero Bar (`index.html`) | Live 3-mode perspective translator rewriting technical copy into plain English or One Piece engineering lore |
 | `⚠ E-STOP (5 kV Interlock)` | Workbench / Footer (`index.html`) | Halts ambient particle field and opens an interactive Mitsubishi FX5U PLC discharge fault console |
 | **Luffy 5× Click** or **Konami Code** | Straw-Hat Card / Anywhere | Triggers 60 fps **Gear 5** white-cloud &amp; Conqueror lightning aura, EdgeVibe overdrive &amp; trophy unlock |
+| `` ` `` Backtick (or **`>_`** Button) | `index.html` / Mobile Drawer | Slides down a Quake-style **Hardware CLI** supporting `neofetch`, `scpi *IDN?`, `modbus read 40001`, `open slam`, `play`, `qr`, `bounty`, `estop` |
 | **👒 Live Captain Luffy Bot** | Floating Bottom-Right FAB | Animated Straw-Hat crew guide (with Zoro SLAM &amp; Sanji PID/Vision hijacks), joke teller, `where is zoro` screen walker &amp; Gear 5 Meat Meter |
-| **🏆 Explorer Passport &amp; Wanted Poster** | Navbar `🏆 0/8` Badge | Tracks 8 cross-tab lab achievements (`localStorage`) &amp; renders a downloadable custom PNG Berry Wanted Poster |
+| **🎮 Luffy vs. Broken Run Arrows** | Luffy Bot (`play`) / CLI (`play`) | Hidden **30-second mini-arcade** catching `🍖` &amp; `🟩` SubVIs while dodging `💔` &amp; `⚡` sparks; logs your High Score onto the Wanted Poster |
+| **🏆 Explorer Passport &amp; Wanted Poster** | Navbar `🏆 0/10` Badge | Tracks 10 cross-tab lab achievements (`localStorage`) &amp; renders a downloadable custom PNG Berry Wanted Poster |
+| **🧪 Switch Lab &amp; 📱 QR / Offline PWA** | All Lab Headers / Navbar `📱` | Unified cross-lab switcher dropdown + scannable ISO/IEC 18004 QR code modal &amp; offline-capable Service Worker PWA |
 | **🔌 Friday 5:55 PM Bench Fix-It** | Workbench Card (`index.html`) | 15-second hardware debug game (fix RS-485 A/B polarity, 10× probe &amp; floating 5 kV ground to stop oscilloscope noise &amp; magic smoke) |
 | **🔊 Rack SFX / ☕ Telemetry Popover** | Navbar `🔇` &amp; Footer Health Chip | Opt-in muted-by-default Web Audio synth SFX (relays, 5 kV breaker, espresso hiss) + live Magic-Smoke &amp; Espresso Octane diagnostic popover |
 | `Ctrl+E` | `dataflow.html` | Toggles seamlessly between Block Diagram and live Front Panel UI |
 | `Ctrl+U` (Clean Up Diagram) | `dataflow.html?preset=spaghetti` | Refactors the deliberately chaotic *2014 Intern Spaghetti VI* into clean left-to-right dataflow with confetti toast |
+| `H` / `Space` / `C` | `speed-trap.html` | Toggles JET traffic heatmap, pauses radar feed, or clears active speed-trap centroids &amp; citation feed |
 | `C` Key | `posture.html` | Calibrates personal desk height (`Pitch / Yaw / Roll` zero baseline) |
 
 ---
@@ -108,8 +113,10 @@ The GitHub Actions workflow [`.github/workflows/resume.yml`](.github/workflows/r
 ```text
 kiran10299.github.io/
 ├── .github/workflows/resume.yml       # Automated Chrome PDF build action
-├── index.html                         # Main interactive portfolio & showcase
-├── crew-hub.js                        # 60 fps One Piece vector rigs, Luffy Bot, Wanted Poster & SFX
+├── index.html                         # Main interactive portfolio, Quake CLI & Mini-Arcade
+├── crew-hub.js                        # 60 fps One Piece vector rigs, Luffy Bot, CLI, Arcade & SFX
+├── lab-nav.js                         # Unified Switch Lab bar, pure-JS QR modal & SW bootstrap
+├── manifest.json / sw.js              # Offline PWA manifest & cache-first service worker
 ├── hil-rack.html                      # 3-bay Split-Screen Virtual HIL Rack
 ├── dataflow.html                      # LabVIEW-style block diagram & Front Panel engine
 ├── omnicomm.html                      # OmniComm Studio (9 protocols + camera + HIL sniffer)
@@ -117,6 +124,7 @@ kiran10299.github.io/
 ├── vision.html                        # Optical wear-scar metrology pipeline lab
 ├── posture.html                       # Smart Posture & Drowsiness AI Monitor (EAR + 3D pose)
 ├── gesture.html                       # AI Hand Gesture PC Controller (21-pt Virtual OS + HIL)
+├── speed-trap.html                    # AI Trajectory & Speed-Trap Radar + JET Heatmap lab
 ├── dost-ai.html / nexus-ai.html       # Dost.ai Visual AI Assistant & EngiLab calculators
 ├── blog-wear-scar-yolo-labview.html   # Case study: YOLO + PyQt5 + LabVIEW TCP metrology
 ├── blog-hal-mixed-vendor-ate.html     # Guide: Mixed-vendor ATE Hardware Abstraction Layer
