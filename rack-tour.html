@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>19-Inch ATE Hardware Rack Tour | Kiran Shivakumar</title>
+<meta name="description" content="Clickable 6-Unit 19-Inch Industrial ATE Hardware Chassis featuring Keysight N5264B PNA-X, OpenATE Power/Scope Stack, Mitsubishi FX5U 5 kV PLC, EdgeVibe-Pro IEPE DAQ, Ducom Tribology Vision Rig & 2D LiDAR HIL Bay." />
+<meta property="og:title" content="19-Inch ATE Hardware Rack Tour" />
+<meta property="og:description" content="Interactive 6-unit industrial ATE chassis with live LEDs, SCPI/Modbus probing, cable-trip simulator & direct lab launches." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://kiran10299.github.io/rack-tour.html" />
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+:root{
+  --bg:#070b16;--bg2:#0c1324;--panel:#0f172a;--border:rgba(148,163,184,.16);
+  --text:#e8edf7;--muted:#8b97b0;--c1:#38bdf8;--c2:#a78bfa;--emerald:#10b981;--amber:#f59e0b;--rose:#f43f5e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+
+.app{display:flex;flex-direction:column;min-height:100vh}
+header{
+  display:flex;align-items:center;gap:.5rem .8rem;flex-wrap:wrap;
+  padding:.58rem .95rem;background:rgba(10,16,32,.94);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);position:sticky;top:0;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:.65rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--amber),var(--c1));color:#060a14;display:grid;place-items:center;font-weight:700}
+.brand b{font-family:'Space Grotesk';font-size:1rem}
+.brand small{display:block;font-size:.69rem;color:var(--muted)}
+.tb{display:flex;align-items:center;gap:.42rem;flex-wrap:wrap;flex:1}
+.btn{
+  display:inline-flex;align-items:center;gap:.36rem;padding:.38rem .72rem;border-radius:8px;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.75rem;font-weight:600;
+  cursor:pointer;transition:.16s;color:var(--text);white-space:nowrap;
+}
+.btn:hover{border-color:rgba(56,189,248,.48);background:rgba(56,189,248,.1)}
+.btn.primary{background:linear-gradient(135deg,#38bdf8,#a78bfa);color:#060a14;border:none;font-weight:700}
+.btn.warn{border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.15);color:#fde68a}
+.btn.fix{border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.18);color:#6ee7b7}
+.spacer{flex:1}
+
+.workspace{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,0.85fr);gap:1rem;padding:1rem;flex:1;max-width:1360px;width:100%;margin:0 auto}
+@media(max-width:960px){.workspace{grid-template-columns:minmax(0,1fr);padding:.75rem}}
+@media(max-width:560px){header{padding:.45rem .65rem;gap:.38rem}.brand small{display:none}.btn{padding:.32rem .52rem;font-size:.71rem}}
+
+.rack-cabinet{
+  background:linear-gradient(180deg,#111827,#070b16);border:2px solid #334155;border-radius:16px;
+  padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.7);
+  position:relative;min-width:0;
+}
+.rack-hdr{display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono';font-size:.68rem;color:#94a3b8;padding:0 4px}
+
+.rack-u{
+  display:grid;grid-template-columns:22px minmax(0,1fr) 22px;align-items:center;gap:10px;
+  background:linear-gradient(180deg,#1e293b,#0f172a);border:1.5px solid #334155;border-radius:10px;
+  padding:10px 8px;cursor:pointer;transition:.18s;position:relative;
+}
+.rack-u:hover{border-color:#38bdf8;transform:translateX(2px)}
+.rack-u.active{border-color:#38bdf8;box-shadow:0 0 0 2px rgba(56,189,248,.22),inset 0 0 24px rgba(56,189,248,.08)}
+.rack-u.fault{border-color:#f43f5e;animation:faultBlink .75s infinite alternate}
+@keyframes faultBlink{from{box-shadow:0 0 0 rgba(244,63,94,.2)}to{box-shadow:0 0 22px rgba(244,63,94,.42)}}
+
+.rack-ear{display:flex;flex-direction:column;justify-content:space-between;align-items:center;height:46px;font-family:'JetBrains Mono';font-size:.58rem;color:#64748b}
+.screw{width:8px;height:8px;border-radius:50%;background:#475569;border:1px solid #94a3b8}
+.u-body{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;min-width:0}
+.u-meta{min-width:0}
+.u-meta b{font-family:'Space Grotesk';font-size:.92rem;display:block;color:#f8fafc}
+.u-meta small{font-family:'JetBrains Mono';font-size:.67rem;color:#94a3b8;display:block}
+.u-oled{
+  background:#040812;border:1px solid rgba(56,189,248,.35);border-radius:7px;padding:6px 10px;
+  font-family:'JetBrains Mono';font-size:.68rem;color:#6ee7b7;min-width:168px;max-width:100%;display:flex;align-items:center;gap:8px;justify-content:space-between;
+}
+.u-oled.fault{border-color:#f43f5e;color:#fda4af}
+.led{width:9px;height:9px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;flex-shrink:0}
+.led.amber{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
+.led.red{background:#f43f5e;box-shadow:0 0 8px #f43f5e}
+
+.inspector{
+  background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1rem 1.1rem;
+  display:flex;flex-direction:column;gap:.82rem;min-width:0;
+}
+.spec-box{background:#070b16;border:1px solid var(--border);border-radius:10px;padding:.7rem .8rem;font-family:'JetBrains Mono';font-size:.72rem;line-height:1.55;color:#cbd5e1}
+.probe-row{display:flex;gap:.42rem;flex-wrap:wrap}
+.console{
+  background:#040711;border:1px solid var(--border);border-radius:10px;padding:.6rem .72rem;
+  font-family:'JetBrains Mono';font-size:.71rem;color:#bae6fd;min-height:110px;max-height:175px;overflow-y:auto;line-height:1.45;
+}
+footer{
+  display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;padding:.38rem 1rem;
+  border-top:1px solid var(--border);background:rgba(10,16,32,.94);font-family:'JetBrains Mono';font-size:.67rem;color:var(--muted);
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-ic"><i class="fas fa-server"></i></div>
+      <div>
+        <b>19-Inch ATE Hardware Rack Tour</b>
+        <small>Clickable 6-Unit Chassis &middot; SCPI / Modbus Probe &amp; Lab Launcher</small>
+      </div>
+    </div>
+    <div class="tb">
+      <button id="btnBoot" class="btn primary" onclick="bootSequence()"><i class="fas fa-power-off"></i> Power-Up Sequence</button>
+      <button id="btnZoroCable" class="btn warn" onclick="toggleCableTrip()"><i class="fas fa-plug-circle-exclamation"></i> Zoro Tripped on GPIB Cable</button>
+      <div class="spacer"></div>
+      <a href="index.html#workbench" class="btn"><i class="fas fa-arrow-left"></i> Portfolio</a>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <section class="rack-cabinet" aria-label="19-Inch Equipment Rack">
+      <div class="rack-hdr">
+        <span>EIA-310-D · 42U LAB RACK BAY A</span>
+        <span id="rackBusBadge" style="color:#34d399">GPIB / LAN / MODBUS: ONLINE</span>
+      </div>
+      <div id="rackUnitsWrap" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+
+    <aside class="inspector">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
+        <span style="font-family:'JetBrains Mono';font-size:.66rem;color:var(--c1);letter-spacing:.08em;text-transform:uppercase" id="insBayTag">UNIT U1 · RF / MICROWAVE</span>
+        <span id="insStatusPill" style="font-family:'JetBrains Mono';font-size:.66rem;padding:.16rem .48rem;border-radius:6px;background:rgba(16,185,129,.16);color:#6ee7b7">ONLINE</span>
+      </div>
+      <h2 id="insTitle" style="font-family:'Space Grotesk';font-size:1.25rem;line-height:1.25"></h2>
+      <p id="insDesc" style="font-size:.86rem;color:var(--muted);line-height:1.5"></p>
+      <div class="spec-box" id="insSpecs"></div>
+
+      <div>
+        <div style="font-family:'JetBrains Mono';font-size:.64rem;color:var(--amber);margin-bottom:.38rem;text-transform:uppercase">Quick Live Bus Probes</div>
+        <div class="probe-row" id="insProbes"></div>
+      </div>
+
+      <div id="rackConsole" class="console">
+        <div>[RACK] Click any 2U chassis on the left or probe SCPI/Modbus registers above.</div>
+      </div>
+
+      <div style="display:flex;gap:.55rem;flex-wrap:wrap" id="insCtas"></div>
+    </aside>
+  </div>
+
+  <footer>
+    <span>19-Inch Industrial ATE Rack Tour &middot; Zero-Backend Hardware Twin &middot; Kiran Shivakumar</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const UNITS = [
+    {
+      id: 'U1', bay: 'UNIT U1 · RF METROLOGY BAY',
+      title: 'Keysight N5264B PNA-X Vector Network Analyzer',
+      oled: 'S21: -0.42 dB · 18 GHz',
+      sub: 'ISRO SAC · RF Antenna & Transponder ATE',
+      desc: 'Mixed-vendor RF measurement flagship automated via modular HAL + SCPI over VISA/GPIB for automated S-parameter sweeps and calibration verification.',
+      specs: 'Bus: GPIB0::16 / HiSLIP\nDriver: Mixed-Vendor SCPI HAL\nClients: ISRO SAC, RF Antenna Labs',
+      probes: [
+        { lbl: '*IDN?', cmd: '*IDN?', resp: 'Keysight Technologies,N5264B-PNA-X,MY58401029,A.14.20' },
+        { lbl: 'CALC:DATA? FDATA', cmd: 'CALC1:DATA? FDATA', resp: 'S21_MAG=-0.418 dB, S11_VSWR=1.14:1 [PASS]' }
+      ],
+      links: [{ label: '📡 Open OmniComm SCPI Console', href: 'omnicomm.html' }]
+    },
+    {
+      id: 'U2', bay: 'UNIT U2 · PRODUCTION ATE BAY',
+      title: 'OpenATE Keysight Stack (E3631A · 34401A · DSO-X 2012A)',
+      oled: '8/8 QUAL STEPS READY',
+      sub: 'Modular DC-DC & Power Distribution Qualification',
+      desc: 'Triple-output DC PSU, 6.5-digit DMM, and 100 MHz oscilloscope synchronized under OpenATE-Engine for automated limit checking and compliance CSV/HTML exports.',
+      specs: 'Bus: GPIB0::5, GPIB0::22, USB0::0x0957\nSequence: PDU_DC_DC_Converter_Full_Qualification\nTolerance: +/- 0.1% DC + 60 mVpp AC Ripple',
+      probes: [
+        { lbl: 'MEAS:VOLT? (@1)', cmd: ':APPL P25V,12.0,2.5;:MEAS:VOLT?', resp: '+11.9842E+00 VDC [LIMIT 11.8..12.2 PASS]' },
+        { lbl: 'MEAS:VPP? CHAN1', cmd: ':MEAS:VPP? CHAN1', resp: '+37.42E-03 Vpp (500.2 kHz switching)' }
+      ],
+      links: [{ label: '⚙️ Launch OpenATE Sequencer', href: 'openate.html' }]
+    },
+    {
+      id: 'U3', bay: 'UNIT U3 · HV INTERLOCK & PLC BAY',
+      title: 'Mitsubishi FX5U PLC & 5 kV Hi-Pot Safety Interlock',
+      oled: '5kV INTERLOCK: ARMED',
+      sub: 'Tata Power / LG India · Power & Appliance ATE',
+      desc: 'Hardware safety PLC and 5 kV dielectric test controller with door-switch interlocks, emergency discharge relays, and closed-loop PID thermal chamber profiling.',
+      specs: 'Bus: MC Protocol / Modbus TCP :502\nSafety: Dual-Channel E-Stop + Capacitor Bleed\nControl: Closed-Loop Thermal PID + RS-485',
+      probes: [
+        { lbl: 'MODBUS 0x01 40001', cmd: '[01 03 00 00 00 02]', resp: 'PLC_STATE=ARMED · HV_BUS=0.0 kV · DOOR=LOCKED' },
+        { lbl: 'PID:PV?', cmd: ':THERM:CHAMBER:PV?', resp: '+85.02 deg C (SP 85.00 C, ERR -0.02 C)' }
+      ],
+      links: [
+        { label: '⚡ Toggle 5 kV Relay', toggleHv: true },
+        { label: '🎛️ Open PID / Dataflow Engine', href: 'dataflow.html?preset=pid_loop&view=fp' }
+      ]
+    },
+    {
+      id: 'U4', bay: 'UNIT U4 · EDGE DAQ & SCADA BAY',
+      title: 'EdgeVibe-Pro 4-Ch IEPE DAQ & Yokogawa GM10',
+      oled: '1kS/s FFT · 0.62 mm/s',
+      sub: 'GACL 19-Node SCADA · Rotating Machinery Health',
+      desc: 'Deterministic RingBuffer DAQ ingesting 1000 Hz accelerometer, acoustic emission, load force, and 19× GM10 TCP/IP temperature channels into ISO 10816-3 analytics.',
+      specs: 'Rate: 1000 Hz Synchronized RingBuffer\nDSP: 512-pt Hann FFT + Excess Kurtosis\nGateway: Modbus Holding Regs 40001–40008',
+      probes: [
+        { lbl: 'MODBUS 40003 (Kurt)', cmd: '[01 03 00 02 00 01]', resp: 'Reg 40003=0x001E -> Kurtosis 3.0 (ISO ZONE_A)' },
+        { lbl: 'GM10:SCAN?', cmd: 'FETCh? (@101:119)', resp: 'CH101=28.4C .. CH119=31.1C [19/19 NODES OK]' }
+      ],
+      links: [{ label: '📈 Launch EdgeVibe FFT Lab', href: 'edgevibe.html' }]
+    },
+    {
+      id: 'U5', bay: 'UNIT U5 · DUCOM OPTICAL VISION BAY',
+      title: 'Ducom Tribology Wear-Scar & Biometric CV Rig',
+      oled: 'YOLOv5 · SCAR 412.6 um',
+      sub: 'Ducom Aerospace · Optical Metrology & Tracking',
+      desc: 'Automated PyQt5 camera daemon, YOLOv5/OpenCV wear-scar ellipse metrology, EAR fatigue monitoring, and multi-object Euclidean speed-trap trajectory analytics.',
+      specs: 'Models: YOLOv5/v8 + Otsu + MediaPipe\nCycle Time: -85% vs. manual filar microscope\nOutputs: CSV Telemetry + QA Certificates',
+      probes: [
+        { lbl: 'CAM:MEAS:WSD?', cmd: ':VIS:SCAR:MEASURE?', resp: 'WSD=412.6 um (Dx=428.1, Dy=397.1) VERDICT=PASS' },
+        { lbl: 'CV:EAR:STATUS?', cmd: ':FACE:EAR?', resp: 'EAR=0.312 (ALERT) · Pitch=+3.2 deg' }
+      ],
+      links: [
+        { label: '🔬 Wear-Scar Lab', href: 'vision.html' },
+        { label: '👁️ Posture AI', href: 'posture.html' },
+        { label: '🚗 Speed-Trap Radar', href: 'speed-trap.html' }
+      ]
+    },
+    {
+      id: 'U6', bay: 'UNIT U6 · ROBOTICS & HIL DOCK',
+      title: '2D LiDAR Autonomous SLAM Robot & HIL Bridge',
+      oled: 'SLAM: EXPLORING · 360°',
+      sub: 'ROS · Gazebo · RViz · BroadcastChannel HIL',
+      desc: 'Cross-tab Hardware-in-the-Loop bay uniting 21-landmark Hand Gesture control, LabVIEW Dataflow loops, Bayesian Log-Odds 2D SLAM, and inflated A* navigation.',
+      specs: 'LiDAR: 360° Raycast + Bayesian Log-Odds\nPlanner: Frontier Auto-Explore + Inflated A*\nBus: BroadcastChannel("ks_hil_bus_v1")',
+      probes: [
+        { lbl: 'SLM:POSE?', cmd: 'SLM:POSE?', resp: 'X=142, Y=218, THETA=+41 deg, MAPPED=42.8%' },
+        { lbl: 'SLM:LIDAR?', cmd: 'SLM:LIDAR?', resp: 'MIN_RANGE=28 px (FRONT_CLEAR)' }
+      ],
+      links: [
+        { label: '🤖 Launch 2D SLAM', href: 'slam.html' },
+        { label: '🎛️ 3-Bay HIL Rack', href: 'hil-rack.html' }
+      ]
+    }
+  ];
+
+  let selected = 0;
+  let cableTripped = false;
+  let hvTripped = false;
+
+  function logRack(txt, err = false) {
+    const c = document.getElementById('rackConsole');
+    const d = document.createElement('div');
+    d.style.color = err ? '#fda4af' : '#bae6fd';
+    d.textContent = txt;
+    c.appendChild(d);
+    c.scrollTop = c.scrollHeight;
+  }
+
+  function renderRack() {
+    const wrap = document.getElementById('rackUnitsWrap');
+    wrap.innerHTML = UNITS.map((u, idx) => {
+      const isFault = (cableTripped && (u.id === 'U1' || u.id === 'U2')) || (hvTripped && u.id === 'U3');
+      const oledTxt = cableTripped && (u.id === 'U1' || u.id === 'U2')
+        ? 'ERR: GPIB DISCONNECTED'
+        : (hvTripped && u.id === 'U3' ? 'E-STOP: 5kV BLEEDING' : u.oled);
+      const ledCls = isFault ? 'red' : (idx === selected ? '' : '');
+      return `<div class="rack-u ${idx === selected ? 'active' : ''} ${isFault ? 'fault' : ''}" onclick="selectUnit(${idx})">
+        <div class="rack-ear"><span class="screw"></span><span>${u.id}</span><span class="screw"></span></div>
+        <div class="u-body">
+          <div class="u-meta"><b>${u.title}</b><small>${u.sub}</small></div>
+          <div class="u-oled ${isFault ? 'fault' : ''}"><span class="led ${ledCls}"></span><span>${oledTxt}</span></div>
+        </div>
+        <div class="rack-ear"><span class="screw"></span><span>2U</span><span class="screw"></span></div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderInspector() {
+    const u = UNITS[selected];
+    const isFault = (cableTripped && (u.id === 'U1' || u.id === 'U2')) || (hvTripped && u.id === 'U3');
+    document.getElementById('insBayTag').textContent = u.bay;
+    const pill = document.getElementById('insStatusPill');
+    pill.textContent = isFault ? 'FAULT INTERLOCK' : 'ONLINE';
+    pill.style.background = isFault ? 'rgba(244,63,94,.2)' : 'rgba(16,185,129,.16)';
+    pill.style.color = isFault ? '#fda4af' : '#6ee7b7';
+    document.getElementById('insTitle').textContent = u.title;
+    document.getElementById('insDesc').textContent = u.desc;
+    document.getElementById('insSpecs').textContent = u.specs;
+
+    document.getElementById('insProbes').innerHTML = u.probes.map((p, pi) =>
+      `<button type="button" class="btn" onclick="runProbe(${pi})"><i class="fas fa-terminal"></i> ${p.lbl}</button>`
+    ).join('');
+
+    document.getElementById('insCtas').innerHTML = u.links.map(l =>
+      l.toggleHv
+        ? `<button type="button" class="btn ${hvTripped ? 'fix' : 'warn'}" onclick="toggleHvSwitch()">${hvTripped ? '🔑 Re-Arm 5 kV PLC' : l.label}</button>`
+        : `<a href="${l.href}" class="btn primary">${l.label}</a>`
+    ).join('');
+  }
+
+  window.selectUnit = function(idx) {
+    selected = idx;
+    renderRack();
+    renderInspector();
+    logRack(`[FOCUS] Selected ${UNITS[idx].id}: ${UNITS[idx].title}`);
+  };
+
+  window.runProbe = function(pi) {
+    const u = UNITS[selected];
+    const p = u.probes[pi];
+    if (!p) return;
+    logRack(`TX [${u.id}] >> ${p.cmd}`);
+    if (cableTripped && (u.id === 'U1' || u.id === 'U2')) {
+      logRack(`RX [${u.id}] << VISA_ERR_TMO: Zoro tripped on GPIB cable! Click "Re-Seat Patch Cable".`, true);
+      return;
+    }
+    if (hvTripped && u.id === 'U3') {
+      logRack(`RX [${u.id}] << INTERLOCK_TRIPPED: 5 kV bus grounded; re-arm FX5U first.`, true);
+      return;
+    }
+    logRack(`RX [${u.id}] << ${p.resp}`);
+  };
+
+  window.toggleCableTrip = function() {
+    cableTripped = !cableTripped;
+    const b = document.getElementById('btnZoroCable');
+    const badge = document.getElementById('rackBusBadge');
+    if (cableTripped) {
+      b.className = 'btn fix';
+      b.innerHTML = '<i class="fas fa-plug"></i> Re-Seat Patch Cable';
+      badge.style.color = '#fda4af';
+      badge.textContent = 'GPIB FAULT: ZORO TRIPPED OVER WIRE';
+      logRack('[ALERT] Zoro sliced past the rack and pulled GPIB0::16 / ::22 loose!', true);
+    } else {
+      b.className = 'btn warn';
+      b.innerHTML = '<i class="fas fa-plug-circle-exclamation"></i> Zoro Tripped on GPIB Cable';
+      badge.style.color = '#34d399';
+      badge.textContent = 'GPIB / LAN / MODBUS: ONLINE';
+      logRack('[OK] GPIB patch cable re-seated. U1 & U2 communication restored.');
+    }
+    renderRack();
+    renderInspector();
+  };
+
+  window.toggleHvSwitch = function() {
+    hvTripped = !hvTripped;
+    logRack(hvTripped ? '[SAFETY] FX5U 5 kV contactor opened — bleeding bus capacitors.' : '[SAFETY] FX5U PLC re-armed cleanly.', hvTripped);
+    renderRack();
+    renderInspector();
+  };
+
+  window.bootSequence = function() {
+    cableTripped = false; hvTripped = false;
+    document.getElementById('btnZoroCable').className = 'btn warn';
+    document.getElementById('btnZoroCable').innerHTML = '<i class="fas fa-plug-circle-exclamation"></i> Zoro Tripped on GPIB Cable';
+    document.getElementById('rackBusBadge').style.color = '#34d399';
+    document.getElementById('rackBusBadge').textContent = 'POWER-UP SELF-TEST...';
+    let i = UNITS.length - 1;
+    function stepBoot() {
+      if (i < 0) {
+        document.getElementById('rackBusBadge').textContent = 'ALL 6 RACK UNITS: ONLINE';
+        logRack('[BOOT] Cascaded rack POST complete (U6 -> U1): 6/6 systems nominal.');
+        return;
+      }
+      selectUnit(i);
+      logRack(`[POST] ${UNITS[i].id} self-check OK -> ${UNITS[i].oled}`);
+      i--;
+      setTimeout(stepBoot, 220);
+    }
+    stepBoot();
+  };
+
+  renderRack();
+  renderInspector();
+})();
+</script>
+<script src="lab-nav.js"></script>
+</body>
+</html>

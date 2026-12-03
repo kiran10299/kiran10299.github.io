@@ -4,7 +4,10 @@
   const LAB_LIST = [
     { href: 'index.html#workbench', label: '🏠 All Labs · Portfolio' },
     { href: 'hil-rack.html', label: '🎛️ Split-Screen HIL Rack' },
+    { href: 'rack-tour.html', label: '🖥️ 19-Inch ATE Rack Tour' },
     { href: 'dataflow.html', label: '⚙️ Dataflow Playground (G)' },
+    { href: 'openate.html', label: '📋 OpenATE Test Sequencer' },
+    { href: 'edgevibe.html', label: '📈 EdgeVibe-Pro FFT Lab' },
     { href: 'omnicomm.html', label: '📡 OmniComm Studio (9 Protos)' },
     { href: 'slam.html', label: '🤖 2D LiDAR & SLAM Sandbox' },
     { href: 'vision.html', label: '🔬 Wear-Scar Vision Lab' },
@@ -227,6 +230,8 @@
       .lab-switch-sel{padding:.36rem .52rem;border-radius:8px;border:1px solid rgba(56,189,248,.35);background:#0f172a;color:#e8edf7;font-family:'JetBrains Mono',monospace;font-size:.73rem;max-width:168px;cursor:pointer}
       .lab-qr-btn{padding:.36rem .58rem;border-radius:8px;border:1px solid rgba(167,139,250,.4);background:rgba(167,139,250,.14);color:#ddd6fe;font-family:'JetBrains Mono',monospace;font-size:.73rem;font-weight:600;cursor:pointer;white-space:nowrap}
       .lab-qr-btn:hover{background:rgba(167,139,250,.28);color:#fff}
+      header.top-bar .top-bar-actions{flex-wrap:wrap;max-width:100%}
+      @media(max-width:640px){.lab-switch-sel{max-width:128px;font-size:.67rem;padding:.3rem .4rem}.lab-qr-btn{padding:.3rem .45rem;font-size:.67rem}}
     `;
     document.head.appendChild(style);
 
@@ -292,7 +297,9 @@
     if (document.body.classList.contains('embed') || window.self !== window.top) return;
 
     const backLink = document.querySelector('header a[href^="index.html"], .topbar a[href^="index.html"]');
-    if (!backLink || !backLink.parentNode || document.getElementById('labSwitchSelect')) return;
+    const topActions = !backLink ? document.querySelector('header.top-bar .top-bar-actions') : null;
+    if ((!backLink || !backLink.parentNode) && !topActions) return;
+    if (document.getElementById('labSwitchSelect')) return;
 
     ensureQrModal();
     const sel = document.createElement('select');
@@ -316,8 +323,13 @@
     qrBtn.title = 'Open Send-to-Phone QR & PWA Install';
     qrBtn.onclick = () => window.openQrModal();
 
-    backLink.parentNode.insertBefore(sel, backLink);
-    backLink.parentNode.insertBefore(qrBtn, backLink);
+    if (backLink && backLink.parentNode) {
+      backLink.parentNode.insertBefore(sel, backLink);
+      backLink.parentNode.insertBefore(qrBtn, backLink);
+    } else if (topActions) {
+      topActions.insertBefore(qrBtn, topActions.firstChild);
+      topActions.insertBefore(sel, qrBtn);
+    }
   }
 
   function registerSw() {

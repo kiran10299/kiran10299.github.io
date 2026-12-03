@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ks-labs-v1';
+const CACHE_NAME = 'ks-labs-v2';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -6,7 +6,10 @@ const CORE_SHELL = [
   './lab-nav.js',
   './manifest.json',
   './hil-rack.html',
+  './rack-tour.html',
   './dataflow.html',
+  './openate.html',
+  './edgevibe.html',
   './omnicomm.html',
   './slam.html',
   './vision.html',

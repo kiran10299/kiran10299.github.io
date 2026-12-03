@@ -12,7 +12,9 @@
     { id: 'gear5',     icon: '👒', title: 'Fifth Emperor of the Lab',   bounty: 500000000, desc: 'Awakened Gear 5 via Meat Meter, 5x Tap, or Konami Code.' },
     { id: 'crisis',    icon: '🧯', title: 'Chaos-Proof Engineer',       bounty: 400000000, desc: 'Survived all 3 emergencies in the 30s Lab Crisis Simulator.' },
     { id: 'speedtrap', icon: '🚗', title: 'Radar Speed Enforcer',       bounty: 200000000, desc: 'Clocked speeders (or Thousand Sunny!) across Speed-Trap Radar gates.' },
-    { id: 'arcade',    icon: '🎮', title: 'Bug-Free Run Arrow',         bounty: 350000000, desc: 'Scored >= 100 pts in Luffy vs. Broken Run Arrows Mini-Arcade.' }
+    { id: 'arcade',    icon: '🎮', title: 'Bug-Free Run Arrow',         bounty: 350000000, desc: 'Scored >= 100 pts in Luffy vs. Broken Run Arrows Mini-Arcade.' },
+    { id: 'openate',   icon: '📋', title: 'Zero-Defect TestStand',      bounty: 250000000, desc: 'Qualified all 8/8 DC-DC PDU steps in the OpenATE-Engine Sequencer.' },
+    { id: 'edgevibe',  icon: '📈', title: 'ISO 10816 Vibration Sage',   bounty: 280000000, desc: 'Caught a Zone C/D bearing spall or enabled Live Mic FFT in EdgeVibe-Pro.' }
   ];
 
   /* -------------------- 1. OPT-IN INDUSTRIAL RACK SFX (MUTED BY DEFAULT) -------------------- */
@@ -806,6 +808,57 @@
     rig.talkUntil = performance.now() + 1800;
     playSfx('chat');
 
+    if (q.includes('zoro vs sanji') || q.includes('sanji vs zoro') || q.includes('who is stronger') || q.includes('debate') || q.includes('argue') || q.includes('rivalry')) {
+      setBotSpeaker('zoro');
+      appendBotMessage('bot', 'zoro', 'Santoryu slices through 2D SLAM mazes AND spaghetti LabVIEW diagrams blindfolded. That swirly-brow cook couldn\'t route a single wire without turning left.', []);
+      setTimeout(() => {
+        rig.talkUntil = performance.now() + 1800;
+        setBotSpeaker('sanji');
+        appendBotMessage('bot', 'sanji', 'HA?! At least MY thermal chamber PID stays locked within +-0.02 C instead of walking into walls every 5 seconds, Moss-Head!', []);
+      }, 650);
+      setTimeout(() => {
+        rig.talkUntil = performance.now() + 1800;
+        setBotSpeaker('zoro');
+        appendBotMessage('bot', 'zoro', 'Say that again! I didn\'t get lost—the occupancy grid moved!!', []);
+      }, 1350);
+      setTimeout(() => {
+        rig.talkUntil = performance.now() + 2000;
+        setBotSpeaker('luffy');
+        const finale = 'OI BOTH OF YOU SHUT UP! We have an 8-step OpenATE sequence to run, FFT bearings to inspect, and Sanji better be cooking meat right now!';
+        appendBotMessage('bot', 'luffy', finale, [
+          { label: '🤖 Check Zoro\'s SLAM', href: 'slam.html' },
+          { label: '🌡️ Check Sanji\'s PID', href: 'dataflow.html?preset=pid_loop&view=fp' },
+          { label: '🍖 Feed Luffy Meat', fn: () => window.sendBotPrompt('feed meat') }
+        ]);
+        speakText(finale);
+      }, 2050);
+      return;
+    }
+
+    if (q.includes('openate') || q.includes('sequencer') || q.includes('gremlin') || q.includes('qualification')) {
+      setBotSpeaker('luffy');
+      const msg = 'Check out the OpenATE-Engine Production Test Sequencer! Run all 8 DC-DC converter steps, inject a Lab Gremlin (like Zoro unplugging the GPIB cable!), and export a compliance report!';
+      appendBotMessage('bot', 'luffy', msg, [{ label: '📋 Launch OpenATE Sequencer', href: 'openate.html' }]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('edgevibe') || q.includes('fft') || q.includes('bearing') || q.includes('spectrogram') || q.includes('mic') || q.includes('vibrat')) {
+      setBotSpeaker('luffy');
+      const msg = 'EdgeVibe-Pro runs a live 512-point FFT + Inferno Waterfall Spectrogram + ISO 10816-3 bearing alarm in your browser! You can even opt into your real microphone!';
+      appendBotMessage('bot', 'luffy', msg, [{ label: '📈 Launch EdgeVibe FFT Lab', href: 'edgevibe.html' }]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('rack') || q.includes('chassis') || q.includes('pna-x') || q.includes('19-inch') || q.includes('equipment')) {
+      setBotSpeaker('luffy');
+      const msg = 'Wanna poke Kiran\'s 19-Inch ATE Hardware Rack? Click any 2U instrument (PNA-X, FX5U 5 kV PLC, GM10, OpenATE) to probe live SCPI/Modbus registers!';
+      appendBotMessage('bot', 'luffy', msg, [{ label: '🖥️ Tour 19-Inch ATE Rack', href: 'rack-tour.html' }]);
+      speakText(msg);
+      return;
+    }
+
     if (q.includes('where is zoro') || q.includes('lost zoro') || q.includes('find zoro')) {
       setBotSpeaker('zoro');
       triggerLostZoro('"Wait... this footer isn\'t the 2D SLAM arena?!"');
@@ -1299,7 +1352,7 @@
 
     if (root === 'help' || root === '?') {
       cliWrite([
-        'Commands: neofetch | ls labs | open <hil|dataflow|omnicomm|slam|vision|posture|gesture|speed|dost|resume>',
+        'Commands: neofetch | ls labs | open <hil|rack|dataflow|openate|edgevibe|omnicomm|slam|vision|posture|gesture|speed|dost|resume>',
         '          scpi <*IDN? | :MEAS:VOLT? | :SYST:ERR?> | modbus read <reg>',
         '          play | qr | bounty | gear5 | estop | rearm | zoro | pirate | clear | exit'
       ], 'cli-line ok');
@@ -1315,17 +1368,19 @@
         '    /  ====   \\     Role     : Application Engineer (5+ Years)',
         '   |__(  o_o )_|    Edu      : B.E. Mechatronics, Bengaluru',
         '     \\  ===  /      Stack    : LabVIEW (DQMH/QMH), Python, ROS, OpenCV',
-        '      `-----`       LiveLabs : 9 Interactive Browser Workbenches',
+        '      `-----`       LiveLabs : 12 Interactive Browser Workbenches',
         `                    Bounty   : ฿ ${formatBerries(calcBounty())} (${unlockedSet.size}/${ACH_DEFS.length})`
       ], 'cli-line ok');
     } else if (root === 'ls') {
       cliWrite([
-        'hil-rack.html   dataflow.html   omnicomm.html   slam.html',
-        'vision.html     posture.html    gesture.html    speed-trap.html   dost-ai.html'
+        'hil-rack.html   rack-tour.html  dataflow.html   openate.html    edgevibe.html',
+        'omnicomm.html   slam.html       vision.html     posture.html    gesture.html',
+        'speed-trap.html dost-ai.html'
       ]);
     } else if (root === 'open') {
       const routes = {
-        hil: 'hil-rack.html', dataflow: 'dataflow.html', omnicomm: 'omnicomm.html',
+        hil: 'hil-rack.html', rack: 'rack-tour.html', dataflow: 'dataflow.html',
+        openate: 'openate.html', edgevibe: 'edgevibe.html', omnicomm: 'omnicomm.html',
         slam: 'slam.html', vision: 'vision.html', posture: 'posture.html',
         gesture: 'gesture.html', speed: 'speed-trap.html', dost: 'dost-ai.html', resume: 'resume.html'
       };
@@ -1581,6 +1636,24 @@
         { label: '📜 Wanted Poster', fn: openPassportModal }
       ]
     );
+
+    // Dynamic Browser-Tab Title Gag on tab switch
+    const origTitle = document.title;
+    const awayTitles = [
+      '⚠️ 5 kV Bus Left Armed! Come back!',
+      '🧭 Zoro wandered off — come back!',
+      '🍝 2014 Spaghetti VI is mutating...',
+      '☕ Lab Espresso cooling down!'
+    ];
+    let awayIdx = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        document.title = awayTitles[awayIdx % awayTitles.length];
+        awayIdx++;
+      } else {
+        document.title = origTitle;
+      }
+    });
 
     // Cycle floating teaser speech line periodically while closed
     setInterval(() => {

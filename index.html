@@ -657,7 +657,7 @@ html[data-theme=light] #quakeCliInp{color:#0f172a}
   </ul>
   <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
     <button type="button" class="btn btn-ghost" id="cmdPalBtn" onclick="openCmdPalette('search')" style="padding:.4rem .74rem;font-size:.82rem;display:inline-flex;align-items:center;gap:.42rem"><i class="fas fa-magnifying-glass"></i> <span class="cmd-lbl">Explore &amp; Sim</span> <kbd class="cp-kbd" style="font-family:'JetBrains Mono';font-size:.66rem;padding:.05rem .34rem;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid var(--border)">Ctrl+K</kbd></button>
-    <button type="button" class="btn btn-ghost nav-pill-btn" id="achNavBtn" onclick="openPassportModal()" title="Lab Explorer Achievements &amp; Wanted Poster">🏆 <span id="achNavCount">0/10</span></button>
+    <button type="button" class="btn btn-ghost nav-pill-btn" id="achNavBtn" onclick="openPassportModal()" title="Lab Explorer Achievements &amp; Wanted Poster">🏆 <span id="achNavCount">0/12</span></button>
     <button type="button" class="btn btn-ghost nav-pill-btn" id="sfxToggleBtn" onclick="toggleLabSfx()" title="Industrial Rack SFX: OFF (Click to enable synthesized sounds)">🔇 <span class="sfx-lbl">SFX</span></button>
     <button type="button" class="btn btn-ghost nav-pill-btn" id="cliNavBtn" onclick="toggleQuakeCli()" title="Drop-Down Hardware CLI (Backtick `)" style="font-family:'JetBrains Mono'">&gt;_</button>
     <button type="button" class="btn btn-ghost nav-pill-btn" id="qrNavBtn" onclick="openQrModal()" title="Send Lab to Phone via QR / Install PWA">📱</button>
@@ -833,6 +833,9 @@ html[data-theme=light] #quakeCliInp{color:#0f172a}
           <a href="hil-rack.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.15rem">
             <i class="fas fa-table-columns"></i> Launch Split-Screen HIL Rack
           </a>
+          <a href="rack-tour.html" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1rem;border-color:rgba(56,189,248,.45);color:#bae6fd">
+            <i class="fas fa-server"></i> 19-Inch ATE Rack Tour
+          </a>
           <a href="dataflow.html?preset=spaghetti" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1rem;border-color:rgba(250,204,21,.45);color:#fef08a">
             <i class="fas fa-wand-magic-sparkles"></i> 🍝 Try 2014 Spaghetti VI Detox
           </a>
@@ -842,7 +845,7 @@ html[data-theme=light] #quakeCliInp{color:#0f172a}
 
     <!-- Workbench Domain Filter Pills -->
     <div class="lab-filters reveal" id="labFilters">
-      <button type="button" class="lab-filter-btn active" data-lcat="all" onclick="filterLabs('all')">All Labs (8)</button>
+      <button type="button" class="lab-filter-btn active" data-lcat="all" onclick="filterLabs('all')">All Labs (10)</button>
       <button type="button" class="lab-filter-btn" data-lcat="ate" onclick="filterLabs('ate')"><i class="fas fa-diagram-project"></i> LabVIEW &amp; ATE</button>
       <button type="button" class="lab-filter-btn" data-lcat="robotics" onclick="filterLabs('robotics')"><i class="fas fa-robot"></i> Robotics &amp; Comms</button>
       <button type="button" class="lab-filter-btn" data-lcat="vision" onclick="filterLabs('vision')"><i class="fas fa-eye"></i> Computer Vision</button>
@@ -1013,6 +1016,46 @@ html[data-theme=light] #quakeCliInp{color:#0f172a}
           <a href="https://github.com/kiran10299/NexusAI-Android-Assistant" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-android"></i> Android APK</a>
         </div>
       </div>
+
+      <!-- 9. OpenATE-Engine Production Test Sequencer -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(16,185,129,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(6,78,59,.34))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.42)"><i class="fas fa-microchip"></i> OPENATE SEQUENCER</span>
+          <span class="iso-badge zone-a">8-STEP PDU QUAL + HAL</span>
+        </div>
+        <h3>OpenATE-Engine Production Test Sequencer</h3>
+        <p class="lab-desc">Run the 8-step <b>DC-DC PDU Qualification</b> sequence (E3631A / 34401A / DSO-X 2012A), edit limits inline, inject <b>Lab Gremlins</b> (or Zoro GPIB trips!), and export HTML/CSV reports.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">TestStand UI</span>
+          <span class="tag v">Lab Gremlins</span>
+          <span class="tag v">SCPI HAL Log</span>
+          <span class="tag">HTML/CSV Export</span>
+        </div>
+        <div class="lab-actions">
+          <a href="openate.html" class="btn btn-primary" style="background:linear-gradient(135deg,#38bdf8,#10b981)"><i class="fas fa-play"></i> Launch OpenATE</a>
+          <a href="https://github.com/kiran10299/OpenATE-Engine" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
+        </div>
+      </div>
+
+      <!-- 10. EdgeVibe-Pro Vibration & Live Mic FFT Lab -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(56,189,248,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(30,58,138,.4))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.42)"><i class="fas fa-wave-square"></i> EDGEVIBE-PRO DSP</span>
+          <span class="iso-badge zone-a">FFT + WATERFALL + MIC</span>
+        </div>
+        <h3>EdgeVibe-Pro FFT &amp; Spectrogram Lab</h3>
+        <p class="lab-desc">Real-time <b>512-pt Radix-2 FFT</b>, scrolling Inferno <b>Waterfall Spectrogram</b>, BPFO bearing faults, <b>Modbus Holding Regs (40001–40008)</b>, bearing audio synth &amp; opt-in <b>Live Mic FFT</b>.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">Radix-2 FFT</span>
+          <span class="tag v">Waterfall</span>
+          <span class="tag v">Modbus Regs</span>
+          <span class="tag">Opt-In Mic FFT</span>
+        </div>
+        <div class="lab-actions">
+          <a href="edgevibe.html" class="btn btn-primary"><i class="fas fa-chart-area"></i> Launch EdgeVibe FFT</a>
+          <a href="https://github.com/kiran10299/EdgeVibe-Pro" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
+        </div>
+      </div>
     </div>
 
     <div class="demo-grid">
@@ -1050,7 +1093,10 @@ html[data-theme=light] #quakeCliInp{color:#0f172a}
           <div><span class="hud-lbl">Relay Interlock</span><b id="hudRelay" style="color:#10b981">ARMED &amp; CLOSED</b></div>
         </div>
 
-        <div style="margin-top:1.2rem">
+        <div style="margin-top:1.2rem;display:flex;gap:.6rem;flex-wrap:wrap">
+          <a href="edgevibe.html" class="btn btn-primary" style="font-size:0.82rem;padding:.45rem .85rem">
+            <i class="fas fa-chart-area"></i> Open Full Spectrogram Lab &#8599;
+          </a>
           <a href="https://github.com/kiran10299/EdgeVibe-Pro" target="_blank" class="btn btn-ghost" style="font-size:0.82rem;padding:.45rem .85rem">
             <i class="fab fa-github"></i> View EdgeVibe-Pro Source
           </a>
@@ -1594,6 +1640,9 @@ const CMD_ITEMS=[
   {kind:'Live Lab',title:'Smart Posture & Drowsiness AI Monitor',sub:'EAR/MAR fatigue biometrics, solvePnP 3D head pose, cervical spine load & opt-in MediaPipe cam',href:'posture.html'},
   {kind:'Live Lab',title:'AI Hand Gesture PC Controller & Virtual OS Sandbox',sub:'21-landmark hand kinematics, yellow-zone air scroll, pinch click, EMA smoother & SLAM HIL bridge',href:'gesture.html'},
   {kind:'Live Lab',title:'AI Trajectory & Speed-Trap Radar Lab',sub:'Euclidean centroid tracker, draggable Gate A/B (km/h), trajectory trails, JET heatmap & Thousand Sunny',href:'speed-trap.html'},
+  {kind:'Live Lab',title:'OpenATE-Engine Production Test Sequencer',sub:'8-step PDU DC-DC qualification executive, editable limits, Lab Gremlin injector & HTML/CSV export',href:'openate.html'},
+  {kind:'Live Lab',title:'EdgeVibe-Pro Vibration & Live Mic FFT Lab',sub:'512-pt Radix-2 FFT, Waterfall spectrogram, BPFO bearing faults, Modbus 40001-40008 & opt-in Mic FFT',href:'edgevibe.html'},
+  {kind:'Live Lab',title:'19-Inch ATE Hardware Rack Tour',sub:'Clickable 6-unit EIA-310 chassis (PNA-X, OpenATE, FX5U 5 kV PLC, GM10, Vision & SLAM Bay)',href:'rack-tour.html'},
   {kind:'Live Lab',title:'Dost.ai — Visual Personal Assistant & EngiLab',sub:'Visual AI, live multi-engine search, oscilloscope plotter & 4-20mA calculators',href:'dost-ai.html'},
   {kind:'Tool',title:'Drop-Down Hardware CLI (` key) & Luffy Mini-Arcade',sub:'Terminal for scpi *IDN?, modbus read 40001, neofetch, open <lab>, play (Arcade) & qr (Phone QR)',action:()=>{closeCmdPalette();toggleQuakeCli(true);}},
   {kind:'Blog',title:'Building a LabVIEW Dataflow Engine in Vanilla JS',sub:'Kahn topological sort, Shift Registers, PID anti-windup & 60 fps Front Panel',href:'blog-labview-dataflow-browser.html'},
@@ -1709,6 +1758,8 @@ function filterRepos(cat) {
 }
 
 const LIVE_DEMO_MAP={
+  'OpenATE-Engine':'openate.html',
+  'EdgeVibe-Pro':'edgevibe.html',
   'Smart-Posture-Drowsiness-Monitor':'posture.html',
   'AI-Hand-Gesture-Controller':'gesture.html',
   'AI-Trajectory-Speed-Estimator':'speed-trap.html',
@@ -2717,12 +2768,15 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     setTimeout(openOwnerDashboard, 400);
   }
 
-  // Track High-Value Clicks (Resume PDF, HIL Rack, Dataflow Playground, OmniComm Studio, 2D SLAM, Vision Lab, Posture Lab, Gesture Lab, Speed-Trap Radar, Blog, Dost.ai, LinkedIn, Email)
-  document.querySelectorAll('a[href*="RESUME"], a[href*="hil-rack"], a[href*="dataflow"], a[href*="omnicomm"], a[href*="slam"], a[href*="vision"], a[href*="posture"], a[href*="gesture"], a[href*="speed-trap"], a[href*="blog-labview"], a[href*="dost-ai"], a[href*="linkedin.com"], a[href^="mailto:"]').forEach(a => {
+  // Track High-Value Clicks (Resume PDF, HIL Rack, Rack Tour, Dataflow Playground, OpenATE, EdgeVibe, OmniComm Studio, 2D SLAM, Vision Lab, Posture Lab, Gesture Lab, Speed-Trap Radar, Blog, Dost.ai, LinkedIn, Email)
+  document.querySelectorAll('a[href*="RESUME"], a[href*="hil-rack"], a[href*="rack-tour"], a[href*="dataflow"], a[href*="openate"], a[href*="edgevibe"], a[href*="omnicomm"], a[href*="slam"], a[href*="vision"], a[href*="posture"], a[href*="gesture"], a[href*="speed-trap"], a[href*="blog-labview"], a[href*="dost-ai"], a[href*="linkedin.com"], a[href^="mailto:"]').forEach(a => {
     a.addEventListener('click', function() {
       const href = a.getAttribute('href') || '';
       if (href.includes('RESUME')) recordPortfolioEvent('Downloaded / Viewed Resume PDF', false);
       else if (href.includes('hil-rack')) recordPortfolioEvent('Launched Split-Screen HIL Rack', false);
+      else if (href.includes('rack-tour')) recordPortfolioEvent('Launched 19-Inch ATE Rack Tour', false);
+      else if (href.includes('openate')) recordPortfolioEvent('Launched OpenATE Test Sequencer', false);
+      else if (href.includes('edgevibe')) recordPortfolioEvent('Launched EdgeVibe-Pro FFT Lab', false);
       else if (href.includes('mode=challenge')) recordPortfolioEvent('Launched ATE Debug Challenge Lab', false);
       else if (href.includes('dataflow')) recordPortfolioEvent('Launched Dataflow Playground', false);
       else if (href.includes('omnicomm')) recordPortfolioEvent('Launched OmniComm Studio', false);
@@ -2924,7 +2978,7 @@ document.querySelectorAll('a[href*="hil-rack"], a[href*="spaghetti"]').forEach(e
         <div class="eyebrow" style="margin-bottom:.15rem">STRAW-HAT ENGINEERING CLEARANCE</div>
         <h3 style="font-family:'Space Grotesk';font-size:1.35rem">Lab Explorer Passport &amp; Wanted Poster</h3>
       </div>
-      <span id="passportBountyHdr" class="badge" style="margin:0;color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.12)">฿ 30,000,000 · 0/10 Unlocked</span>
+      <span id="passportBountyHdr" class="badge" style="margin:0;color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.12)">฿ 30,000,000 · 0/12 Unlocked</span>
     </div>
     <div class="passport-grid">
       <div>
@@ -2966,6 +3020,7 @@ document.querySelectorAll('a[href*="hil-rack"], a[href*="spaghetti"]').forEach(e
   <div class="bot-msgs" id="botMessages"></div>
   <div class="bot-chips">
     <button type="button" class="bot-chip" onclick="sendBotPrompt('Give me a 30s tour')">🗺️ 30s Tour</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('zoro vs sanji')">⚔️ Zoro vs Sanji</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('play game')">🎮 Play Game</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('open cli')">💻 CLI (&#96;)</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('Tell me a LabVIEW joke')">🍝 Joke</button>
