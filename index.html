@@ -231,6 +231,26 @@ section{padding:6rem 6vw;position:relative}
 .inq-card{padding:.85rem 1rem;border-radius:11px;border:1px solid var(--border);background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:.4rem}
 @media(max-width:900px){#cmdPalBtn .cp-kbd{display:none}}
 
+/* Audience Translator, E-Stop Interlock & Crisis Thermal Ticket */
+.mode-pill-bar{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(15,23,42,.82);border:1px solid var(--border);margin:.75rem 0 .25rem;flex-wrap:wrap}
+.mode-opt{background:none;border:none;color:var(--muted);padding:.3rem .75rem;border-radius:999px;font-family:'JetBrains Mono';font-size:.72rem;font-weight:600;cursor:pointer;transition:.16s}
+.mode-opt:hover{color:var(--text)}
+.mode-opt.active{background:linear-gradient(135deg,rgba(56,189,248,.22),rgba(167,139,250,.22));color:#f8fafc;border:1px solid rgba(56,189,248,.4)}
+.pirate-banner{display:none;align-items:center;gap:.6rem;margin-top:.55rem;padding:.38rem .85rem;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);font-family:'JetBrains Mono';font-size:.74rem;color:#fde68a;width:fit-content}
+.pirate-banner.open{display:inline-flex}
+body.estop-tripped::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1900;box-shadow:inset 0 0 90px rgba(239,68,68,.52);border:3px solid rgba(239,68,68,.75)}
+.estop-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.28rem .75rem;border-radius:999px;border:2px solid #ef4444;background:radial-gradient(circle at 30% 30%,#ef4444,#991b1b);color:#fff;font-family:'JetBrains Mono';font-size:.7rem;font-weight:700;cursor:pointer;box-shadow:0 0 14px rgba(239,68,68,.45);transition:.15s}
+.estop-btn:hover{transform:scale(1.05);box-shadow:0 0 22px rgba(239,68,68,.75)}
+.health-chip{display:inline-flex;align-items:center;gap:.38rem;padding:.26rem .68rem;border-radius:999px;border:1px solid var(--border);background:rgba(16,185,129,.1);color:#6ee7b7;font-family:'JetBrains Mono';font-size:.69rem;cursor:pointer}
+.estop-console{position:fixed;left:1.2rem;bottom:1.2rem;z-index:2600;display:none;width:min(440px,calc(100vw - 2.4rem));background:#090d1a;border:2px solid #ef4444;border-radius:14px;padding:1rem;box-shadow:0 24px 54px rgba(0,0,0,.8)}
+.estop-console.open{display:block}
+.estop-log{background:#04070f;border:1px solid rgba(239,68,68,.3);border-radius:8px;padding:.65rem;font-family:'JetBrains Mono';font-size:.72rem;color:#fca5a5;max-height:145px;overflow-y:auto;line-height:1.5;margin:.6rem 0}
+.receipt-box{display:none;margin-top:.9rem;padding:.95rem 1.1rem;border-radius:10px;background:#fefce8;color:#0f172a;font-family:'JetBrains Mono';font-size:.75rem;line-height:1.45;border:2px dashed #475569;box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.receipt-box.open{display:block}
+.orbit.turbo .ring{animation-duration:2.5s!important}
+.gear5-pill{position:fixed;right:1.2rem;top:4.6rem;z-index:2400;display:none;align-items:center;gap:.65rem;padding:.55rem .95rem;border-radius:12px;background:rgba(46,16,101,.94);border:1px solid #f472b6;color:#fdf2f8;font-family:'JetBrains Mono';font-size:.75rem;box-shadow:0 14px 36px rgba(0,0,0,.6)}
+.gear5-pill.open{display:flex}
+
 /* skills */
 .skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.4rem}
 .skill{padding:1.8rem;transition:.3s}
@@ -400,7 +420,7 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
     <li><a href="#contact">Contact</a></li>
   </ul>
   <div style="display:flex;align-items:center;gap:.65rem">
-    <button type="button" class="btn btn-ghost" id="cmdPalBtn" onclick="openCmdPalette('search')" style="padding:.4rem .78rem;font-size:.82rem;display:inline-flex;align-items:center;gap:.42rem"><i class="fas fa-magnifying-glass"></i> Search / JD <kbd class="cp-kbd" style="font-family:'JetBrains Mono';font-size:.66rem;padding:.05rem .34rem;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid var(--border)">Ctrl+K</kbd></button>
+    <button type="button" class="btn btn-ghost" id="cmdPalBtn" onclick="openCmdPalette('search')" style="padding:.4rem .78rem;font-size:.82rem;display:inline-flex;align-items:center;gap:.42rem"><i class="fas fa-magnifying-glass"></i> Explore &amp; Sim <kbd class="cp-kbd" style="font-family:'JetBrains Mono';font-size:.66rem;padding:.05rem .34rem;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid var(--border)">Ctrl+K</kbd></button>
     <a href="https://github.com/kiran10299" target="_blank" class="btn btn-ghost" style="padding:.4rem .85rem;font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem"><i class="fab fa-github"></i> GitHub</a>
     <button class="theme-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
     <button class="menu-btn" id="menuBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
@@ -411,10 +431,19 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
 <header class="hero">
   <div class="hero-inner">
     <div>
-      <div class="badge"><i class="fas fa-location-dot"></i> Bengaluru, India</div>
+      <div class="badge" id="heroBadge"><i class="fas fa-location-dot"></i> Bengaluru, India</div>
+      <div class="mode-pill-bar" id="modeTranslator" title="Switch portfolio perspective">
+        <button type="button" class="mode-opt active" data-mode="engineer" onclick="setAudienceMode('engineer')">⚙ Engineer</button>
+        <button type="button" class="mode-opt" data-mode="plain" onclick="setAudienceMode('plain')">💡 Plain English</button>
+        <button type="button" class="mode-opt" data-mode="pirate" onclick="setAudienceMode('pirate')">🏴‍☠️ Straw-Hat Mode</button>
+      </div>
       <h1>Hi, I'm <span class="grad">Kiran<br>Shivakumar</span></h1>
       <div class="typed" id="typed"></div>
-      <p class="lead">Application Engineer building <strong>LabVIEW test &amp; measurement systems</strong> for aerospace, nuclear, power and space clients, and bringing in <strong>Python, ROS and computer vision</strong> on top of them.</p>
+      <p class="lead" id="heroLead">Application Engineer building <strong>LabVIEW test &amp; measurement systems</strong> for aerospace, nuclear, power and space clients, and bringing in <strong>Python, ROS and computer vision</strong> on top of them.</p>
+      <div class="pirate-banner" id="pirateBanner">
+        <span>🏴‍☠️ Straw-Hat Lore Mode active</span>
+        <button type="button" class="mode-opt active" style="padding:.15rem .5rem" onclick="setAudienceMode('engineer')">Back to Serious Mode</button>
+      </div>
       <div class="cta">
         <a href="#projects" class="btn btn-primary"><i class="fas fa-rocket"></i> View My Work</a>
         <a href="KIRAN_SHIVAKUMAR_RESUME.pdf" class="btn btn-ghost" download="KIRAN SHIVAKUMAR RESUME.pdf"><i class="fas fa-file-arrow-down"></i> Download Resume</a>
@@ -456,9 +485,9 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
 <section id="about">
   <div class="wrap">
     <div class="eyebrow reveal">// about me</div>
-    <h2 class="title reveal">From hardware signals to intelligent software</h2>
+    <h2 class="title reveal" id="aboutTitle">From hardware signals to intelligent software</h2>
     <div class="about">
-      <div class="reveal">
+      <div class="reveal" id="aboutBody">
         <p>I'm a <strong>Mechatronics engineer</strong> with <strong><span class="yrs">5+</span> years</strong> of experience designing, developing and deploying LabVIEW-based solutions. I've delivered automated test systems for organisations such as <strong>ISRO (SAC), NPCIL, Tata Power and LG India</strong>.</p>
         <p>At <strong>Ducom Aerospace</strong> I build tribology test &amp; measurement software that captures force, temperature, humidity, vibration and acoustic emission data. I also work on computer vision pipelines for human tracking and on ROS-based robotic mapping.</p>
         <p>I like problems where real hardware meets software: controlling instruments over SCPI/GPIB, streaming sensor data over Modbus/CAN, and adding AI on top.</p>
@@ -535,6 +564,39 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
       </div>
       <div class="reveal" style="color:var(--muted);font-size:0.85rem;font-family:'JetBrains Mono'">
         <i class="fas fa-terminal"></i> In-browser signal processing &amp; test executive
+      </div>
+    </div>
+
+    <!-- Flagship Split-Screen Virtual HIL Rack Banner -->
+    <div class="demo-card glass reveal" style="margin-bottom:1.5rem;border:1px solid rgba(56,189,248,.48);background:linear-gradient(135deg,rgba(15,23,42,.95),rgba(30,58,138,.45))">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
+        <span class="badge" style="margin:0;background:rgba(56,189,248,.18);color:#38bdf8;border-color:rgba(56,189,248,.45)">
+          <i class="fas fa-microchip"></i> LIVE VIRTUAL TEST RACK &middot; 3 SIMULATORS ON ONE SCREEN
+        </span>
+        <span class="iso-badge zone-a">BROADCASTCHANNEL SCPI HIL BUS</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
+        <div style="flex:1;min-width:280px">
+          <h3 style="font-family:'Space Grotesk';font-size:1.45rem;margin-bottom:.45rem">Split-Screen Virtual HIL Rack &mdash; LabVIEW &harr; 2D SLAM &harr; OmniComm</h3>
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
+            Don't juggle three browser tabs &mdash; launch all three engines docked side-by-side on one screen over a live <code>BroadcastChannel</code> SCPI bus. Rotate the <b>Dataflow Knob</b> to drive the <b>2D LiDAR Robot</b> while <b>OmniComm</b> sniffs live packets and register values, or trigger 1-click <b>HIL E-Stop</b> &amp; speed sweeps!
+          </p>
+          <div class="tags" style="margin-bottom:.2rem">
+            <span class="tag v">3-Bay Synchronized Rack</span>
+            <span class="tag v">Live SCPI BroadcastChannel</span>
+            <span class="tag v">Dataflow + SLAM + OmniComm</span>
+            <span class="tag">1-Click HIL E-Stop</span>
+            <span class="tag">Zero Backend</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.6rem;min-width:245px">
+          <a href="hil-rack.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.2rem">
+            <i class="fas fa-table-columns"></i> Launch Split-Screen HIL Rack
+          </a>
+          <a href="dataflow.html?preset=spaghetti" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1.05rem;border-color:rgba(250,204,21,.45);color:#fef08a">
+            <i class="fas fa-wand-magic-sparkles"></i> 🍝 Try 2014 Spaghetti VI Detox
+          </a>
+        </div>
       </div>
     </div>
 
@@ -816,7 +878,7 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
           <!-- Character Display with Floating Animation -->
           <div class="crew-char-wrapper" style="position:relative;width:95px;height:125px;flex-shrink:0;display:grid;place-items:center">
             <div id="crewGlow" class="crew-glow luffy-glow"></div>
-            <img id="crewImg" src="luffy_preview.png" alt="Luffy" class="animated-bob" style="max-height:120px;max-width:90px;object-fit:contain;position:relative;z-index:2;filter:drop-shadow(0 6px 12px rgba(0,0,0,.7))" />
+            <img id="crewImg" src="luffy_preview.png" alt="Luffy" class="animated-bob" onclick="tapCrewEasterEgg()" title="Click Luffy 5x for secret mode!" style="max-height:120px;max-width:90px;object-fit:contain;position:relative;z-index:2;cursor:pointer;filter:drop-shadow(0 6px 12px rgba(0,0,0,.7))" />
           </div>
 
           <!-- Dialogue Speech Bubble -->
@@ -1027,20 +1089,21 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
     <div class="contact glass reveal" style="margin-top:1.4rem">
       <div class="eyebrow">// what's next</div>
       <h2>Let's build something <span class="grad">together</span></h2>
-      <p>Looking for a LabVIEW, test automation or robotics engineer? Send a quick recruiter or project inquiry directly to my phone notification stream, or reach out via email/LinkedIn.</p>
+      <p>Building something interesting with hardware, LabVIEW, robotics, or AI? Drop a message straight to my live notification stream, or throw a chaotic lab emergency at the simulator below.</p>
       <div class="cta" style="justify-content:center">
         <a href="mailto:kiran10299@gmail.com" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Say Hello</a>
-        <a href="https://www.linkedin.com/in/kiranshivakumar" target="_blank" class="btn btn-ghost"><i class="fab fa-linkedin"></i> Connect on LinkedIn</a>
+        <a href="https://www.linkedin.com/in/kiranshivakumar" target="_blank" class="btn btn-ghost"><i class="fab fa-linkedin"></i> LinkedIn</a>
+        <button type="button" class="btn btn-ghost" onclick="openCmdPalette('crisis')" style="border-color:rgba(249,115,22,.45);color:#fdba74"><i class="fas fa-fire"></i> Throw a Lab Crisis (30s Sim)</button>
       </div>
       <form class="quick-form" id="quickContactForm" onsubmit="return sendQuickInquiry(event)">
         <div style="font-family:'JetBrains Mono';font-size:.78rem;color:var(--c1);margin-bottom:.75rem;display:flex;align-items:center;gap:.45rem">
-          <i class="fas fa-bolt"></i> Direct Recruiter / Hiring Inquiry (Instant Push Notification)
+          <i class="fas fa-bolt"></i> Direct Message / Collab Note (Instant Push + Cloud Inbox + Email)
         </div>
         <div class="qf-grid">
-          <input type="text" id="qfName" class="qf-inp" placeholder="Your Name &amp; Company *" required maxlength="100" />
-          <input type="email" id="qfEmail" class="qf-inp" placeholder="Your Email / Reply Contact *" required maxlength="120" />
+          <input type="text" id="qfName" class="qf-inp" placeholder="Your Name / Handle *" required maxlength="100" />
+          <input type="email" id="qfEmail" class="qf-inp" placeholder="Your Email / Contact *" required maxlength="120" />
         </div>
-        <textarea id="qfMsg" class="qf-inp" rows="2" placeholder="Role, ATE / Robotics project scope, or interview scheduling window..." required maxlength="800" style="resize:vertical;margin-bottom:.75rem"></textarea>
+        <textarea id="qfMsg" class="qf-inp" rows="2" placeholder="Hardware idea, open-source collab, LabVIEW/ROS discussion, or just say hi..." required maxlength="800" style="resize:vertical;margin-bottom:.75rem"></textarea>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap">
           <button type="submit" id="qfBtn" class="btn btn-primary" style="padding:.58rem 1.15rem;font-size:.86rem">
             <i class="fas fa-paper-plane"></i> Send Instant Message
@@ -1056,8 +1119,29 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
   <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
     <span>Designed &amp; built by Kiran Shivakumar · © <span id="yr"></span></span>
     <img id="profileViewsBadge" src="https://komarev.com/ghpvc/?username=kiran10299&color=22d3ee&style=flat-square&label=PROFILE+VIEWS" alt="Profile Views" title="Profile Views" style="vertical-align:middle;border-radius:4px;cursor:pointer;user-select:none" />
+    <button type="button" class="health-chip" id="labHealthChip" onclick="cycleLabHealth()" title="Click for next lab diagnostic">🟢 0 Magic Smoke Escaped Today</button>
+    <button type="button" class="estop-btn" id="estopBtn" onclick="triggerEstop()" title="Do Not Press — Live 5 kV Bench Interlock">⚠ E-STOP (5 kV)</button>
   </div>
 </footer>
+
+<!-- 5 kV Emergency E-Stop PLC Fault Console (Hidden until tripped) -->
+<div class="estop-console" id="estopConsole">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem">
+    <span style="font-family:'Space Grotesk';font-weight:700;color:#f87171;font-size:.95rem"><i class="fas fa-bolt"></i> FX5U PLC INTERLOCK TRIPPED (5 kV)</span>
+    <button type="button" class="btn btn-ghost" onclick="rearmEstop()" style="padding:.28rem .65rem;font-size:.74rem;border-color:rgba(16,185,129,.5);color:#6ee7b7">🔑 Twist Key to Re-Arm</button>
+  </div>
+  <div class="estop-log" id="estopLog"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.72rem;color:var(--muted);font-family:'JetBrains Mono'">
+    <span>Press E-Stop again if you dare…</span>
+    <button type="button" class="btn btn-ghost" onclick="triggerEstop()" style="padding:.22rem .6rem;font-size:.72rem;border-color:rgba(239,68,68,.5);color:#fca5a5">Smash Again</button>
+  </div>
+</div>
+
+<!-- Secret Gear 5 Vibe Overload Floating Banner -->
+<div class="gear5-pill" id="gear5Banner">
+  <span>👒 <b>GEAR 5 VIBE OVERLOAD!</b> (Konami / Luffy 5× Unlocked)</span>
+  <button type="button" class="btn btn-ghost" onclick="restoreSeriousMode()" style="padding:.25rem .65rem;font-size:.72rem;border-color:#f472b6;color:#fdf2f8">Back to Serious Mode</button>
+</div>
 
 <script>/* auto years since Sep 2021 */(function(){var s=new Date(2021,8,1),n=new Date(),y=Math.floor((n-s)/(365.25*864e5));document.querySelectorAll(".yrs").forEach(function(e){e.textContent=y+"+"});document.querySelectorAll("[data-yrs]").forEach(function(e){e.dataset.count=y})})();</script>
 <script>
@@ -1227,21 +1311,22 @@ const CMD_ITEMS=[
   {kind:'Blog',title:'Wear Scar Detection with YOLO, Python & LabVIEW',sub:'Ducom tribology automated optical measurement replacing manual microscopy',href:'blog-wear-scar-yolo-labview.html'},
   {kind:'Resume',title:'Printable 2-Page Engineering Resume',sub:'ATS-clean A4 view with full client projects & live tool links',href:'resume.html'}
 ];
+function switchCmdTab(tab){
+  ['search','jd','crisis'].forEach(k=>{
+    const cap=k==='search'?'Search':k==='jd'?'Jd':'Crisis';
+    document.getElementById('cpBtn'+cap)?.classList.toggle('active',tab===k);
+    const pane=document.getElementById('cpTab'+cap);
+    if(pane) pane.style.display=tab===k?'block':'none';
+  });
+  if(tab==='crisis') renderCrisisCards();
+}
 function openCmdPalette(tab='search'){
   document.getElementById('cmdPaletteModal')?.classList.add('open');
   switchCmdTab(tab);
   if(tab==='search'){renderCmdSearch();setTimeout(()=>document.getElementById('cpSearchInput')?.focus(),60);}
-  else setTimeout(()=>document.getElementById('jdInput')?.focus(),60);
+  else if(tab==='jd') setTimeout(()=>document.getElementById('jdInput')?.focus(),60);
 }
 function closeCmdPalette(){ document.getElementById('cmdPaletteModal')?.classList.remove('open'); }
-function switchCmdTab(tab){
-  const s=tab==='search';
-  document.getElementById('cpTabSearch').classList.toggle('active',s);
-  document.getElementById('cpBtnSearch').classList.toggle('active',s);
-  document.getElementById('cpBtnJd').classList.toggle('active',!s);
-  document.getElementById('cpTabSearch').style.display=s?'block':'none';
-  document.getElementById('cpTabJd').style.display=s?'none':'block';
-}
 function renderCmdSearch(){
   const q=(document.getElementById('cpSearchInput')?.value||'').toLowerCase().trim();
   const terms=q.split(/\s+/).filter(Boolean);
@@ -1398,13 +1483,17 @@ function size(){cv.width=innerWidth;cv.height=innerHeight;
   pts=Array.from({length:n},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4}))}
 function draw(){
   ctx.clearRect(0,0,cv.width,cv.height);
-  for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>cv.width)p.vx*=-1;if(p.y<0||p.y>cv.height)p.vy*=-1;
-    ctx.fillStyle='rgba(34,211,238,.6)';ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,7);ctx.fill()}
-  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
-    const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);
-    if(d<130){ctx.strokeStyle=`rgba(167,139,250,${.18*(1-d/130)})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
-  for(const p of pts){const d=Math.hypot(p.x-mouse.x,p.y-mouse.y);
-    if(d<180){ctx.strokeStyle=`rgba(34,211,238,${.35*(1-d/180)})`;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mouse.x,mouse.y);ctx.stroke()}}
+  if(!window.__estopTripped){
+    for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>cv.width)p.vx*=-1;if(p.y<0||p.y>cv.height)p.vy*=-1;
+      ctx.fillStyle='rgba(34,211,238,.6)';ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,7);ctx.fill()}
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+      const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<130){ctx.strokeStyle=`rgba(167,139,250,${.18*(1-d/130)})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+    for(const p of pts){const d=Math.hypot(p.x-mouse.x,p.y-mouse.y);
+      if(d<180){ctx.strokeStyle=`rgba(34,211,238,${.35*(1-d/180)})`;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mouse.x,mouse.y);ctx.stroke()}}
+  }else{
+    for(const p of pts){ctx.fillStyle='rgba(239,68,68,.42)';ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,7);ctx.fill()}
+  }
   requestAnimationFrame(draw);
 }
 addEventListener('resize',size);addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
@@ -1712,11 +1801,12 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     <button class="modal-close" onclick="closeCmdPalette()"><i class="fas fa-xmark"></i></button>
     <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.85rem;flex-wrap:wrap">
       <span class="badge" style="margin:0"><i class="fas fa-terminal"></i> CTRL+K WORKBENCH</span>
-      <span style="font-family:'Space Grotesk';font-weight:700;font-size:1.25rem">Recruiter Search &amp; JD-to-Proof Matcher</span>
+      <span style="font-family:'Space Grotesk';font-weight:700;font-size:1.25rem">Command Palette · Stack Matcher · Lab Crisis Sim</span>
     </div>
     <div class="cp-tabs">
-      <button type="button" class="cp-tab active" id="cpBtnSearch" onclick="switchCmdTab('search')"><i class="fas fa-magnifying-glass"></i> Quick Jump (Projects · Tools · Blogs)</button>
-      <button type="button" class="cp-tab" id="cpBtnJd" onclick="switchCmdTab('jd')"><i class="fas fa-clipboard-check"></i> Paste Job Description → Match Proof</button>
+      <button type="button" class="cp-tab active" id="cpBtnSearch" onclick="switchCmdTab('search')"><i class="fas fa-magnifying-glass"></i> Quick Jump</button>
+      <button type="button" class="cp-tab" id="cpBtnJd" onclick="switchCmdTab('jd')"><i class="fas fa-layer-group"></i> Stack &amp; Spec Matcher</button>
+      <button type="button" class="cp-tab" id="cpBtnCrisis" onclick="switchCmdTab('crisis')"><i class="fas fa-fire"></i> 🔥 Throw a Lab Crisis (30s Sim)</button>
     </div>
 
     <div id="cpTabSearch">
@@ -1726,18 +1816,29 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
 
     <div id="cpTabJd" style="display:none">
       <div style="display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:.65rem;align-items:center">
-        <span style="font-size:.76rem;color:var(--muted);font-family:'JetBrains Mono'">Sample JDs:</span>
-        <button type="button" class="btn btn-ghost" style="padding:.28rem .65rem;font-size:.76rem" onclick="fillSampleJd('ate')">LabVIEW ATE Engineer</button>
-        <button type="button" class="btn btn-ghost" style="padding:.28rem .65rem;font-size:.76rem" onclick="fillSampleJd('robotics')">Robotics &amp; Vision Engineer</button>
-        <button type="button" class="btn btn-ghost" style="padding:.28rem .65rem;font-size:.76rem" onclick="fillSampleJd('plc')">Industrial DAQ &amp; PLC</button>
+        <span style="font-size:.76rem;color:var(--muted);font-family:'JetBrains Mono'">Sample Specs:</span>
+        <button type="button" class="btn btn-ghost" style="padding:.28rem .65rem;font-size:.76rem" onclick="fillSampleJd('ate')">RF &amp; ATE Bench</button>
+        <button type="button" class="btn btn-ghost" style="padding:.28rem .65rem;font-size:.76rem" onclick="fillSampleJd('robotics')">Robotics &amp; Vision</button>
+        <button type="button" class="btn btn-ghost" style="padding:.28rem .65rem;font-size:.76rem" onclick="fillSampleJd('plc')">PLC &amp; Fieldbus</button>
       </div>
-      <textarea id="jdInput" class="qf-inp" rows="4" placeholder="Paste any Job Description or required skills list here..."></textarea>
+      <textarea id="jdInput" class="qf-inp" rows="4" placeholder="Paste any technical stack, system requirements, or engineering spec here..."></textarea>
       <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.7rem;align-items:center">
-        <button type="button" class="btn btn-primary" style="padding:.52rem 1.05rem;font-size:.86rem" onclick="analyzeJdMatch()"><i class="fas fa-wand-magic-sparkles"></i> Analyze Fit &amp; Link Live Proof</button>
-        <button type="button" class="btn btn-ghost" style="padding:.5rem .95rem;font-size:.84rem" onclick="copyJdBrief()"><i class="fas fa-copy"></i> Copy Tailored Brief</button>
+        <button type="button" class="btn btn-primary" style="padding:.52rem 1.05rem;font-size:.86rem" onclick="analyzeJdMatch()"><i class="fas fa-wand-magic-sparkles"></i> Match Against Live Proofs</button>
+        <button type="button" class="btn btn-ghost" style="padding:.5rem .95rem;font-size:.84rem" onclick="copyJdBrief()"><i class="fas fa-copy"></i> Copy Proof Summary</button>
         <span id="jdScoreOut" style="font-family:'JetBrains Mono';font-size:.82rem;color:var(--c1);margin-left:auto"></span>
       </div>
       <div class="jd-grid" id="jdMatchResults"></div>
+    </div>
+
+    <div id="cpTabCrisis" style="display:none">
+      <p style="font-size:.86rem;color:var(--muted);margin-bottom:.85rem">Throw 3 real-world lab disasters at the workbench and see how each architecture handles chaos without losing magic smoke:</p>
+      <div style="display:grid;gap:.65rem" id="crisisCards"></div>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.85rem;align-items:center">
+        <button type="button" class="btn btn-primary" style="padding:.5rem 1rem;font-size:.84rem" onclick="printFieldTicket()"><i class="fas fa-receipt"></i> Print Thermal Field Ticket</button>
+        <button type="button" class="btn btn-ghost" style="padding:.48rem .95rem;font-size:.82rem" onclick="copyFieldTicket()"><i class="fas fa-copy"></i> Copy Ticket</button>
+        <span id="crisisStatusOut" style="font-family:'JetBrains Mono';font-size:.78rem;color:#34d399"></span>
+      </div>
+      <pre class="receipt-box" id="crisisReceipt"></pre>
     </div>
   </div>
 </div>
@@ -1851,7 +1952,7 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
       <!-- Console View Tabs: Visitor Telemetry vs Recruiter Inbox -->
       <div class="owner-tabs">
         <button type="button" class="cp-tab active" id="ownerTabEventsBtn" onclick="switchOwnerTab('events')"><i class="fas fa-list"></i> All Visitor Events</button>
-        <button type="button" class="cp-tab" id="ownerTabInboxBtn" onclick="switchOwnerTab('inbox')"><i class="fas fa-inbox"></i> Recruiter Inbox (<span id="inboxTabCount">0</span>)</button>
+        <button type="button" class="cp-tab" id="ownerTabInboxBtn" onclick="switchOwnerTab('inbox')"><i class="fas fa-inbox"></i> Message Inbox (<span id="inboxTabCount">0</span>)</button>
         <button type="button" class="btn btn-ghost" onclick="exportInquiriesCsv()" style="margin-left:auto;padding:.35rem .75rem;font-size:.76rem"><i class="fas fa-file-csv"></i> Export Inquiries CSV</button>
       </div>
 
@@ -2324,6 +2425,145 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
   loadStoredLogs();
   setTimeout(() => recordPortfolioEvent('Viewed Portfolio', false), 800);
 })();
+</script>
+<script>
+/* ---------------- Audience Translator (Engineer · Plain English · Straw-Hat) ---------------- */
+const ORIG_HERO_HTML = document.getElementById('heroLead')?.innerHTML || '';
+const ORIG_ABOUT_TITLE = document.getElementById('aboutTitle')?.textContent || '';
+const ORIG_ABOUT_HTML = document.getElementById('aboutBody')?.innerHTML || '';
+function setAudienceMode(mode){
+  document.querySelectorAll('#modeTranslator .mode-opt').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  const badge=document.getElementById('heroBadge'), lead=document.getElementById('heroLead');
+  const aTitle=document.getElementById('aboutTitle'), aBody=document.getElementById('aboutBody');
+  const core=document.querySelector('.orbit .core .grad'), banner=document.getElementById('pirateBanner');
+  if(banner) banner.classList.toggle('open', mode==='pirate');
+  if(core) core.textContent = mode==='pirate' ? '🏴‍☠️' : 'KS';
+  if(mode==='engineer'){
+    if(badge) badge.innerHTML='<i class="fas fa-location-dot"></i> Bengaluru, India';
+    if(lead) lead.innerHTML=ORIG_HERO_HTML;
+    if(aTitle) aTitle.textContent=ORIG_ABOUT_TITLE;
+    if(aBody) aBody.innerHTML=ORIG_ABOUT_HTML;
+  } else if(mode==='plain'){
+    if(badge) badge.innerHTML='<i class="fas fa-bolt"></i> Hardware + Software Builder · Bengaluru';
+    if(lead) lead.innerHTML='I connect <strong>real-world machines, high-voltage power benches, and autonomous robots</strong> to clean visual software — making complex lab instruments talk, see through microscopes, and navigate rooms on their own.';
+    if(aTitle) aTitle.textContent='Making real machines smart & self-testing';
+    if(aBody) aBody.innerHTML='<p>Instead of writing purely abstract web apps, I work where physical wires meet code: automated benches that qualify satellite antennas and giant electrical transformers, AI cameras that measure microscopic wear scars in seconds, and wheeled robots that map unknown rooms with lasers.</p><p>Scroll down to test my interactive browser labs — wire up a live control diagram, drive a SLAM robot, or try inspecting a microscope specimen yourself.</p>';
+  } else {
+    if(badge) badge.innerHTML='🏴‍☠️ Thousand Sunny Research Bay · Grand Line';
+    if(lead) lead.innerHTML='Grand Line Chief Engineer &mdash; tames <strong>5,000-Volt Lightning Transformers</strong>, guides robots with <strong>360° Observation Haki LiDAR</strong>, locks Sanji\'s Thermal Chamber PID to exact cooking temp, and slices <strong>2014 Spaghetti Diagrams</strong> with Santoryu!';
+    if(aTitle) aTitle.textContent='From Observation Haki signals to Devil-Fruit software';
+    if(aBody) aBody.innerHTML='<p>With <b>5+ years surviving high-voltage test labs</b> from Vegapunk-grade satellite dishes (ISRO SAC) to nuclear perimeter shields (NPCIL), I build automated test rigs that refuse to let a single volt step out of line.</p><p>Current mission: teaching Franky\'s desktop bots to spot wear scars faster than Sanji spots Nami, keeping Chopper\'s hydration timers armed, and never letting Zoro hold the main oscilloscope probes.</p>';
+  }
+}
+
+/* ---------------- 5 kV Emergency E-Stop + Lab Health Ticker ---------------- */
+const LAB_HEALTH=[
+  '🟢 0 Magic Smoke Escaped Today',
+  '☕ Coffee-to-Code Ratio: 94.2%',
+  '🧭 Days Since Zoro Got Lost in Wiring: 0',
+  '🍝 2014 Spaghetti VIs Refactored: 47',
+  '⚡ 5 kV Bus Interlock: ARMED (Please behave)'
+];
+let labHealthIdx=0, estopClicks=0;
+function cycleLabHealth(){
+  labHealthIdx=(labHealthIdx+1)%LAB_HEALTH.length;
+  const el=document.getElementById('labHealthChip');
+  if(el) el.textContent=LAB_HEALTH[labHealthIdx];
+}
+function triggerEstop(){
+  estopClicks++;
+  window.__estopTripped=true;
+  document.body.classList.add('estop-tripped');
+  document.getElementById('estopConsole')?.classList.add('open');
+  const log=document.getElementById('estopLog');
+  const lines=[
+    '[0.00s] ⚠ FX5U PLC INTERLOCK TRIPPED · 5 kV PSU OUTPUT DISABLED · DISCHARGING CAPACITOR BANK...',
+    '[WARN] Keysight PNA-X calibration warranty quietly left the chat.',
+    '[WARN] Zoro got lost trying to find the main breaker panel (again).',
+    '[SAFE] Okay — locking all rails to Virtual Simulation Mode so nobody vaporizes the desk.',
+    '[BADGE] 🏅 Unlocked "Lab Safety Violation #404" — you saw the red button and had zero impulse control!'
+  ];
+  const msg=lines[Math.min(estopClicks-1,lines.length-1)];
+  if(log){ log.innerHTML+=`<div>${msg}</div>`; log.scrollTop=log.scrollHeight; }
+}
+function rearmEstop(){
+  window.__estopTripped=false;
+  document.body.classList.remove('estop-tripped');
+  document.getElementById('estopConsole')?.classList.remove('open');
+}
+
+/* ---------------- Throw a Lab Crisis (30s Simulator) ---------------- */
+const LAB_CRISES=[
+  {id:'c1',q:'Keysight discontinued our RF analyzer 2 weeks before ISRO antenna delivery!',resp:'Deployed Mixed-Vendor HAL Adapter (VISA/SCPI swap via JSON config — test sequences untouched, 0 downtime).',cta:'blog-hal-mixed-vendor-ate.html',ctaLbl:'Read HAL Architecture'},
+  {id:'c2',q:'Two lab shifts are arguing over manual optical wear-scar microscope readings!',resp:'Deployed YOLOv5 + PyQt5 + Otsu metrology pipeline cutting inspection variance & cycle time by 85%.',cta:'vision.html',ctaLbl:'Launch Vision Lab'},
+  {id:'c3',q:'Thermal chamber PID is violently hunting ±12 °C during test qualification!',resp:'Engaged conditional anti-windup PID inside Wait-paced While Loop Shift Registers.',cta:'dataflow.html?challenge=m1_pid',ctaLbl:'Solve Live PID Rescue'}
+];
+const crisisSolved=new Set();
+function renderCrisisCards(){
+  const box=document.getElementById('crisisCards'); if(!box) return;
+  box.innerHTML=LAB_CRISES.map(c=>{
+    const done=crisisSolved.has(c.id);
+    return `<div class="cp-item" style="flex-direction:column;align-items:stretch;cursor:default">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap">
+        <strong style="font-size:.88rem;color:#fdba74">🚨 ${esc(c.q)}</strong>
+        <button type="button" class="btn btn-primary" style="padding:.32rem .75rem;font-size:.76rem" onclick="solveCrisis('${c.id}')">${done?'✅ Handled':'⚡ Deploy Fix'}</button>
+      </div>
+      ${done?`<div style="margin-top:.45rem;font-size:.8rem;color:#6ee7b7">→ ${esc(c.resp)} <a href="${c.cta}" style="color:#38bdf8;text-decoration:underline;margin-left:.4rem">${esc(c.ctaLbl)} ↗</a></div>`:''}
+    </div>`;
+  }).join('');
+}
+function solveCrisis(id){
+  crisisSolved.add(id); renderCrisisCards();
+  document.getElementById('crisisStatusOut').textContent=`${crisisSolved.size} / ${LAB_CRISES.length} crises contained`;
+  if(crisisSolved.size===LAB_CRISES.length) printFieldTicket();
+}
+function printFieldTicket(){
+  const rec=document.getElementById('crisisReceipt'); if(!rec) return;
+  rec.classList.add('open');
+  rec.textContent=`==========================================\n  KIRAN'S LAB STRESS-TEST FIELD TICKET\n==========================================\nCRISES SURVIVED      : ${crisisSolved.size} / ${LAB_CRISES.length}\nMAGIC SMOKE RETAINED : 100.00%\nSPAGHETTI DETOX      : READY (Ctrl+U)\nLAB STATUS           : CERTIFIED CHAOS-PROOF\nSIDE EFFECT          : May silently refactor your\n                       2014 VIs & add PLC interlocks\n                       to the office coffee maker.\n==========================================`;
+}
+async function copyFieldTicket(){
+  printFieldTicket();
+  try{await navigator.clipboard.writeText(document.getElementById('crisisReceipt').textContent);document.getElementById('crisisStatusOut').textContent='Field Ticket copied!';}
+  catch{document.getElementById('crisisStatusOut').textContent='Select text in ticket above to copy.';}
+}
+
+/* ---------------- Secret Luffy 5x & Konami Gear 5 Mode ---------------- */
+let luffyTaps=0, luffyTimer=null, konamiBuf=[];
+const KONAMI=['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','b','a'];
+function tapCrewEasterEgg(){
+  luffyTaps++; clearTimeout(luffyTimer);
+  luffyTimer=setTimeout(()=>luffyTaps=0, 2200);
+  if(luffyTaps>=5){ luffyTaps=0; triggerGear5Mode(); }
+}
+function triggerGear5Mode(){
+  document.querySelector('.orbit')?.classList.add('turbo');
+  document.getElementById('gear5Banner')?.classList.add('open');
+  setCrewMember('luffy');
+  const badge=document.getElementById('demoIsoBadge'), hudRms=document.getElementById('hudRms'), hudKurt=document.getElementById('hudKurt'), hudPeak=document.getElementById('hudPeak'), hudRelay=document.getElementById('hudRelay');
+  if(badge){ badge.className='iso-badge zone-d'; badge.textContent='ZONE D · VIBE OVERLOAD (99.9%)'; }
+  if(hudRms) hudRms.textContent='9001 mm/s';
+  if(hudKurt) hudKurt.textContent='GEAR 5 (UNBOUNDED)';
+  if(hudPeak) hudPeak.textContent='GUM-GUM Hz';
+  if(hudRelay){ hudRelay.textContent='PARTY INTERLOCK'; hudRelay.style.color='#f472b6'; }
+  const q=document.getElementById('crewQuote'), a=document.getElementById('crewAction');
+  if(a) a.textContent='[GEAR 5 · LAB OVERDRIVE]';
+  if(q) q.textContent='"Oi! Stop scrolling and go break the Split-Screen HIL Rack, detox the 2014 Spaghetti VI, or mash the 5 kV E-Stop before I eat all the lab snacks! 🍖"';
+}
+function restoreSeriousMode(){
+  document.querySelector('.orbit')?.classList.remove('turbo');
+  document.getElementById('gear5Banner')?.classList.remove('open');
+  setVibeState('normal');
+  setCrewMember('luffy');
+}
+window.addEventListener('keydown',e=>{
+  konamiBuf.push(e.key.toLowerCase());
+  if(konamiBuf.length>10) konamiBuf.shift();
+  if(KONAMI.every((k,i)=>konamiBuf[i]===k)){ konamiBuf=[]; triggerGear5Mode(); }
+});
+document.querySelectorAll('a[href*="hil-rack"], a[href*="spaghetti"]').forEach(el=>{
+  el.addEventListener('click',()=>console.log('Workbench jump:', el.getAttribute('href')));
+});
 </script>
 </body>
 </html>

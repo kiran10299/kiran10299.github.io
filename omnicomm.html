@@ -118,6 +118,12 @@ button,input,select,textarea{font-family:inherit;color:inherit}
 .stat-mini{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:.6rem .75rem}
 .stat-mini small{display:block;font-size:.66rem;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase}
 .stat-mini b{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;color:var(--c1)}
+body.embed .topbar{padding:.32rem .65rem}
+body.embed .brand small,body.embed .brand>div>div,body.embed .top-actions a,body.embed #modeSimBtn,body.embed #modeWebHwBtn,body.embed #modeBridgeBtn,body.embed .proto-sidebar,body.embed .inspector-col,body.embed .card-box:first-child{display:none!important}
+body.embed .workspace{grid-template-columns:1fr!important}
+body.embed .composer-row{grid-template-columns:1fr!important}
+body.embed .main-col{padding:.45rem;gap:.45rem}
+body.embed .console-wrap{max-height:190px}
 </style>
 </head>
 <body>
@@ -1395,7 +1401,10 @@ button,input,select,textarea{font-family:inherit;color:inherit}
   renderRegisters();
   refreshCameraDevices();
   selectProtocol('SCPI');
-  executeTransaction('QUERY');
+  const oParams = new URLSearchParams(location.search);
+  if (oParams.get('embed') === '1') document.body.classList.add('embed');
+  if (oParams.get('mode') === 'hil') setHwMode('HIL');
+  else executeTransaction('QUERY');
   requestAnimationFrame(renderCameraLoop);
 })();
 </script>

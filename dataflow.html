@@ -240,6 +240,12 @@
     .brand small{display:none}
     footer .spacer{display:none}
   }
+  body.embed .palette,body.embed .hint,body.embed .brand,body.embed header > a{display:none!important}
+  body.embed .main{grid-template-columns:1fr!important}
+  .node.anim-move{transition:left .52s cubic-bezier(.22,1,.36,1),top .52s cubic-bezier(.22,1,.36,1)}
+  .sticky-note{position:absolute;top:14px;right:14px;z-index:24;display:none;max-width:270px;padding:.75rem .9rem;border-radius:10px;background:#fef08a;color:#1e293b;border:2px solid #eab308;box-shadow:0 14px 30px rgba(0,0,0,.55);font-size:.76rem;line-height:1.45;transform:rotate(-1deg)}
+  .sticky-note.open{display:block}
+  .sticky-note.detoxed{background:#064e3b;color:#ecfdf5;border-color:#10b981;transform:rotate(0deg)}
 </style>
 </head>
 <body>
@@ -264,6 +270,7 @@
           <option value="case_ctrl">Case Structure + Toggle &amp; Knob</option>
           <option value="event_ui">Event Structure + Button &amp; Timeout</option>
           <option value="seq_ate">Flat Sequence + Formula ATE</option>
+          <option value="spaghetti">🍝 Legacy 2014 Spaghetti VI (Press Ctrl+U!)</option>
         </optgroup>
         <optgroup label="Hardware &amp; HIL">
           <option value="hil_slam">Cross-Tab HIL: LabVIEW ↔ SLAM &amp; OmniComm</option>
@@ -304,6 +311,8 @@
       </div>
       <div class="toast" id="toast"></div>
       <div class="chal-bar" id="chalBar"></div>
+      <div class="sticky-note" id="stickyNote"></div>
+      <canvas id="confettiCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:28"></canvas>
       <div class="front-panel" id="frontPanel"></div>
     </div>
   </div>
@@ -1583,6 +1592,35 @@ $('hlBtn').onclick = () => {
   hl.idx = -1; hl.t0 = 0;
   if (!highlight) { G.nodes.forEach(n => n.el.classList.remove('hl')); bubbleLayer.innerHTML = ''; }
 };
+let spaghettiActive = false;
+function launchConfetti() {
+  const cv = $('confettiCanvas'); if (!cv) return;
+  const r = viewport.getBoundingClientRect();
+  cv.width = r.width; cv.height = r.height;
+  const g = cv.getContext('2d');
+  const cols = ['#38bdf8','#a78bfa','#34d399','#fbbf24','#f472b6','#fef08a'];
+  const ps = Array.from({length: 68}, () => ({
+    x: r.width * (0.25 + Math.random() * 0.5), y: r.height * 0.28,
+    vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 7 - 2,
+    w: 5 + Math.random() * 6, h: 4 + Math.random() * 5,
+    c: cols[Math.floor(Math.random() * cols.length)], a: 1, rot: Math.random() * 6.28
+  }));
+  const step = () => {
+    g.clearRect(0, 0, cv.width, cv.height);
+    let alive = false;
+    ps.forEach(p => {
+      p.vy += 0.24; p.x += p.vx; p.y += p.vy; p.rot += 0.14; p.a -= 0.015;
+      if (p.a > 0 && p.y < cv.height + 20) {
+        alive = true;
+        g.save(); g.globalAlpha = p.a; g.translate(p.x, p.y); g.rotate(p.rot);
+        g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore();
+      }
+    });
+    if (alive) requestAnimationFrame(step);
+    else g.clearRect(0, 0, cv.width, cv.height);
+  };
+  requestAnimationFrame(step);
+}
 function cleanUp() {
   const rootSeq = orderMap.get(scopeKey(null, null)) || [];
   const depth = new Map(); rootSeq.forEach(id => depth.set(id, 0));
@@ -1594,6 +1632,7 @@ function cleanUp() {
   }
   const cols = [];
   rootSeq.forEach(id => { const d = depth.get(id); (cols[d] = cols[d] || []).push(id); });
+  G.nodes.forEach(n => n.el.classList.add('anim-move'));
   let x = 40;
   cols.forEach(col => {
     let y = 40, maxW = 0;
@@ -1608,7 +1647,21 @@ function cleanUp() {
     });
     x += maxW + 76;
   });
+  const tEnd = performance.now() + 560;
+  const glide = () => { drawWires(); if (performance.now() < tEnd) requestAnimationFrame(glide); };
+  requestAnimationFrame(glide);
+  setTimeout(() => G.nodes.forEach(n => n.el.classList.remove('anim-move')), 600);
   resolve(); fitView();
+  if (spaghettiActive) {
+    spaghettiActive = false;
+    launchConfetti();
+    const sn = $('stickyNote');
+    if (sn) {
+      sn.classList.add('open', 'detoxed');
+      sn.innerHTML = '<b>✅ DETOXED BY ARCHITECTURE!</b><br>Technical debt reduced by <b>94%</b> — left-to-right dataflow restored &amp; production still running!';
+    }
+    toast('🎉 Spaghetti Detox Complete! Technical debt reduced by 94%.');
+  }
 }
 $('cleanBtn').onclick = cleanUp;
 
@@ -2410,6 +2463,22 @@ const PRESETS = {
     note: 'Vibration RMS monitor: push Sine amp above ~0.7 to trip the Alarm LED!'
   },
   blank: { nodes: [], wires: [], note: 'Blank diagram. Drag Structures, Controls & DSP blocks in from the palette.' },
+  spaghetti: {
+    isSpaghetti: true,
+    nodes: [
+      [1,'alarm',45,120,{}],
+      [2,'chart',180,10,{}],
+      [3,'lowpass',350,245,{fc:12}],
+      [4,'sine',680,45,{freq:8,amp:1.2}],
+      [5,'noise',600,250,{amp:0.45}],
+      [6,'add',450,115,{}],
+      [7,'rms',115,285,{}],
+      [8,'compare',515,345,{thr:0.8}],
+      [9,'numeric',295,80,{}],
+    ],
+    wires: [[4,'out',6,'a'],[5,'out',6,'b'],[6,'out',3,'in'],[6,'out',2,'a'],[3,'out',2,'b'],[3,'out',7,'in'],[7,'out',9,'x'],[7,'out',8,'x'],[8,'out',1,'x']],
+    note: '🍝 Inherited 2014 Spaghetti VI loaded! Click 🧹 Clean up (or press Ctrl+U) to untangle it cleanly.'
+  },
 };
 
 function clearGraph() {
@@ -2418,6 +2487,15 @@ function clearGraph() {
 }
 function loadGraph(spec) {
   clearGraph();
+  spaghettiActive = !!spec.isSpaghetti;
+  const sn = $('stickyNote');
+  if (sn) {
+    sn.classList.remove('detoxed');
+    if (spaghettiActive) {
+      sn.classList.add('open');
+      sn.innerHTML = '<b>📌 Intern Note (2014):</b><br>"DO NOT TOUCH A SINGLE WIRE OR PRODUCTION HALTS. Nobody knows what Node #4 does."<div style="margin-top:6px"><button type="button" class="mini-btn" style="background:#0f172a;color:#fef08a;border-color:#0f172a" onclick="cleanUp()">🧹 Detox with Ctrl+U</button></div>';
+    } else sn.classList.remove('open');
+  }
   spec.nodes.forEach(([id, type, x, y, params, extra, w, h, pId, fKey]) => {
     if (DEFS[type]) addNode(type, x, y, params, id, extra, w, h, pId, fKey);
   });
@@ -2634,6 +2712,7 @@ function loadFromHash() {
 applyView();
 initHilBus();
 const urlParams = new URLSearchParams(location.search);
+if (urlParams.get('embed') === '1') document.body.classList.add('embed');
 const presetKey = urlParams.get('preset');
 const chalKey = urlParams.get('challenge');
 if (chalKey && CHALLENGES.some(c => c.id === chalKey)) startChallenge(chalKey);

@@ -82,6 +82,10 @@
     html,body{overflow:auto}
     .app{height:auto;min-height:100dvh;overflow:visible}
   }
+  body.embed header{padding:.3rem .55rem}
+  body.embed .brand small,body.embed header > a,body.embed footer,body.embed .sidebar{display:none!important}
+  body.embed .workspace{grid-template-columns:1fr!important}
+  body.embed .views{padding:.45rem;gap:.45rem}
 </style>
 </head>
 <body>
@@ -701,6 +705,7 @@ try {
 } catch {}
 
 const urlP = new URLSearchParams(location.search);
+if (urlP.get('embed') === '1') document.body.classList.add('embed');
 const initMap = ['maze','warehouse','office','empty'].includes(urlP.get('preset')) ? urlP.get('preset') : 'maze';
 $('mapSel').value = initMap;
 buildMap(initMap);
