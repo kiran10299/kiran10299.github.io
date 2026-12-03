@@ -9,6 +9,11 @@
 <meta property="og:description" content="Connect, Read, Write & Inspect SCPI, RS-232, Modbus RTU/TCP, TCP, UDP, Telnet, CAN Bus & USB/DirectShow/TCP Cameras in one unified workbench.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kiran10299.github.io/omnicomm.html">
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
@@ -129,6 +134,7 @@ button,input,select,textarea{font-family:inherit;color:inherit}
     <button class="mode-pill active" id="modeSimBtn" title="Built-in deterministic hardware responder"><i class="fas fa-microchip"></i> Virtual Hardware Simulator</button>
     <button class="mode-pill" id="modeWebHwBtn" title="Use browser WebSerial (RS-232/485) & WebRTC (USB Camera)"><i class="fab fa-usb"></i> Direct Browser Hardware (WebSerial / USB Cam)</button>
     <button class="mode-pill" id="modeBridgeBtn" title="Connect to local Python omnicomm_cli.py --serve bridge"><i class="fas fa-server"></i> Local OS Bridge (:8765)</button>
+    <button class="mode-pill" id="modeHilBtn" title="Live Cross-Tab SCPI &amp; Telemetry Bus with Dataflow Playground &amp; 2D LiDAR SLAM"><i class="fas fa-diagram-project"></i> Browser HIL Bus</button>
     <a href="https://github.com/kiran10299/Universal-Device-Communicator" target="_blank" class="btn-sm"><i class="fab fa-github"></i> GitHub Repo</a>
     <a href="index.html" class="btn-sm"><i class="fas fa-arrow-left"></i> Portfolio</a>
   </div>
@@ -596,16 +602,30 @@ button,input,select,textarea{font-family:inherit;color:inherit}
     box.textContent = `from omnicomm.transports import UniversalCommunicator\n\ncomm = UniversalCommunicator(simulate=${hwMode === 'SIM' ? 'True' : 'False'})\ncomm.connect("${currentProto}", "${p.fields[0].val}")\ntx, rx = comm.transceive(${JSON.stringify(cmd)}, mode="${document.getElementById('payloadFormat').value}")\nprint("TX:", tx.hex_str)\nprint("RX:", rx.ascii_str)`;
   }
 
+  function renderMacroBar() {
+    const cfg = PROTOCOLS[currentProto];
+    const list = hwMode === 'HIL' ? ['SLM:POSE?', 'SLM:LIDAR?', 'SLM:SPEED 150', 'PID:SP 75'] : cfg.macros;
+    const mb = document.getElementById('macroBar');
+    mb.innerHTML = `<span style="font-size:.7rem;color:var(--muted);font-family:'JetBrains Mono',monospace">${hwMode === 'HIL' ? 'HIL Bus Commands:' : 'Quick Commands:'}</span>` +
+      list.map(m => `<button class="macro-chip" data-macro="${m.replace(/"/g, '&quot;')}">${m}</button>`).join('');
+    mb.querySelectorAll('.macro-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('cmdInput').value = btn.dataset.macro;
+        executeTransaction('QUERY');
+      });
+    });
+  }
+
   function selectProtocol(proto) {
     currentProto = proto;
     document.querySelectorAll('.proto-btn').forEach(b => b.classList.toggle('active', b.dataset.proto === proto));
     const cfg = PROTOCOLS[proto];
     document.getElementById('protoHeaderTitle').textContent = cfg.title;
     document.getElementById('protoHeaderIcon').className = 'fas ' + cfg.icon;
-    document.getElementById('cmdInput').value = cfg.defaultCmd;
-    document.getElementById('payloadFormat').value = cfg.format;
+    document.getElementById('cmdInput').value = hwMode === 'HIL' ? 'SLM:POSE?' : cfg.defaultCmd;
+    document.getElementById('payloadFormat').value = hwMode === 'HIL' ? 'ASCII' : cfg.format;
     document.getElementById('lineEnding').value = cfg.eol;
-    document.getElementById('checksumMode').value = cfg.crc;
+    document.getElementById('checksumMode').value = hwMode === 'HIL' ? 'NONE' : cfg.crc;
 
     // Render connection fields
     const grid = document.getElementById('connFormGrid');
@@ -616,16 +636,7 @@ button,input,select,textarea{font-family:inherit;color:inherit}
       return `<div class="field"><label>${f.label}</label><input type="text" id="cfg_${f.id}" value="${f.val}"></div>`;
     }).join('');
 
-    // Render macros
-    const mb = document.getElementById('macroBar');
-    mb.innerHTML = `<span style="font-size:.7rem;color:var(--muted);font-family:'JetBrains Mono',monospace">Quick Commands:</span>` +
-      cfg.macros.map(m => `<button class="macro-chip" data-macro="${m.replace(/"/g, '&quot;')}">${m}</button>`).join('');
-    mb.querySelectorAll('.macro-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.getElementById('cmdInput').value = btn.dataset.macro;
-        executeTransaction('QUERY');
-      });
-    });
+    renderMacroBar();
 
     // Toggle camera stage visibility
     document.getElementById('visionStage').classList.toggle('active', proto === 'CAMERA');
@@ -931,6 +942,26 @@ button,input,select,textarea{font-family:inherit;color:inherit}
       return;
     }
 
+    // 2.5 Cross-Tab HIL Bus Mode
+    if (hwMode === 'HIL') {
+      const cmdStr = document.getElementById('cmdInput').value.trim();
+      const bytes = Array.from(cmdStr).map(c => c.charCodeAt(0) & 0xFF);
+      if (type === 'WRITE' || type === 'QUERY') {
+        logPacket('TX', 'HIL_BUS', bytes, 'Cross-Tab SCPI Broadcast');
+        if (hilChan) {
+          const sentAt = Date.now();
+          hilChan.postMessage({ ts: sentAt, src: 'omnicomm', type: 'scpi', cmd: cmdStr });
+          setTimeout(() => {
+            if (hilLastRxTs < sentAt) {
+              logPacket('RX', 'HIL_BUS', [], 'No peer reply — open slam.html or dataflow.html?preset=hil_slam in another tab!');
+            }
+          }, 450);
+        }
+      }
+      document.getElementById('statLatency').textContent = (performance.now() - t0).toFixed(2) + ' ms';
+      return;
+    }
+
     // 3. Virtual Hardware Simulator Mode
     if (type === 'WRITE' || type === 'QUERY') {
       logPacket('TX', currentProto, txBytes, type === 'QUERY' ? 'Query Request' : 'Write Payload');
@@ -1007,19 +1038,56 @@ button,input,select,textarea{font-family:inherit;color:inherit}
       `Full Frame    : <span style="color:#c4b5fd">${bytesToHex(bytes)} ${lo} ${hi}</span>`;
   });
 
-  // Hardware Mode Switchers (Simulator vs WebSerial/WebRTC vs Local Bridge)
+  // Cross-Tab Browser HIL Bus (BroadcastChannel)
+  let hilChan = null, hilLastRxTs = 0, hilLastRegSync = 0;
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      hilChan = new BroadcastChannel('ks_hil_bus_v1');
+      hilChan.onmessage = ev => {
+        const m = ev.data || {};
+        if (!m.src || m.src === 'omnicomm') return;
+        if (m.type === 'scpi_resp' || (m.type === 'scpi' && m.src === 'dataflow' && hwMode === 'HIL')) {
+          hilLastRxTs = Date.now();
+          const txt = String(m.data !== undefined ? m.data : (m.cmd || ''));
+          const bytes = Array.from(txt).map(c => c.charCodeAt(0) & 0xFF);
+          logPacket('RX', 'HIL_BUS', bytes, `${m.src.toUpperCase()} (${m.cmd || m.type})`);
+        } else if (m.type === 'telemetry' && m.src === 'slam' && m.data) {
+          const now = Date.now();
+          if (now - hilLastRegSync > 600) {
+            hilLastRegSync = now;
+            const d = m.data;
+            registers[0].val = Math.round((d.mappedPct || 0) * 10); registers[0].unit = `${(d.mappedPct || 0).toFixed(1)} % SLAM`;
+            registers[1].val = Math.round(d.minLidar || 0); registers[1].unit = `${Math.round(d.minLidar || 0)} px LiDAR`;
+            registers[2].val = Math.round(d.speed || 0); registers[2].unit = `${Math.round(d.speed || 0)} px/s`;
+            renderRegisters();
+          }
+        }
+      };
+    }
+  } catch (e) {}
+
+  // Hardware Mode Switchers (Simulator vs WebSerial/WebRTC vs Local Bridge vs HIL)
   function setHwMode(mode) {
     hwMode = mode;
     document.getElementById('modeSimBtn').classList.toggle('active', mode === 'SIM');
     document.getElementById('modeWebHwBtn').classList.toggle('active', mode === 'WEBHW');
     document.getElementById('modeBridgeBtn').classList.toggle('active', mode === 'BRIDGE');
+    document.getElementById('modeHilBtn').classList.toggle('active', mode === 'HIL');
     const txt = document.getElementById('connText');
     if (mode === 'SIM') txt.textContent = 'CONNECTED (VIRTUAL SIMULATOR)';
     if (mode === 'WEBHW') txt.textContent = 'BROWSER HARDWARE (WEBSERIAL / WEBRTC)';
     if (mode === 'BRIDGE') txt.textContent = 'LOCAL BRIDGE (127.0.0.1:8765)';
+    if (mode === 'HIL') {
+      txt.textContent = 'CROSS-TAB HIL BUS (ks_hil_bus_v1)';
+      document.getElementById('payloadFormat').value = 'ASCII';
+      document.getElementById('checksumMode').value = 'NONE';
+      document.getElementById('cmdInput').value = 'SLM:POSE?';
+    }
+    renderMacroBar();
     updateCodeSnippet();
   }
   document.getElementById('modeSimBtn').addEventListener('click', () => setHwMode('SIM'));
+  document.getElementById('modeHilBtn').addEventListener('click', () => setHwMode('HIL'));
   document.getElementById('modeBridgeBtn').addEventListener('click', async () => {
     setHwMode('BRIDGE');
     await connectActiveProtocolHardware();

@@ -182,6 +182,8 @@
     <span><span class="dot" id="stDot"></span><span id="stText">SLAM Active · Autonomous Frontier Exploration</span></span>
     <span>Grid: 72 × 54 cells (10 px/cell)</span>
     <span id="stFps">60 fps</span>
+    <span id="hilBadge" style="color:var(--muted)">🔗 HIL Bus Ready</span>
+    <a href="dataflow.html?preset=hil_slam" target="_blank" style="color:var(--c1);text-decoration:underline">⚡ Open Dataflow HIL</a>
     <span class="spacer"></span>
     <span>Built by Kiran Shivakumar · Inspired by ROS &amp; 2D-LiDAR-SLAM-Simulator</span>
   </footer>
@@ -211,6 +213,7 @@ let lastPlanTime = -99;
 let simTime = 0;
 
 let rayCount = 90, maxRange = 210, noiseStd = 1.0, maxSpeed = 105;
+let lastMinLidar = 210, lastMappedPct = 0, lastHilTx = 0, lastHilRx = 0;
 
 const idx = (c, r) => r * COLS + c;
 const inBounds = (c, r) => c >= 0 && c < COLS && r >= 0 && r < ROWS;
@@ -306,6 +309,7 @@ function bresenhamMark(c0, r0, c1, r1, hit) {
 
 function performLidarScan() {
   scanPts = [];
+  let minD = maxRange;
   const rc = Math.floor(robot.x / CELL), rr = Math.floor(robot.y / CELL);
   for (let i = 0; i < rayCount; i++) {
     const ang = robot.theta + (i / rayCount) * Math.PI * 2;
@@ -318,12 +322,14 @@ function performLidarScan() {
       if (!inBounds(c, r) || truthGrid[idx(c, r)] === 1) { hit = true; break; }
     }
     const noisyDist = Math.max(4, Math.min(maxRange, dist + (hit && noiseStd > 0 ? gaussNoise() * noiseStd : 0)));
+    if (noisyDist < minD) minD = noisyDist;
     const hx = robot.x + dx * noisyDist, hy = robot.y + dy * noisyDist;
     scanPts.push({ x: hx, y: hy, hit });
     const hc = Math.min(COLS - 1, Math.max(0, Math.floor(hx / CELL)));
     const hr = Math.min(ROWS - 1, Math.max(0, Math.floor(hy / CELL)));
     bresenhamMark(rc, rr, hc, hr, hit);
   }
+  lastMinLidar = minD;
 }
 
 /* ---------------- Occupancy Frontiers & A* Path Planner ---------------- */
@@ -588,6 +594,7 @@ function renderSlam() {
 
   // Update telemetry HUD
   const pct = totalFree > 0 ? Math.min(100, (exploredFree / totalFree) * 100) : 0;
+  lastMappedPct = pct;
   $('kpiMapped').textContent = `${pct.toFixed(1)}%`;
   $('kpiFront').textContent = frontierList.length;
   $('kpiPose').textContent = `${Math.round(robot.x)}, ${Math.round(robot.y)}, ${Math.round(robot.theta * 180 / Math.PI)}°`;
@@ -658,7 +665,41 @@ $('slRange').oninput = e => { maxRange = +e.target.value; $('outRange').textCont
 $('slNoise').oninput = e => { noiseStd = +e.target.value; $('outNoise').textContent = noiseStd.toFixed(1) + ' px'; };
 $('slSpeed').oninput = e => { maxSpeed = +e.target.value; $('outSpeed').textContent = maxSpeed + ' px/s'; };
 
-/* ---------------- Main Loop ---------------- */
+/* ---------------- Main Loop & Cross-Tab HIL Bus ---------------- */
+let hilChan = null;
+try {
+  if (typeof BroadcastChannel !== 'undefined') {
+    hilChan = new BroadcastChannel('ks_hil_bus_v1');
+    hilChan.onmessage = ev => {
+      const m = ev.data || {};
+      if (m.src === 'slam' || m.type !== 'scpi' || !m.cmd) return;
+      lastHilRx = performance.now();
+      const raw = String(m.cmd).trim(), up = raw.toUpperCase();
+      let reply = '';
+      if (up.startsWith('SLM:SPEED ')) {
+        const v = Math.round(Math.max(40, Math.min(180, parseFloat(up.split(/\s+/)[1]) || maxSpeed)));
+        maxSpeed = v; $('slSpeed').value = v; $('outSpeed').textContent = v + ' px/s';
+        reply = `OK SPEED=${v}`;
+      } else if (up === 'SLM:POSE?') {
+        reply = `POSE ${Math.round(robot.x)},${Math.round(robot.y)},${Math.round(robot.theta * 180 / Math.PI)}`;
+      } else if (up === 'SLM:LIDAR?') {
+        reply = `MIN=${Math.round(lastMinLidar)}px,RAYS=${rayCount}`;
+      } else if (up === 'SLM:PAUSE') {
+        paused = true; $('btnPause').textContent = '▶ Resume'; reply = 'OK PAUSED';
+      } else if (up === 'SLM:RESUME') {
+        paused = false; $('btnPause').textContent = '⏸ Pause'; reply = 'OK RUNNING';
+      } else if (up === 'SLM:RESET') {
+        resetSlam(); reply = 'OK RESET';
+      } else {
+        reply = `ERR UNKNOWN ${raw}`;
+      }
+      const hb = $('hilBadge');
+      if (hb) { hb.style.color = '#34d399'; hb.textContent = `🔗 HIL Linked (${m.src}: ${raw})`; }
+      hilChan.postMessage({ ts: Date.now(), src: 'slam', type: 'scpi_resp', cmd: raw, data: reply });
+    };
+  }
+} catch {}
+
 const urlP = new URLSearchParams(location.search);
 const initMap = ['maze','warehouse','office','empty'].includes(urlP.get('preset')) ? urlP.get('preset') : 'maze';
 $('mapSel').value = initMap;
@@ -669,6 +710,23 @@ function loop(now) {
   if (!paused) stepSim(dt);
   renderWorld();
   renderSlam();
+  if (hilChan && now - lastHilTx > 150) {
+    lastHilTx = now;
+    try {
+      hilChan.postMessage({
+        ts: Date.now(), src: 'slam', type: 'telemetry',
+        data: {
+          mappedPct: Number(lastMappedPct.toFixed(1)),
+          poseX: Math.round(robot.x), poseY: Math.round(robot.y),
+          thetaDeg: Math.round(robot.theta * 180 / Math.PI),
+          minLidar: Math.round(lastMinLidar), frontiers: frontierList.length, speed: maxSpeed
+        }
+      });
+    } catch {}
+    if (lastHilRx && now - lastHilRx > 4000) {
+      const hb = $('hilBadge'); if (hb) { hb.style.color = 'var(--muted)'; hb.textContent = '🔗 HIL Broadcasting Telemetry'; }
+    }
+  }
   fpsAcc += dt; fpsN++;
   if (fpsAcc > 0.5) { $('stFps').textContent = `${Math.round(fpsN / fpsAcc)} fps`; fpsAcc = 0; fpsN = 0; }
   requestAnimationFrame(loop);

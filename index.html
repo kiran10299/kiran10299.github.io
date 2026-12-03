@@ -219,6 +219,17 @@ section{padding:6rem 6vw;position:relative}
 .qf-inp{width:100%;padding:.65rem .85rem;border-radius:10px;border:1px solid var(--border);background:rgba(15,23,42,.85);color:var(--text);font-family:'Inter',sans-serif;font-size:.88rem;outline:none;transition:.2s}
 .qf-inp:focus{border-color:var(--c1)}
 @media(max-width:600px){.qf-grid{grid-template-columns:1fr}}
+.cp-tabs,.owner-tabs{display:flex;gap:.45rem;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:.65rem;flex-wrap:wrap}
+.cp-tab{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted);padding:.42rem .9rem;border-radius:9px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:.18s}
+.cp-tab.active{background:rgba(56,189,248,.16);color:#38bdf8;border-color:rgba(56,189,248,.45)}
+.cp-list{display:flex;flex-direction:column;gap:.45rem;max-height:330px;overflow-y:auto;margin-top:.75rem}
+.cp-item{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.65rem .85rem;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.03);cursor:pointer;text-decoration:none;color:var(--text);transition:.16s}
+.cp-item:hover{border-color:var(--c1);background:rgba(56,189,248,.09)}
+.cp-item small{display:block;color:var(--muted);font-size:.75rem}
+.jd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.65rem;margin-top:.9rem;max-height:300px;overflow-y:auto}
+.jd-match-card{padding:.75rem .85rem;border-radius:10px;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.07)}
+.inq-card{padding:.85rem 1rem;border-radius:11px;border:1px solid var(--border);background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:.4rem}
+@media(max-width:900px){#cmdPalBtn .cp-kbd{display:none}}
 
 /* skills */
 .skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.4rem}
@@ -388,7 +399,8 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
     <li><a href="#skills">Skills</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
-  <div style="display:flex;align-items:center;gap:.8rem">
+  <div style="display:flex;align-items:center;gap:.65rem">
+    <button type="button" class="btn btn-ghost" id="cmdPalBtn" onclick="openCmdPalette('search')" style="padding:.4rem .78rem;font-size:.82rem;display:inline-flex;align-items:center;gap:.42rem"><i class="fas fa-magnifying-glass"></i> Search / JD <kbd class="cp-kbd" style="font-family:'JetBrains Mono';font-size:.66rem;padding:.05rem .34rem;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid var(--border)">Ctrl+K</kbd></button>
     <a href="https://github.com/kiran10299" target="_blank" class="btn btn-ghost" style="padding:.4rem .85rem;font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem"><i class="fab fa-github"></i> GitHub</a>
     <button class="theme-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
     <button class="menu-btn" id="menuBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
@@ -538,26 +550,26 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
         <div style="flex:1;min-width:280px">
           <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">Dataflow Playground &mdash; LabVIEW-Style Block Diagram &amp; Front Panel</h3>
           <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
-            Wire up <b>While Loops</b> (with Shift Registers &amp; Stop Conditions), <b>For Loops</b> (Auto-Indexing Tunnels), <b>Case</b>, <b>Event</b> &amp; <b>Flat Sequence</b> structures, closed-loop <b>PID Controller + Thermal Plant</b>, live <b>Formula Node</b>, <code>Ctrl+E</code> Front Panel view, Web Audio speaker output, and 1 kS/s FFT DSP &mdash; with typed wires, Highlight Execution, Clean Up (<code>Ctrl+U</code>), and shareable URLs.
+            Wire up <b>While Loops</b> (with Shift Registers &amp; Stop Conditions), <b>For Loops</b> (Auto-Indexing Tunnels), <b>Case</b>, <b>Event</b> &amp; <b>Flat Sequence</b> structures, closed-loop <b>PID Controller + Thermal Plant</b>, live <b>Mic / WebSerial DAQ</b>, <b>Cross-Tab HIL Bus</b>, <code>Ctrl+E</code> Front Panel view, <b>3-Mission ATE Debug Lab</b>, and 1 kS/s FFT DSP.
           </p>
           <div class="tags" style="margin-bottom:.2rem">
             <span class="tag v">While &amp; For Loops</span>
             <span class="tag v">Ctrl+E Front Panel</span>
             <span class="tag v">PID + Thermal Plant</span>
-            <span class="tag v">Case / Event / Sequence</span>
-            <span class="tag">Formula Node</span>
-            <span class="tag">1 kS/s DSP &amp; FFT</span>
+            <span class="tag v">Live Mic / Serial DAQ</span>
+            <span class="tag v">Cross-Tab HIL Bus</span>
+            <span class="tag">3-Mission ATE Debug Lab</span>
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:.65rem;min-width:240px">
-          <a href="dataflow.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.2rem">
+        <div style="display:flex;flex-direction:column;gap:.55rem;min-width:245px">
+          <a href="dataflow.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.68rem 1.2rem">
             <i class="fas fa-play"></i> Launch Dataflow Playground
           </a>
-          <a href="dataflow.html?preset=pid_loop&amp;view=fp" class="btn btn-ghost" style="justify-content:center;font-size:0.85rem;padding:.55rem 1.1rem">
+          <a href="dataflow.html?preset=pid_loop&amp;view=fp" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1.05rem">
             <i class="fas fa-sliders"></i> Try PID Control Loop (Front Panel)
           </a>
-          <a href="dataflow.html?preset=for_auto" class="btn btn-ghost" style="justify-content:center;font-size:0.82rem;padding:.48rem 1rem">
-            <i class="fas fa-repeat"></i> Try For Loop Auto-Index
+          <a href="dataflow.html?mode=challenge" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1.05rem;border-color:rgba(251,191,36,.35);color:#fcd34d">
+            <i class="fas fa-trophy"></i> Try 3-Mission ATE Debug Lab
           </a>
         </div>
       </div>
@@ -626,6 +638,39 @@ h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}</style>
           </a>
           <a href="slam.html?preset=warehouse&amp;auto=1" class="btn btn-ghost" style="justify-content:center;font-size:0.85rem;padding:.55rem 1.1rem">
             <i class="fas fa-route"></i> Watch Warehouse Auto-SLAM
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flagship Vision & Metrology Lab Banner -->
+    <div class="demo-card glass reveal" style="margin-bottom:1.5rem;border:1px solid rgba(56,189,248,.4);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(12,74,110,.38))">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
+        <span class="badge" style="margin:0;background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.42)">
+          <i class="fas fa-microscope"></i> OPTICAL METROLOGY &amp; COMPUTER VISION WORKBENCH
+        </span>
+        <span class="iso-badge zone-a">OTSU + MORPHOLOGY + µm CALIPER</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap">
+        <div style="flex:1;min-width:280px">
+          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">Wear-Scar Vision Lab &mdash; Browser Optical Metrology Pipeline</h3>
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
+            Inspired by NI Vision Assistant &amp; my Ducom YOLOv5 tribology system: inspect optical wear scars in real time using <b>Contrast Gain</b>, <b>Gaussian Blur</b>, <b>Auto-Otsu Segmentation</b>, <b>Morphological Cleanup</b>, <b>Connected-Component Principal Axes (Dx / Dy µm)</b>, interactive <b>µm Caliper</b>, custom image/webcam input, and 1-click <b>QA Certificate PNG</b> export.
+          </p>
+          <div class="tags" style="margin-bottom:.2rem">
+            <span class="tag v">Otsu &amp; Sobel Edges</span>
+            <span class="tag v">Morphology Open/Close</span>
+            <span class="tag v">µm Ellipse Fit</span>
+            <span class="tag">Webcam &amp; File Upload</span>
+            <span class="tag v">QA Certificate Export</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.65rem;min-width:245px">
+          <a href="vision.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.2rem">
+            <i class="fas fa-crosshairs"></i> Launch Vision Metrology Lab
+          </a>
+          <a href="vision.html?specimen=galling" class="btn btn-ghost" style="justify-content:center;font-size:0.85rem;padding:.55rem 1.1rem">
+            <i class="fas fa-triangle-exclamation"></i> Inspect Galling Fault (FAIL)
           </a>
         </div>
       </div>
@@ -1128,26 +1173,133 @@ async function sendQuickInquiry(e){
   const btn=document.getElementById('qfBtn'), st=document.getElementById('qfStatus');
   const name=document.getElementById('qfName').value.trim(), email=document.getElementById('qfEmail').value.trim(), msg=document.getElementById('qfMsg').value.trim();
   if(!name||!email||!msg) return false;
-  btn.disabled=true; st.style.color='#38bdf8'; st.textContent='Sending instant notification…';
+  btn.disabled=true; st.style.color='#38bdf8'; st.textContent='Delivering to Inbox, Push Alerts & Email…';
+
+  const nowTs=Date.now();
+  const timeStr=new Date(nowTs).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+  const entry={
+    id:'inq_'+nowTs+'_'+Math.random().toString(36).slice(2,6),
+    ts:nowTs, timeStr, isInquiry:true, senderName:name, senderEmail:email, message:msg,
+    location:'Direct Inquiry', org:email, ip:'', referrer:'Quick Contact Form',
+    device:(navigator.platform||'Browser')+' · Quick Contact', action:`Inquiry: ${name} (${email})`
+  };
+  if(window.saveRecruiterInquiry) window.saveRecruiterInquiry(entry);
+
+  const safeTitle=('Portfolio Inquiry from '+name).replace(/[^\x20-\x7E]/g,'').slice(0,65);
+  const payload=`From: ${name}\nReply: ${email}\nTime: ${timeStr} IST\n\n${msg}`;
+  const reqs=[
+    fetch('https://ntfy.sh/kiran_shivakumar_portfolio_alerts_99a7',{method:'POST',headers:{'Title':safeTitle,'Tags':'briefcase,incoming_envelope','Priority':'high'},body:payload}),
+    fetch('https://ntfy.sh/kiran_shivakumar_portfolio_log_99a7',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(entry)}),
+    fetch('https://formsubmit.co/ajax/kiran10299@gmail.com',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({name,email,message:msg,_subject:safeTitle,_captcha:'false'})})
+  ];
   try{
-    const payload=`From: ${name}\nReply: ${email}\n\n${msg}`;
-    const res=await fetch('https://ntfy.sh/kiran_shivakumar_portfolio_alerts_99a7',{
-      method:'POST',
-      headers:{'Title':`Portfolio Inquiry from ${name.replace(/[^\x20-\x7E]/g,'').slice(0,60)}`,'Tags':'briefcase,incoming_envelope','Priority':'high'},
-      body:payload
-    });
-    if(res.ok){
-      st.style.color='#34d399'; st.textContent='Delivered! Kiran received your message immediately.';
-      document.getElementById('quickContactForm').reset();
-    } else {
-      throw new Error('HTTP '+res.status);
+    const hook=localStorage.getItem('ks_custom_webhook_v1')||'';
+    if(hook&&hook.startsWith('http')){
+      reqs.push(fetch(hook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'Portfolio Recruiter Inbox',content:`📩 **New Inquiry from ${name}** (${email})\n> ${msg}`})}));
     }
-  }catch(err){
+  }catch{}
+
+  const settled=await Promise.allSettled(reqs);
+  const anyOk=settled.some(r=>r.status==='fulfilled'&&r.value&&r.value.ok);
+  if(anyOk){
+    st.style.color='#34d399';
+    st.textContent='Delivered! Saved to Inbox, Phone Push (ntfy) & Email Forward.';
+    document.getElementById('quickContactForm').reset();
+  }else{
     st.style.color='#fbbf24';
-    st.innerHTML='Push gateway blocked here — please email <a href="mailto:kiran10299@gmail.com" style="color:#38bdf8">kiran10299@gmail.com</a> directly.';
-  }finally{ btn.disabled=false; }
+    st.innerHTML='Network blocked external gateways — saved locally. Please email <a href="mailto:kiran10299@gmail.com" style="color:#38bdf8">kiran10299@gmail.com</a>.';
+  }
+  btn.disabled=false;
   return false;
 }
+
+/* ---------------- Ctrl+K Command Palette & JD-to-Proof Matcher ---------------- */
+const CMD_ITEMS=[
+  ...clientProjects.map((p,idx)=>({kind:'Project',title:`${p.client} — ${p.title}`,sub:`${p.domain} · ${p.hw.concat(p.protocols||[]).join(', ')}`,action:()=>{closeCmdPalette();openProjectModal(idx);}})),
+  {kind:'Live Lab',title:'Dataflow Playground — LabVIEW Structures & DSP',sub:'While/For/Case/Event/Sequence, Shift Registers, Formula Node, Live Mic/Serial DAQ, HIL Bus',href:'dataflow.html'},
+  {kind:'Live Lab',title:'PID Thermal Control Loop (Ctrl+E Front Panel)',sub:'Closed-loop PID + anti-windup + 1st-order plant + dual BD/FP sync',href:'dataflow.html?preset=pid_loop&view=fp'},
+  {kind:'Live Lab',title:'3-Mission Broken ATE Debug Challenge Lab',sub:'Diagnose PID oscillation, 60 Hz hum interference & 4-20 mA formula fault + Certificate',href:'dataflow.html?mode=challenge'},
+  {kind:'Live Lab',title:'OmniComm Studio — Universal Protocol & HIL Console',sub:'SCPI/VISA, RS-232/485, Modbus RTU/TCP, CAN Bus 2.0, USB Cam & Browser HIL Bus',href:'omnicomm.html'},
+  {kind:'Live Lab',title:'2D LiDAR & Occupancy Grid SLAM Sandbox',sub:'360° LiDAR raycaster, Bayesian log-odds SLAM, frontier auto-explore & inflated A*',href:'slam.html'},
+  {kind:'Live Lab',title:'Wear-Scar Vision Lab — Optical Metrology Pipeline',sub:'Contrast, Blur, Auto-Otsu, Morphology Open/Close, Sobel & principal-axis µm caliper',href:'vision.html'},
+  {kind:'Blog',title:'Building a LabVIEW Dataflow Engine in Vanilla JS',sub:'Kahn topological sort, Shift Registers, PID anti-windup & 60 fps Front Panel',href:'blog-labview-dataflow-browser.html'},
+  {kind:'Blog',title:'Designing a Hardware Abstraction Layer (HAL) for Mixed-Vendor ATE',sub:'Decoupling Keysight, Yokogawa, HIOKI, Modbus PLCs & simulated CI drivers',href:'blog-hal-mixed-vendor-ate.html'},
+  {kind:'Blog',title:'Wear Scar Detection with YOLO, Python & LabVIEW',sub:'Ducom tribology automated optical measurement replacing manual microscopy',href:'blog-wear-scar-yolo-labview.html'},
+  {kind:'Resume',title:'Printable 2-Page Engineering Resume',sub:'ATS-clean A4 view with full client projects & live tool links',href:'resume.html'}
+];
+function openCmdPalette(tab='search'){
+  document.getElementById('cmdPaletteModal')?.classList.add('open');
+  switchCmdTab(tab);
+  if(tab==='search'){renderCmdSearch();setTimeout(()=>document.getElementById('cpSearchInput')?.focus(),60);}
+  else setTimeout(()=>document.getElementById('jdInput')?.focus(),60);
+}
+function closeCmdPalette(){ document.getElementById('cmdPaletteModal')?.classList.remove('open'); }
+function switchCmdTab(tab){
+  const s=tab==='search';
+  document.getElementById('cpTabSearch').classList.toggle('active',s);
+  document.getElementById('cpBtnSearch').classList.toggle('active',s);
+  document.getElementById('cpBtnJd').classList.toggle('active',!s);
+  document.getElementById('cpTabSearch').style.display=s?'block':'none';
+  document.getElementById('cpTabJd').style.display=s?'none':'block';
+}
+function renderCmdSearch(){
+  const q=(document.getElementById('cpSearchInput')?.value||'').toLowerCase().trim();
+  const terms=q.split(/\s+/).filter(Boolean);
+  const hits=CMD_ITEMS.filter(it=>!terms.length||terms.every(t=>(it.kind+' '+it.title+' '+it.sub).toLowerCase().includes(t)));
+  const box=document.getElementById('cpSearchResults');
+  if(!hits.length){box.innerHTML='<div style="padding:1rem;color:var(--muted);font-family:JetBrains Mono;font-size:.8rem">No matches — try "Modbus", "PNA-X", "SLAM", "DQMH", or switch to the JD Matcher tab!</div>';return;}
+  box.innerHTML=hits.map((it,ix)=>it.href
+    ?`<a href="${it.href}" class="cp-item" onclick="closeCmdPalette()"><div><b>${esc(it.title)}</b><small>${esc(it.sub)}</small></div><span class="tag">${esc(it.kind)} ↗</span></a>`
+    :`<div class="cp-item" data-cp="${ix}"><div><b>${esc(it.title)}</b><small>${esc(it.sub)}</small></div><span class="tag v">${esc(it.kind)} →</span></div>`
+  ).join('');
+  box.querySelectorAll('[data-cp]').forEach(el=>el.addEventListener('click',()=>hits[+el.dataset.cp].action()));
+}
+
+const JD_MATRIX=[
+  {skill:'LabVIEW & Architectures (QMH / DQMH / JKI)',keys:['labview','qmh','dqmh','jki','state machine','queued message','g language'],proof:'5+ yrs production LabVIEW across 9 client ATE/DAQ systems (ISRO, NPCIL, Tata Power, Ducom).',link:'dataflow.html',linkLbl:'Launch Dataflow Engine'},
+  {skill:'SCPI / VISA / GPIB / Mixed-Vendor HAL',keys:['scpi','visa','pyvisa','gpib','keysight','yokogawa','hioki','anritsu','exfo','hal','hardware abstraction','pna-x'],proof:'Integrated PNA-X, MXG, WT500, GM10 (19 nodes), PW3335, DSO-X 2012A & OTDRs via modular HAL.',link:'blog-hal-mixed-vendor-ate.html',linkLbl:'Read HAL Guide',projIdx:0},
+  {skill:'Automated Test Equipment (ATE) & 4–20 mA',keys:['ate','automated test','test executive','test sequence','4-20','4–20','limit check','parametric'],proof:'Built OpenATE-Engine + Transformer, Frequency Response & ConnectOTDR production test benches.',link:'dataflow.html?mode=challenge',linkLbl:'Try ATE Debug Lab',projIdx:2},
+  {skill:'Industrial Fieldbus (Modbus RTU/TCP, RS-485, RS-232, CAN)',keys:['modbus','rs485','rs-485','rs232','rs-232','can bus','canbus','serial','uart','tcp/ip','udp','fieldbus','scada'],proof:'Delivered NPCIL ADAM-4050/4060 RS-485 & GACL 19× GM10 TCP/IP SCADA + OmniComm Studio.',link:'omnicomm.html',linkLbl:'Open OmniComm Studio',projIdx:1},
+  {skill:'PLC Interlocks & Industrial DAQ',keys:['plc','fx5u','mitsubishi','adam','interlock','daq','data acquisition','sensor'],proof:'Integrated Mitsubishi FX5U PLCs & Advantech ADAM modules for Tata Power & LG India safety interlocks.',link:'index.html#projects',linkLbl:'Inspect Tata Power Bench',projIdx:2},
+  {skill:'Python Automation & Desktop UI (PyQt5)',keys:['python','pyqt','pyqt5','desktop','ctypes','ipc','scripting'],proof:'Built OpenATE-Engine, EdgeVibe-Pro, Ducom PyQt5 camera daemons & Straw-Hat Reminders.',link:'omnicomm.html',linkLbl:'Inspect Python SDK',projIdx:7},
+  {skill:'Computer Vision & Optical Metrology (OpenCV, YOLO)',keys:['opencv','yolo','yolov5','yolov8','mediapipe','deepsort','computer vision','vision','wear scar','metrology','camera'],proof:'Deployed YOLOv5 + OpenCV wear-scar measurement (cutting cycle time 85%) & human tracking pipeline.',link:'vision.html',linkLbl:'Launch Vision Lab',projIdx:7},
+  {skill:'Autonomous Robotics (ROS, SLAM, LiDAR, Gazebo, RViz)',keys:['ros','slam','lidar','gazebo','rviz','navigation','path planning','a*','robotics'],proof:'Built ROS land-robot SLAM mapping/video stack + live browser 2D LiDAR & Occupancy Grid SLAM.',link:'slam.html',linkLbl:'Launch 2D LiDAR SLAM',projIdx:8},
+  {skill:'Signal Processing, Vibration FFT & Closed-Loop PID',keys:['fft','dsp','vibration','signal processing','pid','control loop','filtering','kurtosis'],proof:'Implemented 1 kS/s FFT spectrum analyzers, EdgeVibe-Pro predictive DSP & closed-loop PID controller.',link:'dataflow.html?preset=pid_loop&view=fp',linkLbl:'Try Live PID Loop'}
+];
+const SAMPLE_JDS={
+  ate:'Hiring LabVIEW Test Automation Engineer with 4+ years building ATE systems. Required: LabVIEW (DQMH / QMH / State Machines), SCPI, VISA, GPIB, Keysight oscilloscopes/PNA-X, Python scripting, modular Hardware Abstraction Layer (HAL), and automated test reporting.',
+  robotics:'Looking for Robotics & Computer Vision Engineer experienced with Python, OpenCV, YOLOv5/v8 detection, ROS, Gazebo, RViz, 2D LiDAR SLAM mapping, sensor fusion, and real-time optical inspection.',
+  plc:'Industrial Automation & DAQ Engineer: Modbus RTU/TCP, RS-485, RS-232 serial protocols, Mitsubishi FX5U PLC interfacing, Advantech ADAM modules, high-speed vibration FFT DSP, and PID closed-loop control.'
+};
+function fillSampleJd(k){document.getElementById('jdInput').value=SAMPLE_JDS[k]||'';analyzeJdMatch();}
+function analyzeJdMatch(){
+  const txt=(document.getElementById('jdInput')?.value||'').toLowerCase().trim();
+  const out=document.getElementById('jdMatchResults'), sc=document.getElementById('jdScoreOut');
+  if(!txt){sc.textContent='Paste a JD first';out.innerHTML='';return;}
+  const hits=JD_MATRIX.filter(m=>m.keys.some(k=>txt.includes(k)));
+  const pct=Math.min(100,hits.length?Math.max(78,Math.min(100,55+hits.length*8)):0);
+  sc.textContent=hits.length?`Verified Capability Overlap: ${pct}% (${hits.length} core pillars matched)`:'0 keyword hits — try including LabVIEW, Python, ATE, Modbus, Vision, or ROS';
+  out.innerHTML=hits.map(m=>`<div class="jd-match-card">
+    <div style="font-family:'Space Grotesk';font-weight:700;font-size:.92rem;color:#34d399;margin-bottom:.3rem"><i class="fas fa-check-circle"></i> ${esc(m.skill)}</div>
+    <p style="font-size:.82rem;color:#cbd5e1;line-height:1.45;margin-bottom:.55rem">${esc(m.proof)}</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <a href="${m.link}" class="btn btn-primary" style="padding:.28rem .65rem;font-size:.74rem" onclick="closeCmdPalette()">${esc(m.linkLbl)} ↗</a>
+      ${m.projIdx!==undefined?`<button type="button" class="btn btn-ghost" style="padding:.26rem .62rem;font-size:.74rem" onclick="closeCmdPalette();openProjectModal(${m.projIdx})">Architecture</button>`:''}
+    </div>
+  </div>`).join('');
+}
+async function copyJdBrief(){
+  const txt=(document.getElementById('jdInput')?.value||'').toLowerCase().trim();
+  const hits=JD_MATRIX.filter(m=>m.keys.some(k=>txt.includes(k)));
+  const summary=`Kiran Shivakumar — Candidate Fit Summary (kiran10299.github.io)\n`+
+    hits.map(h=>`• ${h.skill}: ${h.proof} [Live: https://kiran10299.github.io/${h.link}]`).join('\n');
+  try{await navigator.clipboard.writeText(summary);document.getElementById('jdScoreOut').textContent='Copied Proof Brief to clipboard!';}
+  catch{document.getElementById('jdScoreOut').textContent='Select text to copy (clipboard restricted).';}
+}
+window.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='k'){e.preventDefault();openCmdPalette('search');}
+  if(e.key==='Escape'){closeCmdPalette();closeProjectModal();closeAteModal();if(window.closeOwnerDashboard)closeOwnerDashboard();}
+});
 let allReposList = [];
 let currentCategory = 'all';
 
@@ -1553,6 +1705,42 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     </div>
   </div>
 </div>
+
+<!-- CTRL+K RECRUITER COMMAND PALETTE & JD-TO-PROOF MATCHER MODAL -->
+<div class="modal-backdrop" id="cmdPaletteModal" onclick="if(event.target===this)closeCmdPalette()" style="z-index:2500">
+  <div class="modal-box" style="max-width:860px;width:95vw;max-height:90vh;overflow-y:auto;padding:1.5rem">
+    <button class="modal-close" onclick="closeCmdPalette()"><i class="fas fa-xmark"></i></button>
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.85rem;flex-wrap:wrap">
+      <span class="badge" style="margin:0"><i class="fas fa-terminal"></i> CTRL+K WORKBENCH</span>
+      <span style="font-family:'Space Grotesk';font-weight:700;font-size:1.25rem">Recruiter Search &amp; JD-to-Proof Matcher</span>
+    </div>
+    <div class="cp-tabs">
+      <button type="button" class="cp-tab active" id="cpBtnSearch" onclick="switchCmdTab('search')"><i class="fas fa-magnifying-glass"></i> Quick Jump (Projects · Tools · Blogs)</button>
+      <button type="button" class="cp-tab" id="cpBtnJd" onclick="switchCmdTab('jd')"><i class="fas fa-clipboard-check"></i> Paste Job Description → Match Proof</button>
+    </div>
+
+    <div id="cpTabSearch">
+      <input type="text" id="cpSearchInput" class="qf-inp" oninput="renderCmdSearch()" placeholder="Type instrument, protocol, or domain (e.g., PNA-X, FX5U, Modbus, DQMH, SLAM, PID, Vision)..." />
+      <div class="cp-list" id="cpSearchResults"></div>
+    </div>
+
+    <div id="cpTabJd" style="display:none">
+      <div style="display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:.65rem;align-items:center">
+        <span style="font-size:.76rem;color:var(--muted);font-family:'JetBrains Mono'">Sample JDs:</span>
+        <button type="button" class="btn btn-ghost" style="padding:.28rem .65rem;font-size:.76rem" onclick="fillSampleJd('ate')">LabVIEW ATE Engineer</button>
+        <button type="button" class="btn btn-ghost" style="padding:.28rem .65rem;font-size:.76rem" onclick="fillSampleJd('robotics')">Robotics &amp; Vision Engineer</button>
+        <button type="button" class="btn btn-ghost" style="padding:.28rem .65rem;font-size:.76rem" onclick="fillSampleJd('plc')">Industrial DAQ &amp; PLC</button>
+      </div>
+      <textarea id="jdInput" class="qf-inp" rows="4" placeholder="Paste any Job Description or required skills list here..."></textarea>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.7rem;align-items:center">
+        <button type="button" class="btn btn-primary" style="padding:.52rem 1.05rem;font-size:.86rem" onclick="analyzeJdMatch()"><i class="fas fa-wand-magic-sparkles"></i> Analyze Fit &amp; Link Live Proof</button>
+        <button type="button" class="btn btn-ghost" style="padding:.5rem .95rem;font-size:.84rem" onclick="copyJdBrief()"><i class="fas fa-copy"></i> Copy Tailored Brief</button>
+        <span id="jdScoreOut" style="font-family:'JetBrains Mono';font-size:.82rem;color:var(--c1);margin-left:auto"></span>
+      </div>
+      <div class="jd-grid" id="jdMatchResults"></div>
+    </div>
+  </div>
+</div>
 <div id="progress"></div><div id="spot"></div>
 <button id="toTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
 <script>
@@ -1630,6 +1818,10 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
           <span style="font-size:.68rem;color:var(--muted);display:block">RESUME / DEMO CLICKS</span>
           <b id="vStatActions" style="font-size:1.45rem;color:#fbbf24">0</b>
         </div>
+        <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:.8rem 1rem">
+          <span style="font-size:.68rem;color:var(--muted);display:block">INQUIRIES RECEIVED</span>
+          <b id="vStatInquiries" style="font-size:1.45rem;color:#f472b6">0</b>
+        </div>
       </div>
 
       <!-- Instant Webhook & Push Notification Configuration -->
@@ -1656,30 +1848,41 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
         </div>
       </div>
 
-      <!-- Filter & Search Bar -->
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.8rem">
-        <input type="text" id="visitorSearchInput" oninput="renderVisitorLogTable()" placeholder="Search by City, Country, ISP/Company, Referrer (LinkedIn/GitHub), IP, or Action..." style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.5rem .8rem;font-family:'JetBrains Mono';font-size:.78rem;color:var(--text);flex:1;min-width:240px;outline:none">
-        <span style="font-family:'JetBrains Mono';font-size:.75rem;color:var(--muted)">Shortcut: <b>Ctrl+Shift+L</b> or <b>?owner=kiran</b></span>
+      <!-- Console View Tabs: Visitor Telemetry vs Recruiter Inbox -->
+      <div class="owner-tabs">
+        <button type="button" class="cp-tab active" id="ownerTabEventsBtn" onclick="switchOwnerTab('events')"><i class="fas fa-list"></i> All Visitor Events</button>
+        <button type="button" class="cp-tab" id="ownerTabInboxBtn" onclick="switchOwnerTab('inbox')"><i class="fas fa-inbox"></i> Recruiter Inbox (<span id="inboxTabCount">0</span>)</button>
+        <button type="button" class="btn btn-ghost" onclick="exportInquiriesCsv()" style="margin-left:auto;padding:.35rem .75rem;font-size:.76rem"><i class="fas fa-file-csv"></i> Export Inquiries CSV</button>
       </div>
 
-      <!-- Visitor Log Table -->
-      <div style="overflow-x:auto;border:1px solid var(--border);border-radius:11px;max-height:380px;overflow-y:auto">
-        <table style="width:100%;border-collapse:collapse;font-family:'JetBrains Mono';font-size:.76rem">
-          <thead>
-            <tr style="background:rgba(15,23,42,.95);color:var(--c1);text-align:left;position:sticky;top:0">
-              <th style="padding:.65rem .75rem">TIME (IST)</th>
-              <th style="padding:.65rem .75rem">LOCATION (CITY / COUNTRY)</th>
-              <th style="padding:.65rem .75rem">ISP / ORG / NETWORK</th>
-              <th style="padding:.65rem .75rem">SOURCE / REFERRER</th>
-              <th style="padding:.65rem .75rem">DEVICE &amp; OS</th>
-              <th style="padding:.65rem .75rem">EVENT / ACTION</th>
-            </tr>
-          </thead>
-          <tbody id="visitorLogTableBody">
-            <tr><td colspan="6" style="padding:1.5rem;text-align:center;color:var(--muted)">Loading global visitor telemetry...</td></tr>
-          </tbody>
-        </table>
+      <div id="ownerEventsPane">
+        <!-- Filter & Search Bar -->
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.8rem">
+          <input type="text" id="visitorSearchInput" oninput="renderVisitorLogTable()" placeholder="Search by City, Country, ISP/Company, Referrer (LinkedIn/GitHub), IP, or Action..." style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.5rem .8rem;font-family:'JetBrains Mono';font-size:.78rem;color:var(--text);flex:1;min-width:240px;outline:none">
+          <span style="font-family:'JetBrains Mono';font-size:.75rem;color:var(--muted)">Shortcut: <b>Ctrl+Shift+L</b> or <b>?owner=kiran</b></span>
+        </div>
+
+        <!-- Visitor Log Table -->
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:11px;max-height:380px;overflow-y:auto">
+          <table style="width:100%;border-collapse:collapse;font-family:'JetBrains Mono';font-size:.76rem">
+            <thead>
+              <tr style="background:rgba(15,23,42,.95);color:var(--c1);text-align:left;position:sticky;top:0">
+                <th style="padding:.65rem .75rem">TIME (IST)</th>
+                <th style="padding:.65rem .75rem">LOCATION (CITY / COUNTRY)</th>
+                <th style="padding:.65rem .75rem">ISP / ORG / NETWORK</th>
+                <th style="padding:.65rem .75rem">SOURCE / REFERRER</th>
+                <th style="padding:.65rem .75rem">DEVICE &amp; OS</th>
+                <th style="padding:.65rem .75rem">EVENT / ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="visitorLogTableBody">
+              <tr><td colspan="6" style="padding:1.5rem;text-align:center;color:var(--muted)">Loading global visitor telemetry...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
+
+      <div id="ownerInboxPane" style="display:none;max-height:420px;overflow-y:auto"></div>
     </div>
   </div>
 </div>
@@ -1695,9 +1898,11 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
   const STORAGE_AUTH_KEY = 'ks_owner_unlocked_v1';
   const STORAGE_IGNORE_KEY = 'ks_ignore_owner_visits_v1';
   const STORAGE_WEBHOOK_KEY = 'ks_custom_webhook_v1';
+  const STORAGE_INBOX_KEY = 'ks_inquiry_inbox_v1';
   const OWNER_PIN = '1029';
 
   let visitorLogs = [];
+  let inquiryInbox = [];
   let currentVisitorMeta = null;
 
   function loadStoredLogs() {
@@ -1705,11 +1910,16 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
       const raw = localStorage.getItem(STORAGE_LOGS_KEY);
       if (raw) visitorLogs = JSON.parse(raw);
     } catch (e) { visitorLogs = []; }
+    try {
+      const iraw = localStorage.getItem(STORAGE_INBOX_KEY);
+      if (iraw) inquiryInbox = JSON.parse(iraw);
+    } catch (e) { inquiryInbox = []; }
   }
 
   function saveStoredLogs() {
     try {
       localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(visitorLogs.slice(0, 500)));
+      localStorage.setItem(STORAGE_INBOX_KEY, JSON.stringify(inquiryInbox.slice(0, 200)));
     } catch (e) {}
   }
 
@@ -1812,9 +2022,18 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     if (!visitorLogs.some(x => x.id === entry.id)) {
       visitorLogs.unshift(entry);
       visitorLogs.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-      saveStoredLogs();
     }
+    if (entry.isInquiry && !inquiryInbox.some(x => x.id === entry.id)) {
+      inquiryInbox.unshift(entry);
+      inquiryInbox.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    }
+    saveStoredLogs();
   }
+  window.saveRecruiterInquiry = function(entry) {
+    mergeLogEntry(entry);
+    renderVisitorLogTable();
+    renderInboxPane();
+  };
 
   async function recordPortfolioEvent(eventName, forceRecord) {
     try {
@@ -1921,10 +2140,15 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     const elUnique = document.getElementById('vStatUnique');
     const elSocial = document.getElementById('vStatSocial');
     const elActions = document.getElementById('vStatActions');
+    const elInq = document.getElementById('vStatInquiries');
+    const elTabInq = document.getElementById('inboxTabCount');
     if (elTotal) elTotal.textContent = visitorLogs.length;
     if (elUnique) elUnique.textContent = uniqueIps;
     if (elSocial) elSocial.textContent = socialRefs;
     if (elActions) elActions.textContent = highActions;
+    if (elInq) elInq.textContent = inquiryInbox.length;
+    if (elTabInq) elTabInq.textContent = inquiryInbox.length;
+    renderInboxPane();
 
     if (!filtered.length) {
       tb.innerHTML = '<tr><td colspan="6" style="padding:1.5rem;text-align:center;color:var(--muted)">No visitor records match your filter yet. Click "Send Test Visit & Webhook" above to verify!</td></tr>';
@@ -1997,6 +2221,45 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     setTimeout(() => syncCloudVisitorLogs(false), 600);
   };
 
+  window.renderInboxPane = function() {
+    const pane = document.getElementById('ownerInboxPane');
+    if (!pane) return;
+    if (!inquiryInbox.length) {
+      pane.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--muted);font-family:JetBrains Mono;font-size:.8rem">No quick inquiries recorded yet. Messages sent via #contact appear here automatically across devices via cloud sync!</div>';
+      return;
+    }
+    const escH = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    pane.innerHTML = `<div style="display:flex;flex-direction:column;gap:.65rem">` + inquiryInbox.map(q => `
+      <div class="inq-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap">
+          <strong style="color:#f8fafc;font-family:'Space Grotesk'">${escH(q.senderName || 'Visitor')} <span style="color:var(--c1);font-family:'JetBrains Mono';font-size:.78rem">&lt;${escH(q.senderEmail || '')}&gt;</span></strong>
+          <span style="font-family:'JetBrains Mono';font-size:.72rem;color:var(--muted)">${escH(q.timeStr || formatIstTime(q.ts))}</span>
+        </div>
+        <p style="font-size:.88rem;color:#e2e8f0;white-space:pre-wrap;line-height:1.5">${escH(q.message || q.action)}</p>
+        <div style="display:flex;gap:.5rem;margin-top:.25rem">
+          <a href="mailto:${escH(q.senderEmail || 'kiran10299@gmail.com')}?subject=Re:%20Portfolio%20Inquiry" class="btn btn-ghost" style="padding:.25rem .65rem;font-size:.74rem"><i class="fas fa-reply"></i> Reply via Email</a>
+        </div>
+      </div>`).join('') + `</div>`;
+  };
+  window.switchOwnerTab = function(tab) {
+    const ev = tab === 'events';
+    document.getElementById('ownerTabEventsBtn')?.classList.toggle('active', ev);
+    document.getElementById('ownerTabInboxBtn')?.classList.toggle('active', !ev);
+    const ep = document.getElementById('ownerEventsPane'), ip = document.getElementById('ownerInboxPane');
+    if (ep) ep.style.display = ev ? 'block' : 'none';
+    if (ip) ip.style.display = ev ? 'none' : 'block';
+    if (!ev) renderInboxPane();
+  };
+  window.exportInquiriesCsv = function() {
+    const rows = ['Timestamp_IST,Sender_Name,Sender_Email,Message'];
+    inquiryInbox.forEach(q => {
+      rows.push([q.timeStr, q.senderName, q.senderEmail, q.message]
+        .map(x => `"${String(x || '').replace(/"/g, '""')}"`).join(','));
+    });
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kiran_portfolio_inquiries.csv'; a.click();
+  };
+
   window.exportVisitorLogsCsv = function() {
     const rows = ['Timestamp_IST,Location,ISP_Organization,IP,Referrer_Source,Device_OS,Action'];
     visitorLogs.forEach(v => {
@@ -2040,14 +2303,16 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     setTimeout(openOwnerDashboard, 400);
   }
 
-  // Track High-Value Clicks (Resume PDF, Dataflow Playground, OmniComm Studio, 2D SLAM, Blog, Dost.ai, LinkedIn, Email)
-  document.querySelectorAll('a[href*="RESUME"], a[href*="dataflow"], a[href*="omnicomm"], a[href*="slam"], a[href*="blog-labview"], a[href*="dost-ai"], a[href*="linkedin.com"], a[href^="mailto:"]').forEach(a => {
+  // Track High-Value Clicks (Resume PDF, Dataflow Playground, OmniComm Studio, 2D SLAM, Vision Lab, Blog, Dost.ai, LinkedIn, Email)
+  document.querySelectorAll('a[href*="RESUME"], a[href*="dataflow"], a[href*="omnicomm"], a[href*="slam"], a[href*="vision"], a[href*="blog-labview"], a[href*="dost-ai"], a[href*="linkedin.com"], a[href^="mailto:"]').forEach(a => {
     a.addEventListener('click', function() {
       const href = a.getAttribute('href') || '';
       if (href.includes('RESUME')) recordPortfolioEvent('Downloaded / Viewed Resume PDF', false);
+      else if (href.includes('mode=challenge')) recordPortfolioEvent('Launched ATE Debug Challenge Lab', false);
       else if (href.includes('dataflow')) recordPortfolioEvent('Launched Dataflow Playground', false);
       else if (href.includes('omnicomm')) recordPortfolioEvent('Launched OmniComm Studio', false);
       else if (href.includes('slam')) recordPortfolioEvent('Launched 2D LiDAR SLAM Sandbox', false);
+      else if (href.includes('vision')) recordPortfolioEvent('Launched Wear-Scar Vision Lab', false);
       else if (href.includes('blog-labview')) recordPortfolioEvent('Read Dataflow Architecture Blog', false);
       else if (href.includes('dost-ai')) recordPortfolioEvent('Launched Dost.ai Assistant', false);
       else if (href.includes('linkedin')) recordPortfolioEvent('Clicked LinkedIn Profile', false);

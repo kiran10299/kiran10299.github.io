@@ -208,6 +208,24 @@
   .vu-bar{height:10px;border-radius:5px;background:rgba(2,6,23,.85);border:1px solid rgba(148,163,184,.2);overflow:hidden}
   .vu-fill{height:100%;width:0%;background:linear-gradient(90deg,#10b981,#fbbf24,#f87171);transition:width .06s linear}
 
+  /* Hardware & HIL blocks + Debug Lab challenges */
+  .live-box{display:flex;flex-direction:column;gap:.32rem;min-width:175px}
+  .live-row{display:flex;gap:.28rem;flex-wrap:wrap}
+  .live-row .ctrl-push{font-size:.66rem;padding:.22rem .45rem}
+  .hil-status{font-family:'JetBrains Mono';font-size:.64rem;color:var(--muted);display:flex;align-items:center;gap:.35rem}
+  .hil-dot{width:7px;height:7px;border-radius:50%;background:#64748b}
+  .hil-dot.on{background:#10b981;box-shadow:0 0 8px #10b981}
+  .chal-bar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:26;display:none;align-items:center;gap:.65rem;flex-wrap:wrap;max-width:min(760px,calc(100% - 24px));padding:.48rem .85rem;border-radius:12px;border:1px solid rgba(56,189,248,.48);background:rgba(9,14,28,.96);box-shadow:0 12px 32px rgba(0,0,0,.65);font-size:.76rem}
+  .chal-bar.open{display:flex}
+  .chal-bar.won{border-color:rgba(16,185,129,.7);background:rgba(6,44,35,.95)}
+  .chal-prog{width:95px;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+  .chal-prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#10b981);transition:width .1s linear}
+  .chal-grid{display:grid;gap:.55rem;margin-top:.5rem}
+  .chal-card{padding:.75rem .9rem;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.03);display:grid;grid-template-columns:1fr auto;align-items:center;gap:.9rem}
+  .chal-card.solved{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.08)}
+  .chal-go{padding:.45rem .85rem;border-radius:8px;border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.16);color:#e0f2fe;font-weight:700;font-size:.76rem;cursor:pointer;white-space:nowrap}
+  .chal-go:hover{background:rgba(56,189,248,.28)}
+
   footer{display:flex;align-items:center;gap:.45rem 1rem;padding:.32rem .9rem;border-top:1px solid var(--border);background:rgba(10,15,30,.94);font-family:'JetBrains Mono';font-size:.66rem;color:var(--muted);flex-wrap:wrap;min-width:0}
   footer .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:.35rem}
   footer .dot.live{background:#22c55e;box-shadow:0 0 8px #22c55e}
@@ -235,6 +253,7 @@
       <button class="btn run" id="runBtn" title="Run / Stop (Ctrl+R)"></button>
       <button class="btn" id="hlBtn" title="Highlight execution — watch data move node by node">💡 Highlight</button>
       <button class="btn" id="fpBtn" title="Front Panel / Block Diagram (Ctrl+E)">🎛 Front Panel</button>
+      <button class="btn" id="chalBtn" title="3-Mission Broken ATE Troubleshooting Lab">🏆 Debug Lab</button>
       <button class="btn" id="cleanBtn" title="Clean Up Diagram (Ctrl+U)">🧹 Clean up</button>
       <select class="btn" id="presetSel" title="Load an example">
         <option value="">📂 Examples…</option>
@@ -245,6 +264,10 @@
           <option value="case_ctrl">Case Structure + Toggle &amp; Knob</option>
           <option value="event_ui">Event Structure + Button &amp; Timeout</option>
           <option value="seq_ate">Flat Sequence + Formula ATE</option>
+        </optgroup>
+        <optgroup label="Hardware &amp; HIL">
+          <option value="hil_slam">Cross-Tab HIL: LabVIEW ↔ SLAM &amp; OmniComm</option>
+          <option value="live_daq">Live Mic / Serial DAQ + FFT Alarm</option>
         </optgroup>
         <optgroup label="DSP &amp; Instrumentation">
           <option value="filter">Noisy signal → low-pass filter</option>
@@ -280,6 +303,7 @@
         <button class="btn" id="zoomIn" title="Zoom in">+</button>
       </div>
       <div class="toast" id="toast"></div>
+      <div class="chal-bar" id="chalBar"></div>
       <div class="front-panel" id="frontPanel"></div>
     </div>
   </div>
@@ -300,6 +324,21 @@
     <h3>⚠️ Error list <span style="font-size:.75rem;color:var(--muted);font-weight:400">the VI can't run until these are fixed</span></h3>
     <div class="errlist" id="errList"></div>
     <div style="text-align:right;margin-top:.8rem"><button class="btn" onclick="document.getElementById('errModal').classList.remove('open')">Close</button></div>
+  </div>
+</div>
+
+<div class="modal" id="chalModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="mbox" style="max-width:690px">
+    <h3>🏆 ATE Debug Challenge Lab <span style="font-size:.74rem;color:var(--muted);font-weight:400">Diagnose &amp; fix faulted LabVIEW test benches</span></h3>
+    <p style="font-size:.78rem;color:var(--muted);margin-bottom:.5rem">Solve all 3 real-world commissioning faults (PID oscillation, 60 Hz hum interference, and 4–20 mA calibration error) and mint your ATE Qualification Certificate.</p>
+    <div class="chal-grid" id="chalList"></div>
+    <div style="margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:.45rem;flex:1;min-width:210px">
+        <input id="chalCertName" class="str-inp" style="flex:1;padding:.38rem .55rem" placeholder="Engineer Name for Certificate (optional)" />
+        <button class="btn" id="chalCertBtn" onclick="exportAteCertificate()">🎓 Export Certificate PNG</button>
+      </div>
+      <button class="btn" onclick="document.getElementById('chalModal').classList.remove('open')">Close</button>
+    </div>
   </div>
 </div>
 
@@ -482,6 +521,57 @@ const DEFS = {
     params:{}, exec(){ return { out: Math.random() }; } },
   wait:    { cat:'Controls / Inputs', label:'Wait (ms)', icon:'⏱', ins:[], outs:[['ms','num']],
     params:{ ms:P(150,20,2000,10,'ms','ms') }, exec({p}){ return { ms: p.ms }; } },
+
+  /* === HARDWARE & HIL === */
+  livesensor:{ cat:'Hardware & HIL', label:'Live Sensor DAQ', icon:'🎙', ins:[], outs:[['wave','wave'],['rms','num'],['active','bool']],
+    params:{ gain:P(2.5,0.2,10,0.1,'x','gain') }, view:'livesensor',
+    exec({p,s,k}){
+      const o = new Float32Array(k);
+      let active = false;
+      if (s.micOn && s.analyser && s.micBuf) {
+        s.analyser.getFloatTimeDomainData(s.micBuf);
+        const step = Math.max(1, Math.floor(s.micBuf.length / k));
+        for (let i = 0; i < k; i++) o[i] = Math.max(-4, Math.min(4, s.micBuf[Math.min(s.micBuf.length - 1, i * step)] * p.gain * 3.0));
+        active = true;
+      } else if (s.serialOn) {
+        const base = typeof s.serialVal === 'number' ? s.serialVal : 0;
+        for (let i = 0; i < k; i++) o[i] = base * p.gain + 0.02 * gauss();
+        active = true;
+      } else if (s.tapT !== undefined && s.tapT < 1.2) {
+        for (let i = 0; i < k; i++) {
+          const t = s.tapT + i / FS;
+          const env = t < 1.2 ? Math.exp(-t * 4.2) : 0;
+          o[i] = p.gain * env * (0.85 * Math.sin(2 * Math.PI * 18 * t) + 0.52 * Math.sin(2 * Math.PI * 60 * t));
+        }
+        s.tapT += k / FS;
+        active = s.tapT < 1.2;
+      } else {
+        for (let i = 0; i < k; i++) o[i] = 0.03 * p.gain * gauss();
+      }
+      let q = 0; for (let i = 0; i < k; i++) q += o[i] * o[i];
+      const rms = Math.sqrt(q / k);
+      s.active = active; s.rms = rms;
+      return { wave: o, rms, active };
+    } },
+  hilbridge:{ cat:'Hardware & HIL', label:'Cross-Tab HIL Bus', icon:'🔗', ins:[['cmd','num',0]], outs:[['rx','num'],['online','bool'],['frame','str']],
+    params:{}, view:'hilbridge',
+    exec({ins,s,n}){
+      initHilBus();
+      const online = (Date.now() - HIL_STATE.lastRxTs) < 4000;
+      const metric = n.extra.metric || 'minLidar';
+      const telem = HIL_STATE.telemetry || {};
+      const rx = telem[metric] !== undefined ? Number(telem[metric]) : (online ? 0 : 0);
+      const prefix = n.extra.cmdPrefix || 'SLM:SPEED';
+      if (ins.cmd !== undefined && prefix !== 'NONE' && hilChan && (Date.now() - (s.lastTx || 0) > 180)) {
+        const val = Math.round(Number(ins.cmd));
+        const cmdStr = `${prefix} ${val}`;
+        s.lastTx = Date.now();
+        try { hilChan.postMessage({ ts: s.lastTx, src: 'dataflow', type: 'scpi', cmd: cmdStr }); } catch {}
+      }
+      const frame = online ? `${metric}: ${typeof rx === 'number' ? rx.toFixed(1) : rx} | θ=${telem.thetaDeg ?? 0}°` : 'Open slam.html tab to stream live';
+      s.online = online; s.rxVal = rx; s.frame = frame;
+      return { rx, online, frame };
+    } },
 
   /* === SIGNAL SOURCES === */
   sine:    { cat:'Signal Sources', label:'Sine Wave', icon:'∿', ins:[], outs:[['out','wave']],
@@ -775,6 +865,7 @@ function defaultExtra(type) {
   if (type === 'arrctrl') return { arr: [1.0, 2.5, 4.0, 2.8, 1.5] };
   if (type === 'fmtstr') return { prefix: 'Val: ', suffix: '' };
   if (type === 'speaker') return { muted: true };
+  if (type === 'hilbridge') return { metric: 'minLidar', cmdPrefix: 'SLM:SPEED' };
   return {};
 }
 function addNode(type, x, y, params, id, extra, w, h, parentId, frameKey) {
@@ -886,6 +977,15 @@ function buildNodeEl(n) {
       view = `<textarea class="formula-box ctrl-interactive" rows="3" spellcheck="false">${n.extra.code || ''}</textarea><div class="formula-err"></div>`;
     } else if (d.view === 'speaker') {
       view = `<div class="speaker-box"><button type="button" class="ctrl-push ctrl-interactive spk-btn ${n.extra.muted === false ? 'on' : ''}">${n.extra.muted === false ? '🔊 Sound ON' : '🔇 Muted · Play'}</button><div class="vu-bar"><div class="vu-fill"></div></div></div>`;
+    } else if (d.view === 'livesensor') {
+      view = `<div class="live-box"><div class="live-row"><button type="button" class="ctrl-push ctrl-interactive ls-mic">🎙 Mic DAQ</button><button type="button" class="ctrl-push ctrl-interactive ls-ser">🔌 Serial</button><button type="button" class="ctrl-push ctrl-interactive ls-tap">⚡ Tap</button></div><div class="hil-status"><span class="hil-dot ls-dot"></span><span class="ls-st">Idle · Click Mic, Serial or Tap</span></div></div>`;
+    } else if (d.view === 'hilbridge') {
+      const m = n.extra.metric || 'minLidar', cp = n.extra.cmdPrefix || 'SLM:SPEED';
+      view = `<div class="live-box">
+        <div class="live-row" style="align-items:center"><span style="font-size:.63rem;color:var(--muted)">RX</span><select class="str-inp ctrl-interactive hil-met" style="flex:1"><option value="minLidar" ${m==='minLidar'?'selected':''}>minLidar (px)</option><option value="mappedPct" ${m==='mappedPct'?'selected':''}>mapped (%)</option><option value="poseX" ${m==='poseX'?'selected':''}>poseX (px)</option><option value="speed" ${m==='speed'?'selected':''}>speed (px/s)</option></select></div>
+        <div class="live-row" style="align-items:center"><span style="font-size:.63rem;color:var(--muted)">TX</span><select class="str-inp ctrl-interactive hil-pre" style="flex:1"><option value="SLM:SPEED" ${cp==='SLM:SPEED'?'selected':''}>SLM:SPEED</option><option value="NONE" ${cp==='NONE'?'selected':''}>RX Only</option></select></div>
+        <div class="hil-status"><span class="hil-dot hil-dot-el"></span><span class="hil-st" style="flex:1">Waiting peer…</span><a href="slam.html" target="_blank" style="color:var(--cyan);font-size:.62rem">↗SLAM</a>&nbsp;<a href="omnicomm.html" target="_blank" style="color:#c4b5fd;font-size:.62rem">↗Omni</a></div>
+      </div>`;
     }
 
     el.innerHTML = `
@@ -994,6 +1094,20 @@ function bindNodeControls(n) {
     n.spkBtn = el.querySelector('.spk-btn');
     n.vuEl = el.querySelector('.vu-fill');
     n.spkBtn.addEventListener('click', () => toggleSpeakerMute(n));
+  } else if (d.view === 'livesensor') {
+    n.lsMicBtn = el.querySelector('.ls-mic');
+    n.lsSerBtn = el.querySelector('.ls-ser');
+    n.lsTapBtn = el.querySelector('.ls-tap');
+    n.lsDot = el.querySelector('.ls-dot');
+    n.lsSt = el.querySelector('.ls-st');
+    n.lsMicBtn.addEventListener('click', () => toggleMicDaq(n));
+    n.lsSerBtn.addEventListener('click', () => toggleSerialDaq(n));
+    n.lsTapBtn.addEventListener('click', () => triggerTapImpulse(n));
+  } else if (d.view === 'hilbridge') {
+    n.hilDot = el.querySelector('.hil-dot-el');
+    n.hilSt = el.querySelector('.hil-st');
+    el.querySelector('.hil-met').addEventListener('change', e => { n.extra.metric = e.target.value; });
+    el.querySelector('.hil-pre').addEventListener('change', e => { n.extra.cmdPrefix = e.target.value; });
   }
 
   n.numEl = el.querySelector('.numview');
@@ -1068,6 +1182,7 @@ function fmtParam(v, p) { const dec = p.step < 0.1 ? 2 : p.step < 1 ? 1 : 0; ret
 function deleteNode(id) {
   const n = G.nodes.get(id); if (!n) return;
   closeSpeakerAudio(n);
+  closeLiveSensor(n);
   G.nodes.forEach(c => { if (c.parentId === id) { c.parentId = null; c.frameKey = null; } });
   n.el.remove(); G.nodes.delete(id);
   G.wires = G.wires.filter(w => w.from[0] !== id && w.to[0] !== id);
@@ -1706,6 +1821,98 @@ function toggleSpeakerMute(n) {
   syncSpeakerButtons(n);
 }
 
+/* ---------------- Live Sensor DAQ & Cross-Tab HIL Bus ---------------- */
+const HIL_STATE = { lastRxTs: 0, telemetry: {} };
+let hilChan = null;
+function initHilBus() {
+  if (hilChan || typeof BroadcastChannel === 'undefined') return;
+  try {
+    hilChan = new BroadcastChannel('ks_hil_bus_v1');
+    hilChan.onmessage = ev => {
+      const m = ev.data || {};
+      if (!m || m.src === 'dataflow') return;
+      if (m.type === 'telemetry' && m.data) {
+        HIL_STATE.lastRxTs = Date.now();
+        HIL_STATE.telemetry = m.data;
+      } else if (m.type === 'scpi' && m.cmd) {
+        HIL_STATE.lastRxTs = Date.now();
+        const up = String(m.cmd).trim().toUpperCase();
+        if (up.startsWith('PID:SP ')) {
+          const val = Math.max(0, Math.min(100, parseFloat(up.split(/\s+/)[1]) || 0));
+          G.nodes.forEach(nd => {
+            if (nd.type === 'dial') {
+              nd.params.value = val;
+              const pct = val / 100, ang = (-135 + pct * 270) * Math.PI / 180;
+              [nd.dialSvg, nd.fp && nd.fp.dialSvg].forEach(svg => {
+                if (!svg) return;
+                svg.querySelector('.d-hand').setAttribute('x2', 42 + 25 * Math.sin(ang));
+                svg.querySelector('.d-hand').setAttribute('y2', 42 - 25 * Math.cos(ang));
+                svg.querySelector('.d-txt').textContent = Math.round(val);
+              });
+            }
+          });
+          hilChan.postMessage({ ts: Date.now(), src: 'dataflow', type: 'scpi_resp', cmd: m.cmd, data: `OK PID:SP=${val}` });
+        }
+      }
+    };
+  } catch {}
+}
+function closeLiveSensor(n) {
+  const s = n.state;
+  if (s.micStream) { try { s.micStream.getTracks().forEach(t => t.stop()); } catch {} s.micStream = null; }
+  if (s.micCtx) { try { s.micCtx.close(); } catch {} s.micCtx = null; }
+  s.micOn = false; s.analyser = null; s.micBuf = null;
+  if (s.serReader) { try { s.serReader.cancel(); } catch {} s.serReader = null; }
+  if (s.serPort) { try { s.serPort.close(); } catch {} s.serPort = null; }
+  s.serialOn = false;
+}
+function triggerTapImpulse(n) {
+  n.state.tapT = 0;
+  toast('Injected 18 Hz + 60 Hz damped mechanical tap impulse!');
+}
+async function toggleMicDaq(n) {
+  const s = n.state;
+  if (s.micOn) { closeLiveSensor(n); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('Microphone API unavailable here.');
+  try {
+    closeLiveSensor(n);
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    const src = ctx.createMediaStreamSource(stream);
+    const an = ctx.createAnalyser(); an.fftSize = 1024;
+    src.connect(an);
+    s.micStream = stream; s.micCtx = ctx; s.analyser = an;
+    s.micBuf = new Float32Array(an.fftSize); s.micOn = true;
+    toast('Live Microphone DAQ active!');
+  } catch (e) { toast('Mic permission denied — try ⚡ Tap impulse instead!'); }
+}
+async function toggleSerialDaq(n) {
+  const s = n.state;
+  if (s.serialOn) { closeLiveSensor(n); return; }
+  if (!('serial' in navigator)) return toast('WebSerial requires Chrome or Edge.');
+  try {
+    closeLiveSensor(n);
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    s.serPort = port; s.serialOn = true; s.serialVal = 0;
+    const reader = port.readable.getReader(); s.serReader = reader;
+    let buf = ''; const dec = new TextDecoder();
+    (async () => {
+      try {
+        while (s.serialOn) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split(/\r?\n/); buf = lines.pop() || '';
+          for (const ln of lines) { const v = parseFloat(ln); if (!Number.isNaN(v)) s.serialVal = v; }
+        }
+      } catch {}
+    })();
+    toast('WebSerial 115200 baud DAQ stream opened!');
+  } catch (e) { toast('WebSerial note: ' + e.message); }
+}
+
 /* ---------------- indicator rendering ---------------- */
 function drawChartOn(n, c, dpr) {
   if (!c) return;
@@ -1775,6 +1982,19 @@ function renderIndicatorTarget(n, t, isFp) {
   else if (v === 'speaker' && t.vuEl) {
     const pct = Math.min(100, Math.round((n.state.rms || 0) * 65));
     t.vuEl.style.width = pct + '%';
+  } else if (n.type === 'livesensor' && (t.lsDot || n.lsDot)) {
+    const on = !!(n.state.micOn || n.state.serialOn);
+    const tap = n.state.tapT !== undefined && n.state.tapT < 1.2;
+    const dot = t.lsDot || n.lsDot, st = t.lsSt || n.lsSt;
+    if (dot) dot.classList.toggle('on', on || tap);
+    if (st) st.textContent = n.state.micOn ? 'Mic Streaming (1 kS/s)' : n.state.serialOn ? `Serial: ${(n.state.serialVal||0).toFixed(2)}` : tap ? 'Transient Tap Burst…' : 'Idle · Click Mic / Tap';
+    if (n.lsMicBtn) n.lsMicBtn.classList.toggle('on', !!n.state.micOn);
+    if (n.lsSerBtn) n.lsSerBtn.classList.toggle('on', !!n.state.serialOn);
+  } else if (n.type === 'hilbridge' && (t.hilDot || n.hilDot)) {
+    const on = (Date.now() - HIL_STATE.lastRxTs) < 4000;
+    const dot = t.hilDot || n.hilDot, st = t.hilSt || n.hilSt;
+    if (dot) dot.classList.toggle('on', on);
+    if (st) st.textContent = on ? `Linked · ${n.extra.metric||'minLidar'}=${(n.state.rxVal||0).toFixed(1)}` : 'Waiting slam.html tab…';
   }
   if (isFp && n.type === 'while' && t.whileBadge) {
     const st = n.state;
@@ -1803,7 +2023,7 @@ function buildFrontPanel() {
   fp.appendChild(hdr);
 
   const ctrls = [], inds = [];
-  const tunableNonCtrl = new Set(['pid', 'plant', 'while', 'sine', 'square', 'saw', 'noise', 'lowpass', 'highpass']);
+  const tunableNonCtrl = new Set(['pid', 'plant', 'while', 'sine', 'square', 'saw', 'noise', 'lowpass', 'highpass', 'livesensor', 'hilbridge']);
   G.nodes.forEach(n => {
     const d = DEFS[n.type];
     if (d.cat === 'Controls / Inputs' || tunableNonCtrl.has(n.type)) ctrls.push(n);
@@ -1855,6 +2075,7 @@ function buildFrontPanel() {
         const wrap = document.createElement('div');
         wrap.innerHTML = `<svg class="dial-svg" width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="32" fill="#0b1122" stroke="#475569" stroke-width="3"/><line class="d-hand" x1="42" y1="42" x2="42" y2="15" stroke="#ffa53a" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="42" r="5" fill="#cbd5e1"/><text class="d-txt" x="42" y="79" text-anchor="middle" fill="#ffa53a" font-family="JetBrains Mono" font-size="10">${n.params.value}</text></svg>`;
         const svg = wrap.firstElementChild;
+        n.fp = n.fp || {}; n.fp.dialSvg = svg;
         const drawBoth = val => {
           const pct = Math.max(0, Math.min(1, val / 100)), ang = (-135 + pct * 270) * Math.PI / 180;
           [svg, n.dialSvg].forEach(s => {
@@ -1908,6 +2129,18 @@ function buildFrontPanel() {
           const bd = n.el.querySelector('select'); if (bd) bd.value = e.target.value;
         });
         card.appendChild(sel);
+      } else if (n.type === 'livesensor') {
+        const row = document.createElement('div'); row.className = 'live-row';
+        row.innerHTML = `<button type="button" class="ctrl-push">🎙 Mic DAQ</button><button type="button" class="ctrl-push">🔌 Serial</button><button type="button" class="ctrl-push">⚡ Tap</button>`;
+        const btns = row.querySelectorAll('button');
+        btns[0].onclick = () => toggleMicDaq(n);
+        btns[1].onclick = () => toggleSerialDaq(n);
+        btns[2].onclick = () => triggerTapImpulse(n);
+        card.appendChild(row);
+      } else if (n.type === 'hilbridge') {
+        const st = document.createElement('div'); st.className = 'hil-status';
+        st.innerHTML = `<span class="hil-dot"></span><span>${(Date.now()-HIL_STATE.lastRxTs)<4000 ? 'HIL Linked' : 'Waiting for slam.html'}</span>`;
+        card.appendChild(st);
       } else if (n.type === 'while') {
         const row = document.createElement('div');
         row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.2rem';
@@ -2021,6 +2254,7 @@ function frame(now) {
   if (running && !errors.length) {
     const k = Math.max(1, Math.min(100, Math.round(dt * FS)));
     executeScope(null, null, k, dt);
+    evaluateChallenge(dt);
   }
   drawIndicators(); drawWires(); drawHighlight(now);
   if (hoverWire) {
@@ -2033,6 +2267,33 @@ function frame(now) {
 
 /* ---------------- presets & share links ---------------- */
 const PRESETS = {
+  hil_slam: {
+    nodes: [
+      [1,'dial',20,90,{value:115}],
+      [2,'hilbridge',225,55,{},{metric:'minLidar',cmdPrefix:'SLM:SPEED'}],
+      [3,'towave',515,20,{}],
+      [4,'chart',735,10,{}],
+      [5,'gauge',515,155,{max:220}],
+      [6,'led',735,215,{}],
+      [7,'strind',910,215,{}],
+    ],
+    wires: [[1,'out',2,'cmd'],[2,'rx',3,'in'],[3,'out',4,'a'],[2,'rx',5,'x'],[2,'online',6,'x'],[2,'frame',7,'x']],
+    note: 'Cross-Tab HIL Bus: open slam.html or omnicomm.html (Browser HIL mode) in another tab to command robot speed & stream live LiDAR telemetry!'
+  },
+  live_daq: {
+    nodes: [
+      [1,'livesensor',20,115,{gain:2.5}],
+      [2,'lowpass',285,95,{fc:80}],
+      [3,'fft',520,215,{}],
+      [4,'chart',755,15,{}],
+      [5,'spectrum',755,205,{fmax:160}],
+      [6,'rms',520,340,{}],
+      [7,'compare',755,400,{thr:0.4}],
+      [8,'alarm',1015,400,{}],
+    ],
+    wires: [[1,'wave',2,'in'],[2,'out',4,'a'],[2,'out',3,'in'],[3,'out',5,'x'],[2,'out',6,'in'],[6,'out',7,'x'],[7,'out',8,'x']],
+    note: 'Live Sensor DAQ: click 🎙 Mic DAQ, 🔌 Serial, or ⚡ Tap to inject a 18 Hz + 60 Hz impulse through the FFT Spectrum & RMS Alarm!'
+  },
   pid_loop: {
     nodes: [
       [1,'dial',15,25,{value:65}],
@@ -2152,7 +2413,7 @@ const PRESETS = {
 };
 
 function clearGraph() {
-  G.nodes.forEach(n => { closeSpeakerAudio(n); n.el.remove(); }); G.nodes.clear();
+  G.nodes.forEach(n => { closeSpeakerAudio(n); closeLiveSensor(n); n.el.remove(); }); G.nodes.clear();
   G.wires = []; G.nextId = 1; selNode = selWire = null;
 }
 function loadGraph(spec) {
@@ -2169,8 +2430,185 @@ function loadGraph(spec) {
 }
 $('presetSel').onchange = e => {
   const k = e.target.value; if (!k) return;
+  exitChallenge(true);
   loadGraph(PRESETS[k]); running = k !== 'blank'; updateStatus();
   e.target.value = ''; history.replaceState(null, '', location.pathname);
+};
+
+/* ---------------- 3-Mission Broken ATE Debug Challenge Mode ---------------- */
+const CHAL_KEY = 'ks_ate_challenges_v1';
+let solvedSet = new Set();
+try { solvedSet = new Set(JSON.parse(localStorage.getItem(CHAL_KEY) || '[]')); } catch {}
+let activeChal = null, chalHold = 0, chalWon = false;
+
+const CHALLENGES = [
+  {
+    id: 'm1_pid', title: 'Mission 1 · Thermal PID Oscillation Rescue', holdSec: 1.2,
+    brief: 'The thermal chamber STOP button is latched ON and PID gains (Kp=9.5, Ki=4.5, Kd=0) cause unstable hunting. Release STOP and retune Kp/Ki/Kd until |SP − PV| < 1.8 °C.',
+    spec: {
+      nodes: [
+        [1,'dial',15,25,{value:65}],
+        [2,'control',15,185,{value:20}],
+        [3,'stopbtn',15,305,{},{on:true}],
+        [4,'while',225,20,{period:60},{condMode:'stop'},570,360],
+        [5,'pid',305,90,{kp:9.5,ki:4.5,kd:0.0},{},0,0,4,null],
+        [6,'plant',545,90,{gain:1.0,tau:1.4,amb:20},{},0,0,4,null],
+        [7,'towave',845,20,{}],
+        [8,'towave',845,110,{}],
+        [9,'chart',1055,10,{}],
+        [10,'tank',845,205,{max:100}],
+        [11,'numeric',1055,215,{}],
+        [12,'gauge',1235,205,{max:100}],
+      ],
+      wires: [
+        [1,'out',5,'sp'],[2,'out',4,'sr_init'],[3,'out',4,'stop'],
+        [4,'sr_prev',5,'pv'],[4,'sr_prev',6,'x0'],[5,'out',6,'u'],[6,'pv',4,'sr_next'],
+        [1,'out',7,'in'],[7,'out',9,'a'],[4,'sr_out',8,'in'],[8,'out',9,'b'],
+        [4,'sr_out',10,'x'],[5,'err',11,'x'],[5,'out',12,'x']
+      ],
+      note: 'Mission 1 Started: Un-toggle STOP and tune PID gains (try Kp≈2.4, Ki≈1.0, Kd≈0.22)!'
+    },
+    check() {
+      const st = G.nodes.get(3), wh = G.nodes.get(4), pid = G.nodes.get(5);
+      if (!st || !wh || !pid || st.extra.on) return { ok: false, msg: 'Hint: Click STOP button off to enable While Loop' };
+      const err = pid.out.err, it = wh.state.iter || 0;
+      const ok = it >= 8 && typeof err === 'number' && Math.abs(err) < 1.8;
+      return { ok, msg: `i=${it} · Error=${typeof err === 'number' ? err.toFixed(2) : '—'} (Target < 1.8)` };
+    }
+  },
+  {
+    id: 'm2_hum', title: 'Mission 2 · 60 Hz Power-Line Hum Filter', holdSec: 1.0,
+    brief: 'A 10 Hz bearing sensor (1.0 V) is corrupted by 60 Hz mains hum (1.2 V), tripping the RMS Alarm (> 0.85 V). Lower the Low-Pass filter cutoff (fc ≤ 40 Hz) to suppress 60 Hz without killing the signal!',
+    spec: {
+      nodes: [
+        [1,'sine',20,30,{freq:10,amp:1.0}],
+        [2,'sine',20,210,{freq:60,amp:1.2}],
+        [3,'add',280,120,{}],
+        [4,'lowpass',480,120,{fc:180}],
+        [5,'chart',740,15,{}],
+        [6,'fft',480,275,{}],
+        [7,'spectrum',740,215,{fmax:120}],
+        [8,'rms',740,400,{}],
+        [9,'compare',975,400,{thr:0.85}],
+        [10,'alarm',1220,400,{}],
+      ],
+      wires: [[1,'out',3,'a'],[2,'out',3,'b'],[3,'out',4,'in'],[4,'out',5,'a'],[4,'out',6,'in'],[6,'out',7,'x'],[4,'out',8,'in'],[8,'out',9,'x'],[9,'out',10,'x']],
+      note: 'Mission 2 Started: Tune Low-Pass fc down (≤ 40 Hz) until RMS < 0.85 & Alarm clears!'
+    },
+    check() {
+      const lp = G.nodes.get(4), rms = G.nodes.get(8);
+      const val = rms?.out?.out, fc = lp?.params?.fc;
+      const ok = lp && fc <= 40 && typeof val === 'number' && val < 0.85;
+      return { ok, msg: `fc=${fc ?? '—'} Hz · RMS=${typeof val === 'number' ? val.toFixed(3) : '—'} V (Need fc ≤ 40 & RMS < 0.85)` };
+    }
+  },
+  {
+    id: 'm3_ate', title: 'Mission 3 · 4–20 mA ATE Calibration Fault', holdSec: 1.0,
+    brief: 'Frame 1 Formula Node is miscalibrated (y = x * 0.95 + 1.0) outputting >26 mA and failing the 4–20 mA range test. Fix Formula Node gain (e.g. y = x * 0.25 + 1.0;) so the PASS LED turns green!',
+    spec: {
+      nodes: [
+        [1,'dial',20,115,{value:25}],
+        [2,'sequence',205,35,{},{frames:3},825,285],
+        [3,'control',255,190,{value:1.5},{},0,0,2,'0'],
+        [4,'add',280,95,{},{},0,0,2,'0'],
+        [5,'formula',515,105,{},{code:'y = x * 0.95 + 1.0;'},0,0,2,'1'],
+        [6,'inrange',800,110,{min:4,max:20},{},0,0,2,'2'],
+        [7,'numeric',1095,35,{}],
+        [8,'led',1095,150,{}],
+        [9,'not',1095,260,{}],
+        [10,'alarm',1265,250,{}],
+      ],
+      wires: [[1,'out',2,'in'],[2,'f0_in',4,'a'],[3,'out',4,'b'],[4,'out',2,'f0_out'],[2,'f1_in',5,'x'],[5,'y',2,'f1_out'],[2,'f2_in',6,'x'],[6,'out',2,'f2_out'],[5,'y',7,'x'],[2,'out',8,'x'],[2,'out',9,'x'],[9,'out',10,'x']],
+      note: 'Mission 3 Started: Edit Frame 1 Formula Node (try y = x * 0.25 + 1.0;) to bring current into 4–20 mA!'
+    },
+    check() {
+      const seq = G.nodes.get(2), f = G.nodes.get(5);
+      const y = f?.out?.y, ok = seq?.out?.out === true;
+      return { ok, msg: `Scaled Output=${typeof y === 'number' ? y.toFixed(2) : '—'} mA (Target 4.0–20.0 mA)` };
+    }
+  }
+];
+
+function renderChallengeModal() {
+  const list = $('chalList'); if (!list) return;
+  list.innerHTML = CHALLENGES.map(c => {
+    const done = solvedSet.has(c.id);
+    return `<div class="chal-card ${done ? 'solved' : ''}">
+      <div style="min-width:0">
+        <div style="font-family:'Space Grotesk';font-weight:700;font-size:.9rem;margin-bottom:.2rem">${done ? '✅ ' : '🔧 '}${c.title}</div>
+        <div style="font-size:.73rem;color:var(--muted);line-height:1.45">${c.brief}</div>
+      </div>
+      <button class="chal-go" onclick="startChallenge('${c.id}')">${done ? '↺ Replay' : '▶ Debug Now'}</button>
+    </div>`;
+  }).join('');
+}
+function openChallengeModal() { renderChallengeModal(); $('chalModal').classList.add('open'); }
+$('chalBtn').onclick = openChallengeModal;
+
+function renderChalBar(statusMsg = '') {
+  const bar = $('chalBar');
+  if (!activeChal) { bar.classList.remove('open', 'won'); bar.innerHTML = ''; return; }
+  bar.classList.add('open');
+  bar.classList.toggle('won', chalWon);
+  const pct = chalWon ? 100 : Math.min(100, Math.round((chalHold / activeChal.holdSec) * 100));
+  bar.innerHTML = `
+    <span style="font-family:'Space Grotesk';font-weight:700;color:${chalWon ? '#34d399' : '#38bdf8'}">${chalWon ? '🏆 SOLVED: ' : '🧪 '}${activeChal.title}</span>
+    <span style="font-family:'JetBrains Mono';font-size:.69rem;color:#cbd5e1">${statusMsg || activeChal.brief.slice(0, 74) + '…'}</span>
+    <div class="chal-prog"><div class="chal-prog-fill" style="width:${pct}%"></div></div>
+    ${chalWon ? '<button class="mini-btn" onclick="openChallengeModal()">🎓 Missions &amp; Cert</button>' : ''}
+    <button class="mini-btn" onclick="exitChallenge()">Exit</button>`;
+}
+window.startChallenge = function(id) {
+  const ch = CHALLENGES.find(x => x.id === id); if (!ch) return;
+  $('chalModal').classList.remove('open');
+  activeChal = ch; chalHold = 0; chalWon = false;
+  loadGraph(ch.spec); running = errors.length === 0; updateStatus();
+  renderChalBar();
+};
+window.exitChallenge = function(silent) {
+  activeChal = null; chalHold = 0; chalWon = false;
+  renderChalBar();
+  if (!silent) toast('Exited ATE Debug Challenge Lab.');
+};
+function evaluateChallenge(dt) {
+  if (!activeChal) return;
+  const res = activeChal.check();
+  if (!chalWon) {
+    chalHold = res.ok ? chalHold + dt : Math.max(0, chalHold - dt * 1.5);
+    if (chalHold >= activeChal.holdSec) {
+      chalWon = true; solvedSet.add(activeChal.id);
+      try { localStorage.setItem(CHAL_KEY, JSON.stringify([...solvedSet])); } catch {}
+      toast(`🎉 ${activeChal.title} PASSED! Export your Certificate inside Debug Lab.`);
+    }
+  }
+  renderChalBar(chalWon ? 'Commissioned & Verified!' : res.msg);
+}
+window.exportAteCertificate = function() {
+  const name = ($('chalCertName').value || 'ATE Systems Engineer').trim();
+  const c = document.createElement('canvas'); c.width = 960; c.height = 540;
+  const g = c.getContext('2d');
+  g.fillStyle = '#070b16'; g.fillRect(0, 0, 960, 540);
+  g.strokeStyle = '#38bdf8'; g.lineWidth = 3; g.strokeRect(20, 20, 920, 500);
+  g.strokeStyle = 'rgba(167,139,250,.45)'; g.lineWidth = 1; g.strokeRect(32, 32, 896, 476);
+  g.fillStyle = '#38bdf8'; g.font = 'bold 16px "JetBrains Mono", monospace';
+  g.fillText('DATAFLOW PLAYGROUND · LABVIEW & ATE COMMISSIONING BENCH', 58, 84);
+  g.fillStyle = '#f8fafc'; g.font = 'bold 34px "Space Grotesk", sans-serif';
+  g.fillText('ATE Troubleshooting Qualification Certificate', 58, 134);
+  g.fillStyle = '#94a3b8'; g.font = '18px "Inter", sans-serif';
+  g.fillText('Presented to:', 58, 186);
+  g.fillStyle = '#ffa53a'; g.font = 'bold 30px "Space Grotesk", sans-serif';
+  g.fillText(name, 58, 224);
+  g.fillStyle = '#cbd5e1'; g.font = '15px "JetBrains Mono", monospace';
+  g.fillText(`Completed Missions: ${solvedSet.size} / ${CHALLENGES.length} Verified`, 58, 272);
+  CHALLENGES.forEach((ch, idx) => {
+    const ok = solvedSet.has(ch.id);
+    g.fillStyle = ok ? '#34d399' : '#64748b';
+    g.fillText(`${ok ? '[PASS]' : '[PENDING]'}  ${ch.title}`, 72, 314 + idx * 34);
+  });
+  g.fillStyle = '#94a3b8'; g.font = '13px "JetBrains Mono", monospace';
+  g.fillText(`Issued: ${new Date().toISOString().slice(0, 10)}   ·   kiran10299.github.io/dataflow.html`, 58, 466);
+  const a = document.createElement('a'); a.download = `ate_qualification_certificate_${Date.now()}.png`;
+  a.href = c.toDataURL('image/png'); a.click();
 };
 $('shareBtn').onclick = async () => {
   const spec = {
@@ -2194,11 +2632,17 @@ function loadFromHash() {
 
 /* ---------------- boot ---------------- */
 applyView();
+initHilBus();
 const urlParams = new URLSearchParams(location.search);
 const presetKey = urlParams.get('preset');
-if (!loadFromHash()) loadGraph(PRESETS[presetKey] || PRESETS.while_sr);
-running = errors.length === 0 && presetKey !== 'blank'; updateStatus();
+const chalKey = urlParams.get('challenge');
+if (chalKey && CHALLENGES.some(c => c.id === chalKey)) startChallenge(chalKey);
+else {
+  if (!loadFromHash()) loadGraph(PRESETS[presetKey] || PRESETS.while_sr);
+  running = errors.length === 0 && presetKey !== 'blank'; updateStatus();
+}
 if (urlParams.get('view') === 'fp') toggleFrontPanel(true);
+if (urlParams.get('mode') === 'challenge') openChallengeModal();
 window.addEventListener('resize', () => drawWires());
 requestAnimationFrame(frame);
 </script>

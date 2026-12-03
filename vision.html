@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wear-Scar Vision Lab · Optical Metrology Pipeline | Kiran Shivakumar</title>
+<meta name="description" content="Browser-based NI Vision Assistant style optical metrology pipeline for automated wear scar inspection: contrast gain, Gaussian blur, Otsu thresholding, morphology, connected-components & principal-axis ellipse fitting in µm." />
+<meta property="og:title" content="Wear-Scar Vision Lab — Optical Metrology Workbench" />
+<meta property="og:description" content="Interactive YOLOv5 + OpenCV style wear-scar optical measurement lab in vanilla JS: Otsu segmentation, morphology cleanup, Sobel edges, µm calibration & QA certificates." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://kiran10299.github.io/vision.html" />
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+:root{
+  --bg:#070b16;--bg2:#0c1324;--panel:#0f172a;--panel2:#131f38;--border:rgba(148,163,184,.16);
+  --text:#e8edf7;--muted:#8b97b0;--c1:#38bdf8;--c2:#a78bfa;--emerald:#10b981;--amber:#f59e0b;--rose:#f43f5e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+
+.app{display:flex;flex-direction:column;min-height:100vh}
+header{
+  display:flex;align-items:center;gap:.65rem 1rem;flex-wrap:wrap;
+  padding:.6rem 1rem;background:rgba(10,16,32,.92);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);position:sticky;top:0;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:.65rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--c1),var(--c2));color:#060a14;display:grid;place-items:center;font-weight:700}
+.brand b{font-family:'Space Grotesk';font-size:1rem;letter-spacing:-.01em}
+.brand small{display:block;font-size:.7rem;color:var(--muted)}
+.tb{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;flex:1}
+.btn{
+  display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .78rem;border-radius:8px;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.78rem;font-weight:600;
+  cursor:pointer;transition:.16s;color:var(--text);
+}
+.btn:hover{border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.09)}
+.btn.on{border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.16);color:#6ee7b7}
+.btn.primary{background:linear-gradient(135deg,#38bdf8,#a78bfa);color:#060a14;border:none;font-weight:700}
+.btn.primary:hover{filter:brightness(1.07)}
+select.btn{padding:.38rem .65rem;background:var(--panel)}
+select.btn option{background:#0b1122;color:var(--text)}
+
+.workspace{display:grid;grid-template-columns:280px 1fr 295px;flex:1;min-height:0}
+@media(max-width:1240px){.workspace{grid-template-columns:265px 1fr}.right-col{grid-column:1 / -1;border-left:none!important;border-top:1px solid var(--border)}}
+@media(max-width:860px){.workspace{grid-template-columns:1fr}.left-col{border-right:none!important;border-bottom:1px solid var(--border)}}
+
+.left-col,.right-col{background:var(--bg2);padding:.85rem .9rem;display:flex;flex-direction:column;gap:.75rem;overflow-y:auto}
+.left-col{border-right:1px solid var(--border)}
+.right-col{border-left:1px solid var(--border)}
+
+.panel-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:.75rem .85rem;display:flex;flex-direction:column;gap:.5rem}
+.sec-lbl{font-family:'JetBrains Mono';font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--c1);display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+.prm{display:grid;grid-template-columns:92px 1fr 56px;align-items:center;gap:.45rem;font-family:'JetBrains Mono';font-size:.71rem;color:var(--muted)}
+.prm input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
+.prm output{text-align:right;color:var(--text);font-weight:600}
+.chk-row{display:flex;align-items:center;justify-content:space-between;font-size:.77rem;color:#cbd5e1;cursor:pointer;padding:.15rem 0}
+.chk-row input{accent-color:var(--c1);width:15px;height:15px;cursor:pointer}
+.sel-inp{width:100%;padding:.42rem .55rem;border-radius:8px;border:1px solid var(--border);background:#070c18;font-family:'JetBrains Mono';font-size:.74rem;outline:none}
+.sel-inp:focus{border-color:var(--c1)}
+
+.stage-col{padding:.9rem 1rem;display:flex;flex-direction:column;gap:.85rem;min-width:0;overflow-y:auto}
+.stage-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+@media(max-width:1060px){.stage-grid{grid-template-columns:1fr}}
+.cv-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.cv-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.cv-head h2{font-family:'Space Grotesk';font-size:.88rem;font-weight:700;display:flex;align-items:center;gap:.45rem}
+.tag-pill{font-family:'JetBrains Mono';font-size:.67rem;padding:.16rem .5rem;border-radius:6px;background:rgba(56,189,248,.12);color:var(--c1);border:1px solid rgba(56,189,248,.28)}
+.cv-wrap{position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.07);background:#040812}
+.cv-wrap canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;cursor:crosshair}
+
+.slice-box{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:.65rem .8rem;display:flex;flex-direction:column;gap:.35rem}
+.slice-box canvas{width:100%;height:74px;display:block;border-radius:6px;background:#050914;border:1px solid rgba(255,255,255,.06)}
+
+.verdict-box{
+  border-radius:12px;padding:.8rem .9rem;text-align:center;border:1px solid rgba(16,185,129,.4);
+  background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(6,78,59,.25));
+}
+.verdict-box.fail{border-color:rgba(244,63,94,.5);background:linear-gradient(135deg,rgba(244,63,94,.18),rgba(136,19,55,.25))}
+.verdict-box small{display:block;font-family:'JetBrains Mono';font-size:.65rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.verdict-box strong{font-family:'Space Grotesk';font-size:1.45rem;letter-spacing:.04em;color:#34d399;display:block;margin:.15rem 0}
+.verdict-box.fail strong{color:#fb7185}
+.verdict-box span{font-family:'JetBrains Mono';font-size:.71rem;color:#cbd5e1}
+
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:.55rem .65rem}
+.kpi small{display:block;font-family:'JetBrains Mono';font-size:.62rem;color:var(--muted);text-transform:uppercase}
+.kpi b{font-family:'JetBrains Mono';font-size:.98rem;color:var(--text)}
+
+.webcam-dock{display:none;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.35);border-radius:10px;padding:.55rem .7rem;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.webcam-dock.active{display:flex}
+
+footer{
+  display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;padding:.38rem 1rem;
+  border-top:1px solid var(--border);background:rgba(10,16,32,.94);font-family:'JetBrains Mono';font-size:.68rem;color:var(--muted);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald);display:inline-block;margin-right:6px}
+.spacer{flex:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-ic"><i class="fas fa-crosshairs"></i></div>
+      <div>
+        <b>Wear-Scar Vision Lab</b>
+        <small>Optical Metrology &amp; Segmentation Pipeline (NI Vision / OpenCV Style)</small>
+      </div>
+    </div>
+    <div class="tb">
+      <select class="btn" id="specSel" title="Choose Tribology Specimen">
+        <option value="fourball">Specimen 1 · ASTM 4-Ball (~410 µm PASS)</option>
+        <option value="galling">Specimen 2 · Galling (~595 µm FAIL)</option>
+        <option value="pin">Specimen 3 · Pin-on-Disc (~278 µm PASS)</option>
+      </select>
+      <label class="btn" for="fileInp" title="Upload your own micrograph or photo"><i class="fas fa-upload"></i> Upload Image</label>
+      <input type="file" id="fileInp" accept="image/*" style="display:none" />
+      <button class="btn" id="camBtn" title="Opt-in live webcam capture"><i class="fas fa-camera"></i> Webcam</button>
+      <button class="btn" id="caliperBtn" title="Click & drag on micrograph to measure µm distance"><i class="fas fa-ruler"></i> Caliper Tool</button>
+      <button class="btn primary" id="certBtn" title="Export annotated QA Certificate PNG"><i class="fas fa-file-export"></i> Export QA PNG</button>
+    </div>
+    <a class="btn" href="index.html">← Portfolio</a>
+  </header>
+
+  <div class="workspace">
+    <!-- LEFT: NI VISION STYLE PIPELINE -->
+    <aside class="left-col">
+      <div class="panel-card">
+        <div class="sec-lbl"><span>// 1. Calibration &amp; Spec</span><i class="fas fa-microscope"></i></div>
+        <select class="sel-inp" id="magSel">
+          <option value="2.40" selected>10× Objective · 2.40 µm/px</option>
+          <option value="1.20">20× Objective · 1.20 µm/px</option>
+          <option value="0.48">50× Objective · 0.48 µm/px</option>
+        </select>
+        <label class="prm"><span>Max Limit</span><input type="range" id="slLimit" min="200" max="800" step="10" value="500" /><output id="outLimit">500 µm</output></label>
+      </div>
+
+      <div class="panel-card">
+        <div class="sec-lbl"><span>// 2. Pre-Processing</span><i class="fas fa-sliders"></i></div>
+        <label class="prm"><span>Contrast</span><input type="range" id="slContrast" min="0.8" max="2.4" step="0.1" value="1.3" /><output id="outContrast">1.3×</output></label>
+        <label class="prm"><span>Gauss Blur</span><input type="range" id="slBlur" min="0" max="4" step="1" value="1" /><output id="outBlur">1 px</output></label>
+      </div>
+
+      <div class="panel-card">
+        <div class="sec-lbl"><span>// 3. Threshold &amp; Morph</span><i class="fas fa-wand-magic-sparkles"></i></div>
+        <label class="chk-row"><span>Auto-Otsu Threshold</span><input type="checkbox" id="chkOtsu" checked /></label>
+        <label class="prm"><span>Manual Thr</span><input type="range" id="slThr" min="25" max="225" step="1" value="110" /><output id="outThr">Auto</output></label>
+        <label class="chk-row"><span>Detect Dark Scar</span><input type="checkbox" id="chkDark" checked /></label>
+        <label class="prm"><span>Morph Open</span><input type="range" id="slMorph" min="0" max="3" step="1" value="2" /><output id="outMorph">2 px</output></label>
+        <label class="chk-row"><span>Sobel Edge Mask</span><input type="checkbox" id="chkSobel" /></label>
+        <label class="chk-row"><span>YOLO ROI Overlay</span><input type="checkbox" id="chkYolo" checked /></label>
+      </div>
+
+      <div class="panel-card">
+        <div class="sec-lbl"><span>// Grayscale Histogram</span><span id="histMeta" style="color:var(--muted)">Otsu</span></div>
+        <canvas id="histCanvas" width="240" height="84" style="width:100%;height:84px;background:#050914;border-radius:6px;border:1px solid rgba(255,255,255,.06)"></canvas>
+      </div>
+    </aside>
+
+    <!-- CENTER: DUAL VIEWPORTS -->
+    <main class="stage-col">
+      <div class="webcam-dock" id="webcamDock">
+        <span style="font-size:.8rem;color:#6ee7b7;font-family:'JetBrains Mono'"><i class="fas fa-circle" style="color:#10b981;font-size:.6rem"></i> Live Webcam Feed Active</span>
+        <div style="display:flex;gap:.45rem">
+          <button class="btn on" id="snapBtn"><i class="fas fa-snowflake"></i> Freeze &amp; Inspect</button>
+          <button class="btn" id="stopCamBtn">Stop Camera</button>
+        </div>
+      </div>
+
+      <div class="stage-grid">
+        <div class="cv-card">
+          <div class="cv-head">
+            <h2><i class="fas fa-image" style="color:var(--c1)"></i> 1. Annotated Optical Micrograph</h2>
+            <span class="tag-pill" id="calPill">2.40 µm/px · Drag Caliper</span>
+          </div>
+          <div class="cv-wrap">
+            <canvas id="outCanvas" width="480" height="360"></canvas>
+          </div>
+        </div>
+
+        <div class="cv-card">
+          <div class="cv-head">
+            <h2><i class="fas fa-layer-group" style="color:var(--c2)"></i> 2. Binary Segmentation &amp; BLOB Mask</h2>
+            <span class="tag-pill" id="thrPill">Otsu Threshold</span>
+          </div>
+          <div class="cv-wrap">
+            <canvas id="maskCanvas" width="480" height="360"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="slice-box">
+        <div class="sec-lbl"><span>// Centroid Cross-Section Luminance Profile (0–255)</span><span id="sliceInfo" style="color:var(--muted)">y = 180 px</span></div>
+        <canvas id="sliceCanvas" width="900" height="80"></canvas>
+      </div>
+    </main>
+
+    <!-- RIGHT: TELEMETRY & EXPORT -->
+    <aside class="right-col">
+      <div class="verdict-box" id="verdictBox">
+        <small>Quality Qualification Verdict</small>
+        <strong id="verdictBadge">PASS</strong>
+        <span id="verdictSub">WSD ≤ 500 µm specification met</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi" style="grid-column:span 2;border-color:rgba(56,189,248,.35)">
+          <small>Mean Wear Scar Dia (WSD)</small>
+          <b id="kpiWsd" style="font-size:1.35rem;color:var(--c1)">— µm</b>
+        </div>
+        <div class="kpi"><small>Major Axis (Dx)</small><b id="kpiDx">— µm</b></div>
+        <div class="kpi"><small>Minor Axis (Dy)</small><b id="kpiDy">— µm</b></div>
+        <div class="kpi"><small>Scar Area</small><b id="kpiArea" style="color:#c4b5fd">— mm²</b></div>
+        <div class="kpi"><small>Circularity (Dy/Dx)</small><b id="kpiCirc" style="color:#34d399">—</b></div>
+        <div class="kpi"><small>GT Ground Truth</small><b id="kpiGt" style="color:#fbbf24">—</b></div>
+        <div class="kpi"><small>Pipeline Time</small><b id="kpiMs">— ms</b></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="sec-lbl"><span>// Manual Caliper Readout</span><i class="fas fa-ruler-combined"></i></div>
+        <div style="font-family:'JetBrains Mono';font-size:.78rem;color:#cbd5e1" id="caliperOut">Enable Caliper or drag across Canvas 1 to measure any feature in µm.</div>
+      </div>
+
+      <div class="panel-card">
+        <div class="sec-lbl"><span>// Report &amp; Deep Dive</span><i class="fas fa-file-code"></i></div>
+        <button class="btn" id="jsonBtn" style="justify-content:center"><i class="fas fa-download"></i> Export Inspection JSON</button>
+        <a href="blog-wear-scar-yolo-labview.html" class="btn" style="justify-content:center"><i class="fas fa-book-open"></i> Read Ducom YOLOv5 + LabVIEW Case Study</a>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <span><span class="dot"></span>Optical Metrology Engine Ready</span>
+    <span id="ftSize">480 × 360 px</span>
+    <span class="spacer"></span>
+    <span>Built by Kiran Shivakumar · Inspired by Ducom Tribology &amp; NI Vision</span>
+  </footer>
+</div>
+
+<video id="camVideo" autoplay playsinline muted style="display:none"></video>
+<canvas id="srcCanvas" width="480" height="360" style="display:none"></canvas>
+
+<script>
+'use strict';
+const W = 480, H = 360;
+const $ = id => document.getElementById(id);
+
+const srcCv = $('srcCanvas'), srcCtx = srcCv.getContext('2d', { willReadFrequently: true });
+const outCv = $('outCanvas'), outCtx = outCv.getContext('2d');
+const mskCv = $('maskCanvas'), mskCtx = mskCv.getContext('2d');
+const hstCv = $('histCanvas'), hstCtx = hstCv.getContext('2d');
+const slcCv = $('sliceCanvas'), slcCtx = slcCv.getContext('2d');
+
+const SPECIMENS = {
+  fourball: { label: 'ASTM 4-Ball Steel', gtDx: 422, gtDy: 398, angle: -0.22, dark: 46, specks: 6, seed: 101 },
+  galling:  { label: 'Severe Adhesive Galling', gtDx: 624, gtDy: 566, angle: 0.34, dark: 40, specks: 11, seed: 207 },
+  pin:      { label: 'Pin-on-Disc Micro-Abrasion', gtDx: 288, gtDy: 266, angle: -0.10, dark: 50, specks: 5, seed: 309 }
+};
+
+let sourceMode = 'synthetic'; // 'synthetic' | 'upload' | 'webcam'
+let currentSpec = 'fourball';
+let umPerPx = 2.40;
+let lastResult = null;
+let caliper = null; // { x0, y0, x1, y1 }
+let draggingCaliper = false;
+let camStream = null, camRaf = null;
+
+function mulberry32(a) {
+  return function() {
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function drawSyntheticSpecimen() {
+  const sp = SPECIMENS[currentSpec] || SPECIMENS.fourball;
+  const rng = mulberry32(sp.seed);
+  const cx = W * 0.5 + (rng() - 0.5) * 16;
+  const cy = H * 0.5 + (rng() - 0.5) * 12;
+
+  // Base brushed metallic radial illumination
+  const bg = srcCtx.createRadialGradient(cx, cy, 20, cx, cy, 310);
+  bg.addColorStop(0, '#cfd8e3');
+  bg.addColorStop(0.65, '#aeb9c7');
+  bg.addColorStop(1, '#9aa6b5');
+  srcCtx.fillStyle = bg;
+  srcCtx.fillRect(0, 0, W, H);
+
+  // Anisotropic brushed metal streaks
+  for (let y = 0; y < H; y += 2) {
+    const shade = 165 + Math.round((rng() - 0.5) * 32);
+    srcCtx.fillStyle = `rgba(${shade},${shade+3},${shade+8},0.22)`;
+    srcCtx.fillRect(0, y, W, 1);
+  }
+
+  // Pixel-level physical sizing calibrated to default 2.40 um/px (or scaled cleanly if magnified)
+  const scaleUm = currentSpec === 'galling' ? 2.40 : umPerPx;
+  const rx = Math.min(W * 0.37, (sp.gtDx / scaleUm) * 0.5);
+  const ry = Math.min(H * 0.37, (sp.gtDy / scaleUm) * 0.5);
+
+  srcCtx.save();
+  srcCtx.translate(cx, cy);
+  srcCtx.rotate(sp.angle);
+
+  // Subtle bright oxidized collar around scar
+  srcCtx.strokeStyle = 'rgba(241,245,249,0.55)';
+  srcCtx.lineWidth = 5;
+  srcCtx.beginPath();
+  srcCtx.ellipse(0, 0, rx + 2.5, ry + 2.5, 0, 0, Math.PI * 2);
+  srcCtx.stroke();
+
+  // Dark wear scar interior with tribological grooves
+  const scarGrad = srcCtx.createRadialGradient(0, 0, rx * 0.1, 0, 0, Math.max(rx, ry));
+  scarGrad.addColorStop(0, `rgb(${sp.dark},${sp.dark+3},${sp.dark+8})`);
+  scarGrad.addColorStop(0.82, `rgb(${sp.dark+16},${sp.dark+19},${sp.dark+24})`);
+  scarGrad.addColorStop(1, `rgb(${sp.dark+28},${sp.dark+30},${sp.dark+34})`);
+  srcCtx.fillStyle = scarGrad;
+  srcCtx.beginPath();
+  for (let i = 0; i <= 72; i++) {
+    const a = (i / 72) * Math.PI * 2;
+    const wob = 1 + (Math.sin(a * 5 + sp.seed) * 0.018) + (Math.cos(a * 9) * 0.012);
+    const px = Math.cos(a) * rx * wob;
+    const py = Math.sin(a) * ry * wob;
+    i === 0 ? srcCtx.moveTo(px, py) : srcCtx.lineTo(px, py);
+  }
+  srcCtx.closePath();
+  srcCtx.fill();
+
+  srcCtx.clip();
+  for (let y = -ry - 4; y <= ry + 4; y += 3) {
+    srcCtx.fillStyle = `rgba(255,255,255,${0.03 + rng() * 0.06})`;
+    srcCtx.fillRect(-rx - 6, y, (rx + 6) * 2, 1.2);
+  }
+  srcCtx.restore();
+
+  // Micro wear debris specks outside main scar (tests morphological cleanup)
+  for (let s = 0; s < sp.specks; s++) {
+    const ang = rng() * Math.PI * 2;
+    const dist = Math.max(rx, ry) + 22 + rng() * 65;
+    const sx = Math.max(14, Math.min(W - 14, cx + Math.cos(ang) * dist));
+    const sy = Math.max(14, Math.min(H - 14, cy + Math.sin(ang) * dist * 0.72));
+    srcCtx.fillStyle = '#334155';
+    srcCtx.beginPath();
+    srcCtx.arc(sx, sy, 1.5 + rng() * 1.4, 0, Math.PI * 2);
+    srcCtx.fill();
+  }
+}
+
+function morphPass(bin, dilate) {
+  const out = new Uint8Array(bin.length);
+  for (let y = 1; y < H - 1; y++) {
+    const row = y * W;
+    for (let x = 1; x < W - 1; x++) {
+      let val = dilate ? 0 : 1;
+      for (let dy = -1; dy <= 1; dy++) {
+        const nr = (y + dy) * W;
+        for (let dx = -1; dx <= 1; dx++) {
+          const p = bin[nr + x + dx];
+          if (dilate) { if (p) { val = 1; break; } }
+          else { if (!p) { val = 0; break; } }
+        }
+        if ((dilate && val) || (!dilate && !val)) break;
+      }
+      out[row + x] = val;
+    }
+  }
+  return out;
+}
+
+function runPipeline() {
+  const t0 = performance.now();
+  if (sourceMode === 'synthetic') drawSyntheticSpecimen();
+
+  const contrast = parseFloat($('slContrast').value);
+  const blurR = parseInt($('slBlur').value, 10);
+  const autoOtsu = $('chkOtsu').checked;
+  const detectDark = $('chkDark').checked;
+  const morphN = parseInt($('slMorph').value, 10);
+  const showSobel = $('chkSobel').checked;
+  const showYolo = $('chkYolo').checked;
+  const limitUm = parseFloat($('slLimit').value);
+
+  const img = srcCtx.getImageData(0, 0, W, H);
+  const d = img.data, N = W * H;
+  const gray = new Uint8Array(N);
+
+  for (let i = 0; i < N; i++) {
+    const lum = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    const v = Math.max(0, Math.min(255, Math.round((lum - 128) * contrast + 128)));
+    gray[i] = v;
+  }
+
+  // Optional separable box blur
+  let proc = gray;
+  if (blurR > 0) {
+    const tmp = new Float32Array(N), dst = new Uint8Array(N), win = blurR * 2 + 1;
+    for (let y = 0; y < H; y++) {
+      const r = y * W;
+      for (let x = 0; x < W; x++) {
+        let sum = 0;
+        for (let dx = -blurR; dx <= blurR; dx++) sum += gray[r + Math.max(0, Math.min(W - 1, x + dx))];
+        tmp[r + x] = sum / win;
+      }
+    }
+    for (let y = 0; y < H; y++) {
+      const r = y * W;
+      for (let x = 0; x < W; x++) {
+        let sum = 0;
+        for (let dy = -blurR; dy <= blurR; dy++) sum += tmp[Math.max(0, Math.min(H - 1, y + dy)) * W + x];
+        dst[r + x] = Math.round(sum / win);
+      }
+    }
+    proc = dst;
+  }
+
+  // Histogram + Otsu
+  const hist = new Int32Array(256);
+  for (let i = 0; i < N; i++) hist[proc[i]]++;
+
+  let thr = parseInt($('slThr').value, 10);
+  if (autoOtsu) {
+    let sum = 0; for (let t = 0; t < 256; t++) sum += t * hist[t];
+    let sumB = 0, wB = 0, maxVar = -1, bestT = 115;
+    for (let t = 0; t < 256; t++) {
+      wB += hist[t]; if (!wB) continue;
+      const wF = N - wB; if (!wF) break;
+      sumB += t * hist[t];
+      const mB = sumB / wB, mF = (sum - sumB) / wF;
+      const vBetween = wB * wF * (mB - mF) * (mB - mF);
+      if (vBetween > maxVar) { maxVar = vBetween; bestT = t; }
+    }
+    thr = bestT;
+    $('slThr').value = thr;
+    $('outThr').textContent = `${thr} (Auto)`;
+    $('thrPill').textContent = `Otsu Thr: ${thr}`;
+  } else {
+    $('outThr').textContent = `${thr}`;
+    $('thrPill').textContent = `Manual Thr: ${thr}`;
+  }
+
+  let bin = new Uint8Array(N);
+  for (let i = 0; i < N; i++) {
+    bin[i] = detectDark ? (proc[i] < thr ? 1 : 0) : (proc[i] > thr ? 1 : 0);
+  }
+
+  // Morphological cleanup: Opening then Closing
+  for (let m = 0; m < morphN; m++) bin = morphPass(bin, false);
+  for (let m = 0; m < morphN; m++) bin = morphPass(bin, true);
+  if (morphN > 0) { bin = morphPass(bin, true); bin = morphPass(bin, false); }
+
+  // Connected components BFS
+  const labels = new Int32Array(N);
+  const queue = new Int32Array(N);
+  let nextLbl = 1, best = null;
+
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      const sIdx = y * W + x;
+      if (!bin[sIdx] || labels[sIdx]) continue;
+      let head = 0, tail = 0;
+      queue[tail++] = sIdx; labels[sIdx] = nextLbl;
+      let area = 0, sx = 0, sy = 0, minX = x, maxX = x, minY = y, maxY = y, touchesEdge = false;
+      while (head < tail) {
+        const p = queue[head++];
+        const px = p % W, py = (p / W) | 0;
+        if (px <= 2 || px >= W - 3 || py <= 2 || py >= H - 3) touchesEdge = true;
+        area++; sx += px; sy += py;
+        if (px < minX) minX = px; if (px > maxX) maxX = px;
+        if (py < minY) minY = py; if (py > maxY) maxY = py;
+        const nb = [p - 1, p + 1, p - W, p + W];
+        for (const np of nb) {
+          if (np >= 0 && np < N && bin[np] && !labels[np]) {
+            labels[np] = nextLbl; queue[tail++] = np;
+          }
+        }
+      }
+      if (!touchesEdge && area >= 64) {
+        if (!best || area > best.area) best = { lbl: nextLbl, area, cx: sx / area, cy: sy / area, minX, maxX, minY, maxY };
+      }
+      nextLbl++;
+    }
+  }
+
+  // Principal axis & moments for best component
+  let geom = null;
+  if (best) {
+    let m20 = 0, m02 = 0, m11 = 0;
+    for (let y = best.minY; y <= best.maxY; y++) {
+      const r = y * W;
+      for (let x = best.minX; x <= best.maxX; x++) {
+        if (labels[r + x] !== best.lbl) continue;
+        const dx = x - best.cx, dy = y - best.cy;
+        m20 += dx * dx; m02 += dy * dy; m11 += dx * dy;
+      }
+    }
+    m20 /= best.area; m02 /= best.area; m11 /= best.area;
+    const disc = Math.sqrt(Math.max(0, (m20 - m02) * (m20 - m02) + 4 * m11 * m11));
+    const l1 = Math.max(0.1, (m20 + m02 + disc) / 2);
+    const l2 = Math.max(0.1, (m20 + m02 - disc) / 2);
+    const dxPx = 4 * Math.sqrt(l1);
+    const dyPx = 4 * Math.sqrt(l2);
+    const theta = 0.5 * Math.atan2(2 * m11, m20 - m02);
+    const activeCal = (sourceMode === 'synthetic' && currentSpec === 'galling') ? 2.40 : umPerPx;
+    const dxUm = dxPx * activeCal, dyUm = dyPx * activeCal;
+    const wsdUm = (dxUm + dyUm) * 0.5;
+    const areaMm2 = best.area * activeCal * activeCal * 1e-6;
+    geom = { ...best, dxPx, dyPx, theta, dxUm, dyUm, wsdUm, areaMm2, circ: dyPx / dxPx, activeCal };
+  }
+
+  // Render Canvas 1 (Annotated Micrograph)
+  outCtx.drawImage(srcCv, 0, 0);
+  if (geom) {
+    if (showYolo) {
+      const pad = 6;
+      outCtx.strokeStyle = geom.wsdUm <= limitUm ? '#10b981' : '#f43f5e';
+      outCtx.lineWidth = 1.8;
+      outCtx.strokeRect(geom.minX - pad, geom.minY - pad, (geom.maxX - geom.minX) + pad * 2, (geom.maxY - geom.minY) + pad * 2);
+      outCtx.fillStyle = outCtx.strokeStyle;
+      outCtx.font = '700 11px "JetBrains Mono", monospace';
+      outCtx.fillText(`WEAR_SCAR ${geom.wsdUm.toFixed(1)} µm [CONF 0.97]`, Math.max(8, geom.minX - pad), Math.max(14, geom.minY - pad - 4));
+    }
+    outCtx.save();
+    outCtx.translate(geom.cx, geom.cy);
+    outCtx.rotate(geom.theta);
+    outCtx.strokeStyle = '#38bdf8'; outCtx.lineWidth = 2;
+    outCtx.beginPath(); outCtx.ellipse(0, 0, geom.dxPx / 2, geom.dyPx / 2, 0, 0, Math.PI * 2); outCtx.stroke();
+    outCtx.strokeStyle = '#fbbf24'; outCtx.lineWidth = 1.3; outCtx.setLineDash([4, 3]);
+    outCtx.beginPath(); outCtx.moveTo(-geom.dxPx / 2, 0); outCtx.lineTo(geom.dxPx / 2, 0);
+    outCtx.moveTo(0, -geom.dyPx / 2); outCtx.lineTo(0, geom.dyPx / 2); outCtx.stroke();
+    outCtx.restore();
+  }
+
+  // Scale bar (100 um)
+  const calFactor = geom ? geom.activeCal : umPerPx;
+  const barPx = Math.max(18, Math.min(180, 100 / calFactor));
+  outCtx.fillStyle = 'rgba(7,11,22,0.82)';
+  outCtx.fillRect(14, H - 30, barPx + 20, 20);
+  outCtx.fillStyle = '#38bdf8';
+  outCtx.fillRect(24, H - 17, barPx, 3);
+  outCtx.fillStyle = '#f8fafc';
+  outCtx.font = '600 10px "JetBrains Mono", monospace';
+  outCtx.fillText('100 µm', 24, H - 20);
+
+  // Caliper overlay
+  if (caliper) {
+    outCtx.strokeStyle = '#f472b6'; outCtx.lineWidth = 2;
+    outCtx.beginPath(); outCtx.moveTo(caliper.x0, caliper.y0); outCtx.lineTo(caliper.x1, caliper.y1); outCtx.stroke();
+    const dUm = Math.hypot(caliper.x1 - caliper.x0, caliper.y1 - caliper.y0) * calFactor;
+    outCtx.fillStyle = '#fdf2f8';
+    outCtx.fillText(`${dUm.toFixed(1)} µm`, (caliper.x0 + caliper.x1) / 2 + 6, (caliper.y0 + caliper.y1) / 2 - 6);
+    $('caliperOut').textContent = `Caliper Distance: ${dUm.toFixed(1)} µm (${Math.hypot(caliper.x1-caliper.x0, caliper.y1-caliper.y0).toFixed(1)} px)`;
+  }
+
+  // Render Canvas 2 (Binary + Sobel Edges)
+  const maskImg = mskCtx.createImageData(W, H), md = maskImg.data;
+  for (let y = 0; y < H; y++) {
+    const r = y * W;
+    for (let x = 0; x < W; x++) {
+      const i = r + x, p = i * 4;
+      let edge = 0;
+      if (showSobel && x > 0 && x < W - 1 && y > 0 && y < H - 1) {
+        const gx = -proc[i-W-1] + proc[i-W+1] - 2*proc[i-1] + 2*proc[i+1] - proc[i+W-1] + proc[i+W+1];
+        const gy = -proc[i-W-1] - 2*proc[i-W] - proc[i-W+1] + proc[i+W-1] + 2*proc[i+W] + proc[i+W+1];
+        edge = Math.min(255, Math.round(Math.hypot(gx, gy) * 0.45));
+      }
+      if (geom && labels[i] === geom.lbl) {
+        md[p] = showSobel ? Math.max(16, edge) : 16;
+        md[p+1] = showSobel ? Math.max(185, edge) : 185;
+        md[p+2] = showSobel ? Math.max(129, edge) : 129;
+      } else if (bin[i]) {
+        md[p] = 71; md[p+1] = 85; md[p+2] = 105;
+      } else {
+        md[p] = 7 + Math.round(edge * 0.15);
+        md[p+1] = 12 + Math.round(edge * 0.72);
+        md[p+2] = 24 + edge;
+      }
+      md[p+3] = 255;
+    }
+  }
+  mskCtx.putImageData(maskImg, 0, 0);
+
+  // Histogram
+  drawHistogram(hist, thr);
+  // Slice profile along centroid or mid-y
+  const sy = geom ? Math.round(geom.cy) : (H >> 1);
+  drawSliceProfile(proc, sy, thr);
+
+  // KPIs & Verdict
+  const ms = (performance.now() - t0).toFixed(1);
+  const vBox = $('verdictBox'), vBad = $('verdictBadge'), vSub = $('verdictSub');
+  if (geom) {
+    const pass = geom.wsdUm <= limitUm;
+    vBox.classList.toggle('fail', !pass);
+    vBad.textContent = pass ? 'PASS' : 'FAIL';
+    vSub.textContent = pass ? `WSD ${geom.wsdUm.toFixed(1)} µm ≤ ${limitUm} µm` : `Exceeds ${limitUm} µm (+${(geom.wsdUm - limitUm).toFixed(1)} µm)`;
+    $('kpiWsd').textContent = `${geom.wsdUm.toFixed(1)} µm`;
+    $('kpiDx').textContent = `${geom.dxUm.toFixed(1)} µm`;
+    $('kpiDy').textContent = `${geom.dyUm.toFixed(1)} µm`;
+    $('kpiArea').textContent = `${geom.areaMm2.toFixed(3)} mm²`;
+    $('kpiCirc').textContent = geom.circ.toFixed(3);
+    if (sourceMode === 'synthetic') {
+      const sp = SPECIMENS[currentSpec];
+      const gtWsd = (sp.gtDx + sp.gtDy) * 0.5;
+      const errPct = Math.abs(geom.wsdUm - gtWsd) / gtWsd * 100;
+      $('kpiGt').textContent = `${gtWsd.toFixed(0)} µm (${errPct.toFixed(1)}% err)`;
+    } else {
+      $('kpiGt').textContent = 'Custom Input';
+    }
+  } else {
+    vBox.classList.add('fail'); vBad.textContent = 'NO SCAR'; vSub.textContent = 'Adjust Threshold or Morphology';
+    ['kpiWsd','kpiDx','kpiDy','kpiArea','kpiCirc','kpiGt'].forEach(id => $(id).textContent = '—');
+  }
+  $('kpiMs').textContent = `${ms} ms`;
+  lastResult = { geom, thr, ms, specimen: sourceMode === 'synthetic' ? SPECIMENS[currentSpec].label : sourceMode };
+}
+
+function drawHistogram(hist, thr) {
+  const w = hstCv.width, h = hstCv.height;
+  hstCtx.clearRect(0, 0, w, h);
+  let mx = 1;
+  for (let b = 0; b < 64; b++) {
+    let s = 0; for (let j = 0; j < 4; j++) s += hist[b * 4 + j];
+    if (s > mx) mx = s;
+  }
+  for (let b = 0; b < 64; b++) {
+    let s = 0; for (let j = 0; j < 4; j++) s += hist[b * 4 + j];
+    const bh = (s / mx) * (h - 10);
+    const x = (b / 64) * w;
+    hstCtx.fillStyle = b * 4 < thr ? '#10b981' : '#38bdf8';
+    hstCtx.fillRect(x, h - bh, Math.max(2, w / 64 - 1), bh);
+  }
+  const tx = (thr / 255) * w;
+  hstCtx.strokeStyle = '#f43f5e'; hstCtx.lineWidth = 2;
+  hstCtx.beginPath(); hstCtx.moveTo(tx, 0); hstCtx.lineTo(tx, h); hstCtx.stroke();
+  $('histMeta').textContent = `T = ${thr}`;
+}
+
+function drawSliceProfile(proc, rowY, thr) {
+  const w = slcCv.width, h = slcCv.height, r = Math.max(0, Math.min(H - 1, rowY)) * W;
+  slcCtx.clearRect(0, 0, w, h);
+  const thrY = h - (thr / 255) * (h - 8) - 4;
+  slcCtx.strokeStyle = 'rgba(244,63,94,0.65)'; slcCtx.lineWidth = 1; slcCtx.setLineDash([5, 4]);
+  slcCtx.beginPath(); slcCtx.moveTo(0, thrY); slcCtx.lineTo(w, thrY); slcCtx.stroke(); slcCtx.setLineDash([]);
+  slcCtx.strokeStyle = '#38bdf8'; slcCtx.lineWidth = 1.8; slcCtx.beginPath();
+  for (let x = 0; x < W; x++) {
+    const px = (x / (W - 1)) * w;
+    const py = h - (proc[r + x] / 255) * (h - 8) - 4;
+    x === 0 ? slcCtx.moveTo(px, py) : slcCtx.lineTo(px, py);
+  }
+  slcCtx.stroke();
+  $('sliceInfo').textContent = `row y = ${rowY} px`;
+}
+
+/* ---------------- Controls, Upload, Webcam, Caliper & Export ---------------- */
+['slLimit','slContrast','slBlur','slThr','slMorph','chkOtsu','chkDark','chkSobel','chkYolo'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    $('outLimit').textContent = `${$('slLimit').value} µm`;
+    $('outContrast').textContent = `${parseFloat($('slContrast').value).toFixed(1)}×`;
+    $('outBlur').textContent = `${$('slBlur').value} px`;
+    $('outMorph').textContent = `${$('slMorph').value} px`;
+    if (id === 'slThr' && $('chkOtsu').checked) $('chkOtsu').checked = false;
+    runPipeline();
+  });
+});
+
+$('specSel').addEventListener('change', e => {
+  sourceMode = 'synthetic'; currentSpec = e.target.value; caliper = null; runPipeline();
+});
+$('magSel').addEventListener('change', e => {
+  umPerPx = parseFloat(e.target.value);
+  $('calPill').textContent = `${umPerPx.toFixed(2)} µm/px · Drag Caliper`;
+  runPipeline();
+});
+$('fileInp').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    sourceMode = 'upload';
+    srcCtx.fillStyle = '#0f172a'; srcCtx.fillRect(0, 0, W, H);
+    srcCtx.drawImage(img, 0, 0, W, H);
+    URL.revokeObjectURL(img.src);
+    runPipeline();
+  };
+  img.src = URL.createObjectURL(f);
+});
+
+async function stopWebcam() {
+  if (camRaf) { cancelAnimationFrame(camRaf); camRaf = null; }
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  $('webcamDock').classList.remove('active');
+  $('camBtn').classList.remove('on');
+}
+$('camBtn').addEventListener('click', async () => {
+  if (camStream) { await stopWebcam(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return alert('Webcam API unavailable here.');
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { width: W, height: H } });
+    const v = $('camVideo'); v.srcObject = camStream; await v.play();
+    sourceMode = 'webcam';
+    $('webcamDock').classList.add('active'); $('camBtn').classList.add('on');
+    const tick = () => {
+      if (!camStream) return;
+      srcCtx.drawImage(v, 0, 0, W, H);
+      runPipeline();
+      camRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (err) { alert('Camera permission denied: ' + err.message); }
+});
+$('snapBtn').addEventListener('click', async () => {
+  if (!camStream) return;
+  srcCtx.drawImage($('camVideo'), 0, 0, W, H);
+  sourceMode = 'upload';
+  await stopWebcam();
+  runPipeline();
+});
+$('stopCamBtn').addEventListener('click', async () => {
+  await stopWebcam(); sourceMode = 'synthetic'; runPipeline();
+});
+
+$('caliperBtn').addEventListener('click', () => $('caliperBtn').classList.toggle('on'));
+outCv.addEventListener('pointerdown', e => {
+  const r = outCv.getBoundingClientRect();
+  const x = ((e.clientX - r.left) / r.width) * W, y = ((e.clientY - r.top) / r.height) * H;
+  draggingCaliper = true; caliper = { x0: x, y0: y, x1: x, y1: y };
+});
+outCv.addEventListener('pointermove', e => {
+  if (!draggingCaliper || !caliper) return;
+  const r = outCv.getBoundingClientRect();
+  caliper.x1 = ((e.clientX - r.left) / r.width) * W;
+  caliper.y1 = ((e.clientY - r.top) / r.height) * H;
+  runPipeline();
+});
+window.addEventListener('pointerup', () => { draggingCaliper = false; });
+
+$('certBtn').addEventListener('click', () => {
+  const rep = document.createElement('canvas'); rep.width = 1040; rep.height = 540;
+  const g = rep.getContext('2d');
+  g.fillStyle = '#070b16'; g.fillRect(0, 0, 1040, 540);
+  g.strokeStyle = '#38bdf8'; g.lineWidth = 2; g.strokeRect(14, 14, 1012, 512);
+  g.fillStyle = '#f8fafc'; g.font = 'bold 22px "Space Grotesk", sans-serif';
+  g.fillText('OPTICAL METROLOGY & WEAR-SCAR QA CERTIFICATE', 32, 52);
+  g.fillStyle = '#94a3b8'; g.font = '13px "JetBrains Mono", monospace';
+  g.fillText(`Specimen: ${lastResult?.specimen || currentSpec}   ·   Timestamp: ${new Date().toISOString()}`, 32, 76);
+  g.drawImage(outCv, 32, 96, 465, 348);
+  g.drawImage(mskCv, 515, 96, 465, 348);
+  const gm = lastResult?.geom;
+  const pass = gm && gm.wsdUm <= parseFloat($('slLimit').value);
+  g.fillStyle = pass ? '#10b981' : '#f43f5e';
+  g.font = 'bold 20px "JetBrains Mono", monospace';
+  g.fillText(`VERDICT: ${gm ? (pass ? 'PASS' : 'FAIL') : 'NO SCAR'}   |   WSD: ${gm ? gm.wsdUm.toFixed(1) + ' µm' : '—'}   |   Dx: ${gm ? gm.dxUm.toFixed(1) : '—'} µm   |   Dy: ${gm ? gm.dyUm.toFixed(1) : '—'} µm`, 32, 488);
+  const a = document.createElement('a'); a.download = `wear_scar_qa_${Date.now()}.png`; a.href = rep.toDataURL('image/png'); a.click();
+});
+
+$('jsonBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(lastResult || {}, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.download = 'wear_scar_metrology.json'; a.href = URL.createObjectURL(blob); a.click();
+});
+
+const spQ = new URLSearchParams(location.search).get('specimen');
+if (spQ && SPECIMENS[spQ]) { currentSpec = spQ; $('specSel').value = spQ; }
+runPipeline();
+</script>
+</body>
+</html>
