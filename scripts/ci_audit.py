@@ -122,7 +122,7 @@ class CdpClient:
             msg = json.loads(self._recv_frame())
             if msg.get("method") == "Runtime.exceptionThrown":
                 ed = msg.get("params", {}).get("exceptionDetails", {})
-                self.exceptions.append(ed.get("text") or "RuntimeException")
+                self.exceptions.append(ed.get("exception", {}).get("description") or ed.get("text") or "RuntimeException")
             if msg.get("id") == cid:
                 return msg.get("result", {})
 
@@ -143,6 +143,7 @@ def check_local_links():
         "index.html",
         "labs.html",
         "blog.html",
+    "about.html",
         "blog-wear-scar-yolo-labview.html",
         "blog-hal-mixed-vendor-ate.html",
         "blog-labview-dataflow-browser.html",
@@ -182,7 +183,7 @@ def main():
     )
 
     pages = [
-        "index.html", "labs.html", "blog.html", "hil-rack.html", "rack-tour.html",
+        "index.html", "about.html", "labs.html", "blog.html", "hil-rack.html", "rack-tour.html",
         "dataflow.html", "openate.html", "edgevibe.html", "plc-ladder.html",
         "tdms-plotter.html", "omnicomm.html", "slam.html", "vision.html",
         "posture.html", "gesture.html", "speed-trap.html", "dost-ai.html",

@@ -16,7 +16,8 @@
     { id: 'openate',   icon: '📋', title: 'Zero-Defect TestStand',      bounty: 250000000, desc: 'Qualified all 8/8 DC-DC PDU steps in the OpenATE-Engine Sequencer.' },
     { id: 'edgevibe',  icon: '📈', title: 'ISO 10816 Vibration Sage',   bounty: 280000000, desc: 'Caught a Zone C/D bearing spall or enabled Live Mic FFT in EdgeVibe-Pro.' },
     { id: 'plc',       icon: '⚡', title: '5 kV Ladder Master',         bounty: 260000000, desc: 'Safely energized the FX5U HV Contactor to 5.0 kV without bypasses.' },
-    { id: 'tdms',      icon: '📊', title: 'High-Speed Signal Sleuth',   bounty: 240000000, desc: 'Inspected NI .tdms / Big-CSV traces with dual cursors or FFT overlay.' }
+    { id: 'tdms',      icon: '📊', title: 'High-Speed Signal Sleuth',   bounty: 240000000, desc: 'Inspected NI .tdms / Big-CSV traces with dual cursors or FFT overlay.' },
+    { id: 'daily',     icon: '🧩', title: 'Daily Lab Solver',           bounty: 150000000, desc: 'Solved the Daily Engineering Challenge puzzle on Labs Hub.' }
   ];
 
   /* -------------------- 1. OPT-IN INDUSTRIAL RACK SFX (MUTED BY DEFAULT) -------------------- */
@@ -33,8 +34,21 @@
     return sfxState.ctx;
   }
 
+  function triggerHaptic(pat) {
+    if (!sfxState.enabled) return;
+    try {
+      if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(pat);
+    } catch {}
+  }
+
   function playSfx(kind) {
     if (!sfxState.enabled) return;
+    if (kind === 'relay' || kind === 'chat') triggerHaptic(12);
+    else if (kind === 'estop') triggerHaptic([35, 25, 45]);
+    else if (kind === 'rearm') triggerHaptic([15, 20, 15]);
+    else if (kind === 'ach') triggerHaptic([20, 25, 20, 25, 35]);
+    else if (kind === 'espresso') triggerHaptic(18);
+    else if (kind === 'daily') triggerHaptic([14, 18, 28]);
     const ctx = ensureAudioCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -69,8 +83,9 @@
           osc.connect(g); g.connect(ctx.destination);
           osc.start(now + idx * 0.06); osc.stop(now + idx * 0.06 + 0.15);
         });
-      } else if (kind === 'ach') {
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      } else if (kind === 'ach' || kind === 'daily') {
+        const notes = kind === 'daily' ? [523.25, 783.99, 1046.5] : [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, idx) => {
           const osc = ctx.createOscillator(), g = ctx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(f, now + idx * 0.075);
@@ -98,7 +113,7 @@
     if (btn) {
       btn.classList.toggle('sfx-on', sfxState.enabled);
       btn.innerHTML = sfxState.enabled ? '🔊 <span class="sfx-lbl">SFX</span>' : '🔇 <span class="sfx-lbl">SFX</span>';
-      btn.title = sfxState.enabled ? 'Industrial Rack SFX: ON (Click to mute)' : 'Industrial Rack SFX: OFF (Click to enable synthesized sounds)';
+      btn.title = sfxState.enabled ? 'Industrial Rack SFX + Mobile Haptics: ON (Click to mute)' : 'Industrial Rack SFX + Mobile Haptics: OFF (Click to enable synthesized sounds & vibrate)';
     }
     if (sfxState.enabled) playSfx('rearm');
   };
@@ -325,6 +340,15 @@
     } else if (who === 'zoro') {
       grad.addColorStop(0, isFx ? 'rgba(16, 185, 129, 0.50)' : 'rgba(16, 185, 129, 0.24)');
       grad.addColorStop(1, 'rgba(0,0,0,0)');
+    } else if (who === 'nami') {
+      grad.addColorStop(0, isFx ? 'rgba(251, 146, 60, 0.52)' : 'rgba(249, 115, 22, 0.24)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+    } else if (who === 'franky') {
+      grad.addColorStop(0, isFx ? 'rgba(56, 189, 248, 0.52)' : 'rgba(14, 165, 233, 0.26)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+    } else if (who === 'chopper') {
+      grad.addColorStop(0, isFx ? 'rgba(244, 114, 182, 0.52)' : 'rgba(244, 114, 182, 0.24)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
     } else {
       grad.addColorStop(0, isFx ? 'rgba(245, 158, 11, 0.48)' : 'rgba(251, 191, 36, 0.22)');
       grad.addColorStop(1, 'rgba(0,0,0,0)');
@@ -381,6 +405,21 @@
       } else if (who === 'zoro') {
         ctx.fillStyle = '#e2e8f0';
         roundRect(ctx, -18, -72, 36, 24, 6); ctx.fill(); ctx.stroke();
+      } else if (who === 'nami') {
+        ctx.fillStyle = '#f8cfa8';
+        roundRect(ctx, -15, -72, 30, 24, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0284c7';
+        roundRect(ctx, -16, -63, 32, 15, 5); ctx.fill(); ctx.stroke();
+      } else if (who === 'franky') {
+        ctx.fillStyle = '#ef4444';
+        roundRect(ctx, -23, -72, 46, 26, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        roundRect(ctx, -10, -72, 20, 22, 4); ctx.fill(); ctx.stroke();
+      } else if (who === 'chopper') {
+        ctx.fillStyle = '#c28e5c';
+        roundRect(ctx, -16, -70, 32, 22, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#06b6d4';
+        roundRect(ctx, -14, -64, 28, 14, 5); ctx.fill(); ctx.stroke();
       } else {
         ctx.fillStyle = '#111827';
         roundRect(ctx, -18, -72, 36, 24, 6); ctx.fill(); ctx.stroke();
@@ -441,6 +480,53 @@
         roundRect(ctx, -16, -72, 32, 32, 6); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#15803d';
         roundRect(ctx, -16, -47, 32, 10, 2); ctx.fill(); ctx.stroke();
+      } else if (who === 'nami') {
+        // Legs + Sandals + Blue Denim + Orange Top
+        ctx.fillStyle = '#f8cfa8';
+        roundRect(ctx, -12, -29, 7, 25, 3); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 5, -29, 7, 25, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#92400e';
+        roundRect(ctx, -13, -6, 10, 6, 3); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 4, -6, 10, 6, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1d4ed8';
+        roundRect(ctx, -15, -45, 30, 19, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        roundRect(ctx, -15, -46, 30, 4, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f8cfa8';
+        roundRect(ctx, -12, -71, 24, 25, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0284c7';
+        roundRect(ctx, -13, -69, 26, 14, 5); ctx.fill(); ctx.stroke();
+      } else if (who === 'franky') {
+        // Cyborg stout legs + red briefs + Hawaiian open shirt + metal chest
+        ctx.fillStyle = '#f8cfa8';
+        roundRect(ctx, -15, -32, 12, 28, 3); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 3, -32, 12, 28, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        roundRect(ctx, -16, -6, 13, 6, 3); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 3, -6, 13, 6, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#dc2626';
+        roundRect(ctx, -18, -45, 36, 16, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        roundRect(ctx, -19, -73, 38, 29, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        roundRect(ctx, -20, -73, 11, 28, 4); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 9, -73, 11, 28, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-5, -66, 10, 4);
+      } else if (who === 'chopper') {
+        // Compact reindeer tan legs + hooves + turquoise shirt + blue shorts
+        ctx.fillStyle = '#c28e5c';
+        roundRect(ctx, -11, -26, 8, 21, 3); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 3, -26, 8, 21, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#3f2814';
+        roundRect(ctx, -12, -7, 9, 7, 3); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 3, -7, 9, 7, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#78350f';
+        roundRect(ctx, -14, -40, 28, 16, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#06b6d4';
+        roundRect(ctx, -14, -66, 28, 28, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        roundRect(ctx, -14, -55, 28, 5, 2); ctx.fill(); ctx.stroke();
       } else {
         // Sanji sharp black suit + blue shirt + tie
         ctx.fillStyle = '#111827';
@@ -482,6 +568,47 @@
           ctx.strokeStyle = '#a7f3d0'; ctx.lineWidth = 1.6;
           ctx.beginPath(); ctx.arc(16, -55, 42, -0.7, 0.7); ctx.stroke();
         }
+      } else if (who === 'nami') {
+        ctx.fillStyle = '#f8cfa8';
+        roundRect(ctx, -20, -68, 7, 21, 4); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 13, -68, 7, 21, 4); ctx.fill(); ctx.stroke();
+        // Log Pose gold wrist gauge + Blue Sorcery Climatact staff
+        ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        roundRect(ctx, 19, -86, 4, 52, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(-17, -51, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (isFx) {
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(21, -88); ctx.lineTo(14, -99); ctx.lineTo(25, -104); ctx.lineTo(18, -114); ctx.stroke();
+          ctx.fillStyle = 'rgba(250,204,21,0.45)';
+          ctx.beginPath(); ctx.arc(21, -92, 12 + Math.sin(t * 20) * 3, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (who === 'franky') {
+        // Huge Popeye-style sky-blue cybernetic forearms with red stars
+        ctx.fillStyle = '#0284c7';
+        roundRect(ctx, -31, -70, 12, 26, 5); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 19, -70, 12, 26, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(-25, -57, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(25, -57, 3.5, 0, Math.PI * 2); ctx.fill();
+        if (isFx) {
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+          for (let k = -1; k <= 1; k++) {
+            ctx.beginPath(); ctx.moveTo(31, -57 + k * 7); ctx.lineTo(48, -60 + k * 11); ctx.stroke();
+          }
+        }
+      } else if (who === 'chopper') {
+        ctx.fillStyle = '#c28e5c';
+        roundRect(ctx, -20, -64, 7, 17, 4); ctx.fill(); ctx.stroke();
+        roundRect(ctx, 13, -64, 7, 17, 4); ctx.fill(); ctx.stroke();
+        if (isFx) {
+          ctx.fillStyle = '#f9a8d4';
+          for (let p = 0; p < 5; p++) {
+            const px = Math.cos(t * 4 + p * 1.25) * 32;
+            const py = -68 + Math.sin(t * 3 + p * 1.25) * 26;
+            ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
       } else {
         // Sanji holding silver cloche tray
         ctx.fillStyle = '#111827';
@@ -511,6 +638,7 @@
     ctx.lineWidth = 2.6;
     ctx.strokeStyle = '#0f172a';
     ctx.fillStyle = '#f8cfa8';
+    if (who === 'chopper') ctx.fillStyle = '#c28e5c';
     ctx.beginPath(); ctx.arc(0, headY, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
     if (who === 'luffy') {
@@ -601,6 +729,83 @@
       const tOpen = isTalking ? Math.abs(Math.sin(t * 15)) * 4 : 1.5;
       ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(-5, headY + 9); ctx.quadraticCurveTo(0, headY + 9 + tOpen, 7, headY + 8); ctx.stroke();
+    } else if (who === 'nami') {
+      // Flowing tangerine orange hair + side sweep + bangs
+      ctx.fillStyle = '#ea580c'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, headY - 3, 22, Math.PI * 0.85, Math.PI * 2.15);
+      ctx.lineTo(24, headY + 24);
+      ctx.lineTo(15, headY + 12);
+      ctx.quadraticCurveTo(0, headY - 12, -16, headY + 12);
+      ctx.lineTo(-24, headY + 24);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Expressive amber eyes + lashes + cheerful smile
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      if (blink) {
+        ctx.beginPath(); ctx.moveTo(-10, headY - 1); ctx.lineTo(-4, headY - 1); ctx.moveTo(4, headY - 1); ctx.lineTo(10, headY - 1); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#7c2d12';
+        ctx.beginPath(); ctx.arc(-7, headY - 1, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(7, headY - 1, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(-6, headY - 2, 1, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(8, headY - 2, 1, 0, Math.PI * 2); ctx.fill();
+      }
+      const nOpen = isTalking ? (2 + Math.abs(Math.sin(t * 16)) * 4) : 3;
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.moveTo(-6, headY + 8); ctx.quadraticCurveTo(0, headY + 8 + nOpen, 6, headY + 8); ctx.stroke();
+    } else if (who === 'franky') {
+      // Iconic bright cyan pompadour + black pointed shades + metal chin
+      ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-21, headY - 5);
+      ctx.lineTo(-27, headY - 20); ctx.lineTo(-8, headY - 31);
+      ctx.lineTo(14, headY - 28); ctx.lineTo(25, headY - 14);
+      ctx.lineTo(20, headY - 4);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Square cyborg shades
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.moveTo(-19, headY - 7); ctx.lineTo(-2, headY - 4); ctx.lineTo(-4, headY + 4); ctx.lineTo(-17, headY + 2);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(2, headY - 4); ctx.lineTo(19, headY - 7); ctx.lineTo(17, headY + 2); ctx.lineTo(4, headY + 4);
+      ctx.closePath(); ctx.fill();
+      ctx.fillRect(-3, headY - 5, 6, 2.5);
+      // Metal nose + three-cleft cyborg chin + wide SUPERRR grin
+      ctx.fillStyle = '#64748b';
+      roundRect(ctx, -2.5, headY + 1, 5, 5, 1.5); ctx.fill(); ctx.stroke();
+      const fOpen = isTalking ? (3 + Math.abs(Math.sin(t * 14)) * 5) : 4;
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+      roundRect(ctx, -9, headY + 8, 18, 4 + fOpen * 0.6, 2); ctx.fill(); ctx.stroke();
+    } else if (who === 'chopper') {
+      // Big fuzzy pink doctor hat + antlers + sky-blue visor + white X + blue nose
+      ctx.strokeStyle = '#3f2814'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-18, headY - 14); ctx.lineTo(-30, headY - 27); ctx.moveTo(-25, headY - 22); ctx.lineTo(-22, headY - 30); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(18, headY - 14); ctx.lineTo(30, headY - 27); ctx.moveTo(25, headY - 22); ctx.lineTo(22, headY - 30); ctx.stroke();
+      ctx.fillStyle = '#f472b6'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(0, headY - 13, 21, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      roundRect(ctx, -23, headY - 16, 46, 8, 4); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-4, headY - 28); ctx.lineTo(4, headY - 20); ctx.moveTo(4, headY - 28); ctx.lineTo(-4, headY - 20); ctx.stroke();
+      // Cute blue reindeer nose + starry eyes
+      ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, headY + 3, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (blink) {
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-10, headY - 2); ctx.lineTo(-4, headY - 2); ctx.moveTo(4, headY - 2); ctx.lineTo(10, headY - 2); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-8, headY - 2, 3.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(8, headY - 2, 3.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(-7, headY - 3, 1.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(9, headY - 3, 1.3, 0, Math.PI * 2); ctx.fill();
+      }
+      const cOpen = isTalking ? (2 + Math.abs(Math.sin(t * 17)) * 4) : 2.5;
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-5, headY + 9); ctx.quadraticCurveTo(0, headY + 9 + cOpen, 5, headY + 9); ctx.stroke();
     } else {
       // Sanji golden hair swoosh covering left eye
       ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
@@ -768,7 +973,9 @@
     'Oi! Wanna trip a 5 kV breaker?',
     'Need a 20-sec tour of the live labs?',
     "Don't let Zoro hold the SLAM compass!",
-    'Click me for LabVIEW jokes & your Bounty!'
+    'Nami audited the OpenATE ROI & TDMS logs!',
+    'Franky says: SUPERRR 5 kV PLC & HIL Rack!',
+    'Dr. Chopper check: blink breaks & 60s View!'
   ];
   let teaserIdx = 0;
 
@@ -778,7 +985,8 @@
     'Zoro tried to calibrate a 2D LiDAR SLAM map once. The robot walked straight through the wall into an entirely different website.',
     'Sanji refuses to inspect anything where the Thermal Chamber PID hunts +-12 C — "You cannot temper chocolate OR aerospace seals like that!"',
     'Rule #1 of 5 kV power testing: all electronics secretly run on trapped magic smoke. Once you let it out, you cannot put it back in.',
-    'What is the difference between an Open-Loop Heater and Luffy in an all-you-can-eat buffet? Neither has an anti-windup clamp!'
+    'What is the difference between an Open-Loop Heater and Luffy in an all-you-can-eat buffet? Neither has an anti-windup clamp!',
+    'Nami looked at an un-sampled 12 Mpt CSV file choking a browser tab and shouted: "Use LTTB downsampling OR pay me 100,000 Berries per dropped frame!"'
   ];
 
   function speakText(text) {
@@ -787,7 +995,7 @@
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text.replace(/[*`_#]/g, ''));
       u.rate = 1.05;
-      u.pitch = rig.botChar === 'luffy' ? 1.15 : 0.95;
+      u.pitch = rig.botChar === 'luffy' ? 1.15 : (rig.botChar === 'chopper' || rig.botChar === 'nami' ? 1.2 : 0.95);
       window.speechSynthesis.speak(u);
     } catch {}
   }
@@ -801,11 +1009,21 @@
 
   function setBotSpeaker(who, subtitle) {
     rig.botChar = who;
-    const names = { luffy: 'Monkey D. Luffy', zoro: 'Roronoa Zoro', sanji: 'Sanji (Vinsmoke)' };
+    const names = {
+      luffy: 'Monkey D. Luffy',
+      zoro: 'Roronoa Zoro',
+      sanji: 'Sanji (Vinsmoke)',
+      nami: 'Nami (Navigator)',
+      franky: 'Cutty Flam "Franky"',
+      chopper: 'Tony Tony Chopper'
+    };
     const subs = {
       luffy: rig.gear5 ? 'GEAR 5 · Fifth Emperor of the Lab' : 'Captain · Interactive Lab Guide',
       zoro: 'Swordsman · Currently Lost in #SLAM',
-      sanji: 'Chief Chef · Thermal PID & Vision'
+      sanji: 'Chief Chef · Thermal PID & Vision',
+      nami: 'Navigator · TDMS Signals & Precision ROI',
+      franky: 'Shipwright · FX5U PLC, HIL Rack & Wiring',
+      chopper: 'Doctor · Posture, EAR & Accessibility'
     };
     const nmEl = document.getElementById('botSpeakerName');
     const sbEl = document.getElementById('botSpeakerSub');
@@ -820,7 +1038,15 @@
     wrap.className = `bot-msg ${sender === 'user' ? 'user' : 'crew'} crew-${who}`;
 
     if (sender !== 'user') {
-      const tag = who === 'zoro' ? '⚔️ ZORO HIJACK' : who === 'sanji' ? '🍳 SANJI CHIMES IN' : (rig.gear5 ? '☁️ LUFFY (GEAR 5)' : '👒 CAPTAIN LUFFY');
+      const tagMap = {
+        zoro: '⚔️ ZORO HIJACK',
+        sanji: '🍳 SANJI CHIMES IN',
+        nami: '🍊 NAVIGATOR NAMI',
+        franky: '🔧 SUPERRR FRANKY',
+        chopper: '🩺 DR. CHOPPER',
+        luffy: rig.gear5 ? '☁️ LUFFY (GEAR 5)' : '👒 CAPTAIN LUFFY'
+      };
+      const tag = tagMap[who] || tagMap.luffy;
       const hdr = document.createElement('div');
       hdr.className = 'bot-msg-who';
       hdr.textContent = tag;
@@ -898,6 +1124,42 @@
         ]);
         speakText(finale);
       }, 2050);
+      return;
+    }
+
+    if (q.includes('nami') || q.includes('budget') || q.includes('roi') || q.includes('cost') || q.includes('weather')) {
+      setBotSpeaker('nami');
+      const nMsg = 'Thunderbolt Tempo! If you care about clean budgets and zero dropped signals: check OpenATE-Engine for automated pass/fail qualification and NI .tdms Oscilloscope with 60 fps LTTB downsampling!';
+      appendBotMessage('bot', 'nami', nMsg, [
+        { label: '📊 Launch NI TDMS Scope', href: 'tdms-plotter.html' },
+        { label: '📋 OpenATE Sequencer', href: 'openate.html' },
+        { label: '🚗 Clock Sunny on Radar', href: 'speed-trap.html' }
+      ]);
+      speakText(nMsg);
+      return;
+    }
+
+    if (q.includes('franky') || q.includes('super') || q.includes('wiring') || q.includes('omnicomm') || q.includes('rs-485') || q.includes('modbus')) {
+      setBotSpeaker('franky');
+      const fMsg = 'AOOW!! SUPERRR HARDWARE TIME! Heavy steel racks, dual-channel 5 kV FX5U PLC interlocks, Modbus RTU / RS-485 registers, and 3-Bay Split-Screen HIL debugging—let us fire up the bench!';
+      appendBotMessage('bot', 'franky', fMsg, [
+        { label: '🎛️ 3-Bay HIL Rack (+Walkthrough)', href: 'hil-rack.html' },
+        { label: '🔌 FX5U 5 kV PLC Ladder', href: 'plc-ladder.html' },
+        { label: '🖥️ 19-Inch ATE Rack Tour', href: 'rack-tour.html' }
+      ]);
+      speakText(fMsg);
+      return;
+    }
+
+    if (q.includes('chopper') || q.includes('doctor') || q.includes('ergonomic') || q.includes('accessibility') || q.includes('a11y') || q.includes('hindi') || q.includes('kannada') || q.includes('journey') || q.includes('debug')) {
+      setBotSpeaker('chopper');
+      const cMsg = 'B-baka, flattery will not make me happy~! Wait—stay hydrated and protect your eyes! Try the EAR Drowsiness Lab, read Kiran\'s "How I Debug" incident log in About & Story, or try the Hindi / Kannada language switcher!';
+      appendBotMessage('bot', 'chopper', cMsg, [
+        { label: '👁️ Posture & Drowsiness Lab', href: 'posture.html' },
+        { label: '📖 Kiran\'s Journey & Debug Log', href: 'about.html' },
+        { label: '⚡ Try 60-Second Executive View', fn: () => { if (window.toggleQuick60Mode) window.toggleQuick60Mode(true); else window.location.href = 'index.html'; } }
+      ]);
+      speakText(cMsg);
       return;
     }
 
@@ -1131,10 +1393,12 @@
 
     // Default clever fallback
     setBotSpeaker('luffy');
-    const defMsg = `Hmm, "${rawQuery}" sounds technical — try asking me for a 30s Tour, LabVIEW Jokes, ISRO/Tata Power builds, SLAM (careful, Zoro listens!), PID/Vision, "where is zoro", or "What is my bounty?"`;
+    const defMsg = `Hmm, "${rawQuery}" sounds technical — try asking me for a 30s Tour, LabVIEW Jokes, ISRO/Tata Power builds, SLAM (Zoro!), PID/Vision (Sanji!), TDMS/Budget (Nami!), PLC/Rack (Franky!), Posture/About (Chopper!), or "What is my bounty?"`;
     appendBotMessage('bot', 'luffy', defMsg, [
       { label: '🗺️ 30s Tour', fn: () => window.sendBotPrompt('Give me a 30s tour') },
-      { label: '🧭 Ask Where Zoro Went', fn: () => window.sendBotPrompt('where is zoro') }
+      { label: '🍊 Ask Nami (TDMS/ROI)', fn: () => window.sendBotPrompt('Ask Nami about TDMS') },
+      { label: '🔧 Ask Franky (PLC/Rack)', fn: () => window.sendBotPrompt('Ask Franky about wiring') },
+      { label: '🩺 Ask Chopper (Health/Debug)', fn: () => window.sendBotPrompt('Ask Chopper about ergonomics') }
     ]);
     speakText(defMsg);
   }
@@ -1185,7 +1449,10 @@
     const fxNames = {
       luffy: 'GOMU GOMU NO PISTOL!',
       zoro: 'SANTORYU: THREE-SWORD SLASH!',
-      sanji: 'DIABLE JAMBE FLAME KICK!'
+      sanji: 'DIABLE JAMBE FLAME KICK!',
+      nami: 'THUNDERBOLT TEMPO!',
+      franky: 'SUPERRR COUP DE VENT!',
+      chopper: 'HEAVY POINT RUMBLE BALL!'
     };
     rig.fxKind = who;
     const act = document.getElementById('crewAction');
@@ -1557,6 +1824,60 @@
 
   window.setArcadeMove = dir => { arc.moveDir = dir; };
 
+  const ARC_BOARD_KEY = 'ks_arcade_board_v1';
+  const BENCH_BOTS = [
+    { name: 'Vegapunk-Bot (Bench)', score: 240, bot: true },
+    { name: 'Franky (Bench)', score: 185, bot: true },
+    { name: 'Sanji (Bench)', score: 140, bot: true },
+    { name: 'Luffy (Bench)', score: 110, bot: true },
+    { name: 'Zoro [Lost] (Bench)', score: 45, bot: true }
+  ];
+
+  function loadPlayerRuns() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ARC_BOARD_KEY) || '[]');
+      return Array.isArray(raw) ? raw.filter(x => x && typeof x.score === 'number') : [];
+    } catch { return []; }
+  }
+
+  function savePlayerRun(score) {
+    if (!score || score <= 0) return;
+    const rawName = (document.getElementById('arcHandleInput')?.value || 'Explorer').trim().slice(0, 16) || 'Explorer';
+    const runs = loadPlayerRuns();
+    runs.push({ name: rawName, score, bot: false, date: new Date().toISOString().slice(0, 10) });
+    runs.sort((a, b) => b.score - a.score);
+    try { localStorage.setItem(ARC_BOARD_KEY, JSON.stringify(runs.slice(0, 6))); } catch {}
+  }
+
+  function renderArcadeLeaderboard() {
+    const el = document.getElementById('arcLeaderboardList');
+    if (!el) return;
+    const combined = BENCH_BOTS.concat(loadPlayerRuns()).sort((a, b) => b.score - a.score).slice(0, 6);
+    el.textContent = '';
+    combined.forEach((entry, idx) => {
+      const row = document.createElement('div');
+      row.className = 'lb-row' + (entry.bot ? '' : ' me');
+      const left = document.createElement('span');
+      left.textContent = `#${idx + 1} ${entry.name}${entry.bot ? '' : ' ★'}`;
+      const right = document.createElement('span');
+      right.textContent = `${entry.score} pts`;
+      row.appendChild(left);
+      row.appendChild(right);
+      el.appendChild(row);
+    });
+  }
+
+  window.copyArcadeScoreCard = function() {
+    const rawName = (document.getElementById('arcHandleInput')?.value || 'Explorer').trim().slice(0, 16) || 'Explorer';
+    const summary = `Kiran Lab Mini-Arcade | Player: ${rawName} | Last Score: ${arc.score} pts | Personal Best: ${arc.best} pts | Badges: ${unlockedSet.size}/${ACH_DEFS.length} | https://kiran10299.github.io/labs.html`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(summary).then(() => {
+        const st = document.getElementById('arcStatus');
+        if (st) st.textContent = '📋 Copied local score card to clipboard!';
+      }).catch(() => {});
+    }
+  };
+
   window.openLuffyArcade = function() {
     if (!document.getElementById('luffyArcadeModal')) {
       window.location.href = 'labs.html?open=arcade';
@@ -1565,6 +1886,7 @@
     arc.open = true;
     document.getElementById('luffyArcadeModal')?.classList.add('open');
     document.getElementById('arcBestVal').textContent = arc.best;
+    renderArcadeLeaderboard();
     window.startLuffyArcade();
   };
 
@@ -1626,11 +1948,13 @@
 
       if (arc.lives <= 0 || arc.timeLeft <= 0) {
         arc.running = false;
+        savePlayerRun(arc.score);
         if (arc.score > arc.best) {
           arc.best = arc.score;
           try { localStorage.setItem(ARC_KEY, String(arc.best)); } catch {}
           syncAchievementUi();
         }
+        renderArcadeLeaderboard();
         document.getElementById('arcStatus').textContent = arc.lives <= 0
           ? `💥 Magic Smoke Escaped! Score: ${arc.score} (Best ${arc.best})`
           : `🏁 Shift Complete! Score: ${arc.score} (Best ${arc.best})`;
@@ -1663,6 +1987,176 @@
     document.getElementById('arcTimeVal').textContent = Math.ceil(arc.timeLeft) + 's';
     document.getElementById('arcLivesVal').textContent = '❤️'.repeat(Math.max(0, arc.lives)) || '💀';
   }
+
+  /* -------------------- 13. DAILY ENGINEERING CHALLENGE PUZZLES -------------------- */
+  const DAILY_STREAK_KEY = 'ks_daily_streak_v1';
+  const DAILY_PUZZLES = [
+    {
+      tag: 'RS-485 & FIELDBUS',
+      q: 'What nominal resistor value is placed across differential pairs (A/B) at both physical ends of a standard RS-485 bus to stop signal reflections?',
+      opts: ['50 Ω coaxial terminator', '120 Ω twisted-pair terminator', '1 kΩ pull-up bank', '4.7 kΩ bias load'],
+      ans: 1,
+      exp: 'Standard industrial RS-485 twisted-pair cabling has a ~120 Ω characteristic impedance, so placing 120 Ω at both extremes eliminates standing-wave reflections.'
+    },
+    {
+      tag: 'PROCESS INSTRUMENTATION',
+      q: 'Why do industrial transmitters use a 4–20 mA current loop instead of 0–10 V voltage signaling across long plant runs?',
+      opts: ['Current doesn\'t attenuate over cable resistance AND < 4 mA detects open-wire breaks', 'It generates zero magnetic interference without shielding', '20 mA carries higher bandwidth than Ethernet', '4–20 mA directly drives 5 kV contactors'],
+      ans: 0,
+      exp: 'In a series loop, current stays identical regardless of wire IR drop, and 0 mA (< 4 mA live zero) immediately distinguishes a snapped wire from a zero-scale reading.'
+    },
+    {
+      tag: '5 kV SAFETY ARCHITECTURE',
+      q: 'In an automated 5 kV transformer dielectric cell, how must the cage-door interlock be implemented?',
+      opts: ['Read a USB GPIO pin inside the UI event loop', 'Poll Modbus RTU every 500 ms before enabling output', 'Series hardware safety relay + dual-channel E-Stop cutting contactor coil power directly', 'Show a red warning popup on LabVIEW Front Panel'],
+      ans: 2,
+      exp: 'High-voltage interlocks must cut physical contactor coil energy in hardware via redundant positively-guided safety contacts—software is advisory only.'
+    },
+    {
+      tag: 'VIBRATION / DSP',
+      q: 'To cleanly analyze a 10 kHz bearing outer-race defect harmonic in software FFT without aliasing fold-back, what minimum sampling rate + front-end rule applies?',
+      opts: ['Exactly 10 kS/s with no filter', '> 20 kS/s (typ. >= 25.6 kS/s) preceded by an analog anti-aliasing low-pass filter', '2× DC average sampling', '5 kS/s using spline upsampling'],
+      ans: 1,
+      exp: 'Nyquist requires fs > 2·fmax (> 20 kHz), and real DSA hardware (like NI 9234) oversamples (~25.6–51.2 kS/s) behind an anti-aliasing filter.'
+    },
+    {
+      tag: 'LABVIEW ARCHITECTURE',
+      q: 'Which NI LabVIEW architecture keeps a complex HIL user interface responsive while guaranteeing zero missed high-rate DAQ frames?',
+      opts: ['Stacked Flat Sequence inside a single While loop', 'Producer–Consumer / Queued Message Handler decoupling UI, DAQ, and Logging loops via FIFO queues', 'Global variables polled at 1 ms without wait timers', 'Express VIs wired directly inside Event structures'],
+      ans: 1,
+      exp: 'Decoupling acquisition and UI/logging across parallel loops connected by strongly-typed queues prevents file/UI stalls from overflowing DAQ DMA buffers.'
+    },
+    {
+      tag: 'VISION METROLOGY',
+      q: 'Otsu\'s thresholding algorithm computes a binary separation cutoff for wear-scar images automatically by:',
+      opts: ['Hardcoding pixel intensity 128 on every camera', 'Minimizing intra-class variance (maximizing inter-class variance) across the gray histogram', 'Taking the RGB hue angle of the brightest pixel', 'Applying Canny blur at sigma = 15'],
+      ans: 1,
+      exp: 'Otsu exhaustively evaluates every 0..255 split on the normalized histogram and picks the threshold maximizing between-class variance, adapting cleanly to lighting shifts.'
+    },
+    {
+      tag: 'COMPUTER VISION / EAR',
+      q: 'Why does Eye Aspect Ratio (EAR) drop sharply toward ~0.08–0.15 during a blink or microsleep?',
+      opts: ['Pupil diameter dilates in infrared light', 'Vertical eyelid distances in the numerator collapse toward zero while horizontal eye width stays steady', 'Head yaw rotates 90 degrees', 'Gamma brightness increases'],
+      ans: 1,
+      exp: 'EAR = (||p2-p6|| + ||p3-p5||) / (2 * ||p1-p4||). When lids close, vertical pairs (p2-p6, p3-p5) approach zero against constant horizontal corner span.'
+    },
+    {
+      tag: 'CONTROL SYSTEMS',
+      q: 'During a thermal chamber step-up when the heater is pinned at 100% duty cycle, what prevents huge temperature overshoot when approaching setpoint?',
+      opts: ['Removing the Proportional term completely', 'Integral anti-windup (clamping / back-calculating accumulated error during saturation)', 'Doubling the derivative kick on setpoint steps', 'Switching off the SSR zero-cross detector'],
+      ans: 1,
+      exp: 'Without anti-windup, the integral term climbs enormously while the heater is saturated at 100%, forcing long overshoot once the chamber reaches setpoint.'
+    },
+    {
+      tag: 'SERIAL PROTOCOLS',
+      q: 'What stops electrical noise from corrupting a Modbus RTU command into a rogue actuator write on an industrial bench?',
+      opts: ['Appending a 16-bit CRC-16 checksum verified by the slave before acting', 'Sending all frames as plain UTF-8 HTML', 'Setting baud rate to 300 bps only', 'Repeating every command 4 times blind'],
+      ans: 0,
+      exp: 'Modbus RTU frames end with a 2-byte CRC-16 (poly 0xA001). Corrupted bytes fail CRC validation and are dropped instead of toggling relays.'
+    },
+    {
+      tag: 'HIGH-SPEED PLOTTING',
+      q: 'Why is LTTB (Largest-Triangle-Three-Buckets) preferred over naively taking every 100th sample when plotting 65,000+ points at 60 fps?',
+      opts: ['LTTB compresses files into PNG images on the server', 'LTTB picks representative bucket points maximizing visual triangle area so narrow transient spikes are preserved', 'Every-Nth decimation uses more RAM', 'LTTB computes a 1024-pt FFT on each frame'],
+      ans: 1,
+      exp: 'Naive decimation skips narrow glitches falling between stride steps; LTTB compares adjacent buckets geometrically so true peaks remain visible on screen.'
+    }
+  ];
+
+  function getDateKey(offsetDays) {
+    const d = new Date(Date.now() + (offsetDays || 0) * 86400000);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function getDailyIndex(dateStr) {
+    let h = 0;
+    for (let i = 0; i < dateStr.length; i++) h = (h * 31 + dateStr.charCodeAt(i)) >>> 0;
+    return h % DAILY_PUZZLES.length;
+  }
+
+  function loadDailyStreak() {
+    try {
+      const s = JSON.parse(localStorage.getItem(DAILY_STREAK_KEY) || '{}');
+      return { count: s.count || 0, best: s.best || 0, lastDate: s.lastDate || '', practiceOffset: 0 };
+    } catch { return { count: 0, best: 0, lastDate: '', practiceOffset: 0 }; }
+  }
+
+  let dailyIdxOverride = null;
+
+  window.renderDailyChallenge = function() {
+    const qEl = document.getElementById('dailyQuestionText');
+    const optEl = document.getElementById('dailyOptions');
+    const tagEl = document.getElementById('dailyTagBadge');
+    const stEl = document.getElementById('dailyStreakPill');
+    const expEl = document.getElementById('dailyFeedback');
+    if (!qEl || !optEl) return;
+
+    const today = getDateKey(0);
+    const streak = loadDailyStreak();
+    const isPractice = dailyIdxOverride !== null;
+    const pIdx = isPractice ? (dailyIdxOverride % DAILY_PUZZLES.length) : getDailyIndex(today);
+    const puz = DAILY_PUZZLES[pIdx];
+
+    if (tagEl) tagEl.textContent = isPractice ? `PRACTICE · ${puz.tag}` : `DAILY · ${today} · ${puz.tag}`;
+    if (stEl) stEl.textContent = `🔥 Streak: ${streak.count} day${streak.count === 1 ? '' : 's'} (Best ${streak.best})`;
+    qEl.textContent = puz.q;
+    if (expEl) { expEl.textContent = !isPractice && streak.lastDate === today ? '✅ Today\'s challenge solved! Want another practice question?' : ''; }
+
+    optEl.innerHTML = '';
+    puz.opts.forEach((optText, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'daily-opt';
+      b.textContent = `${String.fromCharCode(65 + idx)}. ${optText}`;
+      b.onclick = () => window.answerDailyPuzzle(idx, pIdx, isPractice);
+      optEl.appendChild(b);
+    });
+  };
+
+  window.answerDailyPuzzle = function(choiceIdx, pIdx, isPractice) {
+    const puz = DAILY_PUZZLES[pIdx];
+    const btns = document.querySelectorAll('#dailyOptions .daily-opt');
+    const expEl = document.getElementById('dailyFeedback');
+    const ok = choiceIdx === puz.ans;
+
+    btns.forEach((b, idx) => {
+      b.disabled = true;
+      if (idx === puz.ans) b.classList.add('correct');
+      else if (idx === choiceIdx && !ok) b.classList.add('wrong');
+    });
+
+    if (expEl) {
+      expEl.style.color = ok ? '#34d399' : '#fca5a5';
+      expEl.textContent = (ok ? '✅ Correct! ' : '💡 Not quite — ') + puz.exp;
+    }
+
+    if (ok) {
+      playSfx('daily');
+      if (!isPractice) {
+        const today = getDateKey(0);
+        const yday = getDateKey(-1);
+        const st = loadDailyStreak();
+        if (st.lastDate !== today) {
+          st.count = st.lastDate === yday ? st.count + 1 : 1;
+          st.best = Math.max(st.best, st.count);
+          st.lastDate = today;
+          try { localStorage.setItem(DAILY_STREAK_KEY, JSON.stringify({ count: st.count, best: st.best, lastDate: st.lastDate })); } catch {}
+          const pill = document.getElementById('dailyStreakPill');
+          if (pill) pill.textContent = `🔥 Streak: ${st.count} day${st.count === 1 ? '' : 's'} (Best ${st.best})`;
+        }
+      }
+      window.unlockLabAchievement('daily');
+    } else {
+      playSfx('estop');
+    }
+  };
+
+  window.nextDailyPracticePuzzle = function() {
+    const base = dailyIdxOverride !== null ? dailyIdxOverride : getDailyIndex(getDateKey(0));
+    dailyIdxOverride = (base + 1) % DAILY_PUZZLES.length;
+    window.renderDailyChallenge();
+    playSfx('relay');
+  };
 
   /* -------------------- 10. UNIFIED 60 FPS ANIMATION LOOP -------------------- */
   function loop(nowMs) {
@@ -1716,6 +2210,8 @@
     syncBenchUi();
     syncMagicSmokeTelemetry();
     updateHakiMeter();
+    renderDailyChallenge();
+    renderArcadeLeaderboard();
 
     // Pointer drag steering inside Mini-Arcade
     const acv = document.getElementById('arcadeCanvas');

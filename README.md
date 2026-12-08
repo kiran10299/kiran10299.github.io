@@ -47,7 +47,7 @@ All **14 interactive web labs** run directly in your browser with zero server ba
 | 13 | **[AI Trajectory &amp; Speed-Trap Radar](https://kiran10299.github.io/speed-trap.html)** | Euclidean multi-object centroid tracker, draggable calibrated **Gate A / Gate B (`v = Δd/Δt × 3.6`)**, gradient trajectory breadcrumbs, **JET Traffic Heatmap**, live `km/h` histogram, opt-in video/webcam motion tracker &amp; Thousand Sunny easter egg | [AI-Trajectory-Speed-Estimator](https://github.com/kiran10299/AI-Trajectory-Speed-Estimator) |
 | 14 | **[Dost.ai Personal Assistant](https://kiran10299.github.io/dost-ai.html)** | Visual AI assistant, multi-engine web search, interactive signal/FFT oscilloscope, 4–20 mA / Ohm / RC filter calculators, Voice Mic &amp; TTS | [NexusAI-Android-Assistant](https://github.com/kiran10299/NexusAI-Android-Assistant) |
 
-> **Hardware Privacy Guarantee:** Webcam (`getUserMedia`), Microphone, WebSerial, and synthesized audio alarms across all labs (`dataflow.html`, `edgevibe.html`, `vision.html`, `posture.html`, `gesture.html`, `speed-trap.html`) are strictly **opt-in and off by default** — every workbench works immediately in Interactive Simulation Mode with zero hardware prompts.
+> **Hardware & Visitor Privacy Guarantee:** Webcam (`getUserMedia`), Microphone, WebSerial, synthesized audio alarms, and mobile haptics across all labs (`dataflow.html`, `edgevibe.html`, `vision.html`, `posture.html`, `gesture.html`, `speed-trap.html`) are strictly **opt-in and off by default**. The site collects zero IP/ISP/location telemetry or third-party tracking scripts; contact form submissions route privately only when explicitly sent.
 
 ---
 
@@ -89,14 +89,16 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 
 | Shortcut / Control | Where | What Happens |
 | :--- | :--- | :--- |
+| `⚡ 60s View` / **EN \| हिन्दी \| ಕನ್ನಡ** | Hero Bar (`index.html`) | Switches instantly to a 60-second Problem → Approach → Result interviewer digest and translates hero/overview sections into English, Hindi, or Kannada |
 | `Ctrl+K` (or **Explore & Sim**) | Main Portfolio (`index.html`) | Global command palette, **Stack &amp; Spec Matcher**, and **Throw a Lab Crisis (30s Sim)** with printable Thermal Field Ticket |
 | `⚙ Engineer / 💡 Plain English / 🏴‍☠️ Straw-Hat` | Hero Bar (`index.html`) | Live 3-mode perspective translator rewriting technical copy into plain English or One Piece engineering lore |
+| **🎓 Walkthrough &amp; 📘 Learn** | `hil-rack.html` &amp; all 14 Labs (`lab-nav.js`) | 5-step guided HIL architecture tour + universal 3-step beginner Learn Mode explainer inside every workbench |
 | `⚠ E-STOP (5 kV Interlock)` | Footer (`labs.html`) | Halts ambient particle field and opens an interactive Mitsubishi FX5U PLC discharge fault console |
 | **Luffy 5× Click** or **Konami Code** | Crew Arcade (`labs.html`) / Anywhere | Triggers 60 fps **Gear 5** white-cloud &amp; Conqueror lightning aura &amp; trophy unlock |
 | `` ` `` Backtick (or **`>_`** Button) | `labs.html` / Mobile Drawer | Slides down a Quake-style **Hardware CLI** supporting `neofetch`, `scpi *IDN?`, `modbus read 40001`, `open slam`, `play`, `qr`, `bounty`, `estop` |
-| **👒 Live Captain Luffy Bot** | Floating Bottom-Right FAB (`index.html` &amp; `labs.html`) | Animated Straw-Hat crew guide (Zoro SLAM &amp; Sanji PID/Vision hijacks, live **`zoro vs sanji`** argument!), joke teller, `where is zoro` walker &amp; Gear 5 Meat Meter |
-| **🎮 Luffy vs. Broken Run Arrows** | Crew Arcade (`labs.html`) / Luffy Bot (`play`) / CLI (`play`) | Hidden **30-second mini-arcade** catching `🍖` &amp; `🟩` SubVIs while dodging `💔` &amp; `⚡` sparks; logs your High Score onto the Wanted Poster |
-| **🏆 Explorer Passport &amp; Wanted Poster** | Navbar `🏆 0/14` Badge (`labs.html`) | Tracks 14 cross-tab lab achievements (`localStorage`) &amp; renders a downloadable custom PNG Berry Wanted Poster |
+| **👒 6-Member Straw-Hat Bot** | Floating Bottom-Right FAB (`index.html` &amp; `labs.html`) | Animated procedural crew guides (**Luffy**, **Zoro**, **Sanji**, **Nami**, **Franky**, **Chopper**), live **`zoro vs sanji`** argument, `where is zoro` walker &amp; Gear 5 Meat Meter |
+| **🧩 Daily Challenge &amp; 🎮 Mini-Arcade Leaderboard** | Crew Arcade (`labs.html`) / Luffy Bot (`play`) | Deterministic daily test-engineering puzzle + streak counter + 30-second run-arrow arcade with local browser leaderboard &amp; copyable score card |
+| **🏆 Explorer Passport &amp; Wanted Poster** | Navbar `🏆 0/15` Badge (`labs.html`) | Tracks 15 cross-tab lab achievements (`localStorage`) &amp; renders a downloadable custom PNG Berry Wanted Poster |
 | **🏴‍☠️ Grand Line Quest &amp; Gear 5 Theme** | `labs.html` (`#questStrip`) / `theme gear5` | Completes 3 cross-tab missions (Spaghetti VI → Sunny Radar → OpenATE 8/8) to stamp an **Emperor Seal** on your Wanted Poster and unlock the **☁️ Gear 5 Gold/Cloud Theme** |
 | **🧭 Away-Tab Title Gag** | Switch Browser Tabs | Switches your tab title dynamically (`⚠️ 5 kV Bus Left Armed! Come back!`, `🧭 Zoro wandered off!`) when navigating away and restores cleanly on return |
 | **🧪 Switch Lab &amp; 📱 QR / Offline PWA** | All Lab Headers (incl. Dost.ai) / `📱` | Unified cross-lab switcher dropdown + scannable ISO/IEC 18004 QR code modal &amp; offline-capable Service Worker PWA |
@@ -112,7 +114,7 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 ## 📄 Automated Resume PDF &amp; Headless Chrome UI Audit
 
 - **Auto Resume PDF ([`.github/workflows/resume.yml`](.github/workflows/resume.yml)):** Rebuilds `KIRAN_SHIVAKUMAR_RESUME.pdf` and `resume.pdf` from [`resume.html`](resume.html) via headless Google Chrome on pushes and on the 1st of every month.
-- **Automated Chrome UI Audit ([`.github/workflows/ci-audit.yml`](.github/workflows/ci-audit.yml) &amp; [`scripts/ci_audit.py`](scripts/ci_audit.py)):** Checks all 17 HTML pages on every push/PR across mobile (`360×800`) and desktop (`1440×900`) viewports for zero horizontal overflow, zero header clipping, zero runtime JS errors, and zero broken local links.
+- **Automated Chrome UI Audit ([`.github/workflows/ci-audit.yml`](.github/workflows/ci-audit.yml) &amp; [`scripts/ci_audit.py`](scripts/ci_audit.py)):** Checks all 18 HTML pages on every push/PR across mobile (`360×800`) and desktop (`1440×900`) viewports for zero horizontal overflow, zero header clipping, zero runtime JS errors, and zero broken local links.
 
 ---
 
@@ -121,14 +123,15 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 ```text
 kiran10299.github.io/
 ├── .github/workflows/resume.yml       # Automated Chrome PDF build action
-├── .github/workflows/ci-audit.yml     # Automated 17-page Chrome UI & link CI audit
+├── .github/workflows/ci-audit.yml     # Automated 18-page Chrome UI & link CI audit
 ├── scripts/ci_audit.py                # Zero-dependency CDP audit runner
 ├── site.css                           # Shared design tokens, themes & responsive layout rules
-├── index.html                         # Slim engineering showcase front door + 4 featured labs
-├── labs.html                          # Dedicated 14-lab directory, Quest, Crew Arcade & mini-games
+├── index.html                         # Slim front door: 60s View, EN/HI/KN, PAR modals, clickable skills
+├── about.html                         # Dedicated Engineering Story, Now Snapshot & 4-Step Debug Log
+├── labs.html                          # Dedicated 14-lab directory, Daily Puzzle, Quest, Crew Arcade
 ├── blog.html                          # Dedicated Engineering Blog & Case Studies index
-├── crew-hub.js                        # 60 fps One Piece vector rigs, Quest, Gear 5 theme, Luffy Bot & SFX
-├── lab-nav.js                         # Unified Switch Lab bar, pure-JS QR modal & SW bootstrap
+├── crew-hub.js                        # 6-member One Piece vector rigs, Daily Challenge, Leaderboard, SFX/haptics
+├── lab-nav.js                         # Unified Switch Lab bar, 14-lab Learn Mode, pure-JS QR modal & SW bootstrap
 ├── manifest.json / sw.js              # Offline PWA manifest & cache-first service worker
 ├── robots.txt / sitemap.xml           # Search engine sitemap & crawler hints
 ├── hil-rack.html                      # 3-bay Split-Screen Virtual HIL Rack

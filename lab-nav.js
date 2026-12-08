@@ -233,8 +233,20 @@
       .lab-switch-sel{padding:.36rem .52rem;border-radius:8px;border:1px solid rgba(56,189,248,.35);background:#0f172a;color:#e8edf7;font-family:'JetBrains Mono',monospace;font-size:.73rem;max-width:168px;cursor:pointer}
       .lab-qr-btn{padding:.36rem .58rem;border-radius:8px;border:1px solid rgba(167,139,250,.4);background:rgba(167,139,250,.14);color:#ddd6fe;font-family:'JetBrains Mono',monospace;font-size:.73rem;font-weight:600;cursor:pointer;white-space:nowrap}
       .lab-qr-btn:hover{background:rgba(167,139,250,.28);color:#fff}
+      .lab-learn-btn{padding:.36rem .62rem;border-radius:8px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.14);color:#7dd3fc;font-family:'JetBrains Mono',monospace;font-size:.73rem;font-weight:700;cursor:pointer;white-space:nowrap}
+      .lab-learn-btn:hover{background:rgba(56,189,248,.28);color:#fff}
+      #labLearnModal{position:fixed;inset:0;background:rgba(3,6,14,.82);backdrop-filter:blur(8px);z-index:9992;display:none;place-items:center;padding:1rem}
+      #labLearnModal.open{display:grid}
+      .learn-box{width:min(560px,100%);background:#0f172a;color:#e8edf7;border:1px solid rgba(56,189,248,.42);border-radius:18px;padding:1.35rem;position:relative;font-family:'Inter',system-ui,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.78)}
+      .learn-tabs{display:flex;gap:.45rem;flex-wrap:wrap;margin:.85rem 0}
+      .learn-tab{flex:1 1 auto;padding:.45rem .65rem;border-radius:9px;border:1px solid rgba(148,163,184,.22);background:rgba(255,255,255,.04);color:#94a3b8;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;cursor:pointer;text-align:center}
+      .learn-tab.active{background:rgba(56,189,248,.18);color:#38bdf8;border-color:rgba(56,189,248,.48)}
+      .learn-card{background:#070b16;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:1rem;margin-bottom:.9rem}
+      .learn-card b{display:block;font-family:'Space Grotesk',sans-serif;font-size:1.05rem;margin:.25rem 0 .4rem;color:#f8fafc}
+      .learn-card p{font-size:.87rem;color:#cbd5e1;line-height:1.55;margin:0}
       header.top-bar .top-bar-actions{flex-wrap:wrap;max-width:100%}
-      @media(max-width:640px){.lab-switch-sel{max-width:128px;font-size:.67rem;padding:.3rem .4rem}.lab-qr-btn{padding:.3rem .45rem;font-size:.67rem}}
+      @media(max-width:640px){.lab-switch-sel{max-width:112px;font-size:.67rem;padding:.3rem .38rem}.lab-qr-btn,.lab-learn-btn{padding:.3rem .44rem;font-size:.67rem}}
+      @media(max-width:480px){.lab-learn-btn .learn-lbl{display:none}}
     `;
     document.head.appendChild(style);
 
@@ -293,10 +305,199 @@
     }
   };
 
-  /* -------------------- 3. UNIFIED SWITCH LAB DROPDOWN + SERVICE WORKER -------------------- */
+  /* -------------------- 3. UNIVERSAL 3-STEP BEGINNER LEARN MODE -------------------- */
+  const LAB_LESSONS = {
+    'hil-rack.html': {
+      title: 'Split-Screen Virtual HIL Rack',
+      subtitle: 'Hardware-in-the-Loop · Multi-Process SCPI Testing',
+      steps: [
+        { tag: '1. What Is It?', heading: 'Test control code against a live virtual machine', body: 'Hardware-in-the-Loop (HIL) plugs real controller logic into a realistic simulation of sensors and actuators so you can verify edge cases safely before booking an actual robot or test cell.' },
+        { tag: '2. Real-World Use', heading: 'Prevent costly lab downtime before commissioning', body: 'Aerospace and automotive test engineers validate speed limits, E-Stop behavior, and bus latency in HIL rigs before risking physical hardware.' },
+        { tag: '3. Try This Now', heading: 'Drive Bay 2 from Bay 1 & watch Bay 3 sniff frames', body: 'Click Speed 165 or Walkthrough in the header, then watch OmniComm capture live SCPI traffic as the 2D LiDAR robot accelerates.' }
+      ]
+    },
+    'rack-tour.html': {
+      title: '19-Inch ATE Hardware Rack Tour',
+      subtitle: 'EIA-310 Test Station Hardware Architecture',
+      steps: [
+        { tag: '1. What Is It?', heading: 'An inside look at an industrial automated test cabinet', body: 'Automated Test Equipment (ATE) mounts power supplies, oscilloscopes, RF analyzers, data loggers, and PLCs into standardized 19-inch steel chassis units.' },
+        { tag: '2. Real-World Use', heading: 'ISRO RF benches, Tata Power 5 kV cells & Ducom rigs', body: 'Every UUT in aerospace and power manufacturing plugs cleanly into racked instruments wired over GPIB, LAN, RS-485, and safety interlocks.' },
+        { tag: '3. Try This Now', heading: 'Probe any 2U front panel instrument', body: 'Click slots on the chassis (like Keysight PNA-X or FX5U PLC) to run live SCPI/Modbus queries and inspect rear harness wiring.' }
+      ]
+    },
+    'dataflow.html': {
+      title: 'LabVIEW Graphical Dataflow & PID',
+      subtitle: 'Nodes Execute When Data Arrives on Wires',
+      steps: [
+        { tag: '1. What Is It?', heading: 'Code wired like an electronic schematic', body: 'Instead of reading text top-to-bottom, LabVIEW executes blocks simultaneously as soon as all of their input wires carry data — making parallel instrument loops natural.' },
+        { tag: '2. Real-World Use', heading: 'Closed-loop thermal chambers & synchronized DAQ', body: 'Shift Registers carry PID error states from iteration N to N+1 so chambers hold stable temperatures without overshoot.' },
+        { tag: '3. Try This Now', heading: 'Press Ctrl+E & clean up the 2014 Spaghetti VI', body: 'Toggle between Block Diagram and Front Panel with Ctrl+E, or open ?preset=spaghetti and hit Ctrl+U to auto-wire a chaotic diagram.' }
+      ]
+    },
+    'openate.html': {
+      title: 'OpenATE Automated Test Executive',
+      subtitle: 'Pass/Fail Sequencing · Hardware Abstraction Layer (HAL)',
+      steps: [
+        { tag: '1. What Is It?', heading: 'A step-by-step factory qualification checklist in software', body: 'A Test Sequencer steps a power unit through electrical checks (bonding resistance, ripple noise, efficiency), logs measurements, and issues Pass/Fail verdicts.' },
+        { tag: '2. Real-World Use', heading: 'Zero vendor lock-in across production lines', body: 'Because sequences talk to an abstract HAL interface instead of one meter model, swapping an obsolete instrument requires zero sequence rewrites.' },
+        { tag: '3. Try This Now', heading: 'Inject a Lab Gremlin & watch the HAL trap the failure', body: 'Click Run Qualification Sequence (8/8 PASS), then inject a fault or edit limits inline to see automatic Fail abort & SCPI traces.' }
+      ]
+    },
+    'edgevibe.html': {
+      title: 'EdgeVibe-Pro Vibration & FFT Lab',
+      subtitle: 'Turning Raw Time Waves into Bearing Fault Frequencies',
+      steps: [
+        { tag: '1. What Is It?', heading: 'Splitting a shaky vibration signal into its hidden tones (FFT)', body: 'A time waveform shows how hard a machine shakes, while the Fast Fourier Transform (FFT) reveals exactly which internal frequency — imbalance, gear mesh, or bearing crack — is ringing.' },
+        { tag: '2. Real-World Use', heading: 'Predictive maintenance under ISO 10816-3 thresholds', body: 'Industrial plants watch kurtosis spikes and BPFO bearing harmonics to schedule maintenance weeks before a motor seizes.' },
+        { tag: '3. Try This Now', heading: 'Switch from Zone A Normal to Bearing Spall Fault', body: 'Watch the Waterfall Spectrogram light up around the defect band and watch Modbus Holding Registers trigger an alarm.' }
+      ]
+    },
+    'plc-ladder.html': {
+      title: 'FX5U PLC Ladder Logic & 5 kV Cell',
+      subtitle: 'Fail-Safe Relay Logic · TON Precharge Timers',
+      steps: [
+        { tag: '1. What Is It?', heading: 'Deterministic safety rules drawn like relay rungs', body: 'Ladder Logic evaluates inputs left-to-right every scan cycle: high voltage is allowed ONLY when the E-Stop, door switch, earth relay, and precharge timer all agree.' },
+        { tag: '2. Real-World Use', heading: '5 kV insulation & high-voltage transformer benches', body: 'Software UI crashes must never prevent a safety trip — industrial PLCs enforce hardware interlocks cleanly below PC software.' },
+        { tag: '3. Try This Now', heading: 'Energize 5 kV — or test Intern Door Bypass', body: 'Hold Close Door + Start to watch the TON timer charge cleanly to 5.0 kV, then try bypassing the door switch to see how arc faults trip.' }
+      ]
+    },
+    'tdms-plotter.html': {
+      title: 'Zero-Backend NI .tdms & CSV Scope',
+      subtitle: '60 fps Waveform Inspection with LTTB Downsampling',
+      steps: [
+        { tag: '1. What Is It?', heading: 'An in-browser LabVIEW log viewer for binary .tdms & CSV files', body: 'Standard browsers freeze when drawing 65,000+ raw points. LTTB (Largest-Triangle-Three-Buckets) smartly preserves every visual peak and valley while keeping pan/zoom buttery smooth.' },
+        { tag: '2. Real-World Use', heading: 'Inspecting high-speed tribology & endurance runs offline', body: 'Engineers drop raw NI TDMS files to measure exact spike durations with Δt/Δy cursors and inspect harmonic content via FFT.' },
+        { tag: '3. Try This Now', heading: 'Drag Dual Cursors & Overlay FFT', body: 'Select a preloaded 50k–65k run (or drop your own .tdms/.csv), toggle FFT, and drag Cursor A/B to measure Δt and frequency.' }
+      ]
+    },
+    'omnicomm.html': {
+      title: 'OmniComm Universal Device Console',
+      subtitle: 'Serial RS-485 · Modbus · SCPI · CAN Bus',
+      steps: [
+        { tag: '1. What Is It?', heading: 'One terminal speaking 9 industrial hardware dialects', body: 'Instruments rarely agree on one cable or protocol: some expect ASCII text (SCPI), some use binary Modbus CRC-16 frames, and vehicles use CAN ID arbitration.' },
+        { tag: '2. Real-World Use', heading: 'Bringing up hardware panels without writing throwaway scripts', body: 'Calculate exact Modbus CRC bytes, verify live WebSerial replies, or sniff virtual HIL packets across browser tabs.' },
+        { tag: '3. Try This Now', heading: 'Send a SCPI *IDN? or Modbus Read Frame', body: 'Pick any protocol tab, inspect the automatic CRC-16 checksum bytes, and watch simulated or HIL-bus TX/RX frames arrive.' }
+      ]
+    },
+    'slam.html': {
+      title: '2D LiDAR & Occupancy Grid SLAM',
+      subtitle: 'Mapping an Unknown Room While Navigating It',
+      steps: [
+        { tag: '1. What Is It?', heading: 'Simultaneous Localization & Mapping (SLAM)', body: 'A spinning 360° laser measures distances to walls; Bayesian Log-Odds probability fills an occupancy grid (black = wall, white = free space) while A* plans collision-free paths.' },
+        { tag: '2. Real-World Use', heading: 'Warehouse AMRs and autonomous inspection rovers', body: 'Mobile robots must adapt to moved pallets and unknown corridors without pre-programmed tracks.' },
+        { tag: '3. Try This Now', heading: 'Paint obstacles & hit Auto-Explore', body: 'Switch to Warehouse map, draw new walls with your mouse/finger, and watch Frontier Exploration discover unknown frontiers automatically.' }
+      ]
+    },
+    'vision.html': {
+      title: 'Wear-Scar Optical Metrology Lab',
+      subtitle: 'Thresholding · Morphology · Sub-Pixel Ellipse Fitting',
+      steps: [
+        { tag: '1. What Is It?', heading: 'Turning microscope camera pixels into exact micrometre specs', body: 'Raw microscope lighting varies between shifts. Auto-Otsu thresholding separates dark wear scars from clean metal, Morphology removes specks, and principal axes fit width & height in µm.' },
+        { tag: '2. Real-World Use', heading: 'Automated aerospace & tribology quality control', body: 'Replaces subjective human microscope eyepiece guesses with fast, repeatable QA pass/fail certificates.' },
+        { tag: '3. Try This Now', heading: 'Switch specimens & measure with the µm Caliper', body: 'Compare a normal scar vs. Galling Fault (FAIL), tweak blur/morphology sliders, and export a QA certificate.' }
+      ]
+    },
+    'posture.html': {
+      title: 'Posture & Drowsiness AI Monitor',
+      subtitle: 'Eye Aspect Ratio (EAR) · solvePnP 3D Head Pose',
+      steps: [
+        { tag: '1. What Is It?', heading: 'Geometric fatigue & spinal tilt telemetry from facial landmarks', body: 'EAR divides vertical eyelid opening by eye width: when EAR stays below threshold across frames, microsleep is detected; 3D PnP estimates head pitch to warn on cervical spine strain.' },
+        { tag: '2. Real-World Use', heading: 'Driver fatigue monitoring & shift-worker ergonomics', body: 'Lightweight landmark ratios work in real time on edge CPUs without storing heavy raw video streams.' },
+        { tag: '3. Try This Now', heading: 'Simulate Microsleep & Slouch without turning on your camera', body: 'Click Drowsy / Microsleep state to watch EAR drop and the ergonomic alarm trigger cleanly inside the zero-camera simulator.' }
+      ]
+    },
+    'gesture.html': {
+      title: 'AI Hand Gesture PC Controller',
+      subtitle: '21-Point Hand Skeleton · EMA Smoothing · Air Scroll',
+      steps: [
+        { tag: '1. What Is It?', heading: 'Controlling a desktop OS using finger joint geometry', body: 'Trackers extract 21 3D hand knuckles; finger curl rules detect Pinch (Click), Two-Finger Zone (Air Scroll), and Fist (Drag) while Exponential Moving Averages (EMA) eliminate hand jitter.' },
+        { tag: '2. Real-World Use', heading: 'Sterile cleanrooms, medical imaging & touchless kiosks', body: 'Lets operators navigate screens cleanly without touching contaminated keyboards or panels.' },
+        { tag: '3. Try This Now', heading: 'Test Pinch Click & Peace-Sign Air Scroll', body: 'Click gesture presets on the Virtual Hand or opt into MediaPipe HandLandmarker to steer windows and bridge directly to 2D SLAM.' }
+      ]
+    },
+    'speed-trap.html': {
+      title: 'AI Trajectory & Speed-Trap Radar',
+      subtitle: 'Centroid Tracking · Calibrated Speed Gates · Heatmaps',
+      steps: [
+        { tag: '1. What Is It?', heading: 'Measuring real vehicle speeds across two calibrated screen lines', body: 'Objects are matched frame-to-frame by nearest centroid distance. Timing how long an ID takes to cross Gate A to Gate B computes real speed v = (Δd / Δt) × 3.6 km/h.' },
+        { tag: '2. Real-World Use', heading: 'Smart traffic monitoring & dwell heatmap analytics', body: 'Accumulates long-term trajectory occupancy into JET heatmaps showing lane bottlenecks at a glance.' },
+        { tag: '3. Try This Now', heading: 'Drag Speed Gates A/B & Toggle JET Heatmap', body: 'Move Gate B closer/farther, flip the Heatmap overlay on, and watch out for the Thousand Sunny speeding across the lanes!' }
+      ]
+    },
+    'dost-ai.html': {
+      title: 'Dost.ai Visual Assistant & EngiLab',
+      subtitle: 'Multi-Engine Search · 4–20 mA & Oscilloscope Tools',
+      steps: [
+        { tag: '1. What Is It?', heading: 'An everyday engineering pocket assistant (Android & Web)', body: 'Pairs conversational query routing and live web/Wiki/GitHub search with instant instrumentation math (4–20 mA loop scaling, Ohm/RC filters, and waveform plots).' },
+        { tag: '2. Real-World Use', heading: 'Fast bench calculations without opening 5 apps', body: 'Verify current-loop percentages or passive RC cutoff corners directly on your phone during field commissioning.' },
+        { tag: '3. Try This Now', heading: 'Plot a waveform or calculate a 4–20 mA sensor loop', body: 'Switch between Chat/Search and the EngiLab tabs inside Dost.ai to test live oscilloscope plotting and loop calculators.' }
+      ]
+    }
+  };
+
+  let curLearnFile = 'hil-rack.html', curLearnStep = 0;
+
+  function ensureLearnModal() {
+    if (document.getElementById('labLearnModal')) return;
+    const modal = document.createElement('div');
+    modal.id = 'labLearnModal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', '3-Step Beginner Learn Mode');
+    modal.onclick = e => { if (e.target === modal) window.closeLabLearnModal(); };
+    modal.innerHTML = `
+      <div class="learn-box">
+        <button type="button" class="qr-close" onclick="closeLabLearnModal()" aria-label="Close">&times;</button>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.69rem;color:#38bdf8;font-weight:700" id="learnModalSub">3-STEP BEGINNER GUIDE</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.15rem;margin-top:.15rem" id="learnModalTitle">Learn Mode</div>
+        <div class="learn-tabs" id="learnTabs" role="tablist">
+          <button type="button" class="learn-tab active" onclick="setLearnStep(0)">1. What Is It?</button>
+          <button type="button" class="learn-tab" onclick="setLearnStep(1)">2. Real Use</button>
+          <button type="button" class="learn-tab" onclick="setLearnStep(2)">3. Try It</button>
+        </div>
+        <div class="learn-card">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.69rem;color:#fde047" id="learnStepTag">STEP 1</span>
+          <b id="learnStepHead">Heading</b>
+          <p id="learnStepBody">Description</p>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">
+          <button type="button" class="qr-btn" onclick="setLearnStep((curLearnStep+2)%3)">&larr; Prev</button>
+          <button type="button" class="qr-btn prim" onclick="setLearnStep((curLearnStep+1)%3)">Next Step &rarr;</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') window.closeLabLearnModal(); });
+  }
+
+  window.setLearnStep = function(idx) {
+    curLearnStep = idx;
+    const lesson = LAB_LESSONS[curLearnFile] || LAB_LESSONS['hil-rack.html'];
+    const st = lesson.steps[idx] || lesson.steps[0];
+    document.getElementById('learnModalTitle').textContent = lesson.title;
+    document.getElementById('learnModalSub').textContent = '📘 LEARN MODE · ' + lesson.subtitle.toUpperCase();
+    document.getElementById('learnStepTag').textContent = st.tag;
+    document.getElementById('learnStepHead').textContent = st.heading;
+    document.getElementById('learnStepBody').textContent = st.body;
+    document.querySelectorAll('#learnTabs .learn-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  };
+
+  window.openLabLearnModal = function(fileOverride) {
+    ensureQrModal();
+    ensureLearnModal();
+    const detected = (window.location.pathname.split('/').pop() || 'hil-rack.html').toLowerCase();
+    curLearnFile = fileOverride || (LAB_LESSONS[detected] ? detected : 'hil-rack.html');
+    window.setLearnStep(0);
+    document.getElementById('labLearnModal').classList.add('open');
+  };
+
+  window.closeLabLearnModal = function() {
+    document.getElementById('labLearnModal')?.classList.remove('open');
+  };
+
+  /* -------------------- 4. UNIFIED SWITCH LAB DROPDOWN + SERVICE WORKER -------------------- */
   function injectLabControls() {
     const file = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    if (file === '' || file === 'index.html' || file === 'labs.html' || file === 'blog.html' || file === 'resume.html') return;
+    if (file === '' || file === 'index.html' || file === 'labs.html' || file === 'blog.html' || file === 'about.html' || file === 'resume.html') return;
     if (document.body.classList.contains('embed') || window.self !== window.top) return;
 
     const backLink = document.querySelector('header a[href^="labs.html"], .topbar a[href^="labs.html"], header a[href^="index.html"], .topbar a[href^="index.html"]');
@@ -305,9 +506,11 @@
     if (document.getElementById('labSwitchSelect')) return;
 
     ensureQrModal();
+    ensureLearnModal();
     const sel = document.createElement('select');
     sel.id = 'labSwitchSelect';
     sel.className = 'lab-switch-sel';
+    sel.setAttribute('aria-label', 'Quick-switch interactive workbench');
     sel.title = 'Quick-switch interactive workbench';
     LAB_LIST.forEach(item => {
       const opt = document.createElement('option');
@@ -317,6 +520,14 @@
       sel.appendChild(opt);
     });
     sel.onchange = () => { if (sel.value) window.location.href = sel.value; };
+
+    const learnBtn = document.createElement('button');
+    learnBtn.type = 'button';
+    learnBtn.id = 'labLearnBtn';
+    learnBtn.className = 'lab-learn-btn';
+    learnBtn.innerHTML = '📘 <span class="learn-lbl">Learn</span>';
+    learnBtn.title = '3-step beginner explainer for this lab';
+    learnBtn.onclick = () => window.openLabLearnModal();
 
     const qrBtn = document.createElement('button');
     qrBtn.type = 'button';
@@ -328,10 +539,12 @@
 
     if (backLink && backLink.parentNode) {
       backLink.parentNode.insertBefore(sel, backLink);
+      backLink.parentNode.insertBefore(learnBtn, backLink);
       backLink.parentNode.insertBefore(qrBtn, backLink);
     } else if (topActions) {
       topActions.insertBefore(qrBtn, topActions.firstChild);
-      topActions.insertBefore(sel, qrBtn);
+      topActions.insertBefore(learnBtn, qrBtn);
+      topActions.insertBefore(sel, learnBtn);
     }
   }
 

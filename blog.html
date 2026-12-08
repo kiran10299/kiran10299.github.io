@@ -17,11 +17,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 <script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <link rel="stylesheet" href="site.css">
 </head>
 <body class="subpage">
+<a href="#main-content" class="skip-link">Skip to main content</a>
 <canvas id="net"></canvas>
 <div class="blob b1"></div><div class="blob b2"></div>
 
@@ -29,6 +31,7 @@
   <a href="index.html" class="logo">KS<span>.</span></a>
   <ul id="menu">
     <li><a href="index.html">&larr; Portfolio</a></li>
+    <li><a href="about.html">Story</a></li>
     <li><a href="labs.html" class="nav-labs-link">Interactive Labs <span class="nav-labs-badge">14</span></a></li>
     <li><a href="#articles" class="active">Blog</a></li>
     <li><a href="resume.html">Resume</a></li>
@@ -37,10 +40,11 @@
   <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
     <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer" class="btn btn-ghost nav-gh-btn" style="padding:.4rem .78rem;font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem" title="GitHub Profile"><i class="fab fa-github"></i> <span class="gh-lbl">GitHub</span></a>
     <button class="theme-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
-    <button class="menu-btn" id="menuBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
   </div>
 </nav>
 
+<main id="main-content">
 <header class="sub-hero">
   <div class="sub-hero-inner">
     <div class="eyebrow">// technical deep dives</div>
@@ -171,12 +175,14 @@
     </div>
   </div>
 </section>
+</main>
 
 <footer>
   <div class="footer-inner">
     <span>Designed &amp; built by Kiran Shivakumar · © <span id="yr"></span></span>
     <span class="footer-links">
       <a href="index.html">&larr; Portfolio Home</a>
+      <a href="about.html">About &amp; Debug Story</a>
       <a href="labs.html">Interactive Labs (14)</a>
       <a href="resume.html">Resume</a>
     </span>
@@ -206,13 +212,18 @@ function draw() {
     const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
     if (d < 130) { ctx.strokeStyle = `rgba(167,139,250,${.14 * (1 - d / 130)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
   }
-  requestAnimationFrame(draw);
+  if (!document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(draw);
 }
-addEventListener('resize', size); size(); draw();
+const startNet = () => { size(); draw(); };
+addEventListener('resize', size);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(draw); });
+if ('requestIdleCallback' in window) requestIdleCallback(startNet, { timeout: 600 });
+else setTimeout(startNet, 120);
 
 addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40), { passive: true });
-document.getElementById('menuBtn').onclick = () => document.getElementById('menu').classList.toggle('open');
-document.querySelectorAll('#menu a').forEach(a => a.onclick = () => document.getElementById('menu').classList.remove('open'));
+const menuBtnEl = document.getElementById('menuBtn');
+menuBtnEl.onclick = () => { const open = document.getElementById('menu').classList.toggle('open'); menuBtnEl.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+document.querySelectorAll('#menu a').forEach(a => a.onclick = () => { document.getElementById('menu').classList.remove('open'); menuBtnEl.setAttribute('aria-expanded', 'false'); });
 document.getElementById('yr').textContent = new Date().getFullYear();
 
 (function () {

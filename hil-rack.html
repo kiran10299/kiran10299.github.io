@@ -63,6 +63,21 @@ header.rack-bar{
   overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:0;
 }
 .rack-pane.tall{grid-row:1 / 3}
+.rack-pane.walk-focus{border-color:#facc15;box-shadow:0 0 0 2px rgba(250,204,21,.42)}
+.rbtn.walk{background:rgba(250,204,21,.14);border-color:rgba(250,204,21,.45);color:#fde047}
+.rbtn.walk:hover{background:rgba(250,204,21,.24)}
+#hilWalkCard{
+  position:fixed;right:1rem;bottom:1rem;z-index:80;width:min(410px,calc(100vw - 2rem));
+  display:none;flex-direction:column;gap:.55rem;padding:1rem 1.1rem;border-radius:14px;
+  background:rgba(10,16,32,.97);border:1px solid rgba(250,204,21,.55);
+  box-shadow:0 22px 54px rgba(0,0,0,.8);backdrop-filter:blur(12px);
+}
+#hilWalkCard.open{display:flex}
+.walk-hdr{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.walk-pill{font-family:'JetBrains Mono';font-size:.66rem;font-weight:700;padding:.18rem .55rem;border-radius:99px;background:rgba(250,204,21,.16);color:#fde047;border:1px solid rgba(250,204,21,.35)}
+.walk-title{font-family:'Space Grotesk';font-size:1rem;font-weight:700;color:#f8fafc}
+.walk-body{font-size:.82rem;color:#cbd5e1;line-height:1.5}
+.walk-foot{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap;padding-top:.25rem}
 .pane-bar{
   display:flex;align-items:center;justify-content:space-between;gap:.5rem;
   padding:.32rem .65rem;background:rgba(9,14,28,.95);border-bottom:1px solid var(--border);
@@ -112,6 +127,7 @@ header.rack-bar{
       <button type="button" class="rbtn" onclick="queryAll()"><i class="fas fa-satellite-dish"></i> 📡 Query Pose &amp; LiDAR</button>
       <button type="button" class="rbtn stop" id="hilEstopBtn" onclick="toggleHilStop()"><i class="fas fa-octagon-exclamation"></i> ⚠ HIL E-Stop</button>
       <button type="button" class="rbtn" onclick="sendHilCmd('SLM:RESET')"><i class="fas fa-rotate"></i> ↺ Reset SLAM</button>
+      <button type="button" class="rbtn walk" id="hilWalkBtn" onclick="toggleWalkthrough()"><i class="fas fa-graduation-cap"></i> 🎓 Walkthrough</button>
     </div>
     <span class="pkt-pill"><span class="pkt-dot"></span><span id="rackPktCount">Bus Frames: 0</span></span>
     <a class="rbtn" href="labs.html">← All Labs</a>
@@ -198,7 +214,84 @@ function setMobileBay(bay) {
   });
 }
 setMobileBay(window.innerWidth <= 768 ? 'bay1' : 'all');
+
+const WALK_STEPS = [
+  {
+    bay: '', pill: 'STEP 1 / 5 · SYSTEM DESIGN',
+    title: 'Why Hardware-in-the-Loop (HIL) Simulation?',
+    body: 'Real test bays and robots are expensive and rarely idle. HIL lets engineers verify LabVIEW control state machines, speed limits, and E-Stop fault paths against live telemetry before deploying to costly hardware.',
+    actionLbl: '▶ Ping All Bays', cmd: 'SLM:POSE?'
+  },
+  {
+    bay: '', pill: 'STEP 2 / 5 · INSTRUMENT BUS',
+    title: 'Zero-Backend BroadcastChannel SCPI Bus',
+    body: 'Instead of a server, all three engines subscribe to BroadcastChannel("ks_hil_bus_v1") — mimicking Ethernet VISA/SCPI instrument commands like SLM:SPEED 165, SLM:POSE?, and SLM:ESTOP across processes.',
+    actionLbl: '▶ Send SLM:SPEED 165', cmd: 'SLM:SPEED 165'
+  },
+  {
+    bay: 'bay1', pill: 'STEP 3 / 5 · BAY 1 CONTROLLER',
+    title: 'Bay 1 · LabVIEW Dataflow Engine (G)',
+    body: 'Notice Bay 1 highlighted on the left: it evaluates topological dataflow nodes, converts knob setpoints into SCPI drive frames, and plots incoming minimum LiDAR obstacle clearance in real time.',
+    actionLbl: '▶ Crawl Speed 55', cmd: 'SLM:SPEED 55'
+  },
+  {
+    bay: 'bay2', pill: 'STEP 4 / 5 · BAY 2 TARGET UNIT',
+    title: 'Bay 2 · 2D LiDAR & Bayesian Occupancy Grid SLAM',
+    body: 'Bay 2 runs a 360° raycaster and log-odds grid mapper acting as our autonomous UUT (Unit Under Test). It ingests speed/pause frames from Bay 1 and broadcasts live pose coordinates back onto the bus.',
+    actionLbl: '▶ Query Pose & LiDAR', cmd: 'SLM:LIDAR?'
+  },
+  {
+    bay: 'bay3', pill: 'STEP 5 / 5 · BAY 3 AUDITOR & SAFETY',
+    title: 'Bay 3 · OmniComm Sniffer & Deterministic E-Stop',
+    body: 'In production ATE racks, independent monitoring & fail-safe overrides prevent silent bugs. Watch OmniComm capture TX/RX frames here while HIL E-Stop can halt the UUT instantaneously from anywhere.',
+    actionLbl: '▶ Trigger Sample Query', cmd: 'SLM:POSE?'
+  }
+];
+let walkIdx = 0, walkOpen = false;
+function renderWalkStep() {
+  const s = WALK_STEPS[walkIdx];
+  document.getElementById('walkPill').textContent = s.pill;
+  document.getElementById('walkTitle').textContent = s.title;
+  document.getElementById('walkBody').textContent = s.body;
+  document.getElementById('walkActionBtn').textContent = s.actionLbl;
+  document.querySelectorAll('.rack-pane').forEach(p => {
+    p.classList.toggle('walk-focus', !!s.bay && p.dataset.bay === s.bay);
+  });
+  if (window.innerWidth <= 1024 && s.bay) setMobileBay(s.bay);
+}
+function toggleWalkthrough(force) {
+  walkOpen = typeof force === 'boolean' ? force : !walkOpen;
+  document.getElementById('hilWalkCard')?.classList.toggle('open', walkOpen);
+  if (walkOpen) renderWalkStep();
+  else document.querySelectorAll('.rack-pane').forEach(p => p.classList.remove('walk-focus'));
+}
+function stepWalk(delta) {
+  walkIdx = (walkIdx + delta + WALK_STEPS.length) % WALK_STEPS.length;
+  renderWalkStep();
+}
+function runWalkDemo() {
+  sendHilCmd(WALK_STEPS[walkIdx].cmd);
+}
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && walkOpen) toggleWalkthrough(false);
+});
 </script>
+
+<div id="hilWalkCard" role="dialog" aria-modal="false" aria-label="Architecture Walkthrough">
+  <div class="walk-hdr">
+    <span class="walk-pill" id="walkPill">STEP 1 / 5</span>
+    <button type="button" onclick="toggleWalkthrough(false)" aria-label="Close Walkthrough" style="background:none;border:0;color:#94a3b8;font-size:1.1rem;cursor:pointer">&times;</button>
+  </div>
+  <div class="walk-title" id="walkTitle"></div>
+  <div class="walk-body" id="walkBody"></div>
+  <div class="walk-foot">
+    <button type="button" class="rbtn go" id="walkActionBtn" onclick="runWalkDemo()"></button>
+    <div style="display:flex;gap:.35rem">
+      <button type="button" class="rbtn" onclick="stepWalk(-1)">&larr; Prev</button>
+      <button type="button" class="rbtn" onclick="stepWalk(1)">Next &rarr;</button>
+    </div>
+  </div>
+</div>
 <script src="lab-nav.js"></script>
 </body>
 </html>

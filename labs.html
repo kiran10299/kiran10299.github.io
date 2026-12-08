@@ -17,11 +17,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 <script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <link rel="stylesheet" href="site.css">
 </head>
 <body class="subpage">
+<a href="#main-content" class="skip-link">Skip to main content</a>
 <canvas id="net"></canvas>
 <div class="blob b1"></div><div class="blob b2"></div>
 
@@ -29,6 +31,7 @@
   <a href="index.html" class="logo">KS<span>.</span></a>
   <ul id="menu">
     <li><a href="index.html">&larr; Portfolio</a></li>
+    <li><a href="about.html">Story</a></li>
     <li><a href="#directory">Labs Directory</a></li>
     <li><a href="#arcade">Crew Arcade</a></li>
     <li><a href="#repos">Open Source</a></li>
@@ -40,15 +43,16 @@
     <li class="mob-only-li"><a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub Profile (@kiran10299)</a></li>
   </ul>
   <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
-    <button type="button" class="btn btn-ghost nav-pill-btn" id="achNavBtn" onclick="openPassportModal()" title="Lab Explorer Achievements &amp; Wanted Poster">🏆 <span id="achNavCount">0/14</span></button>
-    <button type="button" class="btn btn-ghost nav-pill-btn" id="sfxToggleBtn" onclick="toggleLabSfx()" title="Industrial Rack SFX: OFF (Click to enable synthesized sounds)">🔇 <span class="sfx-lbl">SFX</span></button>
+    <button type="button" class="btn btn-ghost nav-pill-btn" id="achNavBtn" onclick="openPassportModal()" title="Lab Explorer Achievements &amp; Wanted Poster">🏆 <span id="achNavCount">0/15</span></button>
+    <button type="button" class="btn btn-ghost nav-pill-btn" id="sfxToggleBtn" onclick="toggleLabSfx()" title="Industrial Rack SFX + Mobile Haptics: OFF (Click to enable synthesized sounds &amp; vibrate)">🔇 <span class="sfx-lbl">SFX</span></button>
     <button type="button" class="btn btn-ghost nav-pill-btn" id="cliNavBtn" onclick="toggleQuakeCli()" title="Drop-Down Hardware CLI (Backtick `)" style="font-family:'JetBrains Mono'">&gt;_</button>
     <button type="button" class="btn btn-ghost nav-pill-btn" id="qrNavBtn" onclick="openQrModal()" title="Send Lab to Phone via QR / Install PWA">📱</button>
     <button class="theme-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
-    <button class="menu-btn" id="menuBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
   </div>
 </nav>
 
+<main id="main-content">
 <header class="sub-hero">
   <div class="sub-hero-inner">
     <div class="eyebrow">// 14 zero-backend browser workbenches</div>
@@ -405,7 +409,7 @@
         <h2 class="title reveal" style="margin-bottom:0">Crew Arcade &amp; Bench Challenges</h2>
       </div>
       <div class="reveal" style="color:var(--muted);font-size:0.84rem;font-family:'JetBrains Mono'">
-        <i class="fas fa-trophy" style="color:#facc15"></i> Unlock 14 badges &amp; customize your Wanted Poster
+        <i class="fas fa-trophy" style="color:#facc15"></i> Unlock 15 badges, solve Daily Puzzle &amp; customize Wanted Poster
       </div>
     </div>
 
@@ -424,10 +428,13 @@
         </p>
 
         <!-- Character Selector -->
-        <div style="display:flex;gap:.5rem;margin-bottom:.9rem;flex-wrap:wrap">
+        <div style="display:flex;gap:.45rem;margin-bottom:.9rem;flex-wrap:wrap">
           <button id="btnCrewLuffy" class="btn-demo active" onclick="setCrewMember('luffy')">👒 Luffy</button>
           <button id="btnCrewZoro" class="btn-demo" onclick="setCrewMember('zoro')">⚔️ Zoro</button>
           <button id="btnCrewSanji" class="btn-demo" onclick="setCrewMember('sanji')">🍳 Sanji</button>
+          <button id="btnCrewNami" class="btn-demo" onclick="setCrewMember('nami')">🍊 Nami</button>
+          <button id="btnCrewFranky" class="btn-demo" onclick="setCrewMember('franky')">🔧 Franky</button>
+          <button id="btnCrewChopper" class="btn-demo" onclick="setCrewMember('chopper')">🩺 Chopper</button>
         </div>
 
         <!-- Animated Stage Box -->
@@ -511,10 +518,27 @@
       </div>
     </div>
 
+    <!-- Daily Engineering Challenge Puzzle -->
+    <div id="dailyChallengeCard" class="daily-card glass">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;margin-bottom:.65rem">
+        <div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap">
+          <span class="badge" style="margin:0;background:rgba(16,185,129,.14);color:#6ee7b7;border-color:rgba(16,185,129,.35)"><i class="fas fa-puzzle-piece"></i> DAILY ENGINEERING CHALLENGE</span>
+          <span id="dailyTagBadge" style="font-family:'JetBrains Mono';font-size:.72rem;color:var(--muted)">DAILY · LOADING...</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+          <span id="dailyStreakPill" class="streak-pill">🔥 Streak: 0 days</span>
+          <button type="button" class="btn btn-ghost" onclick="nextDailyPracticePuzzle()" style="padding:.32rem .72rem;font-size:.75rem">🎲 Practice Another</button>
+        </div>
+      </div>
+      <div id="dailyQuestionText" class="daily-q">Loading today's real-world test engineering puzzle...</div>
+      <div id="dailyOptions" class="daily-opts"></div>
+      <div id="dailyFeedback" style="margin-top:.72rem;font-family:'JetBrains Mono';font-size:.77rem;line-height:1.5"></div>
+    </div>
+
     <!-- Compact Arcade / Passport / CLI Strip -->
-    <div class="glass reveal" style="margin-top:1.35rem;padding:1.05rem 1.3rem;display:flex;align-items:center;justify-content:space-between;gap:.85rem;flex-wrap:wrap">
+    <div class="glass" style="margin-top:1.35rem;padding:1.05rem 1.3rem;display:flex;align-items:center;justify-content:space-between;gap:.85rem;flex-wrap:wrap">
       <div style="font-family:'JetBrains Mono';font-size:.82rem;color:var(--muted)">
-        <i class="fas fa-gamepad" style="color:var(--c1)"></i> <b>Crew Extras:</b> 30s Run-Arrow Arcade, 14-Badge Wanted Poster &amp; Bench Shell (<code>`</code>)
+        <i class="fas fa-gamepad" style="color:var(--c1)"></i> <b>Crew Extras:</b> 30s Run-Arrow Arcade + Local High Scores, 15-Badge Wanted Poster &amp; Bench Shell (<code>`</code>)
       </div>
       <div style="display:flex;gap:.6rem;flex-wrap:wrap">
         <button type="button" class="btn btn-primary" onclick="openLuffyArcade()" style="padding:.52rem 1rem;font-size:.83rem">🎮 Play Luffy vs. Broken Run Arrows (30s)</button>
@@ -579,12 +603,14 @@
     </div>
   </div>
 </section>
+</main>
 
 <footer>
   <div class="footer-inner">
     <span>Designed &amp; built by Kiran Shivakumar · © <span id="yr"></span></span>
     <span class="footer-links">
       <a href="index.html">&larr; Portfolio Home</a>
+      <a href="about.html">About &amp; Debug Story</a>
       <a href="blog.html">Engineering Blog</a>
       <a href="rack-tour.html">ATE Rack Tour</a>
     </span>
@@ -653,7 +679,7 @@
         <div class="eyebrow" style="margin-bottom:.15rem">STRAW-HAT ENGINEERING CLEARANCE</div>
         <h3 style="font-family:'Space Grotesk';font-size:1.35rem">Lab Explorer Passport &amp; Wanted Poster</h3>
       </div>
-      <span id="passportBountyHdr" class="badge" style="margin:0;color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.12)">฿ 30,000,000 · 0/14 Unlocked</span>
+      <span id="passportBountyHdr" class="badge" style="margin:0;color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.12)">฿ 30,000,000 · 0/15 Unlocked</span>
     </div>
     <div class="passport-grid">
       <div>
@@ -695,17 +721,17 @@
   <div class="bot-msgs" id="botMessages"></div>
   <div class="bot-chips">
     <button type="button" class="bot-chip" onclick="sendBotPrompt('Give me a 30s tour')">🗺️ 30s Tour</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('Ask Nami about TDMS & ROI')">🍊 Nami (TDMS)</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('Ask Franky about PLC & Rack')">🔧 Franky (PLC)</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('Ask Chopper about ergonomics & about')">🩺 Chopper (Health)</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('quest status')">🏴‍☠️ Quest</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('zoro vs sanji')">⚔️ Zoro vs Sanji</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('play game')">🎮 Play Game</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('open cli')">💻 CLI (&#96;)</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('Tell me a LabVIEW joke')">🍝 Joke</button>
-    <button type="button" class="bot-chip" onclick="sendBotPrompt('Show me 2D SLAM robot')">⚔️ Ask SLAM</button>
-    <button type="button" class="bot-chip" onclick="sendBotPrompt('Thermal PID & Vision')">🍳 Ask PID/Vision</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('where is zoro')">🧭 Where is Zoro?</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('feed meat')">🍖 Feed Meat</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('What is my bounty?')">📜 My Bounty</button>
-    <button type="button" class="bot-chip" onclick="sendBotPrompt('Dare me to break the lab')">🚨 Dare Me</button>
   </div>
   <form class="bot-inp-row" onsubmit="return handleBotSubmit(event)">
     <input id="botInput" type="text" placeholder="Ask Luffy (or try 'where is zoro' / 'feed meat')..." autocomplete="off" maxlength="160" />
@@ -737,12 +763,18 @@
 </div>
 
 <!-- Hidden 30s Mini-Arcade: Luffy vs Broken Run Arrows -->
-<div class="modal-backdrop" id="luffyArcadeModal" onclick="if(event.target===this)closeLuffyArcade()">
+<div class="modal-backdrop" id="luffyArcadeModal" role="dialog" aria-modal="true" aria-label="Luffy vs Broken Run Arrows Mini-Arcade" onclick="if(event.target===this)closeLuffyArcade()">
   <div class="modal-box" style="max-width:540px">
     <button type="button" class="modal-close" onclick="closeLuffyArcade()" aria-label="Close"><i class="fas fa-xmark"></i></button>
-    <div style="margin-bottom:.75rem">
-      <div class="eyebrow" style="margin-bottom:.15rem">30-SECOND LABVIEW &amp; ATE MINI-ARCADE</div>
-      <h3 style="font-family:'Space Grotesk';font-size:1.25rem">🎮 Luffy vs. Broken Run Arrows</h3>
+    <div style="margin-bottom:.65rem;display:flex;justify-content:space-between;align-items:flex-end;gap:.5rem;flex-wrap:wrap">
+      <div>
+        <div class="eyebrow" style="margin-bottom:.15rem">30-SECOND LABVIEW &amp; ATE MINI-ARCADE</div>
+        <h3 style="font-family:'Space Grotesk';font-size:1.25rem;margin:0">🎮 Luffy vs. Broken Run Arrows</h3>
+      </div>
+      <label style="font-family:'JetBrains Mono';font-size:.7rem;color:var(--muted);display:flex;align-items:center;gap:.35rem">
+        Callsign:
+        <input id="arcHandleInput" type="text" value="Explorer" maxlength="16" style="width:105px;padding:.24rem .45rem;border-radius:6px;border:1px solid var(--border);background:rgba(15,23,42,.8);color:var(--text);font-family:'JetBrains Mono';font-size:.72rem" />
+      </label>
     </div>
     <div class="arc-hud">
       <div class="arc-kpi">SCORE<b id="arcScoreVal">0</b></div>
@@ -755,7 +787,12 @@
     <div class="arc-touch">
       <button type="button" class="arc-btn" onpointerdown="setArcadeMove(-1)" onpointerup="setArcadeMove(0)" onpointerleave="setArcadeMove(0)" onpointercancel="setArcadeMove(0)">◀ Left</button>
       <button type="button" class="btn btn-primary" id="arcStartBtn" onclick="startLuffyArcade()" style="padding:.46rem .95rem;font-size:.78rem">↺ Restart Round</button>
+      <button type="button" class="btn btn-ghost" onclick="copyArcadeScoreCard()" style="padding:.46rem .8rem;font-size:.75rem">📋 Copy Score</button>
       <button type="button" class="arc-btn" onpointerdown="setArcadeMove(1)" onpointerup="setArcadeMove(0)" onpointerleave="setArcadeMove(0)" onpointercancel="setArcadeMove(0)">Right ▶</button>
+    </div>
+    <div class="lb-panel">
+      <div class="lb-head"><span>LOCAL HIGH SCORES &amp; CREW BENCHMARKS</span><span>BROWSER STORAGE ONLY</span></div>
+      <div id="arcLeaderboardList"></div>
     </div>
   </div>
 </div>
@@ -808,11 +845,35 @@ const crewData = {
     color: '#fbbf24',
     action: '[1:15 PM Lunch Break]',
     quote: '"Lunch is served! Carrying a 5-star nutritional feast across your screen. You can\'t engineer without fuel! 🍳"'
+  },
+  nami: {
+    name: 'Nami (Navigator)',
+    role: 'NAVIGATOR · TDMS & ROI',
+    glowClass: 'nami-glow',
+    color: '#fb923c',
+    action: '[Signal Budget Watch]',
+    quote: '"Zero tolerance for noisy traces or sluggish spreadsheets! Plot 65,000-point NI .tdms logs at 60 fps and keep the test budget razor sharp! 🍊"'
+  },
+  franky: {
+    name: 'Cutty Flam "Franky"',
+    role: 'SHIPWRIGHT · 5 kV PLC & HIL',
+    glowClass: 'franky-glow',
+    color: '#38bdf8',
+    action: '[Heavy Iron Build]',
+    quote: '"AOOW!! SUPERRR HARDWARE! Dual-channel 5 kV FX5U safety relays, Modbus RTU buses, and 3-bay HIL racks built like a Battleship! 🔧"'
+  },
+  chopper: {
+    name: 'Tony Tony Chopper',
+    role: 'CHIEF DOCTOR · ERGONOMICS',
+    glowClass: 'chopper-glow',
+    color: '#f472b6',
+    action: '[Blink & Posture Check]',
+    quote: '"Y-you dummy, slouching at midnight hurts your neck! Check your EAR blink rate, sit upright, and switch themes if your eyes get tired! 🩺"'
   }
 };
 
 function setCrewMember(member) {
-  ['Luffy', 'Zoro', 'Sanji'].forEach(c => {
+  ['Luffy', 'Zoro', 'Sanji', 'Nami', 'Franky', 'Chopper'].forEach(c => {
     const btn = document.getElementById('btnCrew' + c);
     if (btn) btn.classList.toggle('active', c.toLowerCase() === member);
   });
@@ -919,16 +980,20 @@ function draw() {
   } else {
     for (const p of pts) { ctx.fillStyle = 'rgba(239,68,68,.42)'; ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, 7); ctx.fill(); }
   }
-  requestAnimationFrame(draw);
+  if (!document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(draw);
 }
+const startLabsNet = () => { size(); draw(); };
 addEventListener('resize', size);
 addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
-size(); draw();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(draw); });
+if ('requestIdleCallback' in window) requestIdleCallback(startLabsNet, { timeout: 600 });
+else setTimeout(startLabsNet, 120);
 
 /* Reveal + Nav + Theme + Scroll Progress */
 addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40), { passive: true });
-document.getElementById('menuBtn').onclick = () => document.getElementById('menu').classList.toggle('open');
-document.querySelectorAll('#menu a').forEach(a => a.onclick = () => document.getElementById('menu').classList.remove('open'));
+const labsMenuBtn = document.getElementById('menuBtn');
+labsMenuBtn.onclick = () => { const open = document.getElementById('menu').classList.toggle('open'); labsMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+document.querySelectorAll('#menu a').forEach(a => a.onclick = () => { document.getElementById('menu').classList.remove('open'); labsMenuBtn.setAttribute('aria-expanded', 'false'); });
 document.getElementById('yr').textContent = new Date().getFullYear();
 
 (function () {

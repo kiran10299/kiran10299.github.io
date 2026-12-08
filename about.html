@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Kiran Shivakumar | Journey, Now &amp; How I Debug</title>
+<meta name="description" content="Engineering journey from B.E. Mechatronics at Oxford Bengaluru to Access Automation (ISRO, NPCIL, Tata Power) and Ducom Aerospace, plus what I am building now and an interactive 4-step hardware debugging story.">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="About Kiran Shivakumar | Journey, Now &amp; How I Debug">
+<meta property="og:description" content="Hardware-meets-software story across LabVIEW ATE, ROS robotics, and Computer Vision.">
+<meta property="og:url" content="https://kiran10299.github.io/about.html">
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
+
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="subpage">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Primary navigation">
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <ul id="menu">
+    <li><a href="index.html">&larr; Portfolio</a></li>
+    <li><a href="#journey" class="active">About &amp; Story</a></li>
+    <li><a href="labs.html" class="nav-labs-link">Interactive Labs <span class="nav-labs-badge">14</span></a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="resume.html">Resume</a></li>
+    <li class="mob-only-li"><a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub Profile (@kiran10299)</a></li>
+  </ul>
+  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
+    <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer" class="btn btn-ghost nav-gh-btn" style="padding:.4rem .78rem;font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem" title="GitHub Profile"><i class="fab fa-github"></i> <span class="gh-lbl">GitHub</span></a>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation menu" aria-controls="menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<header class="sub-hero">
+  <div class="sub-hero-inner">
+    <div class="eyebrow">// behind the resume</div>
+    <h1>About <span class="grad">Kiran</span> &mdash; Journey, Now &amp; How I Debug</h1>
+    <p class="lead">
+      Mechatronics engineer based in Bengaluru, India &mdash; bridging physical instruments, high-voltage PLC racks, and modern Python / ROS / Vision software.
+    </p>
+    <div class="sub-hero-pills">
+      <a href="#journey" class="sub-pill"><i class="fas fa-road" style="color:var(--c1)"></i> Engineering Journey</a>
+      <a href="#now" class="sub-pill"><i class="fas fa-bolt" style="color:#facc15"></i> Now Snapshot</a>
+      <a href="#debugStory" class="sub-pill"><i class="fas fa-bug" style="color:#f472b6"></i> How I Debug Incident</a>
+      <a href="labs.html" class="sub-pill"><i class="fas fa-flask" style="color:#34d399"></i> 14 Browser Labs</a>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+<!-- SECTION 1: ENGINEERING JOURNEY -->
+<section id="journey" style="padding:1.5rem 6vw 3.5rem">
+  <div class="wrap">
+    <div class="eyebrow reveal">// chapters</div>
+    <h2 class="title reveal" style="margin-bottom:2rem">From Mechatronics Student to Test &amp; Robotics Systems</h2>
+    <div class="journey-grid">
+      <article class="journey-card glass reveal">
+        <div class="client" style="margin-bottom:0"><i class="fas fa-graduation-cap"></i> 2017 &ndash; 2021</div>
+        <h3>The Oxford College of Engineering, Bengaluru</h3>
+        <div style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--c1)">B.E. Mechatronics &middot; CGPA 8.1</div>
+        <p style="color:var(--muted);font-size:.9rem;line-height:1.55">
+          Studied at the intersection of mechanics, electronics, actuators, and control algorithms. Got hooked on systems where writing code directly moves physical hardware or captures real signals instead of staying inside abstractions.
+        </p>
+      </article>
+
+      <article class="journey-card glass reveal">
+        <div class="client" style="margin-bottom:0"><i class="fas fa-industry"></i> Sep 2021 &ndash; Jan 2024</div>
+        <h3>Access Automation Pvt Ltd</h3>
+        <div style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--c2)">LabVIEW Developer &middot; 7+ ATE Systems</div>
+        <p style="color:var(--muted);font-size:.9rem;line-height:1.55">
+          Delivered end-to-end LabVIEW ATE &amp; DAQ benches across space (ISRO SAC antenna RF benches), nuclear (NPCIL perimeter I&amp;C), high-voltage transformers (Tata Power), appliances (LG India), process chlor-alkali plants (GACL), AC frequency characterization (Electrohms), and optical fibers (Oman Fiber Optics).
+        </p>
+      </article>
+
+      <article class="journey-card glass reveal">
+        <div class="client" style="margin-bottom:0"><i class="fas fa-rocket"></i> Feb 2024 &ndash; Present</div>
+        <h3>Ducom Aerospace Pvt Ltd</h3>
+        <div style="font-family:'JetBrains Mono';font-size:.74rem;color:#34d399">Application Engineer &middot; Tribology, CV &amp; ROS</div>
+        <p style="color:var(--muted);font-size:.9rem;line-height:1.55">
+          Developing modular LabVIEW QMH/DQMH software for tribology rigs capturing force, temperature, humidity, vibration, and acoustic emission &mdash; while expanding into Python computer vision pipelines (YOLO, DeepSORT, MediaPipe, OpenCV) and ROS/Gazebo SLAM navigation for land robotics.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: NOW -->
+<section id="now" style="padding:3.5rem 6vw">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow reveal">// what I am focused on right now</div>
+        <h2 class="title reveal" style="margin-bottom:0">What I'm Building &amp; Exploring (&ldquo;Now&rdquo;)</h2>
+      </div>
+      <span class="badge reveal" style="margin:0"><i class="far fa-clock"></i> Updated Dec 2026 &middot; Bengaluru</span>
+    </div>
+
+    <div class="journey-grid">
+      <div class="now-card glass reveal">
+        <div style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--c1)"><i class="fas fa-code"></i> CURRENTLY BUILDING</div>
+        <h3 style="font-family:'Space Grotesk';font-size:1.12rem">Interactive Zero-Backend Labs</h3>
+        <p style="color:var(--muted);font-size:.88rem;line-height:1.55">
+          Translating day-to-day industrial architectures &mdash; FX5U safety ladders, binary NI <code>.tdms</code> oscilloscopes, SCPI/Modbus HAL consoles, and 2D SLAM exploration &mdash; into self-contained browser sandboxes anyone can test without specialized lab hardware.
+        </p>
+      </div>
+
+      <div class="now-card glass reveal">
+        <div style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--c2)"><i class="fas fa-brain"></i> CURRENTLY LEARNING &amp; REFINING</div>
+        <h3 style="font-family:'Space Grotesk';font-size:1.12rem">Deterministic DAQ + AI Bridges</h3>
+        <p style="color:var(--muted);font-size:.88rem;line-height:1.55">
+          Connecting deterministic LabVIEW / PLC acquisition loops cleanly with Python vision and sensor-fusion inference over zero-copy IPC, TCP/IP, and clean Hardware Abstraction Layers (HAL).
+        </p>
+      </div>
+
+      <div class="now-card glass reveal">
+        <div style="font-family:'JetBrains Mono';font-size:.74rem;color:#fbbf24"><i class="fas fa-mug-hot"></i> OUTSIDE THE TEST BAY</div>
+        <h3 style="font-family:'Space Grotesk';font-size:1.12rem">One Piece Rigs &amp; Side Utilities</h3>
+        <p style="color:var(--muted);font-size:.88rem;line-height:1.55">
+          Crafting 60 fps procedural vector animations in PyQt5 (<i>Straw-Hat Reminders</i>), building ergonomic/productivity desktop utilities, and conversing fluently across English, Hindi, Kannada, and Tamil.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: INTERACTIVE HOW I DEBUG STORY -->
+<section id="debugStory" style="padding:3.5rem 6vw 5rem">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow reveal">// interactive field walkthrough</div>
+        <h2 class="title reveal" style="margin-bottom:0">How I Debug a Real Hardware&ndash;Software Incident</h2>
+      </div>
+      <div class="reveal" style="font-family:'JetBrains Mono';font-size:.82rem;color:var(--muted)">
+        Click steps 1 &rarr; 4 to walk through a classic commissioning fault
+      </div>
+    </div>
+
+    <div class="glass reveal" style="padding:1.5rem">
+      <p style="color:var(--muted);font-size:.92rem;margin-bottom:1rem">
+        <b>Scenario:</b> You deploy a fresh automated test bench integrating an Advantech / FX5U Modbus slave over RS-485 alongside high-speed instrumentation. Every ~40 cycles, LabVIEW throws a checksum timeout right before test start. How do we isolate it systematically?
+      </p>
+
+      <div class="debug-steps" role="tablist" aria-label="Debugging steps">
+        <button type="button" class="debug-step-btn active" onclick="setDebugStep(0)" role="tab" aria-selected="true">1. Check the Physical Wire</button>
+        <button type="button" class="debug-step-btn" onclick="setDebugStep(1)" role="tab" aria-selected="false">2. Capture Raw Hex &amp; CRC</button>
+        <button type="button" class="debug-step-btn" onclick="setDebugStep(2)" role="tab" aria-selected="false">3. Swap in HAL Mock</button>
+        <button type="button" class="debug-step-btn" onclick="setDebugStep(3)" role="tab" aria-selected="false">4. Lock Interlocks &amp; Logs</button>
+      </div>
+
+      <div class="debug-stage">
+        <div style="display:flex;flex-direction:column;gap:.75rem;justify-content:space-between">
+          <div>
+            <span class="badge" id="dbgTag" style="margin-bottom:.55rem">STEP 1 · LAYER 1 ELECTRICAL</span>
+            <h3 id="dbgHeading" style="font-family:'Space Grotesk';font-size:1.25rem;margin-bottom:.45rem">Eliminate Floating Ground &amp; A/B Polarity Before Touching Code</h3>
+            <p id="dbgBody" style="color:var(--muted);font-size:.9rem;line-height:1.6;margin:0">
+              In mixed-vendor panels, 80% of intermittent timeouts are physical: swapped D+/D- conductors, missing 120 &Omega; bus termination on the tail node, or common-mode ground bounce when a 5 kV contactor clicks nearby. Verify shield termination and differential idle bias first.
+            </p>
+          </div>
+          <div style="display:flex;gap:.55rem;flex-wrap:wrap;padding-top:.5rem">
+            <a id="dbgLabLink" href="omnicomm.html" class="btn btn-primary" style="padding:.48rem .95rem;font-size:.82rem"><i class="fas fa-satellite-dish"></i> Inspect RS-485 &amp; CRC in OmniComm</a>
+            <button type="button" class="btn btn-ghost" onclick="setDebugStep((curDebug+1)%4)" style="padding:.46rem .9rem;font-size:.82rem">Next Step &rarr;</button>
+          </div>
+        </div>
+        <pre class="debug-term" id="dbgConsole"></pre>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>Designed &amp; built by Kiran Shivakumar · © <span id="yr"></span></span>
+    <span class="health-chip" title="No analytics, IP, or ISP logging anywhere on this site"><i class="fas fa-shield-halved"></i> Zero-Tracking Static Site</span>
+    <span class="footer-links">
+      <a href="index.html">&larr; Portfolio Home</a>
+      <a href="labs.html">Interactive Labs (14)</a>
+      <a href="blog.html">Engineering Blog</a>
+      <a href="resume.html">Resume</a>
+    </span>
+  </div>
+</footer>
+
+<div id="progress"></div><div id="spot"></div>
+<button type="button" id="toTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+<script>
+const DEBUG_STEPS = [
+  {
+    tag: 'STEP 1 · LAYER 1 ELECTRICAL',
+    heading: 'Eliminate Floating Ground & A/B Polarity Before Touching Code',
+    body: 'In mixed-vendor panels, most intermittent timeouts originate at the terminal block: swapped D+/D- conductors, missing 120 Ω end-of-line termination, or ground bounce when an HV contactor switches nearby. Checking bus bias with a scope saves hours of software guesswork.',
+    link: 'plc-ladder.html',
+    linkLbl: 'Inspect 5 kV Interlock Twin',
+    term: `[OHM / SCOPE CHECK]\n- RS-485 A-to-B Termination : 118.4 Ω (OK)\n- Common-Mode Transient     : +14.2 V spike on Contactor Close!\n- Culprit Found             : Shield braided pigtail routed next to AC relay coil.`
+  },
+  {
+    tag: 'STEP 2 · PROTOCOL SNIFFING',
+    heading: 'Capture Raw Hex Frames & Verify Modbus CRC-16',
+    body: 'Before assuming a LabVIEW VISA timeout means a frozen PLC, log raw TX/RX byte arrays in hex. Half the time the slave IS replying — just with trailing noise bytes or misaligned turn-around timing on a 2-wire half-duplex RS-485 transceiver.',
+    link: 'omnicomm.html',
+    linkLbl: 'Open OmniComm CRC-16 Console',
+    term: `[RAW MODBUS TRACE · 9600 8N1]\nTX >> 01 03 00 00 00 04 44 09\nRX << 01 03 08 09 C4 01 F4 00 64 00 01 [CRC: FAIL Expected 7B2A, Got 7B00]\n-> Diagnosis: Half-duplex RTS turn-around dropping last nibble!`
+  },
+  {
+    tag: 'STEP 3 · HAL ISOLATION',
+    heading: 'Swap Real Fieldbus for the HAL Mock Driver in Seconds',
+    body: 'By decoupling the ATE sequence from physical VISA/Modbus adapters behind an abstract HAL interface, I flip the active driver to a deterministic Mock Instrument. If the UI and limit evaluator run 1,000 cycles cleanly against the mock, the sequence state machine is cleared.',
+    link: 'openate.html',
+    linkLbl: 'Try OpenATE HAL Sequencer',
+    term: `[HAL DRIVER DIAGNOSTIC]\nDriver Selected : MockSCPI_FX5U_Sim.lvclass (Sequence untouched)\nTest Cycles Run : 1,000 / 1,000 PASS (0 state deadlocks)\nVerdict         : Sequence logic verified -> timing gap is strictly in RS-485 HAL adapter.`
+  },
+  {
+    tag: 'STEP 4 · HARDENING',
+    heading: 'Add Inter-Frame Turn-Around Guards, Interlocks & Immutable Logs',
+    body: 'Fix the physical transceiver turn-around delay (3.5 char interval + 4 ms safety margin), enforce structured retries before hardware abort interlocks trip, and serialize every fault frame with timestamps so field audits take 30 seconds instead of 3 days.',
+    link: 'blog-hal-mixed-vendor-ate.html',
+    linkLbl: 'Read Full HAL Architecture Guide',
+    term: `[POST-FIX SOAK TEST]\nTurn-Around Guard : 5.0 ms enforced pre-TX\nCRC Error Rate    : 0 / 25,000 frames\n5 kV Safety PLC   : Latched & interlock-verified\nStatus            : COMMISSIONED & FIELD-READY`
+  }
+];
+let curDebug = 0;
+function setDebugStep(idx) {
+  curDebug = idx;
+  const s = DEBUG_STEPS[idx];
+  document.querySelectorAll('.debug-step-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+    b.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+  });
+  document.getElementById('dbgTag').textContent = s.tag;
+  document.getElementById('dbgHeading').textContent = s.heading;
+  document.getElementById('dbgBody').textContent = s.body;
+  const lnk = document.getElementById('dbgLabLink');
+  lnk.href = s.link;
+  lnk.innerHTML = `<i class="fas fa-arrow-up-right-from-square"></i> ${s.linkLbl}`;
+  document.getElementById('dbgConsole').textContent = s.term;
+}
+setDebugStep(0);
+
+const cv = document.getElementById('net'), ctx = cv.getContext('2d');
+let pts = [], netRaf = 0;
+const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size() {
+  cv.width = innerWidth; cv.height = innerHeight;
+  const n = Math.min(60, Math.floor(innerWidth * innerHeight / 22000));
+  pts = Array.from({ length: n }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, vx: (Math.random() - .5) * .32, vy: (Math.random() - .5) * .32 }));
+}
+function draw(once) {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (const p of pts) {
+    if (!once) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > cv.width) p.vx *= -1; if (p.y < 0 || p.y > cv.height) p.vy *= -1; }
+    ctx.fillStyle = 'rgba(34,211,238,.5)'; ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, 7); ctx.fill();
+  }
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+    const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (d < 130) { ctx.strokeStyle = `rgba(167,139,250,${.14 * (1 - d / 130)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  }
+  if (!once && !document.hidden) netRaf = requestAnimationFrame(() => draw(false));
+}
+addEventListener('resize', () => { size(); if (reducedMotion) draw(true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !reducedMotion && !netRaf) draw(false); else if (document.hidden && netRaf) { cancelAnimationFrame(netRaf); netRaf = 0; } });
+(window.requestIdleCallback || (fn => setTimeout(fn, 120)))(() => { size(); draw(reducedMotion); });
+
+addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40), { passive: true });
+const menuEl = document.getElementById('menu'), menuBtn = document.getElementById('menuBtn');
+menuBtn.onclick = () => { const open = menuEl.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+document.querySelectorAll('#menu a').forEach(a => a.onclick = () => { menuEl.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); });
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+(function () {
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    const r = document.documentElement, n = r.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    r.setAttribute('data-theme', n); try { localStorage.setItem('theme', n); } catch (e) {}
+  });
+  const bar = document.getElementById('progress'), top = document.getElementById('toTop'), spot = document.getElementById('spot');
+  function onScroll() {
+    const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? h.scrollTop / max * 100 : 0) + '%';
+    top.classList.toggle('show', h.scrollTop > 400);
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  top.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+  addEventListener('mousemove', e => {
+    spot.style.left = e.clientX + 'px'; spot.style.top = e.clientY + 'px';
+    const g = e.target.closest && e.target.closest('.glass');
+    if (g) { const r = g.getBoundingClientRect(); g.style.setProperty('--mx', (e.clientX - r.left) + 'px'); g.style.setProperty('--my', (e.clientY - r.top) + 'px'); }
+  }, { passive: true });
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; e.target.classList.add('show'); io.unobserve(e.target);
+  }), { threshold: .06 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+</script>
+<script src="lab-nav.js"></script>
+</body>
+</html>
