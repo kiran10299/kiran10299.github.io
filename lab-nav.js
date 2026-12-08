@@ -8,6 +8,8 @@
     { href: 'dataflow.html', label: '⚙️ Dataflow Playground (G)' },
     { href: 'openate.html', label: '📋 OpenATE Test Sequencer' },
     { href: 'edgevibe.html', label: '📈 EdgeVibe-Pro FFT Lab' },
+    { href: 'plc-ladder.html', label: '🔌 PLC Ladder & 5 kV Interlock' },
+    { href: 'tdms-plotter.html', label: '📊 NI TDMS & Big-CSV Scope' },
     { href: 'omnicomm.html', label: '📡 OmniComm Studio (9 Protos)' },
     { href: 'slam.html', label: '🤖 2D LiDAR & SLAM Sandbox' },
     { href: 'vision.html', label: '🔬 Wear-Scar Vision Lab' },

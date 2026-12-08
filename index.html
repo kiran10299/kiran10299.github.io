@@ -23,10 +23,11 @@
 <meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png">
 
 <link rel="manifest" href="manifest.json">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Kiran Shivakumar","url":"https://kiran10299.github.io/","sameAs":["https://github.com/kiran10299","https://www.linkedin.com/in/kiranshivakumar"],"jobTitle":"Application Engineer","worksFor":{"@type":"Organization","name":"Ducom Aerospace Pvt Ltd"},"alumniOf":"The Oxford College of Engineering, Bengaluru","knowsAbout":["LabVIEW","Automated Test Equipment","Modbus","SCPI","ROS","2D LiDAR SLAM","Computer Vision","Python"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<script>(function(){try{var s=localStorage.getItem("theme");var l=s==="light";document.documentElement.setAttribute("data-theme",l?"light":"dark")}catch(e){}})()</script>
+<script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <style>
 :root{
   --bg:#070b16; --bg2:#0c1222; --glass:rgba(255,255,255,.04); --border:rgba(255,255,255,.08);
@@ -632,6 +633,69 @@ html[data-theme=light] #quakeCliInp{color:#0f172a}
   color:#bae6fd;font-family:'JetBrains Mono';font-size:.78rem;font-weight:700;cursor:pointer;user-select:none;
 }
 .arc-btn:active{transform:scale(.96);background:rgba(56,189,248,.3)}
+
+/* ===== REPRESENTATION UPGRADE + QUEST STRIP + SECRET GEAR 5 THEME ===== */
+.lab-card{position:relative;overflow:hidden}
+.lab-card::after{content:'';position:absolute;top:0;left:14%;right:14%;height:2px;background:linear-gradient(90deg,transparent,rgba(56,189,248,.7),rgba(167,139,250,.7),transparent);opacity:.55;pointer-events:none}
+.lab-card:hover{transform:translateY(-4px);box-shadow:0 24px 52px -22px rgba(56,189,248,.32)}
+
+.quest-strip{
+  margin-bottom:1.15rem;padding:.78rem 1rem;border-radius:16px;
+  border:1px solid rgba(250,204,21,.34);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(113,63,18,.26));
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;
+}
+.quest-steps{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.q-step{
+  display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .62rem;border-radius:99px;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);font-family:'JetBrains Mono';font-size:.7rem;color:#cbd5e1;
+  transition:.18s;
+}
+.q-step:hover{border-color:#facc15;color:#fef08a}
+.q-step.done{border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.16);color:#6ee7b7;text-decoration:none}
+.q-step.done::before{content:'✓ ';font-weight:700}
+.g5-theme-btn{
+  padding:.36rem .78rem;border-radius:99px;border:1px solid rgba(250,204,21,.45);
+  background:rgba(250,204,21,.12);color:#fde68a;font-family:'JetBrains Mono';font-size:.71rem;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.g5-theme-btn.unlocked{background:linear-gradient(135deg,#fde047,#f472b6);color:#18181b;border-color:transparent;box-shadow:0 6px 20px rgba(250,204,21,.28)}
+.g5-theme-btn.active{background:#18181b;color:#fde047;border:1px solid #f59e0b}
+
+/* Secret Gear 5 Sun-God Gold/Cloud Theme */
+html[data-theme=gear5]{
+  color-scheme:light;--bg:#faf6ea;--bg2:#f3ebd3;--glass:rgba(255,252,242,.84);--border:rgba(180,83,9,.18);
+  --text:#1c1917;--muted:#57534e;--c1:#d97706;--c2:#7c3aed;--c3:#db2777;
+  --grad:linear-gradient(120deg,#d97706,#9333ea 58%,#ec4899);
+}
+html[data-theme=gear5] body{background:radial-gradient(circle at 20% 0%,#fffbeb,#f3ebd3 75%);color:var(--text)}
+html[data-theme=gear5] body::before{opacity:.03;mix-blend-mode:multiply}
+html[data-theme=gear5] nav.scrolled{background:rgba(250,246,234,.9)}
+html[data-theme=gear5] nav ul{background:rgba(250,246,234,.98)!important}
+html[data-theme=gear5] .lab-card,html[data-theme=gear5] .demo-card,html[data-theme=gear5] .quest-strip{
+  background:linear-gradient(135deg,rgba(255,253,245,.94),rgba(254,243,199,.68))!important;
+  color:#1c1917!important;border-color:rgba(217,119,6,.28)!important;
+  box-shadow:0 12px 32px -18px rgba(180,83,9,.28);
+}
+html[data-theme=gear5] .lab-card p.lab-desc,html[data-theme=gear5] .q-step{color:#44403c}
+html[data-theme=gear5] #questStrip span:first-child{color:#b45309!important}
+html[data-theme=gear5] .lab-filter-btn,html[data-theme=gear5] .filter-btn{background:rgba(255,255,255,.85);color:#44403c;border-color:rgba(180,83,9,.22)}
+html[data-theme=gear5] .lab-filter-btn.active,html[data-theme=gear5] .filter-btn.active{background:rgba(217,119,6,.16);color:#92400e;border-color:#d97706}
+html[data-theme=light] .qf-inp,html[data-theme=gear5] .qf-inp{background:#fff!important;color:#0f172a!important;border-color:rgba(15,23,42,.22)!important}
+html[data-theme=light] .wanted-wrap,html[data-theme=gear5] .wanted-wrap{background:#f3ebd3!important;border-color:rgba(180,83,9,.24)!important}
+html[data-theme=gear5] .q-step{background:rgba(255,255,255,.72);border-color:rgba(180,83,9,.22)}
+html[data-theme=gear5] .q-step.done{background:rgba(16,185,129,.16);color:#047857}
+html[data-theme=gear5] .iso-badge{background:rgba(16,185,129,.14);color:#047857;border-color:rgba(16,185,129,.3)}
+html[data-theme=gear5] .btn-ghost{background:rgba(255,255,255,.85);color:#1c1917;border-color:rgba(180,83,9,.25)}
+html[data-theme=gear5] .tag{background:rgba(217,119,6,.12);color:#92400e;border-color:rgba(217,119,6,.28)}
+html[data-theme=gear5] .tag.v{background:rgba(124,58,237,.12);color:#5b21b6;border-color:rgba(124,58,237,.25)}
+html[data-theme=gear5] .modal-box,html[data-theme=gear5] #luffyBotDrawer,html[data-theme=gear5] #labHealthPopover,html[data-theme=gear5] #luffyTeaser,html[data-theme=gear5] #achToast{background:#fffdf7;color:#1c1917}
+html[data-theme=gear5] .bot-msg p{color:#1c1917}
+html[data-theme=gear5] .bot-msg.crew{background:#fef3c7}
+html[data-theme=gear5] .bot-inp-row input{background:#fff;color:#1c1917}
+html[data-theme=gear5] #quakeCli{background:rgba(255,252,242,.98);color:#1c1917}
+html[data-theme=gear5] #quakeCliOut{color:#292524}
+html[data-theme=gear5] .cli-line.ok{color:#047857}
+html[data-theme=gear5] .qcli-form{background:#fde68a}
+html[data-theme=gear5] #quakeCliInp{color:#1c1917}
 </style>
 </head>
 <body>
@@ -657,7 +721,7 @@ html[data-theme=light] #quakeCliInp{color:#0f172a}
   </ul>
   <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
     <button type="button" class="btn btn-ghost" id="cmdPalBtn" onclick="openCmdPalette('search')" style="padding:.4rem .74rem;font-size:.82rem;display:inline-flex;align-items:center;gap:.42rem"><i class="fas fa-magnifying-glass"></i> <span class="cmd-lbl">Explore &amp; Sim</span> <kbd class="cp-kbd" style="font-family:'JetBrains Mono';font-size:.66rem;padding:.05rem .34rem;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid var(--border)">Ctrl+K</kbd></button>
-    <button type="button" class="btn btn-ghost nav-pill-btn" id="achNavBtn" onclick="openPassportModal()" title="Lab Explorer Achievements &amp; Wanted Poster">🏆 <span id="achNavCount">0/12</span></button>
+    <button type="button" class="btn btn-ghost nav-pill-btn" id="achNavBtn" onclick="openPassportModal()" title="Lab Explorer Achievements &amp; Wanted Poster">🏆 <span id="achNavCount">0/14</span></button>
     <button type="button" class="btn btn-ghost nav-pill-btn" id="sfxToggleBtn" onclick="toggleLabSfx()" title="Industrial Rack SFX: OFF (Click to enable synthesized sounds)">🔇 <span class="sfx-lbl">SFX</span></button>
     <button type="button" class="btn btn-ghost nav-pill-btn" id="cliNavBtn" onclick="toggleQuakeCli()" title="Drop-Down Hardware CLI (Backtick `)" style="font-family:'JetBrains Mono'">&gt;_</button>
     <button type="button" class="btn btn-ghost nav-pill-btn" id="qrNavBtn" onclick="openQrModal()" title="Send Lab to Phone via QR / Install PWA">📱</button>
@@ -843,13 +907,29 @@ html[data-theme=light] #quakeCliInp{color:#0f172a}
       </div>
     </div>
 
+    <!-- Grand Line Commissioning Crisis Quest Strip -->
+    <div class="quest-strip reveal" id="questStrip">
+      <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
+        <span style="font-family:'JetBrains Mono';font-size:.72rem;font-weight:700;color:#fde047"><i class="fas fa-compass"></i> GRAND LINE QUEST:</span>
+        <div class="quest-steps">
+          <a href="dataflow.html?preset=spaghetti" id="qStep_spaghetti" class="q-step">1. Detox 2014 Spaghetti</a>
+          <a href="speed-trap.html" id="qStep_speedtrap" class="q-step">2. Clock Sunny Radar</a>
+          <a href="openate.html" id="qStep_openate" class="q-step">3. Qualify 8/8 OpenATE</a>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap">
+        <span id="questProgPill" style="font-family:'JetBrains Mono';font-size:.69rem;color:var(--muted)">0 / 3 QUEST STAGES</span>
+        <button type="button" id="gear5ThemeBtn" class="g5-theme-btn" onclick="toggleGear5Theme()">🔒 Unlock Gear 5 Theme (3/3 or Meat)</button>
+      </div>
+    </div>
+
     <!-- Workbench Domain Filter Pills -->
     <div class="lab-filters reveal" id="labFilters">
-      <button type="button" class="lab-filter-btn active" data-lcat="all" onclick="filterLabs('all')">All Labs (10)</button>
-      <button type="button" class="lab-filter-btn" data-lcat="ate" onclick="filterLabs('ate')"><i class="fas fa-diagram-project"></i> LabVIEW &amp; ATE</button>
-      <button type="button" class="lab-filter-btn" data-lcat="robotics" onclick="filterLabs('robotics')"><i class="fas fa-robot"></i> Robotics &amp; Comms</button>
-      <button type="button" class="lab-filter-btn" data-lcat="vision" onclick="filterLabs('vision')"><i class="fas fa-eye"></i> Computer Vision</button>
-      <button type="button" class="lab-filter-btn" data-lcat="ai" onclick="filterLabs('ai')"><i class="fas fa-wand-magic-sparkles"></i> AI Assistant</button>
+      <button type="button" class="lab-filter-btn active" data-lcat="all" onclick="filterLabs('all')">All Labs (12)</button>
+      <button type="button" class="lab-filter-btn" data-lcat="ate" onclick="filterLabs('ate')"><i class="fas fa-diagram-project"></i> LabVIEW &amp; ATE (5)</button>
+      <button type="button" class="lab-filter-btn" data-lcat="robotics" onclick="filterLabs('robotics')"><i class="fas fa-robot"></i> Robotics &amp; Comms (2)</button>
+      <button type="button" class="lab-filter-btn" data-lcat="vision" onclick="filterLabs('vision')"><i class="fas fa-eye"></i> Computer Vision (4)</button>
+      <button type="button" class="lab-filter-btn" data-lcat="ai" onclick="filterLabs('ai')"><i class="fas fa-wand-magic-sparkles"></i> AI Assistant (1)</button>
     </div>
 
     <!-- Filterable 2-Column Flagship Labs Grid -->
@@ -1054,6 +1134,46 @@ html[data-theme=light] #quakeCliInp{color:#0f172a}
         <div class="lab-actions">
           <a href="edgevibe.html" class="btn btn-primary"><i class="fas fa-chart-area"></i> Launch EdgeVibe FFT</a>
           <a href="https://github.com/kiran10299/EdgeVibe-Pro" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
+        </div>
+      </div>
+
+      <!-- 11. Mitsubishi FX5U PLC Ladder & 5 kV Interlock Lab -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(16,185,129,.44);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(6,95,70,.36))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.42)"><i class="fas fa-bolt"></i> FX5U PLC LADDER</span>
+          <span class="iso-badge zone-a">5 kV INTERLOCK + TON</span>
+        </div>
+        <h3>FX5U PLC Ladder Logic &amp; 5 kV Cell</h3>
+        <p class="lab-desc">Live-energized 5-rung <b>Mitsubishi FX5U ladder diagram</b> with <code>TON</code> precharge timer, dual-channel E-Stop, live I/O bit table, <b>5 kV HV Chamber Twin</b> &amp; <b>Intern Door-Bypass</b> fault test.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">5-Rung Ladder</span>
+          <span class="tag v">TON Precharge</span>
+          <span class="tag v">5 kV Safety</span>
+          <span class="tag">Arc Fault Sim</span>
+        </div>
+        <div class="lab-actions">
+          <a href="plc-ladder.html" class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fas fa-bolt"></i> Launch PLC Ladder</a>
+          <a href="rack-tour.html" class="btn btn-ghost"><i class="fas fa-server"></i> Rack Tour</a>
+        </div>
+      </div>
+
+      <!-- 12. Zero-Backend NI .tdms & Big-CSV Oscilloscope -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(56,189,248,.44);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(14,116,144,.38))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.42)"><i class="fas fa-chart-line"></i> NI .TDMS &amp; CSV SCOPE</span>
+          <span class="iso-badge zone-a">LTTB · CURSORS · FFT</span>
+        </div>
+        <h3>Zero-Backend NI .tdms &amp; Big-CSV Plotter</h3>
+        <p class="lab-desc">Drop binary LabVIEW <code>.tdms</code> or large <code>.csv</code> logs directly in browser memory (plus 50k–65k preloaded runs), inspect with <b>LTTB downsampling</b>, <b>Δt/Δy cursors</b> &amp; <b>FFT overlay</b>.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">Binary TDSm</span>
+          <span class="tag v">LTTB 60 fps</span>
+          <span class="tag v">Dual Cursors</span>
+          <span class="tag">Radix-2 FFT</span>
+        </div>
+        <div class="lab-actions">
+          <a href="tdms-plotter.html" class="btn btn-primary" style="background:linear-gradient(135deg,#38bdf8,#a78bfa)"><i class="fas fa-folder-open"></i> Launch TDMS Scope</a>
+          <a href="https://github.com/kiran10299/LabVIEW-Python-AI-Bridge" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Bridge</a>
         </div>
       </div>
     </div>
@@ -1642,8 +1762,11 @@ const CMD_ITEMS=[
   {kind:'Live Lab',title:'AI Trajectory & Speed-Trap Radar Lab',sub:'Euclidean centroid tracker, draggable Gate A/B (km/h), trajectory trails, JET heatmap & Thousand Sunny',href:'speed-trap.html'},
   {kind:'Live Lab',title:'OpenATE-Engine Production Test Sequencer',sub:'8-step PDU DC-DC qualification executive, editable limits, Lab Gremlin injector & HTML/CSV export',href:'openate.html'},
   {kind:'Live Lab',title:'EdgeVibe-Pro Vibration & Live Mic FFT Lab',sub:'512-pt Radix-2 FFT, Waterfall spectrogram, BPFO bearing faults, Modbus 40001-40008 & opt-in Mic FFT',href:'edgevibe.html'},
+  {kind:'Live Lab',title:'FX5U PLC Ladder Logic & 5 kV Interlock Lab',sub:'Live 5-rung safety circuit, TON precharge timer, 5 kV HV Chamber Twin & Intern door-bypass arc fault',href:'plc-ladder.html'},
+  {kind:'Live Lab',title:'NI .tdms & Big-CSV Zero-Backend Oscilloscope',sub:'Binary TDSm & CSV parser, LTTB downsampling, Delta-t/y cursors & Radix-2 FFT overlay',href:'tdms-plotter.html'},
   {kind:'Live Lab',title:'19-Inch ATE Hardware Rack Tour',sub:'Clickable 6-unit EIA-310 chassis (PNA-X, OpenATE, FX5U 5 kV PLC, GM10, Vision & SLAM Bay)',href:'rack-tour.html'},
   {kind:'Live Lab',title:'Dost.ai — Visual Personal Assistant & EngiLab',sub:'Visual AI, live multi-engine search, oscilloscope plotter & 4-20mA calculators',href:'dost-ai.html'},
+  {kind:'Theme / Quest',title:'☁️ Toggle Secret Gear 5 Gold/Cloud Theme',sub:'Unlocks via 3/3 Grand Line Quest, Meat Meter 100%, Konami Code or `theme gear5` in CLI',action:()=>{closeCmdPalette();toggleGear5Theme();}},
   {kind:'Tool',title:'Drop-Down Hardware CLI (` key) & Luffy Mini-Arcade',sub:'Terminal for scpi *IDN?, modbus read 40001, neofetch, open <lab>, play (Arcade) & qr (Phone QR)',action:()=>{closeCmdPalette();toggleQuakeCli(true);}},
   {kind:'Blog',title:'Building a LabVIEW Dataflow Engine in Vanilla JS',sub:'Kahn topological sort, Shift Registers, PID anti-windup & 60 fps Front Panel',href:'blog-labview-dataflow-browser.html'},
   {kind:'Blog',title:'Designing a Hardware Abstraction Layer (HAL) for Mixed-Vendor ATE',sub:'Decoupling Keysight, Yokogawa, HIOKI, Modbus PLCs & simulated CI drivers',href:'blog-hal-mixed-vendor-ate.html'},
@@ -2768,8 +2891,8 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     setTimeout(openOwnerDashboard, 400);
   }
 
-  // Track High-Value Clicks (Resume PDF, HIL Rack, Rack Tour, Dataflow Playground, OpenATE, EdgeVibe, OmniComm Studio, 2D SLAM, Vision Lab, Posture Lab, Gesture Lab, Speed-Trap Radar, Blog, Dost.ai, LinkedIn, Email)
-  document.querySelectorAll('a[href*="RESUME"], a[href*="hil-rack"], a[href*="rack-tour"], a[href*="dataflow"], a[href*="openate"], a[href*="edgevibe"], a[href*="omnicomm"], a[href*="slam"], a[href*="vision"], a[href*="posture"], a[href*="gesture"], a[href*="speed-trap"], a[href*="blog-labview"], a[href*="dost-ai"], a[href*="linkedin.com"], a[href^="mailto:"]').forEach(a => {
+  // Track High-Value Clicks (Resume PDF, HIL Rack, Rack Tour, Dataflow Playground, OpenATE, EdgeVibe, PLC Ladder, TDMS Scope, OmniComm Studio, 2D SLAM, Vision Lab, Posture Lab, Gesture Lab, Speed-Trap Radar, Blog, Dost.ai, LinkedIn, Email)
+  document.querySelectorAll('a[href*="RESUME"], a[href*="hil-rack"], a[href*="rack-tour"], a[href*="dataflow"], a[href*="openate"], a[href*="edgevibe"], a[href*="plc-ladder"], a[href*="tdms-plotter"], a[href*="omnicomm"], a[href*="slam"], a[href*="vision"], a[href*="posture"], a[href*="gesture"], a[href*="speed-trap"], a[href*="blog-labview"], a[href*="dost-ai"], a[href*="linkedin.com"], a[href^="mailto:"]').forEach(a => {
     a.addEventListener('click', function() {
       const href = a.getAttribute('href') || '';
       if (href.includes('RESUME')) recordPortfolioEvent('Downloaded / Viewed Resume PDF', false);
@@ -2777,6 +2900,8 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
       else if (href.includes('rack-tour')) recordPortfolioEvent('Launched 19-Inch ATE Rack Tour', false);
       else if (href.includes('openate')) recordPortfolioEvent('Launched OpenATE Test Sequencer', false);
       else if (href.includes('edgevibe')) recordPortfolioEvent('Launched EdgeVibe-Pro FFT Lab', false);
+      else if (href.includes('plc-ladder')) recordPortfolioEvent('Launched FX5U PLC Ladder Lab', false);
+      else if (href.includes('tdms-plotter')) recordPortfolioEvent('Launched NI TDMS Scope Lab', false);
       else if (href.includes('mode=challenge')) recordPortfolioEvent('Launched ATE Debug Challenge Lab', false);
       else if (href.includes('dataflow')) recordPortfolioEvent('Launched Dataflow Playground', false);
       else if (href.includes('omnicomm')) recordPortfolioEvent('Launched OmniComm Studio', false);
@@ -2978,7 +3103,7 @@ document.querySelectorAll('a[href*="hil-rack"], a[href*="spaghetti"]').forEach(e
         <div class="eyebrow" style="margin-bottom:.15rem">STRAW-HAT ENGINEERING CLEARANCE</div>
         <h3 style="font-family:'Space Grotesk';font-size:1.35rem">Lab Explorer Passport &amp; Wanted Poster</h3>
       </div>
-      <span id="passportBountyHdr" class="badge" style="margin:0;color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.12)">฿ 30,000,000 · 0/12 Unlocked</span>
+      <span id="passportBountyHdr" class="badge" style="margin:0;color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.12)">฿ 30,000,000 · 0/14 Unlocked</span>
     </div>
     <div class="passport-grid">
       <div>
@@ -3020,6 +3145,7 @@ document.querySelectorAll('a[href*="hil-rack"], a[href*="spaghetti"]').forEach(e
   <div class="bot-msgs" id="botMessages"></div>
   <div class="bot-chips">
     <button type="button" class="bot-chip" onclick="sendBotPrompt('Give me a 30s tour')">🗺️ 30s Tour</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('quest status')">🏴‍☠️ Quest</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('zoro vs sanji')">⚔️ Zoro vs Sanji</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('play game')">🎮 Play Game</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('open cli')">💻 CLI (&#96;)</button>

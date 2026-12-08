@@ -14,7 +14,9 @@
     { id: 'speedtrap', icon: '🚗', title: 'Radar Speed Enforcer',       bounty: 200000000, desc: 'Clocked speeders (or Thousand Sunny!) across Speed-Trap Radar gates.' },
     { id: 'arcade',    icon: '🎮', title: 'Bug-Free Run Arrow',         bounty: 350000000, desc: 'Scored >= 100 pts in Luffy vs. Broken Run Arrows Mini-Arcade.' },
     { id: 'openate',   icon: '📋', title: 'Zero-Defect TestStand',      bounty: 250000000, desc: 'Qualified all 8/8 DC-DC PDU steps in the OpenATE-Engine Sequencer.' },
-    { id: 'edgevibe',  icon: '📈', title: 'ISO 10816 Vibration Sage',   bounty: 280000000, desc: 'Caught a Zone C/D bearing spall or enabled Live Mic FFT in EdgeVibe-Pro.' }
+    { id: 'edgevibe',  icon: '📈', title: 'ISO 10816 Vibration Sage',   bounty: 280000000, desc: 'Caught a Zone C/D bearing spall or enabled Live Mic FFT in EdgeVibe-Pro.' },
+    { id: 'plc',       icon: '⚡', title: '5 kV Ladder Master',         bounty: 260000000, desc: 'Safely energized the FX5U HV Contactor to 5.0 kV without bypasses.' },
+    { id: 'tdms',      icon: '📊', title: 'High-Speed Signal Sleuth',   bounty: 240000000, desc: 'Inspected NI .tdms / Big-CSV traces with dual cursors or FFT overlay.' }
   ];
 
   /* -------------------- 1. OPT-IN INDUSTRIAL RACK SFX (MUTED BY DEFAULT) -------------------- */
@@ -141,7 +143,7 @@
           <div class="ach-ic">${ok ? a.icon : '🔒'}</div>
           <div style="flex:1;min-width:0">
             <div style="display:flex;justify-content:space-between;gap:.4rem;align-items:center">
-              <strong style="font-size:.82rem;color:${ok ? '#f8fafc' : '#94a3b8'}">${a.title}</strong>
+              <strong style="font-size:.82rem;color:${ok ? 'var(--text)' : 'var(--muted)'}">${a.title}</strong>
               <span style="font-family:'JetBrains Mono';font-size:.68rem;color:${ok ? '#fbbf24' : '#64748b'}">+฿${Math.round(a.bounty / 1e6)}M</span>
             </div>
             <small style="display:block;font-size:.73rem;color:var(--muted);line-height:1.35;margin-top:2px">${a.desc}</small>
@@ -150,7 +152,49 @@
       }).join('');
     }
     if (document.getElementById('wantedCanvas')) renderWantedPoster();
+    syncQuestStrip();
   }
+
+  const QUEST_IDS = ['spaghetti', 'speedtrap', 'openate'];
+  function isQuestComplete() {
+    return QUEST_IDS.every(id => unlockedSet.has(id));
+  }
+  function isGear5ThemeUnlocked() {
+    return isQuestComplete() || unlockedSet.has('gear5') || rig.gear5;
+  }
+  function syncQuestStrip() {
+    const prog = document.getElementById('questProgPill');
+    const doneCount = QUEST_IDS.filter(id => unlockedSet.has(id)).length;
+    if (prog) prog.textContent = `${doneCount} / 3 QUEST STAGES`;
+    QUEST_IDS.forEach(id => {
+      const el = document.getElementById('qStep_' + id);
+      if (el) el.classList.toggle('done', unlockedSet.has(id));
+    });
+    const btn = document.getElementById('gear5ThemeBtn');
+    if (btn) {
+      const active = document.documentElement.getAttribute('data-theme') === 'gear5';
+      const unlocked = isGear5ThemeUnlocked();
+      btn.classList.toggle('active', active);
+      btn.classList.toggle('unlocked', unlocked);
+      btn.innerHTML = active
+        ? '🌙 Back to Dark Theme'
+        : (unlocked ? '☁️ Switch to Gear 5 Theme!' : '🔒 Unlock Gear 5 Theme (3/3 or Meat)');
+    }
+  }
+
+  window.toggleGear5Theme = function(forceMode) {
+    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = forceMode || (cur === 'gear5' ? 'dark' : 'gear5');
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch {}
+    if (next === 'gear5') {
+      rig.gear5 = true;
+      rig.hakiPct = 100;
+      updateHakiMeter();
+      playSfx('ach');
+    }
+    syncQuestStrip();
+  };
 
   window.unlockLabAchievement = function(id) {
     const def = ACH_DEFS.find(a => a.id === id);
@@ -680,6 +724,24 @@
     ctx.font = 'italic 12px Georgia, serif';
     ctx.fillStyle = '#5c4024';
     ctx.fillText('MARINE ATE DIVISION · KIRAN10299.GITHUB.IO', W * 0.5, H - 28);
+
+    // Grand Line Commissioning Crisis Quest Emperor Wax Seal
+    if (isQuestComplete()) {
+      ctx.save();
+      ctx.translate(W - 74, H - 72);
+      ctx.rotate(-0.16);
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 27, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#451a03';
+      ctx.font = 'bold 9px "JetBrains Mono", monospace';
+      ctx.fillText('EMPEROR', 0, -5);
+      ctx.fillText('OF THE LAB', 0, 6);
+      ctx.fillText('3/3 QUEST', 0, 16);
+      ctx.restore();
+    }
   };
 
   window.downloadWantedPoster = function() {
@@ -855,6 +917,36 @@
       setBotSpeaker('luffy');
       const msg = 'Wanna poke Kiran\'s 19-Inch ATE Hardware Rack? Click any 2U instrument (PNA-X, FX5U 5 kV PLC, GM10, OpenATE) to probe live SCPI/Modbus registers!';
       appendBotMessage('bot', 'luffy', msg, [{ label: '🖥️ Tour 19-Inch ATE Rack', href: 'rack-tour.html' }]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('plc') || q.includes('ladder') || q.includes('fx5u') || q.includes('interlock') || q.includes('fuse')) {
+      setBotSpeaker('luffy');
+      const msg = 'Try energizing the 5 kV FX5U PLC Ladder Cell! Watch out for the "Intern Bypassed Door" jumper button — opening the cage door at 5 kV blows the fuse!';
+      appendBotMessage('bot', 'luffy', msg, [{ label: '🔌 Launch FX5U PLC Ladder', href: 'plc-ladder.html' }]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('tdms') || q.includes('csv') || q.includes('plotter') || q.includes('oscilloscope') || q.includes('trace')) {
+      setBotSpeaker('luffy');
+      const msg = 'Drop your own binary NI LabVIEW .tdms or large .csv log straight into the Zero-Backend Oscilloscope — it LTTB-downsamples 65,000+ points at 60 fps with dual cursors & FFT!';
+      appendBotMessage('bot', 'luffy', msg, [{ label: '📊 Launch NI TDMS Scope', href: 'tdms-plotter.html' }]);
+      speakText(msg);
+      return;
+    }
+
+    if (q.includes('quest') || q.includes('emperor') || q.includes('theme')) {
+      setBotSpeaker('luffy');
+      const doneCnt = QUEST_IDS.filter(id => unlockedSet.has(id)).length;
+      const msg = isGear5ThemeUnlocked()
+        ? `SHISHISHI! You unlocked ${doneCnt}/3 Quest stages — flip the secret Sun-God Gear 5 Gold/Cloud theme ON anytime and check the Emperor Seal on your Wanted Poster!`
+        : `Grand Line Commissioning Quest (${doneCnt}/3 done): 1) Detox 2014 Spaghetti VI, 2) Clock Thousand Sunny in Speed-Trap, 3) Qualify 8/8 in OpenATE — unlocks the Gear 5 Gold/Cloud theme + Emperor Poster Seal!`;
+      appendBotMessage('bot', 'luffy', msg, [
+        { label: isGear5ThemeUnlocked() ? '☁️ Toggle Gear 5 Theme' : '🍝 Start Quest (Spaghetti VI)', fn: () => { if (isGear5ThemeUnlocked()) toggleGear5Theme(); else window.location.href = 'dataflow.html?preset=spaghetti'; } },
+        { label: '📜 Wanted Poster', fn: openPassportModal }
+      ]);
       speakText(msg);
       return;
     }
@@ -1352,8 +1444,8 @@
 
     if (root === 'help' || root === '?') {
       cliWrite([
-        'Commands: neofetch | ls labs | open <hil|rack|dataflow|openate|edgevibe|omnicomm|slam|vision|posture|gesture|speed|dost|resume>',
-        '          scpi <*IDN? | :MEAS:VOLT? | :SYST:ERR?> | modbus read <reg>',
+        'Commands: neofetch | ls labs | open <hil|rack|dataflow|openate|edgevibe|plc|tdms|omnicomm|slam|vision|posture|gesture|speed|dost|resume>',
+        '          scpi <*IDN? | :MEAS:VOLT? | :SYST:ERR?> | modbus read <reg> | theme <dark|light|gear5>',
         '          play | qr | bounty | gear5 | estop | rearm | zoro | pirate | clear | exit'
       ], 'cli-line ok');
     } else if (root === 'clear') {
@@ -1368,25 +1460,34 @@
         '    /  ====   \\     Role     : Application Engineer (5+ Years)',
         '   |__(  o_o )_|    Edu      : B.E. Mechatronics, Bengaluru',
         '     \\  ===  /      Stack    : LabVIEW (DQMH/QMH), Python, ROS, OpenCV',
-        '      `-----`       LiveLabs : 12 Interactive Browser Workbenches',
+        '      `-----`       LiveLabs : 14 Interactive Browser Workbenches',
         `                    Bounty   : ฿ ${formatBerries(calcBounty())} (${unlockedSet.size}/${ACH_DEFS.length})`
       ], 'cli-line ok');
     } else if (root === 'ls') {
       cliWrite([
         'hil-rack.html   rack-tour.html  dataflow.html   openate.html    edgevibe.html',
-        'omnicomm.html   slam.html       vision.html     posture.html    gesture.html',
-        'speed-trap.html dost-ai.html'
+        'plc-ladder.html tdms-plotter.html omnicomm.html slam.html       vision.html',
+        'posture.html    gesture.html    speed-trap.html dost-ai.html'
       ]);
     } else if (root === 'open') {
       const routes = {
         hil: 'hil-rack.html', rack: 'rack-tour.html', dataflow: 'dataflow.html',
-        openate: 'openate.html', edgevibe: 'edgevibe.html', omnicomm: 'omnicomm.html',
-        slam: 'slam.html', vision: 'vision.html', posture: 'posture.html',
-        gesture: 'gesture.html', speed: 'speed-trap.html', dost: 'dost-ai.html', resume: 'resume.html'
+        openate: 'openate.html', edgevibe: 'edgevibe.html', plc: 'plc-ladder.html',
+        tdms: 'tdms-plotter.html', omnicomm: 'omnicomm.html', slam: 'slam.html',
+        vision: 'vision.html', posture: 'posture.html', gesture: 'gesture.html',
+        speed: 'speed-trap.html', dost: 'dost-ai.html', resume: 'resume.html'
       };
       const dest = routes[parts[1]?.toLowerCase()];
       if (dest) { cliWrite(`Launching ${dest} ...`, 'cli-line ok'); window.location.href = dest; }
-      else cliWrite(`Unknown target "${arg}". Try: open slam`, 'cli-line err');
+      else cliWrite(`Unknown target "${arg}". Try: open plc`, 'cli-line err');
+    } else if (root === 'theme') {
+      const m = (parts[1] || 'gear5').toLowerCase();
+      if (['dark', 'light', 'gear5'].includes(m)) {
+        window.toggleGear5Theme(m);
+        cliWrite(`Theme switched to '${m}'.`, 'cli-line ok');
+      } else {
+        cliWrite('Usage: theme <dark|light|gear5>', 'cli-line err');
+      }
     } else if (root === 'scpi') {
       const u = arg.toUpperCase();
       if (u.includes('*IDN')) cliWrite('RX << Keysight Technologies,N5264B-PNA-X,MY58401029,A.14.20', 'cli-line ok');

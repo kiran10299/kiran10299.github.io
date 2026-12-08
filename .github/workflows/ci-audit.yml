@@ -1,0 +1,22 @@
+name: Portfolio Chrome UI & Link Audit
+
+on:
+  push:
+    branches: [ master, main ]
+    paths-ignore:
+      - 'KIRAN_SHIVAKUMAR_RESUME.pdf'
+      - 'resume.pdf'
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  chrome-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run headless Chrome layout, link & exception audit
+        run: python scripts/ci_audit.py

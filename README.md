@@ -5,7 +5,8 @@
 **LabVIEW ATE · Embedded Fieldbus · Robotics & 2D SLAM · Optical & Biometric Computer Vision**
 
 [![Live Site](https://img.shields.io/badge/Live%20Portfolio-kiran10299.github.io-38bdf8?style=for-the-badge&logo=githubpages&logoColor=white)](https://kiran10299.github.io/)
-[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-12%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench)
+[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-14%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench)
+[![UI Audit CI](https://img.shields.io/github/actions/workflow/status/kiran10299/kiran10299.github.io/ci-audit.yml?branch=master&style=for-the-badge&logo=googlechrome&logoColor=white&label=UI%20Audit%20CI)](https://github.com/kiran10299/kiran10299.github.io/blob/master/.github/workflows/ci-audit.yml)
 [![Architecture](https://img.shields.io/badge/Stack-Zero--Backend%20Vanilla%20JS-a78bfa?style=for-the-badge)](#architecture--cross-tab-hil-bus)
 [![Auto PDF](https://img.shields.io/badge/Resume%20PDF-GitHub%20Actions-f59e0b?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/kiran10299/kiran10299.github.io/blob/master/.github/workflows/resume.yml)
 
@@ -27,7 +28,7 @@ Rather than displaying only static project screenshots, almost every discipline 
 
 ## 🧪 Interactive Browser Workbench
 
-All **12 interactive web labs** run directly in your browser with zero server backend:
+All **14 interactive web labs** run directly in your browser with zero server backend:
 
 | # | Live Lab | Highlights &amp; Protocols | Source Project / Concept |
 | :-: | :--- | :--- | :--- |
@@ -36,13 +37,15 @@ All **12 interactive web labs** run directly in your browser with zero server ba
 | 3 | **[Dataflow Playground](https://kiran10299.github.io/dataflow.html)** | LabVIEW-style Block Diagram &amp; `Ctrl+E` Front Panel, **While / For / Case / Event / Flat Sequence** structures, **Shift Registers**, **PID + Thermal Plant**, **Mic / WebSerial DAQ**, **3-Mission ATE Debug Lab** (`?mode=challenge`), and **🍝 2014 Spaghetti VI Detox** (`Ctrl+U`) | `dataflow.html` |
 | 4 | **[OpenATE-Engine Test Sequencer](https://kiran10299.github.io/openate.html)** | 8-step **PDU DC-DC Qualification** executive (`E3631A / 34401A / DSO-X 2012A`), editable Low/High limits, **Lab Gremlins** (Floating Ground, Dried Cap, Zoro GPIB Trip), live SCPI HAL log &amp; HTML/CSV reports | [OpenATE-Engine](https://github.com/kiran10299/OpenATE-Engine) |
 | 5 | **[EdgeVibe-Pro FFT &amp; Spectrogram Lab](https://kiran10299.github.io/edgevibe.html)** | **512-pt Radix-2 FFT**, Inferno **Waterfall Spectrogram**, BPFO bearing faults, **ISO 10816-3**, live **Modbus TCP Holding Regs (`40001–40008`)**, opt-in Bearing Audio Synth &amp; **Live Mic FFT** | [EdgeVibe-Pro](https://github.com/kiran10299/EdgeVibe-Pro) |
-| 6 | **[OmniComm Studio](https://kiran10299.github.io/omnicomm.html)** | Universal device communicator for **SCPI/VISA**, **RS-232**, **Modbus RTU/TCP**, **TCP/UDP/Telnet**, **CAN Bus 2.0A/B**, **USB/TCP Camera**, CRC-16 calculator, WebSerial, and live HIL bus sniffer | [Universal-Device-Communicator](https://github.com/kiran10299/Universal-Device-Communicator) |
-| 7 | **[2D LiDAR &amp; SLAM Sandbox](https://kiran10299.github.io/slam.html)** | **360° Raycast 2D LiDAR**, **Bayesian Log-Odds Occupancy Grid**, **Frontier Auto-Exploration**, inflated **A\* path planner**, obstacle painter &amp; WASD teleop | [2D-LiDAR-SLAM-Simulator](https://github.com/kiran10299/2D-LiDAR-SLAM-Simulator) |
-| 8 | **[Wear-Scar Vision Metrology Lab](https://kiran10299.github.io/vision.html)** | NI Vision / OpenCV pipeline: **Contrast Gain**, **Gaussian Blur**, **Auto-Otsu Segmentation**, **Morphology Open/Close**, **Sobel Edges**, principal-axis **µm ellipse caliper** &amp; QA PNG certificate export | Tribology YOLOv5 + PyQt5 + OpenCV |
-| 9 | **[Smart Posture &amp; Drowsiness AI Monitor](https://kiran10299.github.io/posture.html)** | Zero-camera **3D FaceMesh** + `solvePnP` Pitch/Yaw/Roll simulator, **EAR** microsleep &amp; **MAR** yawn detection, **C1–C7 cervical spine load** profile, live oscilloscope &amp; opt-in **MediaPipe FaceLandmarker** webcam mode | [Smart-Posture-Drowsiness-Monitor](https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor) |
-| 10 | **[AI Hand Gesture PC Controller](https://kiran10299.github.io/gesture.html)** | **21-landmark** interactive Virtual Hand &amp; clickable finger kinematics driving a **Virtual Desktop OS** (EMA cursor, pinch click, right-click menu, **yellow-zone Peace-Sign air scroll**, fist drag, volume HUD) + opt-in **MediaPipe HandLandmarker** + **SLAM HIL Bridge** | [AI-Hand-Gesture-Controller](https://github.com/kiran10299/AI-Hand-Gesture-Controller) |
-| 11 | **[AI Trajectory &amp; Speed-Trap Radar](https://kiran10299.github.io/speed-trap.html)** | Euclidean multi-object centroid tracker, draggable calibrated **Gate A / Gate B (`v = Δd/Δt × 3.6`)**, gradient trajectory breadcrumbs, **JET Traffic Heatmap**, live `km/h` histogram, opt-in video/webcam motion tracker &amp; Thousand Sunny easter egg | [AI-Trajectory-Speed-Estimator](https://github.com/kiran10299/AI-Trajectory-Speed-Estimator) |
-| 12 | **[Dost.ai Personal Assistant](https://kiran10299.github.io/dost-ai.html)** | Visual AI assistant, multi-engine web search, interactive signal/FFT oscilloscope, 4–20 mA / Ohm / RC filter calculators, Voice Mic &amp; TTS | [NexusAI-Android-Assistant](https://github.com/kiran10299/NexusAI-Android-Assistant) |
+| 6 | **[FX5U PLC Ladder &amp; 5 kV Interlock](https://kiran10299.github.io/plc-ladder.html)** | Live-energized **5-rung Mitsubishi FX5U ladder diagram**, editable `TON` precharge timer, **5 kV HV Chamber Twin**, live I/O bit table (`X0–Y2`), and **Intern Door-Bypass Arc Fault** simulator | Tata Power / LG FX5U Interlocks |
+| 7 | **[NI `.tdms` &amp; Big-CSV Oscilloscope](https://kiran10299.github.io/tdms-plotter.html)** | Client-side binary **`TDSm` `.tdms`** &amp; large `.csv` parser, **60 fps LTTB downsampling** across 50k–65k pt traces, dual `Δt / Δy` measurement cursors, Radix-2 FFT overlay &amp; CSV slice export | LabVIEW TDMS &amp; Tribology Logs |
+| 8 | **[OmniComm Studio](https://kiran10299.github.io/omnicomm.html)** | Universal device communicator for **SCPI/VISA**, **RS-232**, **Modbus RTU/TCP**, **TCP/UDP/Telnet**, **CAN Bus 2.0A/B**, **USB/TCP Camera**, CRC-16 calculator, WebSerial, and live HIL bus sniffer | [Universal-Device-Communicator](https://github.com/kiran10299/Universal-Device-Communicator) |
+| 9 | **[2D LiDAR &amp; SLAM Sandbox](https://kiran10299.github.io/slam.html)** | **360° Raycast 2D LiDAR**, **Bayesian Log-Odds Occupancy Grid**, **Frontier Auto-Exploration**, inflated **A\* path planner**, obstacle painter &amp; WASD teleop | [2D-LiDAR-SLAM-Simulator](https://github.com/kiran10299/2D-LiDAR-SLAM-Simulator) |
+| 10 | **[Wear-Scar Vision Metrology Lab](https://kiran10299.github.io/vision.html)** | NI Vision / OpenCV pipeline: **Contrast Gain**, **Gaussian Blur**, **Auto-Otsu Segmentation**, **Morphology Open/Close**, **Sobel Edges**, principal-axis **µm ellipse caliper** &amp; QA PNG certificate export | Tribology YOLOv5 + PyQt5 + OpenCV |
+| 11 | **[Smart Posture &amp; Drowsiness AI Monitor](https://kiran10299.github.io/posture.html)** | Zero-camera **3D FaceMesh** + `solvePnP` Pitch/Yaw/Roll simulator, **EAR** microsleep &amp; **MAR** yawn detection, **C1–C7 cervical spine load** profile, live oscilloscope &amp; opt-in **MediaPipe FaceLandmarker** webcam mode | [Smart-Posture-Drowsiness-Monitor](https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor) |
+| 12 | **[AI Hand Gesture PC Controller](https://kiran10299.github.io/gesture.html)** | **21-landmark** interactive Virtual Hand &amp; clickable finger kinematics driving a **Virtual Desktop OS** (EMA cursor, pinch click, right-click menu, **yellow-zone Peace-Sign air scroll**, fist drag, volume HUD) + opt-in **MediaPipe HandLandmarker** + **SLAM HIL Bridge** | [AI-Hand-Gesture-Controller](https://github.com/kiran10299/AI-Hand-Gesture-Controller) |
+| 13 | **[AI Trajectory &amp; Speed-Trap Radar](https://kiran10299.github.io/speed-trap.html)** | Euclidean multi-object centroid tracker, draggable calibrated **Gate A / Gate B (`v = Δd/Δt × 3.6`)**, gradient trajectory breadcrumbs, **JET Traffic Heatmap**, live `km/h` histogram, opt-in video/webcam motion tracker &amp; Thousand Sunny easter egg | [AI-Trajectory-Speed-Estimator](https://github.com/kiran10299/AI-Trajectory-Speed-Estimator) |
+| 14 | **[Dost.ai Personal Assistant](https://kiran10299.github.io/dost-ai.html)** | Visual AI assistant, multi-engine web search, interactive signal/FFT oscilloscope, 4–20 mA / Ohm / RC filter calculators, Voice Mic &amp; TTS | [NexusAI-Android-Assistant](https://github.com/kiran10299/NexusAI-Android-Assistant) |
 
 > **Hardware Privacy Guarantee:** Webcam (`getUserMedia`), Microphone, WebSerial, and synthesized audio alarms across all labs (`dataflow.html`, `edgevibe.html`, `vision.html`, `posture.html`, `gesture.html`, `speed-trap.html`) are strictly **opt-in and off by default** — every workbench works immediately in Interactive Simulation Mode with zero hardware prompts.
 
@@ -93,7 +96,8 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 | `` ` `` Backtick (or **`>_`** Button) | `index.html` / Mobile Drawer | Slides down a Quake-style **Hardware CLI** supporting `neofetch`, `scpi *IDN?`, `modbus read 40001`, `open slam`, `play`, `qr`, `bounty`, `estop` |
 | **👒 Live Captain Luffy Bot** | Floating Bottom-Right FAB | Animated Straw-Hat crew guide (Zoro SLAM &amp; Sanji PID/Vision hijacks, live **`zoro vs sanji`** argument!), joke teller, `where is zoro` walker &amp; Gear 5 Meat Meter |
 | **🎮 Luffy vs. Broken Run Arrows** | Luffy Bot (`play`) / CLI (`play`) | Hidden **30-second mini-arcade** catching `🍖` &amp; `🟩` SubVIs while dodging `💔` &amp; `⚡` sparks; logs your High Score onto the Wanted Poster |
-| **🏆 Explorer Passport &amp; Wanted Poster** | Navbar `🏆 0/12` Badge | Tracks 12 cross-tab lab achievements (`localStorage`) &amp; renders a downloadable custom PNG Berry Wanted Poster |
+| **🏆 Explorer Passport &amp; Wanted Poster** | Navbar `🏆 0/14` Badge | Tracks 14 cross-tab lab achievements (`localStorage`) &amp; renders a downloadable custom PNG Berry Wanted Poster |
+| **🏴‍☠️ Grand Line Quest &amp; Gear 5 Theme** | `#questStrip` / `theme gear5` | Completes 3 cross-tab missions (Spaghetti VI → Sunny Radar → OpenATE 8/8) to stamp an **Emperor Seal** on your Wanted Poster and unlock the **☁️ Gear 5 Gold/Cloud Theme** |
 | **🧭 Away-Tab Title Gag** | Switch Browser Tabs | Switches your tab title dynamically (`⚠️ 5 kV Bus Left Armed! Come back!`, `🧭 Zoro wandered off!`) when navigating away and restores cleanly on return |
 | **🧪 Switch Lab &amp; 📱 QR / Offline PWA** | All Lab Headers (incl. Dost.ai) / `📱` | Unified cross-lab switcher dropdown + scannable ISO/IEC 18004 QR code modal &amp; offline-capable Service Worker PWA |
 | **🔌 Friday 5:55 PM Bench Fix-It** | Workbench Card (`index.html`) | 15-second hardware debug game (fix RS-485 A/B polarity, 10× probe &amp; floating 5 kV ground to stop oscilloscope noise &amp; magic smoke) |
@@ -105,10 +109,10 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 
 ---
 
-## 📄 Automated Resume PDF Pipeline
+## 📄 Automated Resume PDF &amp; Headless Chrome UI Audit
 
-This repository maintains a print-optimized 2-page A4 engineering resume at [`resume.html`](resume.html) alongside pre-rendered PDFs (`KIRAN_SHIVAKUMAR_RESUME.pdf` and `resume.pdf`).
-The GitHub Actions workflow [`.github/workflows/resume.yml`](.github/workflows/resume.yml) automatically regenerates and commits updated PDFs using headless Google Chrome both on pushes to `resume.html` and on the 1st of every month so experience calculations remain up to date.
+- **Auto Resume PDF ([`.github/workflows/resume.yml`](.github/workflows/resume.yml)):** Rebuilds `KIRAN_SHIVAKUMAR_RESUME.pdf` and `resume.pdf` from [`resume.html`](resume.html) via headless Google Chrome on pushes and on the 1st of every month.
+- **Automated Chrome UI Audit ([`.github/workflows/ci-audit.yml`](.github/workflows/ci-audit.yml) &amp; [`scripts/ci_audit.py`](scripts/ci_audit.py)):** Checks all 15 HTML pages on every push/PR across mobile (`360×800`) and desktop (`1440×900`) viewports for zero horizontal overflow, zero header clipping, zero runtime JS errors, and zero broken local links.
 
 ---
 
@@ -117,15 +121,20 @@ The GitHub Actions workflow [`.github/workflows/resume.yml`](.github/workflows/r
 ```text
 kiran10299.github.io/
 ├── .github/workflows/resume.yml       # Automated Chrome PDF build action
-├── index.html                         # Main interactive portfolio, Quake CLI & Mini-Arcade
-├── crew-hub.js                        # 60 fps One Piece vector rigs, Luffy Bot, CLI, Arcade & SFX
+├── .github/workflows/ci-audit.yml     # Automated 15-page Chrome UI & link CI audit
+├── scripts/ci_audit.py                # Zero-dependency CDP audit runner
+├── index.html                         # Main interactive portfolio, Quest, Quake CLI & Mini-Arcade
+├── crew-hub.js                        # 60 fps One Piece vector rigs, Quest, Gear 5 theme, Luffy Bot & SFX
 ├── lab-nav.js                         # Unified Switch Lab bar, pure-JS QR modal & SW bootstrap
 ├── manifest.json / sw.js              # Offline PWA manifest & cache-first service worker
+├── robots.txt / sitemap.xml           # Search engine sitemap & crawler hints
 ├── hil-rack.html                      # 3-bay Split-Screen Virtual HIL Rack
 ├── rack-tour.html                     # Clickable 6-unit 19-Inch ATE Hardware Rack Tour
 ├── dataflow.html                      # LabVIEW-style block diagram & Front Panel engine
 ├── openate.html                       # OpenATE-Engine 8-step PDU Production Test Sequencer
 ├── edgevibe.html                      # EdgeVibe-Pro 512-pt FFT, Waterfall & Mic Analyzer
+├── plc-ladder.html                    # Mitsubishi FX5U 5-rung PLC Ladder & 5 kV Interlock Lab
+├── tdms-plotter.html                  # Zero-backend binary NI .tdms & Big-CSV Oscilloscope
 ├── omnicomm.html                      # OmniComm Studio (9 protocols + camera + HIL sniffer)
 ├── slam.html                          # 2D LiDAR & Bayesian Occupancy Grid SLAM sandbox
 ├── vision.html                        # Optical wear-scar metrology pipeline lab
