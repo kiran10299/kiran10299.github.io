@@ -89,19 +89,19 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 
 | Shortcut / Control | Where | What Happens |
 | :--- | :--- | :--- |
-| `Ctrl+K` (or **Explore &amp; Sim**) | Main Portfolio (`index.html`) | Global command palette, **Stack &amp; Spec Matcher**, and **Throw a Lab Crisis (30s Sim)** with printable Thermal Field Ticket |
+| `Ctrl+K` (or **Explore & Sim**) | Main Portfolio (`index.html`) | Global command palette, **Stack &amp; Spec Matcher**, and **Throw a Lab Crisis (30s Sim)** with printable Thermal Field Ticket |
 | `⚙ Engineer / 💡 Plain English / 🏴‍☠️ Straw-Hat` | Hero Bar (`index.html`) | Live 3-mode perspective translator rewriting technical copy into plain English or One Piece engineering lore |
-| `⚠ E-STOP (5 kV Interlock)` | Workbench / Footer (`index.html`) | Halts ambient particle field and opens an interactive Mitsubishi FX5U PLC discharge fault console |
-| **Luffy 5× Click** or **Konami Code** | Straw-Hat Card / Anywhere | Triggers 60 fps **Gear 5** white-cloud &amp; Conqueror lightning aura, EdgeVibe overdrive &amp; trophy unlock |
-| `` ` `` Backtick (or **`>_`** Button) | `index.html` / Mobile Drawer | Slides down a Quake-style **Hardware CLI** supporting `neofetch`, `scpi *IDN?`, `modbus read 40001`, `open slam`, `play`, `qr`, `bounty`, `estop` |
-| **👒 Live Captain Luffy Bot** | Floating Bottom-Right FAB | Animated Straw-Hat crew guide (Zoro SLAM &amp; Sanji PID/Vision hijacks, live **`zoro vs sanji`** argument!), joke teller, `where is zoro` walker &amp; Gear 5 Meat Meter |
-| **🎮 Luffy vs. Broken Run Arrows** | Luffy Bot (`play`) / CLI (`play`) | Hidden **30-second mini-arcade** catching `🍖` &amp; `🟩` SubVIs while dodging `💔` &amp; `⚡` sparks; logs your High Score onto the Wanted Poster |
-| **🏆 Explorer Passport &amp; Wanted Poster** | Navbar `🏆 0/14` Badge | Tracks 14 cross-tab lab achievements (`localStorage`) &amp; renders a downloadable custom PNG Berry Wanted Poster |
-| **🏴‍☠️ Grand Line Quest &amp; Gear 5 Theme** | `#questStrip` / `theme gear5` | Completes 3 cross-tab missions (Spaghetti VI → Sunny Radar → OpenATE 8/8) to stamp an **Emperor Seal** on your Wanted Poster and unlock the **☁️ Gear 5 Gold/Cloud Theme** |
+| `⚠ E-STOP (5 kV Interlock)` | Footer (`labs.html`) | Halts ambient particle field and opens an interactive Mitsubishi FX5U PLC discharge fault console |
+| **Luffy 5× Click** or **Konami Code** | Crew Arcade (`labs.html`) / Anywhere | Triggers 60 fps **Gear 5** white-cloud &amp; Conqueror lightning aura &amp; trophy unlock |
+| `` ` `` Backtick (or **`>_`** Button) | `labs.html` / Mobile Drawer | Slides down a Quake-style **Hardware CLI** supporting `neofetch`, `scpi *IDN?`, `modbus read 40001`, `open slam`, `play`, `qr`, `bounty`, `estop` |
+| **👒 Live Captain Luffy Bot** | Floating Bottom-Right FAB (`index.html` &amp; `labs.html`) | Animated Straw-Hat crew guide (Zoro SLAM &amp; Sanji PID/Vision hijacks, live **`zoro vs sanji`** argument!), joke teller, `where is zoro` walker &amp; Gear 5 Meat Meter |
+| **🎮 Luffy vs. Broken Run Arrows** | Crew Arcade (`labs.html`) / Luffy Bot (`play`) / CLI (`play`) | Hidden **30-second mini-arcade** catching `🍖` &amp; `🟩` SubVIs while dodging `💔` &amp; `⚡` sparks; logs your High Score onto the Wanted Poster |
+| **🏆 Explorer Passport &amp; Wanted Poster** | Navbar `🏆 0/14` Badge (`labs.html`) | Tracks 14 cross-tab lab achievements (`localStorage`) &amp; renders a downloadable custom PNG Berry Wanted Poster |
+| **🏴‍☠️ Grand Line Quest &amp; Gear 5 Theme** | `labs.html` (`#questStrip`) / `theme gear5` | Completes 3 cross-tab missions (Spaghetti VI → Sunny Radar → OpenATE 8/8) to stamp an **Emperor Seal** on your Wanted Poster and unlock the **☁️ Gear 5 Gold/Cloud Theme** |
 | **🧭 Away-Tab Title Gag** | Switch Browser Tabs | Switches your tab title dynamically (`⚠️ 5 kV Bus Left Armed! Come back!`, `🧭 Zoro wandered off!`) when navigating away and restores cleanly on return |
 | **🧪 Switch Lab &amp; 📱 QR / Offline PWA** | All Lab Headers (incl. Dost.ai) / `📱` | Unified cross-lab switcher dropdown + scannable ISO/IEC 18004 QR code modal &amp; offline-capable Service Worker PWA |
-| **🔌 Friday 5:55 PM Bench Fix-It** | Workbench Card (`index.html`) | 15-second hardware debug game (fix RS-485 A/B polarity, 10× probe &amp; floating 5 kV ground to stop oscilloscope noise &amp; magic smoke) |
-| **🔊 Rack SFX / ☕ Telemetry Popover** | Navbar `🔇` &amp; Footer Health Chip | Opt-in muted-by-default Web Audio synth SFX (relays, 5 kV breaker, espresso hiss) + live Magic-Smoke &amp; Espresso Octane diagnostic popover |
+| **🔌 Friday 5:55 PM Bench Fix-It** | Crew Arcade (`labs.html`) | 15-second hardware debug game (fix RS-485 A/B polarity, 10× probe &amp; floating 5 kV ground to stop oscilloscope noise &amp; magic smoke) |
+| **🔊 Rack SFX / ☕ Telemetry Popover** | Navbar `🔇` &amp; Footer Health Chip (`labs.html`) | Opt-in muted-by-default Web Audio synth SFX (relays, 5 kV breaker, espresso hiss) + live Magic-Smoke &amp; Espresso Octane diagnostic popover |
 | `Ctrl+E` | `dataflow.html` | Toggles seamlessly between Block Diagram and live Front Panel UI |
 | `Ctrl+U` (Clean Up Diagram) | `dataflow.html?preset=spaghetti` | Refactors the deliberately chaotic *2014 Intern Spaghetti VI* into clean left-to-right dataflow with confetti toast |
 | `H` / `Space` / `C` | `speed-trap.html` | Toggles JET traffic heatmap, pauses radar feed, or clears active speed-trap centroids &amp; citation feed |
@@ -112,7 +112,7 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 ## 📄 Automated Resume PDF &amp; Headless Chrome UI Audit
 
 - **Auto Resume PDF ([`.github/workflows/resume.yml`](.github/workflows/resume.yml)):** Rebuilds `KIRAN_SHIVAKUMAR_RESUME.pdf` and `resume.pdf` from [`resume.html`](resume.html) via headless Google Chrome on pushes and on the 1st of every month.
-- **Automated Chrome UI Audit ([`.github/workflows/ci-audit.yml`](.github/workflows/ci-audit.yml) &amp; [`scripts/ci_audit.py`](scripts/ci_audit.py)):** Checks all 15 HTML pages on every push/PR across mobile (`360×800`) and desktop (`1440×900`) viewports for zero horizontal overflow, zero header clipping, zero runtime JS errors, and zero broken local links.
+- **Automated Chrome UI Audit ([`.github/workflows/ci-audit.yml`](.github/workflows/ci-audit.yml) &amp; [`scripts/ci_audit.py`](scripts/ci_audit.py)):** Checks all 17 HTML pages on every push/PR across mobile (`360×800`) and desktop (`1440×900`) viewports for zero horizontal overflow, zero header clipping, zero runtime JS errors, and zero broken local links.
 
 ---
 
@@ -121,9 +121,12 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 ```text
 kiran10299.github.io/
 ├── .github/workflows/resume.yml       # Automated Chrome PDF build action
-├── .github/workflows/ci-audit.yml     # Automated 15-page Chrome UI & link CI audit
+├── .github/workflows/ci-audit.yml     # Automated 17-page Chrome UI & link CI audit
 ├── scripts/ci_audit.py                # Zero-dependency CDP audit runner
-├── index.html                         # Main interactive portfolio, Quest, Quake CLI & Mini-Arcade
+├── site.css                           # Shared design tokens, themes & responsive layout rules
+├── index.html                         # Slim engineering showcase front door + 4 featured labs
+├── labs.html                          # Dedicated 14-lab directory, Quest, Crew Arcade & mini-games
+├── blog.html                          # Dedicated Engineering Blog & Case Studies index
 ├── crew-hub.js                        # 60 fps One Piece vector rigs, Quest, Gear 5 theme, Luffy Bot & SFX
 ├── lab-nav.js                         # Unified Switch Lab bar, pure-JS QR modal & SW bootstrap
 ├── manifest.json / sw.js              # Offline PWA manifest & cache-first service worker

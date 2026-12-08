@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kiran Shivakumar | LabVIEW & Robotics Engineer</title>
-<meta name="description" content="Kiran Shivakumar - Application Engineer specialising in LabVIEW Test & Measurement, Robotics (ROS) and Computer Vision. Bengaluru, India.">
+<title>Kiran Shivakumar | LabVIEW &amp; Robotics Engineer</title>
+<meta name="description" content="Kiran Shivakumar - Application Engineer specialising in LabVIEW Test &amp; Measurement, Robotics (ROS) and Computer Vision. Bengaluru, India.">
 
 <!-- Open Graph / LinkedIn -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="Kiran Shivakumar | Application Engineer · LabVIEW, Test & Measurement, Robotics">
+<meta property="og:title" content="Kiran Shivakumar | Application Engineer · LabVIEW, Test &amp; Measurement, Robotics">
 <meta property="og:description" content="Application Engineer with 5+ years of experience delivering automated test systems for ISRO, NPCIL, and Tata Power, with Python, ROS, and computer vision.">
 <meta property="og:url" content="https://kiran10299.github.io/">
 <meta property="og:site_name" content="Kiran Shivakumar Portfolio">
@@ -19,7 +19,7 @@
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kiran Shivakumar | Application Engineer">
-<meta name="twitter:description" content="Specialising in LabVIEW Test & Measurement, Robotics (ROS, SLAM) and Computer Vision. Bengaluru, India.">
+<meta name="twitter:description" content="Specialising in LabVIEW Test &amp; Measurement, Robotics (ROS, SLAM) and Computer Vision. Bengaluru, India.">
 <meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png">
 
 <link rel="manifest" href="manifest.json">
@@ -28,675 +28,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
-<style>
-:root{
-  --bg:#070b16; --bg2:#0c1222; --glass:rgba(255,255,255,.04); --border:rgba(255,255,255,.08);
-  --text:#e8edf7; --muted:#8b97b0; --c1:#22d3ee; --c2:#a78bfa; --c3:#f472b6;
-  --grad:linear-gradient(120deg,var(--c1),var(--c2) 55%,var(--c3));
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth;overflow-x:clip;max-width:100%}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:clip;max-width:100%}
-a{color:inherit;text-decoration:none}
-::selection{background:var(--c2);color:#fff}
-#net{position:fixed;inset:0;z-index:-2}
-.blob{position:fixed;width:520px;height:520px;border-radius:50%;filter:blur(120px);opacity:.18;z-index:-1;animation:float 18s ease-in-out infinite}
-.blob.b1{background:var(--c1);top:-150px;left:-150px}
-.blob.b2{background:var(--c2);bottom:-200px;right:-150px;animation-delay:-9s}
-@keyframes float{50%{transform:translate(80px,60px) scale(1.1)}}
-
-/* NAV */
-nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:1rem 6vw;transition:.3s}
-nav.scrolled{background:rgba(7,11,22,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
-.logo{font-family:'Space Grotesk';font-weight:700;font-size:1.35rem}
-.logo span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-nav ul{display:flex;gap:2rem;list-style:none}
-nav ul a{font-size:.9rem;color:var(--muted);transition:.2s;position:relative}
-nav ul a:hover{color:var(--text)}
-nav ul a::after{content:'';position:absolute;left:0;bottom:-4px;width:0;height:2px;background:var(--grad);transition:.3s}
-nav ul a:hover::after{width:100%}
-.menu-btn{display:none;background:none;border:0;color:var(--text);font-size:1.4rem;cursor:pointer}
-
-/* HERO */
-.hero{min-height:min(90vh,760px);display:flex;align-items:center;padding:6.5rem 6vw 3.5rem}
-.hero-inner{max-width:1100px;margin:0 auto;width:100%;display:grid;grid-template-columns:1.4fr 1fr;gap:3rem;align-items:center}
-.badge{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem 1rem;border:1px solid var(--border);border-radius:99px;background:var(--glass);font-size:.82rem;color:var(--muted);margin-bottom:1.5rem}
-.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e;animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-.hero h1{font-family:'Space Grotesk';font-size:clamp(2.6rem,6vw,4.6rem);line-height:1.05;letter-spacing:-2px}
-.grad{background:var(--grad);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
-@keyframes shine{to{background-position:200% center}}
-.typed{font-family:'JetBrains Mono';font-size:clamp(1rem,2vw,1.3rem);color:var(--c1);margin:1.2rem 0 1.4rem;min-height:1.8em}
-.typed::after{content:'▌';animation:blink 1s step-end infinite;color:var(--c2)}
-@keyframes blink{50%{opacity:0}}
-.hero p.lead{color:var(--muted);max-width:560px;font-size:1.05rem}
-.cta{display:flex;gap:1rem;margin-top:2rem;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:.6rem;padding:.85rem 1.6rem;border-radius:12px;font-weight:600;font-size:.95rem;transition:.25s}
-.btn-primary{background:var(--grad);color:#0a0e1a;box-shadow:0 10px 30px -10px rgba(167,139,250,.6)}
-.btn-primary:hover{transform:translateY(-3px);box-shadow:0 18px 40px -10px rgba(167,139,250,.8)}
-.btn-ghost{border:1px solid var(--border);background:var(--glass)}
-.btn-ghost:hover{border-color:var(--c1);color:var(--c1)}
-.socials{display:flex;gap:1rem;margin-top:2rem}
-.socials a{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--border);background:var(--glass);color:var(--muted);transition:.25s}
-.socials a:hover{color:var(--c1);border-color:var(--c1);transform:translateY(-3px)}
-
-/* hero visual: orbit */
-.orbit{position:relative;width:340px;height:340px;margin:auto}
-.orbit .core{position:absolute;inset:90px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#1e293b,#0b1020);border:1px solid var(--border);display:grid;place-items:center;font-family:'Space Grotesk';font-size:3rem;font-weight:700;box-shadow:0 0 80px -10px rgba(34,211,238,.35)}
-.orbit .ring{position:absolute;inset:0;border:1px dashed rgba(255,255,255,.12);border-radius:50%;animation:spin 30s linear infinite}
-.orbit .ring.r2{inset:44px;border-style:solid;border-color:rgba(167,139,250,.16);animation:spin 30s linear infinite}
-.orbit .chip{position:absolute;padding:.45rem .8rem;border-radius:10px;background:rgba(12,18,34,.9);border:1px solid var(--border);font-size:.78rem;font-family:'JetBrains Mono';white-space:nowrap;animation:spin 30s linear infinite reverse}
-.orbit .r2 .chip{animation:spin 30s linear infinite reverse;border-color:rgba(167,139,250,.3)}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* SECTIONS */
-section{padding:6rem 6vw;position:relative}
-.wrap{max-width:1100px;margin:0 auto}
-.eyebrow{font-family:'JetBrains Mono';color:var(--c1);font-size:.85rem;letter-spacing:2px;text-transform:uppercase}
-.title{font-family:'Space Grotesk';font-size:clamp(2rem,4vw,2.8rem);margin:.4rem 0 3rem;letter-spacing:-1px}
-.glass{background:var(--glass);border:1px solid var(--border);border-radius:20px;backdrop-filter:blur(10px)}
-
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-top:0}
-.stat{padding:1.8rem;text-align:center;transition:.3s}
-.stat:hover{transform:translateY(-6px);border-color:rgba(34,211,238,.4)}
-.stat .num{font-family:'Space Grotesk';font-size:2.6rem;font-weight:700}
-.stat .lbl{color:var(--muted);font-size:.88rem}
-
-/* about */
-.about{display:grid;grid-template-columns:1.3fr 1fr;gap:2.5rem}
-.about p{color:var(--muted);margin-bottom:1rem;font-size:1.02rem}
-.about strong{color:var(--text)}
-.focus{padding:1.8rem}
-.focus li{list-style:none;display:flex;gap:.9rem;align-items:flex-start;padding:.8rem 0;border-bottom:1px solid var(--border)}
-.focus li:last-child{border:0}
-.focus i{font-size:1.1rem;margin-top:.25rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.focus b{display:block;font-size:.95rem}
-.focus small{color:var(--muted)}
-
-/* timeline */
-.timeline{position:relative;padding-left:2.5rem}
-.timeline::before{content:'';position:absolute;left:9px;top:0;bottom:0;width:2px;background:linear-gradient(var(--c1),var(--c2),transparent)}
-.tl{position:relative;margin-bottom:2.5rem;padding:2rem}
-.tl::before{content:'';position:absolute;left:-2.5rem;top:2.2rem;width:20px;height:20px;border-radius:50%;background:var(--bg);border:3px solid var(--c1);box-shadow:0 0 20px var(--c1)}
-.tl-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem}
-.tl h3{font-family:'Space Grotesk';font-size:1.35rem}
-.tl .co{color:var(--c2);font-weight:500}
-.tl .date{font-family:'JetBrains Mono';font-size:.8rem;color:var(--c1);padding:.3rem .8rem;border:1px solid rgba(34,211,238,.3);border-radius:99px;height:fit-content}
-.tl ul{margin-left:1.1rem;color:var(--muted)}
-.tl li{margin:.35rem 0}
-.tags{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}
-.tag{font-family:'JetBrains Mono';font-size:.72rem;padding:.28rem .7rem;border-radius:8px;background:rgba(34,211,238,.08);color:#9be7f5;border:1px solid rgba(34,211,238,.18)}
-.tag.v{background:rgba(167,139,250,.08);color:#cdbdfd;border-color:rgba(167,139,250,.2)}
-
-/* client projects */
-.filters{display:flex;gap:.6rem;flex-wrap:wrap;margin:-1.5rem 0 2rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:1.4rem}
-.card{padding:1.8rem;position:relative;overflow:hidden;transition:transform .35s,border-color .35s;display:flex;flex-direction:column}
-.card::before{content:'';position:absolute;inset:0;border-radius:20px;padding:1px;background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:.35s;pointer-events:none}
-.card:hover{transform:translateY(-8px)}
-.card:hover::before{opacity:1}
-.card .glow{position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(var(--c2),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none;transform:translate(-50%,-50%)}
-.card:hover .glow{opacity:.15}
-.client{display:inline-flex;align-items:center;gap:.5rem;font-size:.75rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--c1);margin-bottom:.8rem;position:relative;z-index:2}
-.card h3{font-family:'Space Grotesk';font-size:1.2rem;margin-bottom:.6rem;position:relative;z-index:2}
-.card h3 a{color:inherit;text-decoration:none;transition:color .2s}
-.card h3 a:hover{color:var(--c1)}
-.card p{color:var(--muted);font-size:.92rem;flex:1;position:relative;z-index:2}
-.card .tags{position:relative;z-index:2}
-.card .icon{position:absolute;top:1.5rem;right:1.5rem;font-size:1.6rem;opacity:.15;pointer-events:none}
-.card .links{margin-top:1rem;display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .8rem;font-size:.82rem;color:var(--c1);position:relative;z-index:10}
-.card .links a{display:inline-flex;align-items:center;gap:.38rem;color:var(--c1);cursor:pointer;position:relative;z-index:12;text-decoration:none;transition:color .2s;white-space:nowrap}
-.card .links a:hover{color:#fff;text-decoration:underline}
-.stars{color:var(--muted);font-size:.8rem}
-
-/* repo scroll container */
-.repo-scroll-wrapper{max-height:580px;overflow-y:auto;overflow-x:hidden;padding:8px 14px 16px 4px;margin-right:-10px;scrollbar-width:thin;scrollbar-color:var(--c1) rgba(255,255,255,.05)}
-.repo-scroll-wrapper::-webkit-scrollbar{width:6px}
-.repo-scroll-wrapper::-webkit-scrollbar-track{background:rgba(255,255,255,.03);border-radius:99px}
-.repo-scroll-wrapper::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--c1),var(--c2));border-radius:99px}
-.repo-scroll-wrapper::-webkit-scrollbar-thumb:hover{background:var(--c1)}
-
-/* blog section styles */
-.blog-featured{padding:2.4rem;border-radius:20px;position:relative;overflow:hidden;transition:transform .35s,border-color .35s;margin-top:1rem}
-.blog-featured:hover{transform:translateY(-5px);border-color:rgba(56,189,248,.35)}
-.blog-badge{display:inline-flex;align-items:center;gap:.5rem;font-size:.8rem;font-weight:600;padding:.3rem .9rem;border-radius:99px;background:rgba(56,189,248,.12);color:var(--c1);border:1px solid rgba(56,189,248,.25);margin-bottom:1rem}
-.blog-meta{display:flex;flex-wrap:wrap;gap:1.4rem;color:var(--muted);font-size:.88rem;margin-bottom:1rem}
-.blog-meta span{display:inline-flex;align-items:center;gap:.4rem}
-.blog-title{font-family:'Space Grotesk';font-size:clamp(1.5rem,3vw,2rem);margin-bottom:.8rem;line-height:1.3}
-.blog-title a{color:var(--text);text-decoration:none;transition:color .2s}
-.blog-title a:hover{color:var(--c1)}
-.blog-desc{color:var(--muted);font-size:1.02rem;line-height:1.7;margin-bottom:1.6rem;max-width:850px}
-.blog-flow{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;background:rgba(7,11,22,.6);padding:1rem 1.4rem;border-radius:12px;border:1px solid var(--border);margin-bottom:1.6rem}
-.flow-step{display:inline-flex;align-items:center;gap:.6rem;font-size:.85rem;color:var(--text);font-weight:500}
-.flow-step span{width:22px;height:22px;border-radius:50%;background:var(--grad);color:#0a0e1a;display:grid;place-items:center;font-size:.75rem;font-weight:700}
-.flow-arrow{color:var(--c1);font-size:.8rem;opacity:.7}
-.blog-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.6rem}
-.blog-footer{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:auto}
-.blog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:1.6rem}
-
-/* workbench live interactive demos */
-.demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1.6rem}
-.demo-card{padding:2rem;border-radius:20px;display:flex;flex-direction:column;position:relative}
-.btn-demo{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--muted);padding:.4rem .9rem;border-radius:8px;font-size:.8rem;cursor:pointer;transition:.2s;font-family:'Inter',sans-serif;display:inline-flex;align-items:center;gap:.4rem}
-.btn-demo:hover{background:rgba(255,255,255,.1);color:var(--text)}
-.btn-demo.active{background:rgba(34,211,238,.16);color:#38bdf8;border-color:rgba(34,211,238,.45);font-weight:600}
-.iso-badge{padding:.25rem .75rem;border-radius:99px;font-size:.75rem;font-weight:700;font-family:'JetBrains Mono';border:1px solid;letter-spacing:.5px}
-.iso-badge.zone-a{background:rgba(16,185,129,.15);color:#34d399;border-color:rgba(16,185,129,.35)}
-.iso-badge.zone-d{background:rgba(239,68,68,.18);color:#f87171;border-color:rgba(239,68,68,.4);animation:pulse 1s infinite alternate}
-@keyframes pulse{from{opacity:0.65}to{opacity:1}}
-.vibe-hud{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-top:1rem;font-family:'JetBrains Mono';font-size:.8rem}
-.vibe-hud div{background:rgba(7,11,22,.65);padding:.55rem .75rem;border-radius:8px;border:1px solid var(--border);display:flex;flex-direction:column;gap:2px}
-.hud-lbl{font-size:.68rem;color:var(--muted);font-family:'Inter',sans-serif}
-
-/* crew companion animations */
-.animated-bob{animation:charBob 3.2s ease-in-out infinite}
-@keyframes charBob{0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-8px) rotate(1.5deg)}}
-.crew-glow{position:absolute;width:80px;height:80px;border-radius:50%;filter:blur(22px);opacity:.45;pointer-events:none;transition:background .4s}
-.luffy-glow{background:#ef4444}
-.zoro-glow{background:#10b981}
-.sanji-glow{background:#f59e0b}
-.speech-bubble::before{content:'';position:absolute;left:-8px;top:22px;border-width:6px 8px 6px 0;border-style:solid;border-color:transparent rgba(56,189,248,.3) transparent transparent;display:block;width:0}
-
-/* repo category filters */
-.repo-filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
-.filter-btn{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted);padding:.35rem .85rem;border-radius:99px;font-size:.82rem;cursor:pointer;transition:.2s;font-family:'Inter',sans-serif}
-.filter-btn:hover{color:var(--text);background:rgba(255,255,255,.08)}
-.filter-btn.active{background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(167,139,250,.2));color:#38bdf8;border-color:rgba(56,189,248,.4);font-weight:600}
-
-/* modal */
-.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);z-index:1000;display:none;place-items:center;padding:1.5rem}
-.modal-backdrop.open{display:grid}
-.modal-box{background:#0d1424;border:1px solid var(--border);border-radius:18px;max-width:760px;width:100%;max-height:90vh;overflow-y:auto;padding:2rem;position:relative;box-shadow:0 25px 50px -12px rgba(0,0,0,.75)}
-.modal-close{position:absolute;top:1.2rem;right:1.2rem;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;transition:.2s}
-.modal-close:hover{color:#fff}
-.card.clickable{cursor:pointer}
-.card .arch-hint{display:inline-flex;align-items:center;gap:.38rem;font-family:'JetBrains Mono';font-size:.73rem;color:var(--c1);margin-top:auto;padding-top:.85rem;opacity:.85;transition:.2s}
-.card:hover .arch-hint{opacity:1;transform:translateX(3px)}
-.arch-flow{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.95rem;border-radius:12px;background:rgba(7,11,22,.72);border:1px solid var(--border);margin:1rem 0}
-.arch-node{padding:.4rem .72rem;border-radius:8px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.28);font-family:'JetBrains Mono';font-size:.76rem;color:#e0f2fe}
-.arch-arrow{color:var(--c2);font-size:.82rem}
-.quick-form{max-width:650px;margin:2rem auto 0;text-align:left;padding:1.35rem 1.45rem;border-radius:16px;background:rgba(7,11,22,.56);border:1px solid var(--border)}
-.qf-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
-.qf-inp{width:100%;padding:.65rem .85rem;border-radius:10px;border:1px solid var(--border);background:rgba(15,23,42,.85);color:var(--text);font-family:'Inter',sans-serif;font-size:.88rem;outline:none;transition:.2s}
-.qf-inp:focus{border-color:var(--c1)}
-@media(max-width:600px){.qf-grid{grid-template-columns:1fr}}
-.cp-tabs,.owner-tabs{display:flex;gap:.45rem;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:.65rem;flex-wrap:wrap}
-.cp-tab{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted);padding:.42rem .9rem;border-radius:9px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:.18s}
-.cp-tab.active{background:rgba(56,189,248,.16);color:#38bdf8;border-color:rgba(56,189,248,.45)}
-.cp-list{display:flex;flex-direction:column;gap:.45rem;max-height:330px;overflow-y:auto;margin-top:.75rem}
-.cp-item{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.65rem .85rem;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.03);cursor:pointer;text-decoration:none;color:var(--text);transition:.16s}
-.cp-item:hover{border-color:var(--c1);background:rgba(56,189,248,.09)}
-.cp-item small{display:block;color:var(--muted);font-size:.75rem}
-.jd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.65rem;margin-top:.9rem;max-height:300px;overflow-y:auto}
-.jd-match-card{padding:.75rem .85rem;border-radius:10px;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.07)}
-.inq-card{padding:.85rem 1rem;border-radius:11px;border:1px solid var(--border);background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:.4rem}
-@media(max-width:900px){#cmdPalBtn .cp-kbd{display:none}}
-
-/* Audience Translator, E-Stop Interlock & Crisis Thermal Ticket */
-.mode-pill-bar{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(15,23,42,.82);border:1px solid var(--border);margin:.75rem 0 .25rem;flex-wrap:wrap}
-.mode-opt{background:none;border:none;color:var(--muted);padding:.3rem .75rem;border-radius:999px;font-family:'JetBrains Mono';font-size:.72rem;font-weight:600;cursor:pointer;transition:.16s}
-.mode-opt:hover{color:var(--text)}
-.mode-opt.active{background:linear-gradient(135deg,rgba(56,189,248,.22),rgba(167,139,250,.22));color:#f8fafc;border:1px solid rgba(56,189,248,.4)}
-.pirate-banner{display:none;align-items:center;gap:.6rem;margin-top:.55rem;padding:.38rem .85rem;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);font-family:'JetBrains Mono';font-size:.74rem;color:#fde68a;width:fit-content}
-.pirate-banner.open{display:inline-flex}
-body.estop-tripped::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1900;box-shadow:inset 0 0 90px rgba(239,68,68,.52);border:3px solid rgba(239,68,68,.75)}
-.estop-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.28rem .75rem;border-radius:999px;border:2px solid #ef4444;background:radial-gradient(circle at 30% 30%,#ef4444,#991b1b);color:#fff;font-family:'JetBrains Mono';font-size:.7rem;font-weight:700;cursor:pointer;box-shadow:0 0 14px rgba(239,68,68,.45);transition:.15s}
-.estop-btn:hover{transform:scale(1.05);box-shadow:0 0 22px rgba(239,68,68,.75)}
-.health-chip{display:inline-flex;align-items:center;gap:.38rem;padding:.26rem .68rem;border-radius:999px;border:1px solid var(--border);background:rgba(16,185,129,.1);color:#6ee7b7;font-family:'JetBrains Mono';font-size:.69rem;cursor:pointer}
-.estop-console{position:fixed;left:1.2rem;bottom:1.2rem;z-index:2600;display:none;width:min(440px,calc(100vw - 2.4rem));background:#090d1a;border:2px solid #ef4444;border-radius:14px;padding:1rem;box-shadow:0 24px 54px rgba(0,0,0,.8)}
-.estop-console.open{display:block}
-.estop-log{background:#04070f;border:1px solid rgba(239,68,68,.3);border-radius:8px;padding:.65rem;font-family:'JetBrains Mono';font-size:.72rem;color:#fca5a5;max-height:145px;overflow-y:auto;line-height:1.5;margin:.6rem 0}
-.receipt-box{display:none;margin-top:.9rem;padding:.95rem 1.1rem;border-radius:10px;background:#fefce8;color:#0f172a;font-family:'JetBrains Mono';font-size:.75rem;line-height:1.45;border:2px dashed #475569;box-shadow:0 12px 28px rgba(0,0,0,.45)}
-.receipt-box.open{display:block}
-.orbit.turbo .ring{animation-duration:2.5s!important}
-.gear5-pill{position:fixed;right:1.2rem;top:4.6rem;z-index:2400;display:none;align-items:center;gap:.65rem;padding:.55rem .95rem;border-radius:12px;background:rgba(46,16,101,.94);border:1px solid #f472b6;color:#fdf2f8;font-family:'JetBrains Mono';font-size:.75rem;box-shadow:0 14px 36px rgba(0,0,0,.6)}
-.gear5-pill.open{display:flex}
-
-/* skills */
-.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:1.4rem}
-.skill{padding:1.8rem;transition:.3s}
-.skill:hover{transform:translateY(-5px);border-color:rgba(167,139,250,.4)}
-.skill .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--grad);color:#0a0e1a;font-size:1.2rem;margin-bottom:1rem}
-.skill h4{font-family:'Space Grotesk';font-size:1.1rem;margin-bottom:.4rem}
-
-/* edu + contact */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
-.edu{padding:2rem;display:flex;gap:1.4rem;align-items:center}
-.edu .ic{font-size:2.2rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.contact{text-align:center;padding:4rem 2rem}
-.contact h2{font-family:'Space Grotesk';font-size:clamp(2rem,4vw,3rem);letter-spacing:-1px;margin-bottom:1rem}
-.contact p{color:var(--muted);max-width:520px;margin:0 auto 2rem}
-footer{text-align:center;padding:2rem;color:var(--muted);font-size:.85rem;border-top:1px solid var(--border)}
-
-/* reveal */
-.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease}
-.reveal.show{opacity:1;transform:none}
-
-@media(max-width:900px){
-  .hero-inner,.about,.two{grid-template-columns:1fr}
-  .orbit{display:none}
-  .stats{grid-template-columns:repeat(2,1fr);margin-top:0}
-  nav ul{position:fixed;top:64px;right:0;left:0;flex-direction:column;gap:0;background:rgba(7,11,22,.97);display:none;padding:1rem 6vw}
-  nav ul.open{display:flex}
-  nav ul li{padding:.8rem 0;border-bottom:1px solid var(--border)}
-  .menu-btn{display:block}
-}
-/* ===== THEME + UI v3 ===== */
-html{color-scheme:dark}
-html[data-theme=light]{color-scheme:light;--bg:#f5f7fc;--bg2:#eaeef8;--glass:rgba(255,255,255,.72);--border:rgba(15,23,42,.10);--text:#0f172a;--muted:#55627d;--c1:#0891b2;--c2:#7c3aed;--c3:#db2777}
-html[data-theme=light] body{background:var(--bg)}
-html[data-theme=light] body::before{opacity:.035;mix-blend-mode:multiply}
-html[data-theme=light] .blob{opacity:.22}
-html[data-theme=light] #net{opacity:.55;filter:saturate(1.3) brightness(.7)}
-html[data-theme=light] #spot{background:radial-gradient(circle,rgba(124,58,237,.10),transparent 60%)}
-html[data-theme=light] nav.scrolled{background:rgba(245,247,252,.8)}
-html[data-theme=light] nav ul{background:rgba(245,247,252,.98)!important}
-html[data-theme=light] .glass{box-shadow:0 10px 30px -18px rgba(15,23,42,.25)}
-html[data-theme=light] .orbit .core{background:radial-gradient(circle at 30% 30%,#fff,#e6ecfb);box-shadow:0 0 70px -10px rgba(124,58,237,.35)}
-html[data-theme=light] .orbit .chip,html[data-theme=light] #toTop{background:rgba(255,255,255,.92);color:var(--text)}
-html[data-theme=light] .blog-flow,html[data-theme=light] .vibe-hud div{background:rgba(255,255,255,.75)}
-html[data-theme=light] .tag{background:rgba(8,145,178,.10);color:#0e7490;border-color:rgba(8,145,178,.25)}
-html[data-theme=light] .tag.v{background:rgba(124,58,237,.10);color:#6d28d9;border-color:rgba(124,58,237,.25)}
-html[data-theme=light] .btn-ghost{background:rgba(255,255,255,.78);color:#0f172a;border-color:rgba(15,23,42,.18)}
-html[data-theme=light] .hero h1{text-shadow:none}
-html[data-theme=light] .modal-box{background:#fff}
-html[data-theme=light] .modal-backdrop{background:rgba(15,23,42,.55)}
-html[data-theme=light] .card .links a:hover{color:var(--c2)}
-html[data-theme=light] .marquee{background:rgba(255,255,255,.6)}
-html[data-theme=light] .marquee span{color:#475569}
-html[data-theme=light] ::selection{color:#fff}
-body,nav,.glass,.btn,.tag{transition-property:background,color,border-color,box-shadow,transform,opacity;transition-duration:.35s}
-.theme-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--glass);color:var(--text);cursor:pointer;display:grid;place-items:center;font-size:1rem;position:relative;overflow:hidden;transition:.3s}
-.theme-btn:hover{border-color:var(--c1);color:var(--c1);transform:rotate(15deg) scale(1.06)}
-.theme-btn i{position:absolute;transition:transform .5s var(--ease),opacity .3s}
-.theme-btn .fa-sun{transform:translateY(30px) rotate(-90deg);opacity:0}
-html[data-theme=light] .theme-btn .fa-sun{transform:none;opacity:1}
-html[data-theme=light] .theme-btn .fa-moon{transform:translateY(-30px) rotate(90deg);opacity:0}
-/* tech marquee */
-.marquee{position:relative;z-index:1;clear:both;overflow:hidden;border-block:1px solid var(--border);background:var(--glass);padding:1rem 0;margin:0 0 1rem;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.marquee-track{display:flex;gap:2.6rem;width:max-content;animation:marq 38s linear infinite}
-.marquee:hover .marquee-track{animation-play-state:paused}
-.marquee span{font-family:'JetBrains Mono';font-size:.85rem;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:.6rem}
-.marquee span::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--grad)}
-@keyframes marq{to{transform:translateX(-50%)}}
-/* section rhythm */
-section:nth-of-type(even)::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(124,58,237,.04),transparent);pointer-events:none;z-index:-1}
-.eyebrow::before{content:'';display:inline-block;width:28px;height:2px;background:var(--grad);vertical-align:middle;margin-right:.7rem}
-.hero h1 .grad{filter:drop-shadow(0 8px 30px rgba(167,139,250,.35))}
-.btn-primary{letter-spacing:.2px}
-.card{transition:transform .45s var(--ease),border-color .35s,box-shadow .45s var(--ease)}
-.card:hover{box-shadow:0 30px 70px -30px rgba(124,58,237,.45)}
-.card .client{padding:.2rem .65rem;border-radius:99px;background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.25)}
-.stats .stat .num{font-size:clamp(2rem,4vw,2.8rem)}
-footer{border-top:1px solid var(--border)}
-/* ===== UI POLISH v2 ===== */
-:root{--ease:cubic-bezier(.22,1,.36,1)}
-body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--grad);z-index:100;box-shadow:0 0 12px var(--c2)}
-#spot{position:fixed;width:520px;height:520px;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(circle,rgba(34,211,238,.10),transparent 60%);transform:translate(-50%,-50%);transition:opacity .3s}
-nav ul a.active{color:var(--text)}
-nav ul a.active::after{width:100%}
-.badge i{color:var(--c1)}
-.hero h1{text-shadow:0 0 60px rgba(167,139,250,.25)}
-.hero::after{display:none;content:'';position:absolute;left:50%;bottom:2rem;width:22px;height:36px;border:2px solid var(--border);border-radius:14px;transform:translateX(-50%);background:radial-gradient(circle at 50% 25%,var(--c1) 3px,transparent 4px);animation:scrollhint 1.8s ease-in-out infinite}
-@keyframes scrollhint{50%{background-position:0 10px}}
-.hero{position:relative}
-.btn{position:relative;overflow:hidden}
-.btn-primary::after{content:'';position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .7s var(--ease)}
-.btn-primary:hover::after{left:140%}
-.title{position:relative;display:inline-block}
-.title::after{content:'';display:block;height:4px;width:64px;margin-top:.7rem;border-radius:4px;background:var(--grad);transition:width .6s var(--ease)}
-.reveal.show .title::after,.title.show::after{width:120px}
-.glass{position:relative;transition:transform .45s var(--ease),border-color .35s,box-shadow .45s var(--ease),background .35s}
-.glass::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(167,139,250,.14),transparent 45%)}
-.glass:hover::after{opacity:1}
-.glass:hover{border-color:rgba(167,139,250,.35);box-shadow:0 24px 60px -24px rgba(34,211,238,.28)}
-.stat .num{background-size:200% auto}
-.stat{overflow:hidden}
-.stat::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
-.stat:hover::before{transform:scaleX(1)}
-.tl{transition:transform .4s var(--ease),border-color .3s}
-.tl:hover{transform:translateX(8px)}
-.tl::before{content:'';position:absolute;left:-2.05rem;top:2rem;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--c1);box-shadow:0 0 0 5px rgba(34,211,238,.12),0 0 18px var(--c1)}
-.tl{position:relative}
-.tag{transition:transform .2s,background .2s,border-color .2s}
-.tag:hover{transform:translateY(-2px);background:rgba(34,211,238,.18);border-color:var(--c1)}
-.skill{padding:1.6rem}
-.skill .ic{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(167,139,250,.18));margin-bottom:.9rem;font-size:1.15rem;color:var(--c1);transition:transform .4s var(--ease)}
-.skill:hover .ic{transform:rotate(-8deg) scale(1.12)}
-.skill h4{font-family:'Space Grotesk';margin-bottom:.2rem}
-.reveal{transition:opacity .8s var(--ease),transform .8s var(--ease)}
-#toTop{position:fixed;right:1.4rem;bottom:1.4rem;width:46px;height:46px;border-radius:14px;border:1px solid var(--border);background:rgba(12,18,34,.85);backdrop-filter:blur(10px);color:var(--c1);cursor:pointer;display:grid;place-items:center;opacity:0;pointer-events:none;transform:translateY(12px);transition:.35s var(--ease);z-index:60}
-#toTop.show{opacity:1;pointer-events:auto;transform:none}
-#toTop:hover{border-color:var(--c1);box-shadow:0 0 24px -4px var(--c1)}
-.orbit .core{animation:glowpulse 4s ease-in-out infinite}
-@keyframes glowpulse{50%{box-shadow:0 0 110px 0 rgba(167,139,250,.5)}}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-@media (hover:none){#spot{display:none}}
-/* ===== EXTRA POLISH ===== */
-:focus-visible{outline:2px solid var(--c1);outline-offset:3px;border-radius:8px}
-.stats .stat:nth-child(2){transition-delay:.08s}.stats .stat:nth-child(3){transition-delay:.16s}.stats .stat:nth-child(4){transition-delay:.24s}
-.grid .card:nth-child(3n+2){transition-delay:.06s}.grid .card:nth-child(3n){transition-delay:.12s}
-footer,.footer{position:relative}
-::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:linear-gradient(var(--c1),var(--c2));border-radius:10px;border:2px solid var(--bg)}
-/* ===== RESPONSIVE SAFETY ===== */
-nav{gap:.85rem}
-nav ul{flex-wrap:nowrap;gap:clamp(.9rem,1.35vw,1.75rem)}
-nav ul a{white-space:nowrap}
-.mob-only-li{display:none}
-@media(max-width:1260px){
-  nav ul{position:fixed;top:64px;right:0;left:0;flex-direction:column;gap:0;background:rgba(7,11,22,.97);display:none;padding:1rem 6vw;max-height:calc(100vh - 64px);overflow-y:auto;z-index:55;border-bottom:1px solid var(--border)}
-  nav ul.open{display:flex}
-  nav ul li{padding:.8rem 0;border-bottom:1px solid var(--border)}
-  .mob-only-li{display:block}
-  .menu-btn{display:block}
-}
-@media(max-width:900px){.hero{padding-top:6rem;padding-bottom:3rem}.hero-inner,.about,.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:720px){
-  nav{padding:.75rem 4vw}
-  .gh-lbl,.sfx-lbl{display:none}
-}
-@media(max-width:560px){
-  section{padding:3.6rem 4.5vw}
-  .hero h1{font-size:clamp(2.15rem,9.2vw,3.4rem);letter-spacing:-1px}
-  .stats{grid-template-columns:1fr 1fr;gap:.75rem}
-  .stat{padding:1.05rem .6rem}
-  .grid{grid-template-columns:1fr}
-  .timeline{padding-left:1.5rem}
-  .tl{padding:1.35rem}
-  .tl::before{left:-1.5rem}
-  .tl-head{flex-direction:column}
-  .cta .btn{width:100%;justify-content:center}
-  .demo-card,.lab-card,.blog-featured{padding:1.15rem;border-radius:16px}
-  .crew-stage{flex-direction:column!important;text-align:center;gap:.75rem!important}
-  .speech-bubble::before{display:none}
-  .edu{flex-direction:column;text-align:center;gap:.7rem;padding:1.35rem}
-  .vibe-hud{grid-template-columns:1fr 1fr;font-size:.74rem}
-  .modal-box{padding:1.25rem}
-}
-@media(max-width:480px){
-  .cmd-lbl,.nav-gh-btn{display:none!important}
-  .nav-right-ctrls{gap:.35rem!important}
-  .nav-pill-btn,#cmdPalBtn{padding:.34rem .5rem!important;font-size:.74rem!important}
-  .theme-btn{width:34px;height:34px}
-  #luffyBotFab{right:.75rem;bottom:.75rem}
-  .luffy-fab-btn{width:58px;height:58px}
-  .luffy-fab-btn canvas{width:58px;height:58px}
-  #toTop{right:.95rem!important;bottom:5rem!important;width:40px;height:40px}
-  #luffyBotDrawer{right:.6rem;left:.6rem;width:auto;bottom:4.9rem;height:min(500px,72dvh)}
-  #achToast{left:.6rem;right:.6rem;max-width:none;bottom:5.1rem}
-  #gear5Banner{left:.6rem;right:.6rem;top:4.35rem;font-size:.68rem;justify-content:space-between}
-}
-.wrap,.hero-inner,.grid>*,.skills>*,.stats>*,.lab-grid>*{min-width:0}
-h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}
-
-/* Flagship HIL Hero + Filterable 2-Column Workbench Grid */
-.hil-hero-row{display:flex;justify-content:space-between;align-items:center;gap:1.35rem;flex-wrap:wrap}
-.hil-hero-grid{flex:1 1 260px;min-width:0}
-.hil-hero-cta{display:flex;flex-direction:column;gap:.58rem;flex:0 1 245px;min-width:0}
-@media(max-width:640px){.hil-hero-cta{flex:1 1 100%;width:100%}}
-.lab-filters{display:flex;gap:.48rem;flex-wrap:wrap;margin-bottom:1.2rem}
-.lab-filter-btn{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted);padding:.38rem .85rem;border-radius:99px;font-size:.8rem;cursor:pointer;transition:.2s;font-family:'Inter',sans-serif;white-space:nowrap}
-.lab-filter-btn:hover{color:var(--text);background:rgba(255,255,255,.08)}
-.lab-filter-btn.active{background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(167,139,250,.2));color:#38bdf8;border-color:rgba(56,189,248,.45);font-weight:600}
-.lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem;margin-bottom:1.5rem}
-@media(max-width:860px){.lab-grid{grid-template-columns:1fr}}
-.lab-card{padding:1.45rem;border-radius:18px;display:flex;flex-direction:column;height:100%;transition:transform .35s var(--ease),border-color .35s}
-.lab-card.is-hidden{display:none}
-.lab-card h3{font-family:'Space Grotesk';font-size:1.2rem;margin-bottom:.42rem;line-height:1.28}
-.lab-card p.lab-desc{font-size:.87rem;color:var(--muted);line-height:1.55;margin-bottom:.75rem}
-.lab-actions{margin-top:auto;padding-top:.95rem;display:flex;flex-wrap:wrap;gap:.5rem}
-.lab-actions .btn{font-size:.82rem;padding:.52rem .92rem;justify-content:center;flex:1 1 auto}
-@media(max-width:480px){.lab-actions .btn-primary{flex:1 1 100%}}
-
-html[data-theme=light] .lab-card,html[data-theme=light] .demo-card{background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(241,245,249,.94))!important;color:#0f172a;border-color:rgba(15,23,42,.12)!important}
-html[data-theme=light] .lab-card .iso-badge,html[data-theme=light] .demo-card .iso-badge{background:rgba(16,185,129,.12);color:#047857}
-html[data-theme=light] .crew-stage,html[data-theme=light] .speech-bubble{background:#f1f5f9!important;color:#0f172a!important;border-color:rgba(15,23,42,.12)!important}
-html[data-theme=light] #crewQuote{color:#1e293b!important}
-html[data-theme=light] .lab-filter-btn,html[data-theme=light] .filter-btn{background:rgba(255,255,255,.78);color:#334155}
-html[data-theme=light] .lab-filter-btn.active,html[data-theme=light] .filter-btn.active{background:rgba(8,145,178,.14);color:#0e7490;border-color:#0891b2}
-
-/* ===== LUFFY BOT, ANIMATED CREW, ACHIEVEMENTS, WANTED POSTER & FRIDAY BENCH ===== */
-#workbench .demo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:820px){#workbench .demo-grid{grid-template-columns:1fr}}
-@media(max-width:560px){#cmdPalBtn{padding:.34rem .55rem!important;font-size:.74rem!important;white-space:nowrap}}
-#toTop{right:1.55rem;bottom:6.35rem}
-.nav-pill-btn{padding:.38rem .7rem!important;font-size:.8rem!important;display:inline-flex;align-items:center;gap:.38rem;white-space:nowrap}
-.nav-pill-btn.sfx-on{border-color:rgba(16,185,129,.55)!important;color:#6ee7b7!important;background:rgba(16,185,129,.14)!important}
-@media(max-width:680px){.nav-pill-btn .sfx-lbl{display:none}}
-
-.bf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.48rem;margin-bottom:.9rem}
-@media(max-width:540px){.bf-grid{grid-template-columns:1fr}}
-.bf-btn{
-  background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.42);color:#fda4af;
-  padding:.48rem .55rem;border-radius:9px;font-family:'JetBrains Mono';font-size:.73rem;font-weight:600;
-  cursor:pointer;transition:.16s;text-align:center;
-}
-.bf-btn:hover{filter:brightness(1.12)}
-.bf-btn.fixed{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.5);color:#6ee7b7}
-
-/* Floating Luffy Bot FAB + Teaser */
-#luffyBotFab{
-  position:fixed;right:1.35rem;bottom:1.25rem;z-index:2200;display:flex;align-items:center;gap:.75rem;
-}
-#luffyTeaser{
-  max-width:235px;padding:.5rem .8rem;border-radius:14px;background:rgba(12,18,34,.95);
-  border:1px solid rgba(56,189,248,.42);color:#e2e8f0;font-family:'JetBrains Mono';font-size:.73rem;
-  box-shadow:0 12px 32px rgba(0,0,0,.55);cursor:pointer;transition:opacity .25s,transform .2s;line-height:1.35;
-}
-#luffyTeaser:hover{transform:translateY(-2px);border-color:#facc15}
-@media(max-width:640px){#luffyTeaser{display:none}}
-.luffy-fab-btn{
-  width:72px;height:72px;border-radius:50%;border:2px solid #facc15;
-  background:radial-gradient(circle at 50% 45%,#172554,#070b16);cursor:pointer;
-  box-shadow:0 10px 30px rgba(250,204,21,.32),0 0 0 4px rgba(56,189,248,.18);
-  padding:0;overflow:hidden;display:grid;place-items:center;transition:transform .2s,box-shadow .2s;
-}
-.luffy-fab-btn:hover{transform:scale(1.07);box-shadow:0 14px 36px rgba(244,114,182,.48),0 0 0 5px rgba(250,204,21,.28)}
-
-/* Live Chat Drawer */
-#luffyBotDrawer{
-  position:fixed;right:1.35rem;bottom:6.3rem;z-index:2500;width:min(395px,calc(100vw - 2rem));
-  height:min(540px,calc(100vh - 8rem));display:none;flex-direction:column;
-  background:#0a1020;border:1px solid rgba(56,189,248,.38);border-radius:18px;
-  box-shadow:0 28px 65px rgba(0,0,0,.78);overflow:hidden;
-}
-#luffyBotDrawer.open{display:flex}
-.bot-hdr{
-  display:flex;align-items:center;gap:.65rem;padding:.7rem .85rem;background:rgba(15,23,42,.95);
-  border-bottom:1px solid var(--border);
-}
-.bot-hdr canvas{border-radius:12px;background:#070b16;border:1px solid rgba(250,204,21,.35);flex-shrink:0}
-.bot-haki-wrap{padding:.4rem .85rem;background:rgba(7,11,22,.85);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.55rem;font-family:'JetBrains Mono';font-size:.69rem;color:#fde047}
-#luffyHakiBar{flex:1;height:6px;border-radius:99px;background:#1e293b;overflow:hidden}
-#luffyHakiFill{height:100%;width:33%;background:linear-gradient(90deg,#f59e0b,#ec4899,#a78bfa);transition:width .3s}
-.bot-msgs{flex:1;overflow-y:auto;padding:.75rem .85rem;display:flex;flex-direction:column;gap:.62rem}
-.bot-msg{padding:.6rem .78rem;border-radius:12px;font-size:.83rem;line-height:1.45;max-width:92%}
-.bot-msg p{margin:0;color:#e2e8f0}
-.bot-msg.user{align-self:flex-end;background:linear-gradient(135deg,rgba(56,189,248,.22),rgba(167,139,250,.22));border:1px solid rgba(56,189,248,.35)}
-.bot-msg.crew{align-self:flex-start;background:rgba(15,23,42,.92);border:1px solid var(--border)}
-.bot-msg.crew-zoro{border-color:rgba(16,185,129,.45)}
-.bot-msg.crew-sanji{border-color:rgba(251,191,36,.45)}
-.bot-msg-who{font-family:'JetBrains Mono';font-size:.66rem;font-weight:700;margin-bottom:.25rem;color:#fde047}
-.bot-msg.crew-zoro .bot-msg-who{color:#34d399}
-.bot-msg.crew-sanji .bot-msg-who{color:#fbbf24}
-.bot-actions{display:flex;flex-wrap:wrap;gap:.38rem;margin-top:.5rem}
-.bot-act-btn{
-  display:inline-flex;align-items:center;gap:.3rem;padding:.26rem .55rem;border-radius:7px;
-  border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.12);color:#7dd3fc;
-  font-family:'JetBrains Mono';font-size:.68rem;font-weight:600;cursor:pointer;text-decoration:none;
-}
-.bot-act-btn:hover{background:rgba(56,189,248,.24);color:#fff}
-.bot-chips{display:flex;gap:.35rem;flex-wrap:nowrap;overflow-x:auto;padding:.45rem .7rem;border-top:1px solid var(--border);background:rgba(7,11,22,.88)}
-.bot-chip{
-  flex-shrink:0;padding:.24rem .55rem;border-radius:99px;border:1px solid var(--border);
-  background:rgba(255,255,255,.04);color:#cbd5e1;font-family:'JetBrains Mono';font-size:.68rem;cursor:pointer;white-space:nowrap;
-}
-.bot-chip:hover{border-color:#facc15;color:#fef08a}
-.bot-inp-row{display:flex;gap:.45rem;padding:.55rem .7rem;background:rgba(15,23,42,.96);border-top:1px solid var(--border)}
-.bot-inp-row input{flex:1;padding:.48rem .68rem;border-radius:9px;border:1px solid var(--border);background:#060a15;color:var(--text);font-size:.82rem;outline:none}
-.bot-inp-row input:focus{border-color:var(--c1)}
-
-/* Lost Zoro Walker */
-#lostZoroWalker{
-  position:fixed;bottom:0;left:-150px;z-index:2150;display:none;align-items:flex-end;gap:.4rem;pointer-events:none;
-}
-#lostZoroWalker.active{display:flex}
-.zoro-bubble{
-  margin-bottom:46px;padding:.42rem .68rem;border-radius:10px;background:rgba(6,78,59,.94);
-  border:1px solid #34d399;color:#ecfdf5;font-family:'JetBrains Mono';font-size:.7rem;white-space:nowrap;
-}
-
-/* Steam-Style Achievement Toast */
-#achToast{
-  position:fixed;left:1.3rem;bottom:7.4rem;z-index:2650;display:flex;align-items:center;gap:.75rem;
-  max-width:340px;padding:.75rem .95rem;border-radius:14px;background:rgba(10,16,32,.96);
-  border:1px solid #fbbf24;box-shadow:0 16px 40px rgba(0,0,0,.72);
-  transform:translateY(140px);opacity:0;pointer-events:none;transition:transform .35s var(--ease),opacity .35s;
-}
-#achToast.open{transform:translateY(0);opacity:1;pointer-events:auto}
-#achToastIcon{font-size:1.55rem;flex-shrink:0}
-
-/* Passport + Wanted Poster Modal */
-.passport-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:1.15rem;align-items:start}
-@media(max-width:740px){.passport-grid{grid-template-columns:1fr}}
-.ach-list{display:flex;flex-direction:column;gap:.5rem;max-height:420px;overflow-y:auto;padding-right:4px}
-.ach-card{
-  display:flex;gap:.65rem;align-items:flex-start;padding:.6rem .72rem;border-radius:11px;
-  border:1px solid var(--border);background:rgba(255,255,255,.02);opacity:.62;
-}
-.ach-card.ok{opacity:1;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.08)}
-.ach-ic{font-size:1.25rem;line-height:1.2}
-.wanted-wrap{display:flex;flex-direction:column;gap:.6rem;align-items:center;background:rgba(7,11,22,.6);border:1px solid var(--border);border-radius:14px;padding:.75rem}
-.wanted-wrap canvas{width:100%;max-width:290px;height:auto;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
-
-/* Footer Magic-Smoke & Coffee Popover */
-#labHealthPopover{
-  position:fixed;left:50%;bottom:4rem;transform:translateX(-50%);z-index:2550;display:none;
-  width:min(360px,calc(100vw - 2rem));background:#0a1020;border:1px solid rgba(16,185,129,.45);
-  border-radius:14px;padding:.9rem 1rem;box-shadow:0 22px 54px rgba(0,0,0,.78);
-}
-#labHealthPopover.open{display:block}
-.lh-row{font-family:'JetBrains Mono';font-size:.73rem;margin-bottom:.55rem}
-.lh-bar{height:6px;border-radius:99px;background:#1e293b;overflow:hidden;margin-top:4px}
-.lh-fill{height:100%;background:#10b981;transition:width .3s}
-
-html[data-theme=light] #luffyBotDrawer,html[data-theme=light] #labHealthPopover,html[data-theme=light] #luffyTeaser,html[data-theme=light] #achToast{background:#f8fafc;color:#0f172a}
-html[data-theme=light] .bot-msg p{color:#0f172a}
-html[data-theme=light] .bot-msg.crew{background:#e2e8f0}
-html[data-theme=light] .bot-inp-row input{background:#fff;color:#0f172a}
-
-@media(max-width:920px){#cliNavBtn,#qrNavBtn{display:none!important}}
-
-/* Quake-Style Drop-Down Hardware CLI (` Key) */
-#quakeCli{
-  position:fixed;top:-440px;left:0;right:0;z-index:2700;height:min(365px,62vh);
-  background:rgba(5,9,20,.96);backdrop-filter:blur(14px);
-  border-bottom:2px solid rgba(56,189,248,.55);box-shadow:0 24px 60px rgba(0,0,0,.85);
-  display:flex;flex-direction:column;transition:top .26s var(--ease);font-family:'JetBrains Mono',monospace;
-}
-#quakeCli.open{top:0}
-.qcli-bar{
-  display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;
-  padding:.48rem 1rem;background:rgba(15,23,42,.95);border-bottom:1px solid var(--border);font-size:.74rem;color:#7dd3fc;
-}
-.qcli-chips{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center}
-.qcli-chip{
-  padding:.18rem .48rem;border-radius:6px;border:1px solid rgba(56,189,248,.32);
-  background:rgba(56,189,248,.1);color:#bae6fd;font-size:.67rem;cursor:pointer;font-family:'JetBrains Mono';
-}
-.qcli-chip:hover{background:rgba(56,189,248,.24);color:#fff}
-#quakeCliOut{flex:1;overflow-y:auto;padding:.65rem 1rem;font-size:.75rem;line-height:1.45;color:#cbd5e1;white-space:pre-wrap}
-.cli-line{margin-bottom:.16rem}
-.cli-line.cmd{color:#fde047}
-.cli-line.ok{color:#34d399}
-.cli-line.err{color:#fda4af}
-.qcli-form{display:flex;align-items:center;gap:.5rem;padding:.52rem 1rem;background:#040711;border-top:1px solid var(--border)}
-.qcli-form span{color:#34d399;font-size:.76rem;white-space:nowrap}
-#quakeCliInp{flex:1;min-width:0;background:none;border:0;outline:none;color:#f8fafc;font-family:'JetBrains Mono';font-size:.8rem}
-html[data-theme=light] #quakeCli{background:rgba(248,250,252,.98);color:#0f172a}
-html[data-theme=light] #quakeCliOut{color:#1e293b}
-html[data-theme=light] .cli-line.ok{color:#047857}
-html[data-theme=light] .cli-line.err{color:#be123c}
-html[data-theme=light] .qcli-form{background:#e2e8f0}
-html[data-theme=light] #quakeCliInp{color:#0f172a}
-
-/* Hidden 30s Mini-Arcade: Luffy vs Broken Run Arrows */
-.arc-hud{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-bottom:.75rem}
-.arc-kpi{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;padding:.38rem .55rem;text-align:center;font-family:'JetBrains Mono';font-size:.74rem}
-.arc-kpi b{display:block;font-size:.96rem;color:#fde047}
-#arcadeCanvas{display:block;width:100%;max-width:480px;height:auto;aspect-ratio:3/2;margin:0 auto;border-radius:12px;border:1px solid rgba(56,189,248,.35);background:#070b16;touch-action:none}
-.arc-touch{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.7rem;flex-wrap:wrap}
-.arc-btn{
-  padding:.48rem .92rem;border-radius:9px;border:1px solid rgba(56,189,248,.38);background:rgba(56,189,248,.14);
-  color:#bae6fd;font-family:'JetBrains Mono';font-size:.78rem;font-weight:700;cursor:pointer;user-select:none;
-}
-.arc-btn:active{transform:scale(.96);background:rgba(56,189,248,.3)}
-
-/* ===== REPRESENTATION UPGRADE + QUEST STRIP + SECRET GEAR 5 THEME ===== */
-.lab-card{position:relative;overflow:hidden}
-.lab-card::after{content:'';position:absolute;top:0;left:14%;right:14%;height:2px;background:linear-gradient(90deg,transparent,rgba(56,189,248,.7),rgba(167,139,250,.7),transparent);opacity:.55;pointer-events:none}
-.lab-card:hover{transform:translateY(-4px);box-shadow:0 24px 52px -22px rgba(56,189,248,.32)}
-
-.quest-strip{
-  margin-bottom:1.15rem;padding:.78rem 1rem;border-radius:16px;
-  border:1px solid rgba(250,204,21,.34);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(113,63,18,.26));
-  display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;
-}
-.quest-steps{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
-.q-step{
-  display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .62rem;border-radius:99px;
-  border:1px solid var(--border);background:rgba(255,255,255,.04);font-family:'JetBrains Mono';font-size:.7rem;color:#cbd5e1;
-  transition:.18s;
-}
-.q-step:hover{border-color:#facc15;color:#fef08a}
-.q-step.done{border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.16);color:#6ee7b7;text-decoration:none}
-.q-step.done::before{content:'✓ ';font-weight:700}
-.g5-theme-btn{
-  padding:.36rem .78rem;border-radius:99px;border:1px solid rgba(250,204,21,.45);
-  background:rgba(250,204,21,.12);color:#fde68a;font-family:'JetBrains Mono';font-size:.71rem;font-weight:700;cursor:pointer;white-space:nowrap;
-}
-.g5-theme-btn.unlocked{background:linear-gradient(135deg,#fde047,#f472b6);color:#18181b;border-color:transparent;box-shadow:0 6px 20px rgba(250,204,21,.28)}
-.g5-theme-btn.active{background:#18181b;color:#fde047;border:1px solid #f59e0b}
-
-/* Secret Gear 5 Sun-God Gold/Cloud Theme */
-html[data-theme=gear5]{
-  color-scheme:light;--bg:#faf6ea;--bg2:#f3ebd3;--glass:rgba(255,252,242,.84);--border:rgba(180,83,9,.18);
-  --text:#1c1917;--muted:#57534e;--c1:#d97706;--c2:#7c3aed;--c3:#db2777;
-  --grad:linear-gradient(120deg,#d97706,#9333ea 58%,#ec4899);
-}
-html[data-theme=gear5] body{background:radial-gradient(circle at 20% 0%,#fffbeb,#f3ebd3 75%);color:var(--text)}
-html[data-theme=gear5] body::before{opacity:.03;mix-blend-mode:multiply}
-html[data-theme=gear5] nav.scrolled{background:rgba(250,246,234,.9)}
-html[data-theme=gear5] nav ul{background:rgba(250,246,234,.98)!important}
-html[data-theme=gear5] .lab-card,html[data-theme=gear5] .demo-card,html[data-theme=gear5] .quest-strip{
-  background:linear-gradient(135deg,rgba(255,253,245,.94),rgba(254,243,199,.68))!important;
-  color:#1c1917!important;border-color:rgba(217,119,6,.28)!important;
-  box-shadow:0 12px 32px -18px rgba(180,83,9,.28);
-}
-html[data-theme=gear5] .lab-card p.lab-desc,html[data-theme=gear5] .q-step{color:#44403c}
-html[data-theme=gear5] #questStrip span:first-child{color:#b45309!important}
-html[data-theme=gear5] .lab-filter-btn,html[data-theme=gear5] .filter-btn{background:rgba(255,255,255,.85);color:#44403c;border-color:rgba(180,83,9,.22)}
-html[data-theme=gear5] .lab-filter-btn.active,html[data-theme=gear5] .filter-btn.active{background:rgba(217,119,6,.16);color:#92400e;border-color:#d97706}
-html[data-theme=light] .qf-inp,html[data-theme=gear5] .qf-inp{background:#fff!important;color:#0f172a!important;border-color:rgba(15,23,42,.22)!important}
-html[data-theme=light] .wanted-wrap,html[data-theme=gear5] .wanted-wrap{background:#f3ebd3!important;border-color:rgba(180,83,9,.24)!important}
-html[data-theme=gear5] .q-step{background:rgba(255,255,255,.72);border-color:rgba(180,83,9,.22)}
-html[data-theme=gear5] .q-step.done{background:rgba(16,185,129,.16);color:#047857}
-html[data-theme=gear5] .iso-badge{background:rgba(16,185,129,.14);color:#047857;border-color:rgba(16,185,129,.3)}
-html[data-theme=gear5] .btn-ghost{background:rgba(255,255,255,.85);color:#1c1917;border-color:rgba(180,83,9,.25)}
-html[data-theme=gear5] .tag{background:rgba(217,119,6,.12);color:#92400e;border-color:rgba(217,119,6,.28)}
-html[data-theme=gear5] .tag.v{background:rgba(124,58,237,.12);color:#5b21b6;border-color:rgba(124,58,237,.25)}
-html[data-theme=gear5] .modal-box,html[data-theme=gear5] #luffyBotDrawer,html[data-theme=gear5] #labHealthPopover,html[data-theme=gear5] #luffyTeaser,html[data-theme=gear5] #achToast{background:#fffdf7;color:#1c1917}
-html[data-theme=gear5] .bot-msg p{color:#1c1917}
-html[data-theme=gear5] .bot-msg.crew{background:#fef3c7}
-html[data-theme=gear5] .bot-inp-row input{background:#fff;color:#1c1917}
-html[data-theme=gear5] #quakeCli{background:rgba(255,252,242,.98);color:#1c1917}
-html[data-theme=gear5] #quakeCliOut{color:#292524}
-html[data-theme=gear5] .cli-line.ok{color:#047857}
-html[data-theme=gear5] .qcli-form{background:#fde68a}
-html[data-theme=gear5] #quakeCliInp{color:#1c1917}
-</style>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 <canvas id="net"></canvas>
@@ -708,23 +40,14 @@ html[data-theme=gear5] #quakeCliInp{color:#1c1917}
     <li><a href="#about">About</a></li>
     <li><a href="#experience">Experience</a></li>
     <li><a href="#projects">Projects</a></li>
-    <li><a href="#workbench">Live Demo</a></li>
-    <li><a href="#opensource">Open Source</a></li>
-    <li><a href="#blog">Blog</a></li>
+    <li><a href="labs.html" class="nav-labs-link">Interactive Labs <span class="nav-labs-badge">14</span></a></li>
+    <li><a href="blog.html">Blog</a></li>
     <li><a href="#skills">Skills</a></li>
     <li><a href="#contact">Contact</a></li>
-    <li class="mob-only-li"><a href="#workbench" onclick="event.preventDefault();document.getElementById('menu').classList.remove('open');toggleQuakeCli(true)">💻 Hardware CLI (<code>`</code>)</a></li>
-    <li class="mob-only-li"><a href="#workbench" onclick="event.preventDefault();document.getElementById('menu').classList.remove('open');openLuffyArcade()">🎮 Play Luffy Mini-Arcade</a></li>
-    <li class="mob-only-li"><a href="#workbench" onclick="event.preventDefault();document.getElementById('menu').classList.remove('open');openQrModal()">📱 Send to Phone QR &amp; PWA</a></li>
-    <li class="mob-only-li"><a href="#workbench" onclick="event.preventDefault();document.getElementById('menu').classList.remove('open');openPassportModal()">🏆 Explorer Passport &amp; Wanted Poster</a></li>
     <li class="mob-only-li"><a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub Profile (@kiran10299)</a></li>
   </ul>
   <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
     <button type="button" class="btn btn-ghost" id="cmdPalBtn" onclick="openCmdPalette('search')" style="padding:.4rem .74rem;font-size:.82rem;display:inline-flex;align-items:center;gap:.42rem"><i class="fas fa-magnifying-glass"></i> <span class="cmd-lbl">Explore &amp; Sim</span> <kbd class="cp-kbd" style="font-family:'JetBrains Mono';font-size:.66rem;padding:.05rem .34rem;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid var(--border)">Ctrl+K</kbd></button>
-    <button type="button" class="btn btn-ghost nav-pill-btn" id="achNavBtn" onclick="openPassportModal()" title="Lab Explorer Achievements &amp; Wanted Poster">🏆 <span id="achNavCount">0/14</span></button>
-    <button type="button" class="btn btn-ghost nav-pill-btn" id="sfxToggleBtn" onclick="toggleLabSfx()" title="Industrial Rack SFX: OFF (Click to enable synthesized sounds)">🔇 <span class="sfx-lbl">SFX</span></button>
-    <button type="button" class="btn btn-ghost nav-pill-btn" id="cliNavBtn" onclick="toggleQuakeCli()" title="Drop-Down Hardware CLI (Backtick `)" style="font-family:'JetBrains Mono'">&gt;_</button>
-    <button type="button" class="btn btn-ghost nav-pill-btn" id="qrNavBtn" onclick="openQrModal()" title="Send Lab to Phone via QR / Install PWA">📱</button>
     <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer" class="btn btn-ghost nav-gh-btn" style="padding:.4rem .78rem;font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem" title="GitHub Profile"><i class="fab fa-github"></i> <span class="gh-lbl">GitHub</span></a>
     <button class="theme-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
     <button class="menu-btn" id="menuBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
@@ -750,7 +73,8 @@ html[data-theme=gear5] #quakeCliInp{color:#1c1917}
       </div>
       <div class="cta">
         <a href="#projects" class="btn btn-primary"><i class="fas fa-rocket"></i> View My Work</a>
-        <a href="KIRAN_SHIVAKUMAR_RESUME.pdf" class="btn btn-ghost" download="KIRAN SHIVAKUMAR RESUME.pdf"><i class="fas fa-file-arrow-down"></i> Download Resume</a>
+        <a href="labs.html" class="btn btn-ghost" style="border-color:rgba(56,189,248,.42);color:var(--c1)"><i class="fas fa-flask"></i> 14 Live Labs &rarr;</a>
+        <a href="KIRAN_SHIVAKUMAR_RESUME.pdf" class="btn btn-ghost" download="KIRAN SHIVAKUMAR RESUME.pdf"><i class="fas fa-file-arrow-down"></i> Resume PDF</a>
       </div>
       <div class="socials">
         <a href="https://github.com/kiran10299" target="_blank" aria-label="GitHub"><i class="fab fa-github"></i></a>
@@ -845,7 +169,7 @@ html[data-theme=gear5] #quakeCliInp{color:#1c1917}
 <!-- INDUSTRIAL PROJECTS -->
 <section id="projects">
   <div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+    <div class="sec-head">
       <div>
         <div class="eyebrow reveal">// delivered for clients</div>
         <h2 class="title reveal" style="margin-bottom:0">Industrial Projects</h2>
@@ -858,154 +182,87 @@ html[data-theme=gear5] #quakeCliInp{color:#1c1917}
   </div>
 </section>
 
-<!-- INTERACTIVE ENGINEERING WORKBENCH -->
+<!-- FEATURED INTERACTIVE LABS -->
 <section id="workbench">
   <div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+    <div class="sec-head">
       <div>
-        <div class="eyebrow reveal">// live interactive simulations</div>
-        <h2 class="title reveal" style="margin-bottom:0">Interactive Engineering Workbench</h2>
+        <div class="eyebrow reveal">// zero-backend browser simulators</div>
+        <h2 class="title reveal" style="margin-bottom:0">Featured Interactive Labs</h2>
       </div>
-      <div class="reveal" style="color:var(--muted);font-size:0.85rem;font-family:'JetBrains Mono'">
-        <i class="fas fa-terminal"></i> In-browser signal processing &amp; test executive
-      </div>
+      <a href="labs.html" class="sec-head-link reveal">
+        Explore All 14 Labs &amp; Crew Arcade &rarr;
+      </a>
     </div>
 
-    <!-- Flagship Split-Screen Virtual HIL Rack Banner -->
-    <div class="demo-card glass reveal" style="margin-bottom:1.35rem;border:1px solid rgba(56,189,248,.48);background:linear-gradient(135deg,rgba(15,23,42,.95),rgba(30,58,138,.45))">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
-        <span class="badge" style="margin:0;background:rgba(56,189,248,.18);color:#38bdf8;border-color:rgba(56,189,248,.45)">
-          <i class="fas fa-microchip"></i> LIVE VIRTUAL TEST RACK &middot; 3 SIMULATORS ON ONE SCREEN
-        </span>
-        <span class="iso-badge zone-a">BROADCASTCHANNEL SCPI HIL BUS</span>
-      </div>
-      <div class="hil-hero-row">
-        <div class="hil-hero-grid">
-          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">Split-Screen Virtual HIL Rack &mdash; LabVIEW &harr; 2D SLAM &harr; OmniComm</h3>
-          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
-            Don't juggle three browser tabs &mdash; launch all three engines docked side-by-side on one screen over a live <code>BroadcastChannel</code> SCPI bus. Rotate the <b>Dataflow Knob</b> to drive the <b>2D LiDAR Robot</b> while <b>OmniComm</b> sniffs live packets and register values, or trigger 1-click <b>HIL E-Stop</b> &amp; speed sweeps!
-          </p>
-          <div class="tags" style="margin-bottom:.2rem">
-            <span class="tag v">3-Bay Synchronized Rack</span>
-            <span class="tag v">Live SCPI BroadcastChannel</span>
-            <span class="tag v">Dataflow + SLAM + OmniComm</span>
-            <span class="tag">1-Click HIL E-Stop</span>
-            <span class="tag">Zero Backend</span>
-          </div>
-        </div>
-        <div class="hil-hero-cta">
-          <a href="hil-rack.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.15rem">
-            <i class="fas fa-table-columns"></i> Launch Split-Screen HIL Rack
-          </a>
-          <a href="rack-tour.html" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1rem;border-color:rgba(56,189,248,.45);color:#bae6fd">
-            <i class="fas fa-server"></i> 19-Inch ATE Rack Tour
-          </a>
-          <a href="dataflow.html?preset=spaghetti" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1rem;border-color:rgba(250,204,21,.45);color:#fef08a">
-            <i class="fas fa-wand-magic-sparkles"></i> 🍝 Try 2014 Spaghetti VI Detox
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- Grand Line Commissioning Crisis Quest Strip -->
-    <div class="quest-strip reveal" id="questStrip">
-      <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
-        <span style="font-family:'JetBrains Mono';font-size:.72rem;font-weight:700;color:#fde047"><i class="fas fa-compass"></i> GRAND LINE QUEST:</span>
-        <div class="quest-steps">
-          <a href="dataflow.html?preset=spaghetti" id="qStep_spaghetti" class="q-step">1. Detox 2014 Spaghetti</a>
-          <a href="speed-trap.html" id="qStep_speedtrap" class="q-step">2. Clock Sunny Radar</a>
-          <a href="openate.html" id="qStep_openate" class="q-step">3. Qualify 8/8 OpenATE</a>
-        </div>
-      </div>
-      <div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap">
-        <span id="questProgPill" style="font-family:'JetBrains Mono';font-size:.69rem;color:var(--muted)">0 / 3 QUEST STAGES</span>
-        <button type="button" id="gear5ThemeBtn" class="g5-theme-btn" onclick="toggleGear5Theme()">🔒 Unlock Gear 5 Theme (3/3 or Meat)</button>
-      </div>
-    </div>
-
-    <!-- Workbench Domain Filter Pills -->
-    <div class="lab-filters reveal" id="labFilters">
-      <button type="button" class="lab-filter-btn active" data-lcat="all" onclick="filterLabs('all')">All Labs (12)</button>
-      <button type="button" class="lab-filter-btn" data-lcat="ate" onclick="filterLabs('ate')"><i class="fas fa-diagram-project"></i> LabVIEW &amp; ATE (5)</button>
-      <button type="button" class="lab-filter-btn" data-lcat="robotics" onclick="filterLabs('robotics')"><i class="fas fa-robot"></i> Robotics &amp; Comms (2)</button>
-      <button type="button" class="lab-filter-btn" data-lcat="vision" onclick="filterLabs('vision')"><i class="fas fa-eye"></i> Computer Vision (4)</button>
-      <button type="button" class="lab-filter-btn" data-lcat="ai" onclick="filterLabs('ai')"><i class="fas fa-wand-magic-sparkles"></i> AI Assistant (1)</button>
-    </div>
-
-    <!-- Filterable 2-Column Flagship Labs Grid -->
-    <div class="lab-grid" id="labGrid">
-      <!-- 1. Dataflow Playground -->
-      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(255,165,58,.38);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(69,26,3,.36))">
+    <div class="lab-grid">
+      <!-- 1. Split-Screen Virtual HIL Rack -->
+      <div class="lab-card glass reveal" style="border:1px solid rgba(56,189,248,.44);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(30,58,138,.42))">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(255,165,58,.15);color:#ffa53a;border-color:rgba(255,165,58,.4)"><i class="fas fa-diagram-project"></i> DATAFLOW PLAYGROUND</span>
-          <span class="iso-badge zone-a">WHILE / FOR / CASE + DSP</span>
+          <span class="badge" style="margin:0;background:rgba(56,189,248,.16);color:#38bdf8;border-color:rgba(56,189,248,.4)"><i class="fas fa-table-columns"></i> 3-BAY VIRTUAL HIL RACK</span>
+          <span class="iso-badge zone-a">BROADCASTCHANNEL SCPI</span>
         </div>
-        <h3>LabVIEW-Style Block Diagram &amp; Front Panel</h3>
-        <p class="lab-desc">Wire <b>While/For Loops</b> (Shift Registers, Auto-Indexing), <b>Case/Event/Sequence</b> structures, closed-loop <b>PID + Thermal Plant</b>, live <b>Mic / Serial DAQ</b>, <code>Ctrl+E</code> Front Panel, and <b>3-Mission ATE Debug Lab</b>.</p>
+        <h3>Split-Screen HIL Rack &mdash; Dataflow &harr; SLAM &harr; OmniComm</h3>
+        <p class="lab-desc">Dock all three engines side-by-side on one screen over a live <code>BroadcastChannel</code> SCPI bus. Steer the 2D LiDAR robot from Dataflow knobs and sniff live packets in OmniComm.</p>
         <div class="tags" style="margin-top:.2rem">
-          <span class="tag v">While &amp; For Loops</span>
-          <span class="tag v">Ctrl+E Front Panel</span>
-          <span class="tag v">PID Control</span>
-          <span class="tag">3-Mission Lab</span>
+          <span class="tag v">LabVIEW + SLAM + Bus</span>
+          <span class="tag v">1-Click HIL E-Stop</span>
+          <span class="tag">Zero Backend</span>
         </div>
         <div class="lab-actions">
-          <a href="dataflow.html" class="btn btn-primary"><i class="fas fa-play"></i> Launch Dataflow</a>
-          <a href="dataflow.html?preset=pid_loop&amp;view=fp" class="btn btn-ghost"><i class="fas fa-sliders"></i> PID Loop</a>
-          <a href="dataflow.html?mode=challenge" class="btn btn-ghost" style="border-color:rgba(251,191,36,.35);color:#fcd34d"><i class="fas fa-trophy"></i> Debug Lab</a>
+          <a href="hil-rack.html" class="btn btn-primary"><i class="fas fa-table-columns"></i> Launch HIL Rack</a>
+          <a href="dataflow.html?preset=pid_loop&amp;view=fp" class="btn btn-ghost"><i class="fas fa-diagram-project"></i> Dataflow (G)</a>
         </div>
       </div>
 
-      <!-- 2. OmniComm Studio -->
-      <div class="lab-card glass reveal" data-lab-cat="robotics" style="border:1px solid rgba(34,211,238,.35);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(8,47,73,.45))">
+      <!-- 2. FX5U PLC Ladder & 5 kV Interlock Cell -->
+      <div class="lab-card glass reveal" style="border:1px solid rgba(16,185,129,.44);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(6,95,70,.36))">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(34,211,238,.15);color:#22d3ee;border-color:rgba(34,211,238,.4)"><i class="fas fa-satellite-dish"></i> OMNICOMM STUDIO v1.0</span>
-          <span class="iso-badge zone-a">9 PROTOCOLS + CAM</span>
+          <span class="badge" style="margin:0;background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.42)"><i class="fas fa-bolt"></i> FX5U PLC LADDER</span>
+          <span class="iso-badge zone-a">5 kV INTERLOCK + TON</span>
         </div>
-        <h3>Universal Device, Fieldbus &amp; Camera Communicator</h3>
-        <p class="lab-desc">Hardware console &amp; Python SDK supporting <b>SCPI/VISA</b>, <b>RS-232/485</b>, <b>Modbus RTU/TCP</b>, <b>TCP/UDP/Telnet</b>, <b>CAN Bus 2.0A/B</b>, and <b>USB/TCP Camera</b> inspection with WebSerial &amp; CRC-16 calculator.</p>
+        <h3>FX5U PLC Ladder Logic &amp; 5 kV Interlock Cell</h3>
+        <p class="lab-desc">Live-energized 5-rung Mitsubishi FX5U ladder diagram with <code>TON</code> precharge timer, dual-channel E-Stop, live I/O bit table, 5 kV HV chamber twin, and Intern Door-Bypass fault test.</p>
         <div class="tags" style="margin-top:.2rem">
-          <span class="tag v">SCPI / VISA</span>
-          <span class="tag v">Modbus RTU/TCP</span>
-          <span class="tag v">CAN 2.0A/B</span>
-          <span class="tag">WebSerial</span>
+          <span class="tag v">5-Rung Ladder</span>
+          <span class="tag v">TON Precharge</span>
+          <span class="tag">5 kV Safety Twin</span>
         </div>
         <div class="lab-actions">
-          <a href="omnicomm.html" class="btn btn-primary"><i class="fas fa-bolt"></i> Launch OmniComm</a>
-          <a href="https://github.com/kiran10299/Universal-Device-Communicator" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Python SDK</a>
+          <a href="plc-ladder.html" class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fas fa-bolt"></i> Launch PLC Ladder</a>
+          <a href="openate.html" class="btn btn-ghost"><i class="fas fa-microchip"></i> OpenATE Sequencer</a>
         </div>
       </div>
 
-      <!-- 3. 2D LiDAR SLAM -->
-      <div class="lab-card glass reveal" data-lab-cat="robotics" style="border:1px solid rgba(16,185,129,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(6,78,59,.38))">
+      <!-- 3. Zero-Backend NI .tdms & Big-CSV Plotter -->
+      <div class="lab-card glass reveal" style="border:1px solid rgba(56,189,248,.44);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(14,116,144,.38))">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(16,185,129,.16);color:#34d399;border-color:rgba(16,185,129,.42)"><i class="fas fa-robot"></i> AUTONOMOUS ROBOTICS</span>
-          <span class="iso-badge zone-a">360° LIDAR + SLAM + A*</span>
+          <span class="badge" style="margin:0;background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.42)"><i class="fas fa-chart-line"></i> NI .TDMS &amp; CSV SCOPE</span>
+          <span class="iso-badge zone-a">LTTB · CURSORS · FFT</span>
         </div>
-        <h3>2D LiDAR &amp; Occupancy Grid SLAM Simulator</h3>
-        <p class="lab-desc">Real-time <b>360° raycasting 2D LiDAR</b>, <b>Bayesian Log-Odds Occupancy Grid SLAM</b>, autonomous <b>Frontier Exploration</b> with inflated <b>A* Path Planning</b>, obstacle painting, and WASD / touch D-pad teleop.</p>
+        <h3>Zero-Backend NI <code>.tdms</code> &amp; Big-CSV Plotter</h3>
+        <p class="lab-desc">Drop binary LabVIEW <code>.tdms</code> or large <code>.csv</code> logs directly in browser memory (plus 50k&ndash;65k preloaded runs), inspect with LTTB downsampling, &Delta;t/&Delta;y cursors, and Radix-2 FFT overlay.</p>
         <div class="tags" style="margin-top:.2rem">
-          <span class="tag v">360° LiDAR</span>
-          <span class="tag v">Bayesian SLAM</span>
-          <span class="tag">Frontier A*</span>
-          <span class="tag v">4 Maps</span>
+          <span class="tag v">Binary TDSm</span>
+          <span class="tag v">LTTB 60 fps</span>
+          <span class="tag">Dual Cursors + FFT</span>
         </div>
         <div class="lab-actions">
-          <a href="slam.html" class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#22d3ee)"><i class="fas fa-compass"></i> Launch 2D SLAM</a>
-          <a href="slam.html?preset=warehouse&amp;auto=1" class="btn btn-ghost"><i class="fas fa-route"></i> Auto-Explore Warehouse</a>
+          <a href="tdms-plotter.html" class="btn btn-primary" style="background:linear-gradient(135deg,#38bdf8,#a78bfa)"><i class="fas fa-folder-open"></i> Launch TDMS Scope</a>
+          <a href="edgevibe.html" class="btn btn-ghost"><i class="fas fa-wave-square"></i> EdgeVibe FFT</a>
         </div>
       </div>
 
       <!-- 4. Wear-Scar Vision Metrology Lab -->
-      <div class="lab-card glass reveal" data-lab-cat="vision" style="border:1px solid rgba(56,189,248,.4);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(12,74,110,.38))">
+      <div class="lab-card glass reveal" style="border:1px solid rgba(167,139,250,.4);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(46,16,101,.38))">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.42)"><i class="fas fa-microscope"></i> OPTICAL METROLOGY</span>
+          <span class="badge" style="margin:0;background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.42)"><i class="fas fa-microscope"></i> OPTICAL METROLOGY</span>
           <span class="iso-badge zone-a">OTSU + µm CALIPER</span>
         </div>
         <h3>Wear-Scar Vision Lab &mdash; Browser Optical Pipeline</h3>
-        <p class="lab-desc">Inspired by NI Vision &amp; Ducom YOLOv5 tribology: inspect optical wear scars using <b>Contrast Gain</b>, <b>Gaussian Blur</b>, <b>Auto-Otsu</b>, <b>Morphology</b>, <b>µm Ellipse Axes</b>, interactive Caliper &amp; QA Certificate PNG export.</p>
+        <p class="lab-desc">Inspired by NI Vision &amp; Ducom YOLOv5 tribology: inspect optical wear scars using Contrast Gain, Gaussian Blur, Auto-Otsu, Morphology, &mu;m Ellipse Axes, Caliper, and QA Certificate export.</p>
         <div class="tags" style="margin-top:.2rem">
           <span class="tag v">Otsu &amp; Sobel</span>
-          <span class="tag v">Morphology</span>
           <span class="tag v">µm Ellipse Fit</span>
           <span class="tag">QA Certificate</span>
         </div>
@@ -1014,494 +271,71 @@ html[data-theme=gear5] #quakeCliInp{color:#1c1917}
           <a href="vision.html?specimen=galling" class="btn btn-ghost"><i class="fas fa-triangle-exclamation"></i> Galling Fault (FAIL)</a>
         </div>
       </div>
-
-      <!-- 5. Smart Posture & Drowsiness AI Monitor -->
-      <div id="cvLabs" class="lab-card glass reveal" data-lab-cat="vision" style="border:1px solid rgba(20,184,166,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(13,148,136,.32))">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(20,184,166,.16);color:#5eead4;border-color:rgba(20,184,166,.42)"><i class="fas fa-eye"></i> BIOMETRIC CV · ERGONOMICS</span>
-          <span class="iso-badge zone-a">468-PT FACEMESH + EAR</span>
-        </div>
-        <h3>Smart Posture &amp; Drowsiness AI Monitor</h3>
-        <p class="lab-desc">Test <b>Eye Aspect Ratio (EAR)</b> microsleep alerts, <b>MAR yawns</b>, <code>solvePnP</code> <b>3D Head Pose</b>, and <b>C1&ndash;C7 cervical spine load</b> in a zero-camera simulator or opt-in <b>MediaPipe FaceLandmarker</b> mode.</p>
-        <div class="tags" style="margin-top:.2rem">
-          <span class="tag v">EAR Microsleep</span>
-          <span class="tag v">solvePnP 3D Pose</span>
-          <span class="tag v">Spine Load</span>
-          <span class="tag">Opt-In Webcam</span>
-        </div>
-        <div class="lab-actions">
-          <a href="posture.html" class="btn btn-primary" style="background:linear-gradient(135deg,#14b8a6,#38bdf8)"><i class="fas fa-eye"></i> Launch Posture Lab</a>
-          <a href="posture.html?state=drowsy" class="btn btn-ghost" style="border-color:rgba(244,63,94,.42);color:#fda4af"><i class="fas fa-bed"></i> Microsleep Sim</a>
-          <a href="https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
-        </div>
-      </div>
-
-      <!-- 6. AI Hand Gesture PC Controller -->
-      <div class="lab-card glass reveal" data-lab-cat="vision" style="border:1px solid rgba(232,121,249,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(112,26,117,.36))">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(232,121,249,.16);color:#f5d0fe;border-color:rgba(232,121,249,.42)"><i class="fas fa-hand-sparkles"></i> 21-PT HAND KINEMATICS</span>
-          <span class="iso-badge zone-a">VIRTUAL OS + HIL BRIDGE</span>
-        </div>
-        <h3>AI Hand Gesture PC Controller &amp; Virtual OS</h3>
-        <p class="lab-desc">Steer an interactive <b>Virtual Desktop OS</b> (pointer move, pinch click, right-click menu, fist drag, volume HUD, yellow-zone <b>Air Scroll</b>) via 21-point hand kinematics, EMA smoother, <b>SLAM HIL</b>, or opt-in MediaPipe webcam.</p>
-        <div class="tags" style="margin-top:.2rem">
-          <span class="tag v">21 Landmarks</span>
-          <span class="tag v">Air Scroll</span>
-          <span class="tag">EMA Smoother</span>
-          <span class="tag v">SLAM HIL</span>
-        </div>
-        <div class="lab-actions">
-          <a href="gesture.html" class="btn btn-primary" style="background:linear-gradient(135deg,#e879f9,#38bdf8)"><i class="fas fa-hand-pointer"></i> Launch Gesture OS</a>
-          <a href="gesture.html?gesture=scroll" class="btn btn-ghost" style="border-color:rgba(250,204,21,.45);color:#fef08a"><i class="fas fa-hand-peace"></i> Air Scroll</a>
-          <a href="https://github.com/kiran10299/AI-Hand-Gesture-Controller" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
-        </div>
-      </div>
-
-      <!-- 7. AI Trajectory & Speed-Trap Radar -->
-      <div class="lab-card glass reveal" data-lab-cat="vision" style="border:1px solid rgba(245,158,11,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(120,53,15,.36))">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(245,158,11,.16);color:#fde68a;border-color:rgba(245,158,11,.42)"><i class="fas fa-gauge-high"></i> TRAJECTORY &amp; SPEED RADAR</span>
-          <span class="iso-badge zone-a">CENTROID + JET HEATMAP</span>
-        </div>
-        <h3>AI Trajectory &amp; Speed-Trap Radar</h3>
-        <p class="lab-desc">Euclidean multi-object centroid tracker with draggable calibrated <b>Gate A / B (&Delta;d/&Delta;t)</b>, gradient trajectory trails, <b>JET traffic heatmap</b>, live <code>km/h</code> histogram, opt-in video upload &amp; <b>Thousand Sunny</b> easter egg.</p>
-        <div class="tags" style="margin-top:.2rem">
-          <span class="tag v">Centroid Tracker</span>
-          <span class="tag v">Speed Gates</span>
-          <span class="tag v">JET Heatmap</span>
-          <span class="tag">CSV Export</span>
-        </div>
-        <div class="lab-actions">
-          <a href="speed-trap.html" class="btn btn-primary" style="background:linear-gradient(135deg,#f59e0b,#f43f5e)"><i class="fas fa-gauge-high"></i> Launch Speed-Trap</a>
-          <a href="https://github.com/kiran10299/AI-Trajectory-Speed-Estimator" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
-        </div>
-      </div>
-
-      <!-- 8. Dost.ai Assistant -->
-      <div class="lab-card glass reveal" data-lab-cat="ai" style="border:1px solid rgba(167,139,250,.38);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(46,16,101,.42))">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.4)"><i class="fab fa-android"></i> ANDROID &amp; WEB · DOST.AI</span>
-          <span class="iso-badge zone-a">VISUAL AI + ENGILAB</span>
-        </div>
-        <h3>Dost.ai &mdash; Visual Assistant &amp; EngiLab</h3>
-        <p class="lab-desc">Daily-utility Android &amp; Web AI assistant combining <b>Live Multi-Engine Search (Wikipedia, GitHub &amp; Web)</b>, <b>Signal/FFT Oscilloscopes</b>, <b>4&ndash;20 mA / Ohm / RC Calculators</b>, Voice Mic &amp; TTS tools.</p>
-        <div class="tags" style="margin-top:.2rem">
-          <span class="tag v">Visual AI</span>
-          <span class="tag v">Live Search</span>
-          <span class="tag v">Signal Plotter</span>
-          <span class="tag">4-20mA EngiLab</span>
-        </div>
-        <div class="lab-actions">
-          <a href="dost-ai.html" class="btn btn-primary"><i class="fas fa-wand-magic-sparkles"></i> Launch Dost.ai</a>
-          <a href="https://github.com/kiran10299/NexusAI-Android-Assistant" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-android"></i> Android APK</a>
-        </div>
-      </div>
-
-      <!-- 9. OpenATE-Engine Production Test Sequencer -->
-      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(16,185,129,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(6,78,59,.34))">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.42)"><i class="fas fa-microchip"></i> OPENATE SEQUENCER</span>
-          <span class="iso-badge zone-a">8-STEP PDU QUAL + HAL</span>
-        </div>
-        <h3>OpenATE-Engine Production Test Sequencer</h3>
-        <p class="lab-desc">Run the 8-step <b>DC-DC PDU Qualification</b> sequence (E3631A / 34401A / DSO-X 2012A), edit limits inline, inject <b>Lab Gremlins</b> (or Zoro GPIB trips!), and export HTML/CSV reports.</p>
-        <div class="tags" style="margin-top:.2rem">
-          <span class="tag v">TestStand UI</span>
-          <span class="tag v">Lab Gremlins</span>
-          <span class="tag v">SCPI HAL Log</span>
-          <span class="tag">HTML/CSV Export</span>
-        </div>
-        <div class="lab-actions">
-          <a href="openate.html" class="btn btn-primary" style="background:linear-gradient(135deg,#38bdf8,#10b981)"><i class="fas fa-play"></i> Launch OpenATE</a>
-          <a href="https://github.com/kiran10299/OpenATE-Engine" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
-        </div>
-      </div>
-
-      <!-- 10. EdgeVibe-Pro Vibration & Live Mic FFT Lab -->
-      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(56,189,248,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(30,58,138,.4))">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.42)"><i class="fas fa-wave-square"></i> EDGEVIBE-PRO DSP</span>
-          <span class="iso-badge zone-a">FFT + WATERFALL + MIC</span>
-        </div>
-        <h3>EdgeVibe-Pro FFT &amp; Spectrogram Lab</h3>
-        <p class="lab-desc">Real-time <b>512-pt Radix-2 FFT</b>, scrolling Inferno <b>Waterfall Spectrogram</b>, BPFO bearing faults, <b>Modbus Holding Regs (40001–40008)</b>, bearing audio synth &amp; opt-in <b>Live Mic FFT</b>.</p>
-        <div class="tags" style="margin-top:.2rem">
-          <span class="tag v">Radix-2 FFT</span>
-          <span class="tag v">Waterfall</span>
-          <span class="tag v">Modbus Regs</span>
-          <span class="tag">Opt-In Mic FFT</span>
-        </div>
-        <div class="lab-actions">
-          <a href="edgevibe.html" class="btn btn-primary"><i class="fas fa-chart-area"></i> Launch EdgeVibe FFT</a>
-          <a href="https://github.com/kiran10299/EdgeVibe-Pro" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
-        </div>
-      </div>
-
-      <!-- 11. Mitsubishi FX5U PLC Ladder & 5 kV Interlock Lab -->
-      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(16,185,129,.44);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(6,95,70,.36))">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.42)"><i class="fas fa-bolt"></i> FX5U PLC LADDER</span>
-          <span class="iso-badge zone-a">5 kV INTERLOCK + TON</span>
-        </div>
-        <h3>FX5U PLC Ladder Logic &amp; 5 kV Cell</h3>
-        <p class="lab-desc">Live-energized 5-rung <b>Mitsubishi FX5U ladder diagram</b> with <code>TON</code> precharge timer, dual-channel E-Stop, live I/O bit table, <b>5 kV HV Chamber Twin</b> &amp; <b>Intern Door-Bypass</b> fault test.</p>
-        <div class="tags" style="margin-top:.2rem">
-          <span class="tag v">5-Rung Ladder</span>
-          <span class="tag v">TON Precharge</span>
-          <span class="tag v">5 kV Safety</span>
-          <span class="tag">Arc Fault Sim</span>
-        </div>
-        <div class="lab-actions">
-          <a href="plc-ladder.html" class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fas fa-bolt"></i> Launch PLC Ladder</a>
-          <a href="rack-tour.html" class="btn btn-ghost"><i class="fas fa-server"></i> Rack Tour</a>
-        </div>
-      </div>
-
-      <!-- 12. Zero-Backend NI .tdms & Big-CSV Oscilloscope -->
-      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(56,189,248,.44);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(14,116,144,.38))">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.42)"><i class="fas fa-chart-line"></i> NI .TDMS &amp; CSV SCOPE</span>
-          <span class="iso-badge zone-a">LTTB · CURSORS · FFT</span>
-        </div>
-        <h3>Zero-Backend NI .tdms &amp; Big-CSV Plotter</h3>
-        <p class="lab-desc">Drop binary LabVIEW <code>.tdms</code> or large <code>.csv</code> logs directly in browser memory (plus 50k–65k preloaded runs), inspect with <b>LTTB downsampling</b>, <b>Δt/Δy cursors</b> &amp; <b>FFT overlay</b>.</p>
-        <div class="tags" style="margin-top:.2rem">
-          <span class="tag v">Binary TDSm</span>
-          <span class="tag v">LTTB 60 fps</span>
-          <span class="tag v">Dual Cursors</span>
-          <span class="tag">Radix-2 FFT</span>
-        </div>
-        <div class="lab-actions">
-          <a href="tdms-plotter.html" class="btn btn-primary" style="background:linear-gradient(135deg,#38bdf8,#a78bfa)"><i class="fas fa-folder-open"></i> Launch TDMS Scope</a>
-          <a href="https://github.com/kiran10299/LabVIEW-Python-AI-Bridge" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Bridge</a>
-        </div>
-      </div>
     </div>
 
-    <div class="demo-grid">
-      <!-- Demo 1: EdgeVibe-Pro Live DSP Canvas -->
-      <div class="demo-card glass reveal">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem">
-          <span class="badge" style="margin:0"><i class="fas fa-wave-square"></i> EdgeVibe-Pro &middot; Predictive DSP</span>
-          <span id="demoIsoBadge" class="iso-badge zone-a">ZONE A &middot; OPTIMAL</span>
+    <div class="portal-cta reveal">
+      <div style="flex:1 1 320px;min-width:0">
+        <div style="font-family:'JetBrains Mono';font-size:.75rem;color:var(--c1);margin-bottom:.25rem;font-weight:700">
+          <i class="fas fa-compass"></i> FULL WORKBENCH DIRECTORY &amp; CREW ARCADE
         </div>
-        <h3 style="font-family:'Space Grotesk';font-size:1.25rem;margin-bottom:.5rem">Live Vibration &amp; FFT Spectral Monitor</h3>
-        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:1rem">
-          Simulated 1000 Hz 4-channel edge telemetry. Toggle machine operating states to observe impulsive bearing shockwaves, Kurtosis spikes, and automated safety trip interlocks:
-        </p>
-
-        <!-- Interactive State Toggles -->
-        <div style="display:flex;gap:.5rem;margin-bottom:.9rem;flex-wrap:wrap">
-          <button id="btnNormal" class="btn-demo active" onclick="setVibeState('normal')">
-            <i class="fas fa-circle-check"></i> Normal (Zone A)
-          </button>
-          <button id="btnFault" class="btn-demo" onclick="setVibeState('fault')">
-            <i class="fas fa-triangle-exclamation"></i> Bearing Fault (Safety Trip)
-          </button>
-        </div>
-
-        <!-- Live Canvas Visualizer -->
-        <div style="background:#090d18;border-radius:12px;padding:8px;border:1px solid var(--border);position:relative">
-          <canvas id="vibeCanvas" width="460" height="135" style="width:100%;height:135px;display:block"></canvas>
-        </div>
-
-        <!-- Live Telemetry HUD -->
-        <div class="vibe-hud">
-          <div><span class="hud-lbl">RMS Velocity</span><b id="hudRms">0.59 mm/s</b></div>
-          <div><span class="hud-lbl">Kurtosis</span><b id="hudKurt">1.94 (Nominal)</b></div>
-          <div><span class="hud-lbl">Dominant Peak</span><b id="hudPeak">29.3 Hz</b></div>
-          <div><span class="hud-lbl">Relay Interlock</span><b id="hudRelay" style="color:#10b981">ARMED &amp; CLOSED</b></div>
-        </div>
-
-        <div style="margin-top:1.2rem;display:flex;gap:.6rem;flex-wrap:wrap">
-          <a href="edgevibe.html" class="btn btn-primary" style="font-size:0.82rem;padding:.45rem .85rem">
-            <i class="fas fa-chart-area"></i> Open Full Spectrogram Lab &#8599;
-          </a>
-          <a href="https://github.com/kiran10299/EdgeVibe-Pro" target="_blank" class="btn btn-ghost" style="font-size:0.82rem;padding:.45rem .85rem">
-            <i class="fab fa-github"></i> View EdgeVibe-Pro Source
-          </a>
-        </div>
+        <div style="font-family:'Space Grotesk';font-size:1.15rem;font-weight:700;margin-bottom:.2rem">Want SLAM Robotics, Posture AI, Hand Gesture OS, Dost.ai &amp; Straw-Hat Crew Mini-Games?</div>
+        <div style="font-size:.86rem;color:var(--muted)">Explore all 14 browser labs, the 3-stage Grand Line Quest, secret Gear 5 theme, 14-Badge Wanted Poster &amp; open-source utilities on the dedicated Lab Hub.</div>
       </div>
-
-      <!-- Demo 2: OpenATE Compliance Certificate Inspector -->
-      <div class="demo-card glass reveal">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem">
-          <span class="badge" style="margin:0"><i class="fas fa-microchip"></i> OpenATE-Engine &middot; HAL &amp; TestStand</span>
-          <span class="iso-badge zone-a">VERDICT: PASSED</span>
-        </div>
-        <h3 style="font-family:'Space Grotesk';font-size:1.25rem;margin-bottom:.5rem">Automated Test Certificate Inspector</h3>
-        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:1rem">
-          Simulated 8-step PDU DC-DC Converter qualification run using Keysight SCPI HAL drivers, dynamic limits, and SQLite datalogging.
-        </p>
-
-        <!-- Mini Preview Table -->
-        <div style="background:#090d18;border-radius:12px;padding:12px;border:1px solid var(--border);margin-bottom:1rem;font-family:'JetBrains Mono';font-size:0.8rem">
-          <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:6px;color:var(--muted);font-size:0.75rem">
-            <span>QUALIFICATION STEP</span><span>MEASURED</span><span>VERDICT</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Ground_Bonding_Resistance</span><span style="color:#7dd3fc">0.1798 &Omega;</span><span style="color:#10b981">[PASS]</span></div>
-          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Input_Rail_12V_Setup</span><span style="color:#7dd3fc">11.9548 V</span><span style="color:#10b981">[PASS]</span></div>
-          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Standby_Quiescent_Current</span><span style="color:#7dd3fc">19.1001 mA</span><span style="color:#10b981">[PASS]</span></div>
-          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>5V_Rail_Ripple_Noise_Vpp</span><span style="color:#7dd3fc">37.3537 mV</span><span style="color:#10b981">[PASS]</span></div>
-          <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Power_Conversion_Efficiency</span><span style="color:#7dd3fc">90.5374 %</span><span style="color:#10b981">[PASS]</span></div>
-        </div>
-
-        <div style="margin-top:auto;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
-          <button class="btn btn-primary" onclick="openAteModal()" style="font-size:0.85rem;padding:.45rem .95rem">
-            <i class="fas fa-file-invoice"></i> Inspect Full Certificate (8 Steps)
-          </button>
-          <a href="https://github.com/kiran10299/OpenATE-Engine" target="_blank" class="btn btn-ghost" style="font-size:0.85rem;padding:.45rem .95rem">
-            <i class="fab fa-github"></i> View HAL Engine
-          </a>
-        </div>
-      </div>
-
-      <!-- Demo 3: Straw Hat Reminders Animated Desktop Crew -->
-      <div class="demo-card glass reveal">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem">
-          <span class="badge" style="margin:0;background:rgba(239,68,68,.12);color:#f87171;border-color:rgba(239,68,68,.3)">
-            <i class="fas fa-skull"></i> Straw Hat Reminders &middot; Procedural Animation
-          </span>
-          <span id="crewRoleBadge" class="iso-badge" style="background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.35)">CAPTAIN &middot; GEAR 2</span>
-        </div>
-        <h3 style="font-family:'Space Grotesk';font-size:1.25rem;margin-bottom:.5rem">Interactive Desktop Crew Companion</h3>
-        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:1rem">
-          100% mathematical vector graphics (QPainter &amp; WinAPI Ctypes). Switch crew members to trigger live procedural animations, speech, and health reminders:
-        </p>
-
-        <!-- Character Selector -->
-        <div style="display:flex;gap:.5rem;margin-bottom:.9rem;flex-wrap:wrap">
-          <button id="btnCrewLuffy" class="btn-demo active" onclick="setCrewMember('luffy')">
-            👒 Luffy
-          </button>
-          <button id="btnCrewZoro" class="btn-demo" onclick="setCrewMember('zoro')">
-            ⚔️ Zoro
-          </button>
-          <button id="btnCrewSanji" class="btn-demo" onclick="setCrewMember('sanji')">
-            🍳 Sanji
-          </button>
-        </div>
-
-        <!-- Animated Stage Box -->
-        <div class="crew-stage" style="background:#090d18;border-radius:12px;padding:12px 14px;border:1px solid var(--border);position:relative;display:flex;align-items:center;gap:1.1rem;min-height:150px;overflow:hidden">
-          <!-- Procedural 60 fps Articulated Anime Stage -->
-          <div class="crew-char-wrapper" style="position:relative;width:128px;height:142px;flex-shrink:0;display:grid;place-items:center">
-            <div id="crewGlow" class="crew-glow luffy-glow"></div>
-            <canvas id="crewStageCanvas" width="140" height="150" onclick="onCrewCanvasTap()" title="Click for anime attack FX (Click 5x for secret Gear 5!)" style="width:128px;height:140px;position:relative;z-index:2;cursor:pointer"></canvas>
-          </div>
-
-          <!-- Dialogue Speech Bubble -->
-          <div class="speech-bubble" style="background:rgba(21,32,58,.8);border:1px solid rgba(56,189,248,.3);border-radius:12px;padding:.85rem 1rem;flex:1;position:relative;font-size:0.86rem;line-height:1.45">
-            <div style="display:flex;justify-content:space-between;margin-bottom:4px;flex-wrap:wrap;gap:4px">
-              <span id="crewName" style="font-family:'Space Grotesk';font-weight:700;color:#38bdf8;font-size:0.82rem">Monkey D. Luffy</span>
-              <span id="crewAction" style="font-family:'JetBrains Mono';color:var(--muted);font-size:0.72rem">[Hydration Alert]</span>
-            </div>
-            <p id="crewQuote" style="color:#e2e8f0;margin:0;font-style:italic">
-              "Oi! Drink water right now or I'll activate Busoshoku Haki and Gear Second! Gomu Gomu no Hydrate! 💧"
-            </p>
-          </div>
-        </div>
-
-        <!-- Quick Reminder Action Triggers -->
-        <div style="display:flex;gap:.4rem;margin-top:.8rem;flex-wrap:wrap">
-          <button class="btn-demo" onclick="triggerReminder('water')" style="font-size:0.75rem;padding:.28rem .6rem"><i class="fas fa-droplet" style="color:#38bdf8"></i> Water (30m)</button>
-          <button class="btn-demo" onclick="triggerReminder('stretch')" style="font-size:0.75rem;padding:.28rem .6rem"><i class="fas fa-person-walking" style="color:#10b981"></i> Stretch (60m)</button>
-          <button class="btn-demo" onclick="triggerReminder('eye')" style="font-size:0.75rem;padding:.28rem .6rem"><i class="fas fa-eye" style="color:#a855f7"></i> 20-20-20 Eye</button>
-          <button class="btn-demo" onclick="triggerReminder('lunch')" style="font-size:0.75rem;padding:.28rem .6rem"><i class="fas fa-utensils" style="color:#fbbf24"></i> Lunch (1:15PM)</button>
-          <button class="btn-demo" id="btnCrewFx" onclick="triggerCrewFx()" style="font-size:0.75rem;padding:.28rem .6rem;border-color:rgba(244,114,182,.45);color:#f9a8d4"><i class="fas fa-bolt"></i> Trigger Anime FX</button>
-        </div>
-
-        <!-- Telemetry HUD -->
-        <div class="vibe-hud" style="margin-top:.8rem">
-          <div><span class="hud-lbl">Engine</span><b>60 FPS Procedural Vector Rig</b></div>
-          <div><span class="hud-lbl">Tracking</span><b>WinAPI Ctypes / JS Rig</b></div>
-          <div><span class="hud-lbl">Interactivity</span><b>Gear 2 / Gear 5 / Santoryu</b></div>
-          <div><span class="hud-lbl">Footprint</span><b style="color:#10b981">Zero Sprite Sheets</b></div>
-        </div>
-
-        <div style="margin-top:auto;padding-top:1.2rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
-          <a href="https://github.com/kiran10299/Straw-Hat-Reminders" target="_blank" class="btn btn-ghost" style="font-size:0.82rem;padding:.45rem .85rem">
-            <i class="fab fa-github"></i> View Straw-Hat-Reminders Repo
-          </a>
-        </div>
-      </div>
-
-      <!-- Demo 4: Friday 5:55 PM Lab Bench Fix-It Mini-Game -->
-      <div class="demo-card glass reveal" id="benchFixCard">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem">
-          <span class="badge" style="margin:0;background:rgba(244,63,94,.14);color:#fda4af;border-color:rgba(244,63,94,.38)">
-            <i class="fas fa-screwdriver-wrench"></i> Friday 5:55 PM Bench · Emergency Debug
-          </span>
-          <span id="benchFixBadge" class="iso-badge zone-d">CRITICAL · 3 BENCH FAULTS</span>
-        </div>
-        <h3 style="font-family:'Space Grotesk';font-size:1.25rem;margin-bottom:.5rem">Contain the Intern's Miswired Test Rack</h3>
-        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:.9rem">
-          Before shutting down for the weekend, flip all 3 hardware switches to calm the noisy oscilloscope trace and seal the lab's magic smoke:
-        </p>
-
-        <div class="bf-grid">
-          <button type="button" id="bfBtnRs485" class="bf-btn" onclick="toggleBenchFix('rs485')">⚠️ RS-485: A/B Swapped</button>
-          <button type="button" id="bfBtnProbe" class="bf-btn" onclick="toggleBenchFix('probe')">⚠️ Probe: 10x Mis-Cal</button>
-          <button type="button" id="bfBtnGnd" class="bf-btn" onclick="toggleBenchFix('gnd')">⚠️ 5 kV Gnd: Floating!</button>
-        </div>
-
-        <div style="background:#070b16;border-radius:12px;padding:8px;border:1px solid var(--border)">
-          <canvas id="benchFixCanvas" width="460" height="135" style="width:100%;height:135px;display:block"></canvas>
-        </div>
-
-        <div class="vibe-hud" style="margin-top:.85rem">
-          <div><span class="hud-lbl">Smoke Risk</span><b id="bfSmokeRisk" style="color:#f87171">96% MAGIC SMOKE</b></div>
-          <div><span class="hud-lbl">Noise Floor</span><b id="bfNoise">44.4 Vpp</b></div>
-          <div><span class="hud-lbl">Faults Remaining</span><b id="bfFaults" style="color:#fbbf24">3 ACTIVE</b></div>
-          <div><span class="hud-lbl">Reward</span><b>Unlock 🏆 + ฿200M</b></div>
-        </div>
-
-        <div style="margin-top:auto;padding-top:1.1rem;display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
-          <button type="button" class="btn btn-ghost" onclick="sabotageBench()" style="font-size:0.82rem;padding:.45rem .85rem">
-            <i class="fas fa-fire"></i> Sabotage Bench Again
-          </button>
-          <button type="button" class="btn btn-primary" onclick="openPassportModal()" style="font-size:0.82rem;padding:.45rem .9rem">
-            📜 Check Wanted Bounty
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- OPEN SOURCE -->
-<section id="opensource">
-  <div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
-      <div>
-        <div class="eyebrow reveal">// live from github</div>
-        <h2 class="title reveal" style="margin-bottom:0">Open-Source Projects</h2>
-      </div>
-      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap" class="reveal">
-        <div id="repoCount" style="color:var(--muted);font-family:'JetBrains Mono';font-size:0.85rem;">
-          <i class="fab fa-github"></i> <span id="repoTotal">Loading repos...</span>
-        </div>
-        <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="padding:.4rem .9rem;font-size:.85rem;display:inline-flex;align-items:center;gap:.5rem">
-          <i class="fab fa-github"></i> Visit GitHub Profile (@kiran10299)
+      <div class="portal-cta-actions">
+        <a href="labs.html" class="btn btn-primary" style="padding:.72rem 1.25rem;font-size:.9rem">
+          <i class="fas fa-flask"></i> Explore All 14 Interactive Labs &rarr;
+        </a>
+        <a href="rack-tour.html" class="btn btn-ghost" style="padding:.68rem 1rem;font-size:.86rem">
+          <i class="fas fa-server"></i> 19-Inch ATE Rack Tour
         </a>
       </div>
     </div>
-
-    <!-- Category Filter Buttons -->
-    <div class="repo-filters reveal" id="repoFilters">
-      <button class="filter-btn active" data-cat="all" onclick="filterRepos('all')">All (<span id="countAll">9</span>)</button>
-      <button class="filter-btn" data-cat="test" onclick="filterRepos('test')"><i class="fas fa-gauge-high"></i> Test &amp; Measurement</button>
-      <button class="filter-btn" data-cat="robotics" onclick="filterRepos('robotics')"><i class="fas fa-robot"></i> Robotics &amp; ROS</button>
-      <button class="filter-btn" data-cat="vision" onclick="filterRepos('vision')"><i class="fas fa-eye"></i> Computer Vision &amp; AI</button>
-      <button class="filter-btn" data-cat="tools" onclick="filterRepos('tools')"><i class="fas fa-screwdriver-wrench"></i> Automation &amp; Tools</button>
-    </div>
-
-    <div class="repo-scroll-wrapper">
-      <div class="grid" id="repoGrid"><p style="color:var(--muted)">Loading repositories…</p></div>
-    </div>
   </div>
 </section>
 
-<!-- BLOG & TECHNICAL ARTICLES -->
+<!-- BLOG PREVIEW STRIP -->
 <section id="blog">
   <div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+    <div class="sec-head">
       <div>
         <div class="eyebrow reveal">// technical deep dives</div>
         <h2 class="title reveal" style="margin-bottom:0">Engineering Blog &amp; Case Studies</h2>
       </div>
-      <div class="reveal" style="color:var(--muted);font-size:0.85rem;font-family:'JetBrains Mono'">
-        <i class="fas fa-feather-pointed"></i> Real-world engineering case studies
-      </div>
+      <a href="blog.html" class="sec-head-link reveal">
+        All Case Studies &amp; Deep Dives &rarr;
+      </a>
     </div>
-    
-    <div class="blog-grid">
-      <!-- Article 1: Wear Scar Detection with YOLO & LabVIEW -->
-      <div class="blog-featured glass reveal" style="margin-top:0">
-        <div class="blog-badge"><i class="fas fa-microscope"></i> Case Study &middot; Tribology &amp; AI</div>
-        <div class="blog-meta">
-          <span><i class="far fa-calendar-alt"></i> October 9, 2026</span>
-          <span><i class="far fa-clock"></i> 10 min read</span>
-        </div>
-        <h3 class="blog-title"><a href="blog-wear-scar-yolo-labview.html">Wear Scar Detection with YOLO, Python and LabVIEW</a></h3>
-        <p class="blog-desc">
-          Automating optical wear scar measurement on test specimens using custom YOLOv5 models, background PyQt5 camera daemons, and LabVIEW binary TCP sequencing &mdash; replacing subjective manual optical measurements with a repeatable sub-micrometre machine vision pipeline.
-        </p>
-        
-        <div class="blog-tags">
-          <span class="tag v">Computer Vision</span>
-          <span class="tag v">YOLOv5</span>
-          <span class="tag">PyQt5</span>
-          <span class="tag">OpenCV DirectShow</span>
-          <span class="tag">LabVIEW</span>
-          <span class="tag">TCP/IP Protocol</span>
-        </div>
 
-        <div class="blog-footer">
-          <a href="blog-wear-scar-yolo-labview.html" class="btn btn-primary" style="font-size:0.85rem">
-            <i class="fas fa-book-open"></i> Read Full Article (12 Pages)
-          </a>
+    <div class="blog-compact-grid">
+      <article class="blog-compact-card glass reveal">
+        <div class="blog-compact-top">
+          <span class="blog-badge" style="margin:0"><i class="fas fa-microscope"></i> Tribology &amp; AI</span>
+          <span style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--muted)">10 min read</span>
         </div>
-      </div>
+        <h3><a href="blog-wear-scar-yolo-labview.html">Wear Scar Detection with YOLO, Python and LabVIEW</a></h3>
+        <p>Automating sub-micrometre optical wear scar metrology using custom YOLOv5 models, DirectShow daemons, and LabVIEW binary TCP sequencing.</p>
+        <a href="blog-wear-scar-yolo-labview.html" class="blog-compact-link">Read Case Study &rarr;</a>
+      </article>
 
-      <!-- Article 2: Hardware Abstraction Layer for Mixed-Vendor Test Systems -->
-      <div class="blog-featured glass reveal" style="margin-top:0">
-        <div class="blog-badge" style="background:rgba(167,139,250,.12);color:#c084fc;border-color:rgba(167,139,250,.25)">
-          <i class="fas fa-microchip"></i> Architectural Guide &middot; ATE &amp; HAL
+      <article class="blog-compact-card glass reveal">
+        <div class="blog-compact-top">
+          <span class="blog-badge" style="margin:0;background:rgba(167,139,250,.12);color:#c084fc;border-color:rgba(167,139,250,.25)"><i class="fas fa-microchip"></i> ATE &amp; HAL</span>
+          <span style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--muted)">11 min read</span>
         </div>
-        <div class="blog-meta">
-          <span><i class="far fa-calendar-alt"></i> October 10, 2026</span>
-          <span><i class="far fa-clock"></i> 11 min read</span>
-        </div>
-        <h3 class="blog-title"><a href="blog-hal-mixed-vendor-ate.html">Designing a Hardware Abstraction Layer (HAL) for Mixed-Vendor Test Systems</a></h3>
-        <p class="blog-desc">
-          How to eliminate vendor lock-in and instrument obsolescence by decoupling test sequences from Keysight, Keithley, and Modbus hardware through abstract base interfaces, dynamic dependency injection, and zero-hardware simulation.
-        </p>
-        
-        <div class="blog-tags">
-          <span class="tag c">Test Automation</span>
-          <span class="tag v">Hardware Abstraction</span>
-          <span class="tag">SCPI &amp; VISA</span>
-          <span class="tag">Modbus</span>
-          <span class="tag">LabVIEW OOP</span>
-          <span class="tag">Python</span>
-        </div>
+        <h3><a href="blog-hal-mixed-vendor-ate.html">Designing a Hardware Abstraction Layer for Mixed-Vendor ATE</a></h3>
+        <p>Decoupling production test sequences from Keysight, Yokogawa, and Modbus PLCs via abstract interfaces and zero-hardware CI simulation.</p>
+        <a href="blog-hal-mixed-vendor-ate.html" class="blog-compact-link">Read Case Study &rarr;</a>
+      </article>
 
-        <div class="blog-footer">
-          <a href="blog-hal-mixed-vendor-ate.html" class="btn btn-primary" style="font-size:0.85rem">
-            <i class="fas fa-book-open"></i> Read Full Article (11 min read)
-          </a>
+      <article class="blog-compact-card glass reveal">
+        <div class="blog-compact-top">
+          <span class="blog-badge" style="margin:0;background:rgba(245,158,11,.14);color:#fbbf24;border-color:rgba(245,158,11,.3)"><i class="fas fa-diagram-project"></i> Dataflow JS</span>
+          <span style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--muted)">9 min read</span>
         </div>
-      </div>
-
-      <!-- Article 3: Building a LabVIEW Dataflow Engine in Vanilla JavaScript -->
-      <div class="blog-featured glass reveal" style="margin-top:0">
-        <div class="blog-badge" style="background:rgba(245,158,11,.14);color:#fbbf24;border-color:rgba(245,158,11,.3)">
-          <i class="fas fa-diagram-project"></i> Architecture &middot; Dataflow &amp; Control
-        </div>
-        <div class="blog-meta">
-          <span><i class="far fa-calendar-alt"></i> November 2026</span>
-          <span><i class="far fa-clock"></i> 9 min read</span>
-        </div>
-        <h3 class="blog-title"><a href="blog-labview-dataflow-browser.html">Building a LabVIEW Dataflow Engine in Vanilla JavaScript</a></h3>
-        <p class="blog-desc">
-          Inside the Dataflow Playground runtime: recursive Kahn topological scheduling across While/For/Case/Event structures, Shift Registers, discrete PID control with conditional anti-windup, and bi-directional <code>Ctrl+E</code> Front Panel sync at 60 fps.
-        </p>
-
-        <div class="blog-tags">
-          <span class="tag c">Dataflow Graph</span>
-          <span class="tag v">LabVIEW Structures</span>
-          <span class="tag">Discrete PID</span>
-          <span class="tag">Topological Sort</span>
-          <span class="tag">Vanilla JS</span>
-        </div>
-
-        <div class="blog-footer">
-          <a href="blog-labview-dataflow-browser.html" class="btn btn-primary" style="font-size:0.85rem">
-            <i class="fas fa-book-open"></i> Read Article + Live Demos
-          </a>
-        </div>
-      </div>
+        <h3><a href="blog-labview-dataflow-browser.html">Building a LabVIEW Dataflow Engine in Vanilla JS</a></h3>
+        <p>Kahn topological scheduling across While/For/Case structures, Shift Registers, discrete PID anti-windup, and 60 fps Front Panel sync.</p>
+        <a href="blog-labview-dataflow-browser.html" class="blog-compact-link">Read Case Study &rarr;</a>
+      </article>
     </div>
   </div>
 </section>
@@ -1566,32 +400,17 @@ html[data-theme=gear5] #quakeCliInp{color:#1c1917}
 </section>
 
 <footer>
-  <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+  <div class="footer-inner">
     <span>Designed &amp; built by Kiran Shivakumar · © <span id="yr"></span></span>
     <img id="profileViewsBadge" src="https://komarev.com/ghpvc/?username=kiran10299&color=22d3ee&style=flat-square&label=PROFILE+VIEWS" alt="Profile Views" title="Profile Views" style="vertical-align:middle;border-radius:4px;cursor:pointer;user-select:none" />
-    <button type="button" class="health-chip" id="labHealthChip" onclick="toggleLabHealthPopover()" title="Click for live Magic-Smoke &amp; Espresso Telemetry">🟢 0 Magic Smoke Escaped Today</button>
-    <button type="button" class="estop-btn" id="estopBtn" onclick="triggerEstop()" title="Do Not Press — Live 5 kV Bench Interlock">⚠ E-STOP (5 kV)</button>
+    <span class="footer-links">
+      <a href="labs.html">Interactive Labs (14)</a>
+      <a href="blog.html">Engineering Blog</a>
+      <a href="resume.html">Resume</a>
+      <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </span>
   </div>
 </footer>
-
-<!-- 5 kV Emergency E-Stop PLC Fault Console (Hidden until tripped) -->
-<div class="estop-console" id="estopConsole">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem">
-    <span style="font-family:'Space Grotesk';font-weight:700;color:#f87171;font-size:.95rem"><i class="fas fa-bolt"></i> FX5U PLC INTERLOCK TRIPPED (5 kV)</span>
-    <button type="button" class="btn btn-ghost" onclick="rearmEstop()" style="padding:.28rem .65rem;font-size:.74rem;border-color:rgba(16,185,129,.5);color:#6ee7b7">🔑 Twist Key to Re-Arm</button>
-  </div>
-  <div class="estop-log" id="estopLog"></div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.72rem;color:var(--muted);font-family:'JetBrains Mono'">
-    <span>Press E-Stop again if you dare…</span>
-    <button type="button" class="btn btn-ghost" onclick="triggerEstop()" style="padding:.22rem .6rem;font-size:.72rem;border-color:rgba(239,68,68,.5);color:#fca5a5">Smash Again</button>
-  </div>
-</div>
-
-<!-- Secret Gear 5 Vibe Overload Floating Banner -->
-<div class="gear5-pill" id="gear5Banner">
-  <span>👒 <b>GEAR 5 VIBE OVERLOAD!</b> (Konami / Luffy 5× Unlocked)</span>
-  <button type="button" class="btn btn-ghost" onclick="restoreSeriousMode()" style="padding:.25rem .65rem;font-size:.72rem;border-color:#f472b6;color:#fdf2f8">Back to Serious Mode</button>
-</div>
 
 <script>/* auto years since Sep 2021 */(function(){var s=new Date(2021,8,1),n=new Date(),y=Math.floor((n-s)/(365.25*864e5));document.querySelectorAll(".yrs").forEach(function(e){e.textContent=y+"+"});document.querySelectorAll("[data-yrs]").forEach(function(e){e.dataset.count=y})})();</script>
 <script>
@@ -1660,19 +479,6 @@ const clientProjects=[
   protocols:["ROS Topics & TF Tree","2D LiDAR /scan","Odometry /odom + Camera Stream"],
   archFlow:["Differential Odometry & IMU","2D LiDAR Scan Publisher","SLAM Scan Matching & Map","RViz Trajectory + Teleop UI","Synced Live Video Telemetry"],
   highlights:"End-to-end simulation-to-platform ROS stack unifying occupancy-grid SLAM mapping, TF frames, Gazebo validation, and low-latency operator video."}
-];
-const fallbackRepos=[
-  {name:"Dost.ai-Personal-Assistant",html_url:"https://github.com/kiran10299/NexusAI-Android-Assistant",description:"Dost.ai — Visual AI Personal Assistant & Search Engine powered by Google Gemini 2.0 + FastAPI Python Backend, Live Search, LaTeX/Code Renderer & Interactive Oscilloscope Labs (Android APK & Web).",topics:["dost-ai","android","gemini-api","fastapi","search-engine","engineering"]},
-  {name:"Universal-Device-Communicator",html_url:"https://github.com/kiran10299/Universal-Device-Communicator",description:"OmniComm Studio — Universal Hardware, Fieldbus & Vision Communicator (SCPI/VISA, RS-232/485, Modbus RTU/TCP, TCP, UDP, Telnet, CAN Bus 2.0A/B & USB/DirectShow/TCP Cameras).",topics:["scpi","modbus","can-bus","serial","rs485","tcp-udp","computer-vision"]},
-  {name:"OpenATE-Engine",html_url:"https://github.com/kiran10299/OpenATE-Engine",description:"Enterprise Automated Test Equipment (ATE) Execution Engine with SCPI/VISA HAL, Test Sequencing, Limit Checking, and Automated HTML/CSV Reporting.",topics:["ate","test-automation","scpi","visa","hardware-in-the-loop","python","labview"]},
-  {name:"EdgeVibe-Pro",html_url:"https://github.com/kiran10299/EdgeVibe-Pro",description:"Industrial Vibration Analysis & Edge DAQ System featuring zero-copy Ring Buffers, FFT DSP, and Modbus TCP SCADA gateway.",topics:["vibration-analysis","daq","predictive-maintenance","modbus","dsp","scada"]},
-  {name:"2D-LiDAR-SLAM-Simulator",html_url:"https://github.com/kiran10299/2D-LiDAR-SLAM-Simulator",description:"2D Mobile Robot & LiDAR SLAM simulator with real-time Occupancy Grid Mapping and Autonomous Exploration.",topics:["robotics","slam","lidar","pygame"]},
-  {name:"Smart-Posture-Drowsiness-Monitor",html_url:"https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor",description:"Computer Vision ergonomic assistant with Eye Aspect Ratio (EAR) drowsiness detection and 3D Head Pose tracking.",topics:["computer-vision","mediapipe","opencv","ergonomics"]},
-  {name:"AI-Trajectory-Speed-Estimator",html_url:"https://github.com/kiran10299/AI-Trajectory-Speed-Estimator",description:"Multi-Object Centroid Tracking, Trajectory Trails, Calibrated Speed Traps, and Traffic Heatmaps in OpenCV.",topics:["computer-vision","opencv","object-tracking","speed-estimation"]},
-  {name:"LabVIEW-Python-AI-Bridge",html_url:"https://github.com/kiran10299/LabVIEW-Python-AI-Bridge",description:"Process LabVIEW DAQ data through a Python ML backend for real-time predictive maintenance.",topics:["labview","python","predictive-maintenance"]},
-  {name:"AI-Hand-Gesture-Controller",html_url:"https://github.com/kiran10299/AI-Hand-Gesture-Controller",description:"Control your PC mouse, clicks and scrolling with hand gestures using MediaPipe & OpenCV.",topics:["computer-vision","mediapipe","opencv"]},
-  {name:"Desktop-Super-Tools",html_url:"https://github.com/kiran10299/Desktop-Super-Tools",description:"Auto file organiser and a global hotkey drop-down notepad.",topics:["python","automation"]},
-  {name:"Straw-Hat-Reminders",html_url:"https://github.com/kiran10299/Straw-Hat-Reminders",description:"Animated desktop companion reminding you to drink water, stretch and rest your eyes.",topics:["python","pyqt5"]}
 ];
 
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1747,9 +553,10 @@ async function sendQuickInquiry(e){
   return false;
 }
 
-/* ---------------- Ctrl+K Command Palette & JD-to-Proof Matcher ---------------- */
+/* ---------------- Ctrl+K Command Palette & Stack Matcher ---------------- */
 const CMD_ITEMS=[
   ...clientProjects.map((p,idx)=>({kind:'Project',title:`${p.client} — ${p.title}`,sub:`${p.domain} · ${p.hw.concat(p.protocols||[]).join(', ')}`,action:()=>{closeCmdPalette();openProjectModal(idx);}})),
+  {kind:'Hub',title:'Interactive Labs & Crew Arcade Hub (All 14 Labs)',sub:'Grand Line Quest, 12 Standalone Workbenches, Desktop Crew Companion, Mini-Arcade & Wanted Poster',href:'labs.html'},
   {kind:'Live Lab',title:'Split-Screen Virtual HIL Rack — Dataflow ↔ SLAM ↔ OmniComm',sub:'3 docked simulators sharing live BroadcastChannel SCPI frames + 1-click HIL E-Stop',href:'hil-rack.html'},
   {kind:'Live Lab',title:'Dataflow Playground — LabVIEW Structures & DSP',sub:'While/For/Case/Event/Sequence, Shift Registers, Formula Node, Live Mic/Serial DAQ, HIL Bus',href:'dataflow.html'},
   {kind:'Live Lab',title:'PID Thermal Control Loop (Ctrl+E Front Panel)',sub:'Closed-loop PID + anti-windup + 1st-order plant + dual BD/FP sync',href:'dataflow.html?preset=pid_loop&view=fp'},
@@ -1766,8 +573,9 @@ const CMD_ITEMS=[
   {kind:'Live Lab',title:'NI .tdms & Big-CSV Zero-Backend Oscilloscope',sub:'Binary TDSm & CSV parser, LTTB downsampling, Delta-t/y cursors & Radix-2 FFT overlay',href:'tdms-plotter.html'},
   {kind:'Live Lab',title:'19-Inch ATE Hardware Rack Tour',sub:'Clickable 6-unit EIA-310 chassis (PNA-X, OpenATE, FX5U 5 kV PLC, GM10, Vision & SLAM Bay)',href:'rack-tour.html'},
   {kind:'Live Lab',title:'Dost.ai — Visual Personal Assistant & EngiLab',sub:'Visual AI, live multi-engine search, oscilloscope plotter & 4-20mA calculators',href:'dost-ai.html'},
-  {kind:'Theme / Quest',title:'☁️ Toggle Secret Gear 5 Gold/Cloud Theme',sub:'Unlocks via 3/3 Grand Line Quest, Meat Meter 100%, Konami Code or `theme gear5` in CLI',action:()=>{closeCmdPalette();toggleGear5Theme();}},
-  {kind:'Tool',title:'Drop-Down Hardware CLI (` key) & Luffy Mini-Arcade',sub:'Terminal for scpi *IDN?, modbus read 40001, neofetch, open <lab>, play (Arcade) & qr (Phone QR)',action:()=>{closeCmdPalette();toggleQuakeCli(true);}},
+  {kind:'Arcade / CLI',title:'Drop-Down Hardware CLI, Luffy Mini-Arcade & Wanted Poster',sub:'Open Hardware CLI (`), play 30s Run-Arrow Arcade, or print your Wanted Poster in Labs Hub',href:'labs.html#arcade'},
+  {kind:'Theme / Quest',title:'☁️ Toggle Secret Gear 5 Gold/Cloud Theme',sub:'Unlocks via 3/3 Grand Line Quest, Meat Meter 100%, Konami Code or theme gear5 in Labs CLI',action:()=>{closeCmdPalette();toggleGear5Theme();}},
+  {kind:'Blog',title:'Engineering Blog & Case Studies Directory',sub:'All technical case studies with pipeline diagrams and companion browser labs',href:'blog.html'},
   {kind:'Blog',title:'Building a LabVIEW Dataflow Engine in Vanilla JS',sub:'Kahn topological sort, Shift Registers, PID anti-windup & 60 fps Front Panel',href:'blog-labview-dataflow-browser.html'},
   {kind:'Blog',title:'Designing a Hardware Abstraction Layer (HAL) for Mixed-Vendor ATE',sub:'Decoupling Keysight, Yokogawa, HIOKI, Modbus PLCs & simulated CI drivers',href:'blog-hal-mixed-vendor-ate.html'},
   {kind:'Blog',title:'Wear Scar Detection with YOLO, Python & LabVIEW',sub:'Ducom tribology automated optical measurement replacing manual microscopy',href:'blog-wear-scar-yolo-labview.html'},
@@ -1794,7 +602,7 @@ function renderCmdSearch(){
   const terms=q.split(/\s+/).filter(Boolean);
   const hits=CMD_ITEMS.filter(it=>!terms.length||terms.every(t=>(it.kind+' '+it.title+' '+it.sub).toLowerCase().includes(t)));
   const box=document.getElementById('cpSearchResults');
-  if(!hits.length){box.innerHTML='<div style="padding:1rem;color:var(--muted);font-family:JetBrains Mono;font-size:.8rem">No matches — try "Modbus", "PNA-X", "SLAM", "DQMH", or switch to the JD Matcher tab!</div>';return;}
+  if(!hits.length){box.innerHTML='<div style="padding:1rem;color:var(--muted);font-family:JetBrains Mono;font-size:.8rem">No matches — try "Modbus", "PNA-X", "SLAM", "DQMH", or switch to the Stack Matcher tab!</div>';return;}
   box.innerHTML=hits.map((it,ix)=>it.href
     ?`<a href="${it.href}" class="cp-item" onclick="closeCmdPalette()"><div><b>${esc(it.title)}</b><small>${esc(it.sub)}</small></div><span class="tag">${esc(it.kind)} ↗</span></a>`
     :`<div class="cp-item" data-cp="${ix}"><div><b>${esc(it.title)}</b><small>${esc(it.sub)}</small></div><span class="tag v">${esc(it.kind)} →</span></div>`
@@ -1807,7 +615,7 @@ const JD_MATRIX=[
   {skill:'SCPI / VISA / GPIB / Mixed-Vendor HAL',keys:['scpi','visa','pyvisa','gpib','keysight','yokogawa','hioki','anritsu','exfo','hal','hardware abstraction','pna-x'],proof:'Integrated PNA-X, MXG, WT500, GM10 (19 nodes), PW3335, DSO-X 2012A & OTDRs via modular HAL.',link:'blog-hal-mixed-vendor-ate.html',linkLbl:'Read HAL Guide',projIdx:0},
   {skill:'Automated Test Equipment (ATE) & 4–20 mA',keys:['ate','automated test','test executive','test sequence','4-20','4–20','limit check','parametric'],proof:'Built OpenATE-Engine + Transformer, Frequency Response & ConnectOTDR production test benches.',link:'dataflow.html?mode=challenge',linkLbl:'Try ATE Debug Lab',projIdx:2},
   {skill:'Industrial Fieldbus (Modbus RTU/TCP, RS-485, RS-232, CAN)',keys:['modbus','rs485','rs-485','rs232','rs-232','can bus','canbus','serial','uart','tcp/ip','udp','fieldbus','scada'],proof:'Delivered NPCIL ADAM-4050/4060 RS-485 & GACL 19× GM10 TCP/IP SCADA + OmniComm Studio.',link:'omnicomm.html',linkLbl:'Open OmniComm Studio',projIdx:1},
-  {skill:'PLC Interlocks & Industrial DAQ',keys:['plc','fx5u','mitsubishi','adam','interlock','daq','data acquisition','sensor'],proof:'Integrated Mitsubishi FX5U PLCs & Advantech ADAM modules for Tata Power & LG India safety interlocks.',link:'index.html#projects',linkLbl:'Inspect Tata Power Bench',projIdx:2},
+  {skill:'PLC Interlocks & Industrial DAQ',keys:['plc','fx5u','mitsubishi','adam','interlock','daq','data acquisition','sensor'],proof:'Integrated Mitsubishi FX5U PLCs & Advantech ADAM modules for Tata Power & LG India safety interlocks.',link:'plc-ladder.html',linkLbl:'Launch PLC Ladder Lab',projIdx:2},
   {skill:'Python Automation & Desktop UI (PyQt5)',keys:['python','pyqt','pyqt5','desktop','ctypes','ipc','scripting'],proof:'Built OpenATE-Engine, EdgeVibe-Pro, Ducom PyQt5 camera daemons & Straw-Hat Reminders.',link:'omnicomm.html',linkLbl:'Inspect Python SDK',projIdx:7},
   {skill:'Computer Vision & Optical Metrology (OpenCV, YOLO)',keys:['opencv','yolo','yolov5','yolov8','deepsort','computer vision','vision','wear scar','metrology','camera','centroid','speed estimation','trajectory','heatmap'],proof:'Deployed YOLOv5 + OpenCV wear-scar metrology, trajectory centroid speed estimation (AI-Trajectory-Speed-Estimator), and optical inspection pipelines.',link:'vision.html',linkLbl:'Launch Vision Lab',projIdx:7},
   {skill:'MediaPipe Biometrics & Gesture HCI (FaceMesh, Hand Landmarks)',keys:['mediapipe','facemesh','hand tracking','gesture','posture','drowsiness','ear','head pose','ergonomics','pyautogui'],proof:'Built real-time EAR/MAR drowsiness monitor with solvePnP 3D head pose & 21-landmark AI Hand Gesture OS controller.',link:'posture.html',linkLbl:'Try Posture & Gesture Labs',projIdx:7},
@@ -1815,15 +623,15 @@ const JD_MATRIX=[
   {skill:'Signal Processing, Vibration FFT & Closed-Loop PID',keys:['fft','dsp','vibration','signal processing','pid','control loop','filtering','kurtosis'],proof:'Implemented 1 kS/s FFT spectrum analyzers, EdgeVibe-Pro predictive DSP & closed-loop PID controller.',link:'dataflow.html?preset=pid_loop&view=fp',linkLbl:'Try Live PID Loop'}
 ];
 const SAMPLE_JDS={
-  ate:'Hiring LabVIEW Test Automation Engineer with 4+ years building ATE systems. Required: LabVIEW (DQMH / QMH / State Machines), SCPI, VISA, GPIB, Keysight oscilloscopes/PNA-X, Python scripting, modular Hardware Abstraction Layer (HAL), and automated test reporting.',
-  robotics:'Looking for Robotics & Computer Vision Engineer experienced with Python, OpenCV, YOLOv5/v8 detection, ROS, Gazebo, RViz, 2D LiDAR SLAM mapping, sensor fusion, and real-time optical inspection.',
+  ate:'LabVIEW Test Automation Engineer with 4+ years building ATE systems: LabVIEW (DQMH / QMH / State Machines), SCPI, VISA, GPIB, Keysight oscilloscopes/PNA-X, Python scripting, modular Hardware Abstraction Layer (HAL), and automated test reporting.',
+  robotics:'Robotics & Computer Vision Engineer experienced with Python, OpenCV, YOLOv5/v8 detection, ROS, Gazebo, RViz, 2D LiDAR SLAM mapping, sensor fusion, and real-time optical inspection.',
   plc:'Industrial Automation & DAQ Engineer: Modbus RTU/TCP, RS-485, RS-232 serial protocols, Mitsubishi FX5U PLC interfacing, Advantech ADAM modules, high-speed vibration FFT DSP, and PID closed-loop control.'
 };
 function fillSampleJd(k){document.getElementById('jdInput').value=SAMPLE_JDS[k]||'';analyzeJdMatch();}
 function analyzeJdMatch(){
   const txt=(document.getElementById('jdInput')?.value||'').toLowerCase().trim();
   const out=document.getElementById('jdMatchResults'), sc=document.getElementById('jdScoreOut');
-  if(!txt){sc.textContent='Paste a JD first';out.innerHTML='';return;}
+  if(!txt){sc.textContent='Paste a stack spec first';out.innerHTML='';return;}
   const hits=JD_MATRIX.filter(m=>m.keys.some(k=>txt.includes(k)));
   const pct=Math.min(100,hits.length?Math.max(78,Math.min(100,55+hits.length*8)):0);
   sc.textContent=hits.length?`Verified Capability Overlap: ${pct}% (${hits.length} core pillars matched)`:'0 keyword hits — try including LabVIEW, Python, ATE, Modbus, Vision, or ROS';
@@ -1839,96 +647,15 @@ function analyzeJdMatch(){
 async function copyJdBrief(){
   const txt=(document.getElementById('jdInput')?.value||'').toLowerCase().trim();
   const hits=JD_MATRIX.filter(m=>m.keys.some(k=>txt.includes(k)));
-  const summary=`Kiran Shivakumar — Candidate Fit Summary (kiran10299.github.io)\n`+
+  const summary=`Kiran Shivakumar — Engineering Proof Summary (kiran10299.github.io)\n`+
     hits.map(h=>`• ${h.skill}: ${h.proof} [Live: https://kiran10299.github.io/${h.link}]`).join('\n');
   try{await navigator.clipboard.writeText(summary);document.getElementById('jdScoreOut').textContent='Copied Proof Brief to clipboard!';}
   catch{document.getElementById('jdScoreOut').textContent='Select text to copy (clipboard restricted).';}
 }
 window.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='k'){e.preventDefault();openCmdPalette('search');}
-  if(e.key==='Escape'){closeCmdPalette();closeProjectModal();closeAteModal();if(window.closeOwnerDashboard)closeOwnerDashboard();}
+  if(e.key==='Escape'){closeCmdPalette();closeProjectModal();if(window.closeOwnerDashboard)closeOwnerDashboard();}
 });
-let allReposList = [];
-let currentCategory = 'all';
-
-function getRepoCategory(r) {
-  const name = (r.name || '').toLowerCase();
-  const top = (r.topics || []).join(' ').toLowerCase();
-  if (name.includes('communicator') || name.includes('ate') || name.includes('edgevibe') || name.includes('labview') || top.includes('ate') || top.includes('daq') || top.includes('vibration') || top.includes('labview') || top.includes('scpi') || top.includes('modbus')) return 'test';
-  if (name.includes('slam') || top.includes('robotics') || top.includes('slam') || top.includes('ros')) return 'robotics';
-  if (name.includes('posture') || name.includes('speed') || name.includes('gesture') || top.includes('vision') || top.includes('opencv') || top.includes('mediapipe')) return 'vision';
-  return 'tools';
-}
-
-function filterLabs(cat) {
-  document.querySelectorAll('.lab-filter-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.lcat === cat);
-  });
-  document.querySelectorAll('#labGrid .lab-card').forEach(card => {
-    const show = cat === 'all' || card.dataset.labCat === cat;
-    card.classList.toggle('is-hidden', !show);
-    if (show) card.classList.add('show');
-  });
-}
-
-function filterRepos(cat) {
-  currentCategory = cat;
-  document.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.cat === cat);
-  });
-  const filtered = cat === 'all' ? allReposList : allReposList.filter(r => getRepoCategory(r) === cat);
-  renderRepos(filtered);
-}
-
-const LIVE_DEMO_MAP={
-  'OpenATE-Engine':'openate.html',
-  'EdgeVibe-Pro':'edgevibe.html',
-  'Smart-Posture-Drowsiness-Monitor':'posture.html',
-  'AI-Hand-Gesture-Controller':'gesture.html',
-  'AI-Trajectory-Speed-Estimator':'speed-trap.html',
-  '2D-LiDAR-SLAM-Simulator':'slam.html',
-  'Universal-Device-Communicator':'omnicomm.html',
-  'NexusAI-Android-Assistant':'dost-ai.html',
-  'Dost.ai-Personal-Assistant':'dost-ai.html'
-};
-
-function renderRepos(list){
-  const grid = document.getElementById('repoGrid');
-  if(!list || !list.length){
-    grid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:2rem">No repositories in this category.</p>';
-    return;
-  }
-  grid.innerHTML=list.map(r=>`
-   <div class="card glass reveal show"><span class="glow"></span><i class="fab fa-github icon"></i>
-     <div class="client"><i class="fas fa-code-branch"></i>${esc(r.language||'Open Source')}</div>
-     <h3><a href="${esc(r.html_url)}" target="_blank" rel="noopener noreferrer">${esc(r.name.replace(/-/g,' '))}</a></h3>
-     <p>${esc(r.description||'No description provided.')}</p>
-     <div class="tags">${(r.topics||[]).slice(0,5).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
-     <div class="links">
-       <a href="${esc(r.html_url)}" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> View code</a>
-       ${LIVE_DEMO_MAP[r.name]?`<a href="${LIVE_DEMO_MAP[r.name]}" style="color:#34d399;font-weight:600"><i class="fas fa-bolt"></i> Live Demo</a>`:''}
-       <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer" style="color:var(--muted);font-size:0.8rem;margin-left:auto"><i class="fas fa-arrow-up-right-from-square"></i> @kiran10299</a>
-       ${r.stargazers_count?`<span class="stars"><i class="fas fa-star"></i> ${r.stargazers_count}</span>`:''}
-     </div>
-   </div>`).join('');
-  attachGlow();
-}
-
-async function loadRepos(){
-  try{
-    const res=await fetch('https://api.github.com/users/kiran10299/repos?sort=updated&per_page=100');
-    if(!res.ok) throw 0;
-    const data=(await res.json()).filter(r=>!r.fork&&r.name!=='kiran10299');
-    allReposList = data.length ? data : fallbackRepos;
-  }catch(e){
-    allReposList = fallbackRepos;
-  }
-  const countEl=document.getElementById('repoTotal');
-  if(countEl) countEl.innerHTML=`<b>${allReposList.length}</b> repositories &middot; Scroll to explore`;
-  const countAll=document.getElementById('countAll');
-  if(countAll) countAll.textContent = allReposList.length;
-  filterRepos(currentCategory);
-}
 
 /* ---------- typing effect ---------- */
 const roles=["LabVIEW Developer","Test & Measurement Engineer","Robotics · ROS · SLAM","Computer Vision Engineer","Automation Specialist"];
@@ -1946,7 +673,7 @@ function observe(){
   const io=new IntersectionObserver(es=>es.forEach(e=>{
     if(!e.isIntersecting)return;e.target.classList.add('show');
     e.target.querySelectorAll('[data-count]').forEach(countUp);io.unobserve(e.target);
-  }),{threshold:.15});
+  }),{threshold:.06});
   document.querySelectorAll('.reveal:not(.show)').forEach(el=>io.observe(el));
 }
 function countUp(el){
@@ -1970,17 +697,13 @@ function size(){cv.width=innerWidth;cv.height=innerHeight;
   pts=Array.from({length:n},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4}))}
 function draw(){
   ctx.clearRect(0,0,cv.width,cv.height);
-  if(!window.__estopTripped){
-    for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>cv.width)p.vx*=-1;if(p.y<0||p.y>cv.height)p.vy*=-1;
-      ctx.fillStyle='rgba(34,211,238,.6)';ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,7);ctx.fill()}
-    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
-      const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);
-      if(d<130){ctx.strokeStyle=`rgba(167,139,250,${.18*(1-d/130)})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
-    for(const p of pts){const d=Math.hypot(p.x-mouse.x,p.y-mouse.y);
-      if(d<180){ctx.strokeStyle=`rgba(34,211,238,${.35*(1-d/180)})`;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mouse.x,mouse.y);ctx.stroke()}}
-  }else{
-    for(const p of pts){ctx.fillStyle='rgba(239,68,68,.42)';ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,7);ctx.fill()}
-  }
+  for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>cv.width)p.vx*=-1;if(p.y<0||p.y>cv.height)p.vy*=-1;
+    ctx.fillStyle='rgba(34,211,238,.6)';ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,7);ctx.fill()}
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<130){ctx.strokeStyle=`rgba(167,139,250,${.18*(1-d/130)})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+  for(const p of pts){const d=Math.hypot(p.x-mouse.x,p.y-mouse.y);
+    if(d<180){ctx.strokeStyle=`rgba(34,211,238,${.35*(1-d/180)})`;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mouse.x,mouse.y);ctx.stroke()}}
   requestAnimationFrame(draw);
 }
 addEventListener('resize',size);addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
@@ -1991,258 +714,8 @@ document.getElementById('menuBtn').onclick=()=>document.getElementById('menu').c
 document.querySelectorAll('#menu a').forEach(a=>a.onclick=()=>document.getElementById('menu').classList.remove('open'));
 document.getElementById('yr').textContent=new Date().getFullYear();
 
-/* ---------- live vibration simulation canvas ---------- */
-let vibeState = 'normal';
-let vibePhase = 0;
-
-function setVibeState(state) {
-  vibeState = state;
-  const btnN = document.getElementById('btnNormal');
-  const btnF = document.getElementById('btnFault');
-  if(btnN) btnN.classList.toggle('active', state === 'normal');
-  if(btnF) btnF.classList.toggle('active', state === 'fault');
-
-  const badge = document.getElementById('demoIsoBadge');
-  const hudRms = document.getElementById('hudRms');
-  const hudKurt = document.getElementById('hudKurt');
-  const hudPeak = document.getElementById('hudPeak');
-  const hudRelay = document.getElementById('hudRelay');
-
-  if (state === 'normal') {
-    if(badge){ badge.className = 'iso-badge zone-a'; badge.textContent = 'ZONE A · OPTIMAL'; }
-    if(hudRms) hudRms.textContent = '0.59 mm/s';
-    if(hudKurt) hudKurt.textContent = '1.94 (Nominal)';
-    if(hudPeak) hudPeak.textContent = '29.3 Hz';
-    if(hudRelay){ hudRelay.textContent = 'ARMED & CLOSED'; hudRelay.style.color = '#10b981'; }
-  } else {
-    if(badge){ badge.className = 'iso-badge zone-d'; badge.textContent = 'ZONE D · CRITICAL TRIP'; }
-    if(hudRms) hudRms.textContent = '5.18 mm/s';
-    if(hudKurt) hudKurt.textContent = '6.42 (Impulsive Spall)';
-    if(hudPeak) hudPeak.textContent = '148.6 Hz (BPFI)';
-    if(hudRelay){ hudRelay.textContent = 'TRIPPED & OPEN'; hudRelay.style.color = '#f87171'; }
-  }
-}
-
-function initVibeCanvas() {
-  const canvas = document.getElementById('vibeCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-
-  function renderVibe() {
-    vibePhase += 0.08;
-    ctx.fillStyle = '#090d18';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    const w = canvas.width;
-    const h = canvas.height;
-    const midY = h / 2;
-
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, midY); ctx.lineTo(w, midY);
-    ctx.moveTo(w * 0.65, 0); ctx.lineTo(w * 0.65, h);
-    ctx.stroke();
-
-    const waveW = w * 0.65;
-    ctx.strokeStyle = vibeState === 'normal' ? '#22d3ee' : '#f87171';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-
-    for (let x = 0; x < waveW; x++) {
-      const t = x * 0.05 + vibePhase;
-      let yVal = Math.sin(t) * 14 + Math.sin(t * 2.3) * 6;
-      if (vibeState === 'fault') {
-        const shock = Math.sin(t * 0.6);
-        if (shock > 0.82) yVal += (Math.random() - 0.5) * 55;
-        yVal += (Math.random() - 0.5) * 12;
-      } else {
-        yVal += (Math.random() - 0.5) * 3;
-      }
-      const y = midY + yVal;
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '9px "JetBrains Mono"';
-    ctx.fillText('TIME DOMAIN (g)', 8, 14);
-
-    ctx.fillText('FFT SPECTRUM (Hz)', waveW + 8, 14);
-    const fftX = waveW + 10;
-    const fftW = w - fftX - 10;
-    const numBars = 7;
-    const barW = (fftW / numBars) - 4;
-
-    const normalHeights = [0.3, 0.95, 0.2, 0.15, 0.1, 0.08, 0.05];
-    const faultHeights = [0.25, 0.6, 0.45, 0.85, 0.95, 0.7, 0.5];
-    const heights = vibeState === 'normal' ? normalHeights : faultHeights;
-
-    for (let i = 0; i < numBars; i++) {
-      const bx = fftX + i * (barW + 4);
-      const bHeight = heights[i] * (h - 35) + (Math.random() * 4);
-      const by = h - 8 - bHeight;
-      ctx.fillStyle = vibeState === 'normal' ? 'rgba(34,211,238,0.75)' : 'rgba(248,113,113,0.85)';
-      ctx.fillRect(bx, by, barW, bHeight);
-    }
-
-    requestAnimationFrame(renderVibe);
-  }
-  requestAnimationFrame(renderVibe);
-}
-
-function openAteModal() {
-  document.getElementById('ateModal').classList.add('open');
-  document.body.style.overflow = 'hidden';
-}
-function closeAteModal() {
-  document.getElementById('ateModal').classList.remove('open');
-  document.body.style.overflow = '';
-}
-
-/* ---------- straw hat desktop crew companion ---------- */
-const crewData = {
-  luffy: {
-    name: 'Monkey D. Luffy',
-    role: 'CAPTAIN · GEAR 2',
-    img: 'luffy_preview.png',
-    glowClass: 'luffy-glow',
-    color: '#38bdf8',
-    action: '[Hydration Alert]',
-    quote: '"Oi! Drink water right now or I\'ll activate Busoshoku Haki and Gear Second! Gomu Gomu no Hydrate! 💧"'
-  },
-  zoro: {
-    name: 'Roronoa Zoro',
-    role: 'SWORDSMAN · LOST',
-    img: 'zoro_preview.png',
-    glowClass: 'zoro-glow',
-    color: '#10b981',
-    action: '[Wandering / Stretch]',
-    quote: '"Hey, which way is the desktop boundary? The screen rotated on me! Time to do 500 push-ups and stretch! ⚔️"'
-  },
-  sanji: {
-    name: 'Sanji (Stealth Black)',
-    role: 'COOK · MELLORINE',
-    img: 'sanji_preview.png',
-    glowClass: 'sanji-glow',
-    color: '#fbbf24',
-    action: '[1:15 PM Lunch Break]',
-    quote: '"Lunch is served! Carrying a 5-star nutritional feast across your screen. You can\'t engineer without fuel! 🍳"'
-  }
-};
-
-let currentCrew = 'luffy';
-
-function setCrewMember(member) {
-  currentCrew = member;
-  ['Luffy', 'Zoro', 'Sanji'].forEach(c => {
-    const btn = document.getElementById('btnCrew' + c);
-    if(btn) btn.classList.toggle('active', c.toLowerCase() === member);
-  });
-  const data = crewData[member];
-  if(!data) return;
-
-  const img = document.getElementById('crewImg');
-  const glow = document.getElementById('crewGlow');
-  const roleBadge = document.getElementById('crewRoleBadge');
-  const nameEl = document.getElementById('crewName');
-  const actionEl = document.getElementById('crewAction');
-  const quoteEl = document.getElementById('crewQuote');
-
-  if(img) {
-    img.src = data.img;
-    img.alt = data.name;
-  }
-  if(glow) glow.className = 'crew-glow ' + data.glowClass;
-  if(roleBadge) roleBadge.textContent = data.role;
-  if(nameEl) {
-    nameEl.textContent = data.name;
-    nameEl.style.color = data.color;
-  }
-  if(actionEl) actionEl.textContent = data.action;
-  if(quoteEl) quoteEl.textContent = data.quote;
-}
-
-function triggerReminder(type) {
-  const quoteEl = document.getElementById('crewQuote');
-  const actionEl = document.getElementById('crewAction');
-  if(!quoteEl || !actionEl) return;
-
-  if(type === 'water') {
-    setCrewMember('luffy');
-    actionEl.textContent = '[Water Reminder · 30m Active]';
-    quoteEl.textContent = '"Gomu Gomu no Water Break! Hydrate your brain before debugging edge cases!" 💧';
-  } else if(type === 'stretch') {
-    setCrewMember('zoro');
-    actionEl.textContent = '[Ergonomic Stretch · 60m]';
-    quoteEl.textContent = '"Three-Sword Style: Spine Decompression! Stand up and stretch before your back turns to stone!" ⚔️';
-  } else if(type === 'eye') {
-    setCrewMember('luffy');
-    actionEl.textContent = '[20-20-20 Eye Rest Rule]';
-    quoteEl.textContent = '"Look at something 20 feet away for 20 seconds! Your Observation Haki won\'t work if your eyes get fatigued!" 👁️';
-  } else if(type === 'lunch') {
-    setCrewMember('sanji');
-    actionEl.textContent = '[Scheduled 1:15 PM Lunch]';
-    quoteEl.textContent = '"Step away from the keyboard! The cloche is lifted and gourmet nourishment is ready. Mellorine!" 🍖';
-  }
-}
-
-size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas();
+size();draw();renderClients();observe();attachGlow();
 </script>
-
-<!-- ATE CERTIFICATE INSPECTION MODAL -->
-<div class="modal-backdrop" id="ateModal" onclick="if(event.target===this)closeAteModal()">
-  <div class="modal-box">
-    <button class="modal-close" onclick="closeAteModal()"><i class="fas fa-xmark"></i></button>
-    <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1.2rem;border-bottom:1px solid var(--border);padding-bottom:1rem">
-      <div style="width:40px;height:40px;border-radius:10px;background:rgba(56,189,248,.15);color:#38bdf8;display:grid;place-items:center;font-size:1.2rem">
-        <i class="fas fa-certificate"></i>
-      </div>
-      <div>
-        <h3 style="font-family:'Space Grotesk';font-size:1.3rem;margin:0">OpenATE Test Executive Compliance Certificate</h3>
-        <span style="font-family:'JetBrains Mono';font-size:0.8rem;color:var(--muted)">Sequence: PDU_DC_DC_Converter_Full_Qualification &middot; Run ID #3</span>
-      </div>
-    </div>
-
-    <!-- Metadata HUD -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:1.4rem;font-family:'JetBrains Mono';font-size:0.8rem">
-      <div><span style="color:var(--muted);font-size:0.7rem;display:block">UUT SERIAL NUMBER</span><b>UUT-PDU-2026-9904</b></div>
-      <div><span style="color:var(--muted);font-size:0.7rem;display:block">FINAL VERDICT</span><b style="color:#10b981">PASSED (8/8)</b></div>
-      <div><span style="color:var(--muted);font-size:0.7rem;display:block">EXECUTION DURATION</span><b>0.275 Seconds</b></div>
-      <div><span style="color:var(--muted);font-size:0.7rem;display:block">STATION OPERATOR</span><b>AutoExec / CI_TestStand</b></div>
-    </div>
-
-    <!-- Full Qualification Table -->
-    <div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin-bottom:1.5rem">
-      <table style="width:100%;font-size:0.85rem">
-        <thead>
-          <tr style="background:rgba(255,255,255,.04);text-align:left;color:var(--c1);font-family:'JetBrains Mono';font-size:0.78rem">
-            <th style="padding:.7rem 1rem">STEP NAME</th>
-            <th style="padding:.7rem 1rem">MEASURED</th>
-            <th style="padding:.7rem 1rem">LIMIT TOLERANCES</th>
-            <th style="padding:.7rem 1rem">STATUS</th>
-          </tr>
-        </thead>
-        <tbody style="font-family:'JetBrains Mono'">
-          <tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="padding:.6rem 1rem">Ground_Bonding_Resistance</td><td style="padding:.6rem 1rem;color:#7dd3fc">0.1798 &Omega;</td><td style="padding:.6rem 1rem;color:var(--muted)">&gt;= 0.0 &amp; &lt;= 0.5 &Omega;</td><td style="padding:.6rem 1rem;color:#10b981"><i class="fas fa-check-circle"></i> PASS</td></tr>
-          <tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="padding:.6rem 1rem">Input_Rail_Voltage_Setup</td><td style="padding:.6rem 1rem;color:#7dd3fc">11.9548 V</td><td style="padding:.6rem 1rem;color:var(--muted)">&gt;= 11.8 &amp; &lt;= 12.2 V</td><td style="padding:.6rem 1rem;color:#10b981"><i class="fas fa-check-circle"></i> PASS</td></tr>
-          <tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="padding:.6rem 1rem">Standby_Quiescent_Current</td><td style="padding:.6rem 1rem;color:#7dd3fc">19.1001 mA</td><td style="padding:.6rem 1rem;color:var(--muted)">&gt;= 5.0 &amp; &lt;= 35.0 mA</td><td style="padding:.6rem 1rem;color:#10b981"><i class="fas fa-check-circle"></i> PASS</td></tr>
-          <tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="padding:.6rem 1rem">Regulated_5V_Logic_Rail</td><td style="padding:.6rem 1rem;color:#7dd3fc">5.0183 V</td><td style="padding:.6rem 1rem;color:var(--muted)">&gt;= 4.9 &amp; &lt;= 5.1 V</td><td style="padding:.6rem 1rem;color:#10b981"><i class="fas fa-check-circle"></i> PASS</td></tr>
-          <tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="padding:.6rem 1rem">Regulated_3.3V_MCU_Rail</td><td style="padding:.6rem 1rem;color:#7dd3fc">3.3090 V</td><td style="padding:.6rem 1rem;color:var(--muted)">&gt;= 3.25 &amp; &lt;= 3.35 V</td><td style="padding:.6rem 1rem;color:#10b981"><i class="fas fa-check-circle"></i> PASS</td></tr>
-          <tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="padding:.6rem 1rem">5V_Rail_Ripple_Noise_Vpp</td><td style="padding:.6rem 1rem;color:#7dd3fc">37.3537 mV</td><td style="padding:.6rem 1rem;color:var(--muted)">&gt;= 0.0 &amp; &lt;= 60.0 mV</td><td style="padding:.6rem 1rem;color:#10b981"><i class="fas fa-check-circle"></i> PASS</td></tr>
-          <tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="padding:.6rem 1rem">Switching_Frequency_PWM</td><td style="padding:.6rem 1rem;color:#7dd3fc">500.2436 kHz</td><td style="padding:.6rem 1rem;color:var(--muted)">&gt;= 485.0 &amp; &lt;= 515.0 kHz</td><td style="padding:.6rem 1rem;color:#10b981"><i class="fas fa-check-circle"></i> PASS</td></tr>
-          <tr><td style="padding:.6rem 1rem">Power_Conversion_Efficiency</td><td style="padding:.6rem 1rem;color:#7dd3fc">90.5374 %</td><td style="padding:.6rem 1rem;color:var(--muted)">&gt;= 85.0 &amp; &lt;= 98.0 %</td><td style="padding:.6rem 1rem;color:#10b981"><i class="fas fa-check-circle"></i> PASS</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
-      <span style="font-size:0.8rem;color:var(--muted)"><i class="fas fa-database"></i> Committed to local SQLite run database (<code>open_ate_results.db</code>)</span>
-      <button class="btn btn-ghost" onclick="closeAteModal()" style="font-size:0.85rem;padding:.4rem 1rem">Close Preview</button>
-    </div>
-  </div>
-</div>
 
 <!-- SYSTEM ARCHITECTURE & SIGNAL-FLOW MODAL FOR CLIENT PROJECTS -->
 <div class="modal-backdrop" id="projectArchModal" onclick="if(event.target===this)closeProjectModal()">
@@ -2282,7 +755,7 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
   </div>
 </div>
 
-<!-- CTRL+K RECRUITER COMMAND PALETTE & JD-TO-PROOF MATCHER MODAL -->
+<!-- CTRL+K COMMAND PALETTE & STACK MATCHER MODAL -->
 <div class="modal-backdrop" id="cmdPaletteModal" onclick="if(event.target===this)closeCmdPalette()" style="z-index:2500">
   <div class="modal-box" style="max-width:860px;width:95vw;max-height:90vh;overflow-y:auto;padding:1.5rem">
     <button class="modal-close" onclick="closeCmdPalette()"><i class="fas fa-xmark"></i></button>
@@ -2345,12 +818,11 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
 })();
 </script>
 
-<!-- OWNER VISITOR LOG & TELEMETRY DASHBOARD MODAL (Hidden — Open via Ctrl+Shift+L, ?owner=kiran, or 3x click on Profile Views badge) -->
+<!-- OWNER VISITOR LOG & TELEMETRY DASHBOARD MODAL (Hidden — Ctrl+Shift+L, ?owner=kiran, or 3x click Profile Views badge) -->
 <div class="modal-backdrop" id="ownerLogModal" onclick="if(event.target===this)closeOwnerDashboard()" style="z-index:9999">
   <div class="modal-box" style="max-width:1040px;width:95vw;max-height:90vh;overflow-y:auto;padding:1.5rem">
     <button class="modal-close" onclick="closeOwnerDashboard()"><i class="fas fa-xmark"></i></button>
 
-    <!-- PIN Gate View -->
     <div id="ownerPinGate" style="text-align:center;padding:2rem 1rem">
       <div style="width:52px;height:52px;border-radius:14px;background:rgba(34,211,238,.14);color:var(--c1);display:grid;place-items:center;font-size:1.4rem;margin:0 auto 1rem">
         <i class="fas fa-user-shield"></i>
@@ -2369,7 +841,6 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
       <div id="ownerPinErr" style="color:#f87171;font-size:.8rem;margin-top:.5rem;display:none">Incorrect PIN. Default owner PIN is 1029.</div>
     </div>
 
-    <!-- Unlocked Owner Analytics Console -->
     <div id="ownerConsoleContent" style="display:none">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;border-bottom:1px solid var(--border);padding-bottom:1rem;margin-bottom:1.2rem">
         <div style="display:flex;align-items:center;gap:.8rem">
@@ -2388,7 +859,6 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
         </div>
       </div>
 
-      <!-- KPI Summary Cards -->
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:.75rem;margin-bottom:1.2rem;font-family:'JetBrains Mono'">
         <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:.8rem 1rem">
           <span style="font-size:.68rem;color:var(--muted);display:block">LOGGED VISITS</span>
@@ -2412,7 +882,6 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
         </div>
       </div>
 
-      <!-- Instant Webhook & Push Notification Configuration -->
       <div style="background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1.2rem">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.65rem">
           <div style="font-family:'Space Grotesk';font-weight:700;font-size:.95rem;color:var(--c1)">
@@ -2436,7 +905,6 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
         </div>
       </div>
 
-      <!-- Console View Tabs: Visitor Telemetry vs Recruiter Inbox -->
       <div class="owner-tabs">
         <button type="button" class="cp-tab active" id="ownerTabEventsBtn" onclick="switchOwnerTab('events')"><i class="fas fa-list"></i> All Visitor Events</button>
         <button type="button" class="cp-tab" id="ownerTabInboxBtn" onclick="switchOwnerTab('inbox')"><i class="fas fa-inbox"></i> Message Inbox (<span id="inboxTabCount">0</span>)</button>
@@ -2444,13 +912,11 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
       </div>
 
       <div id="ownerEventsPane">
-        <!-- Filter & Search Bar -->
         <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.8rem">
           <input type="text" id="visitorSearchInput" oninput="renderVisitorLogTable()" placeholder="Search by City, Country, ISP/Company, Referrer (LinkedIn/GitHub), IP, or Action..." style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.5rem .8rem;font-family:'JetBrains Mono';font-size:.78rem;color:var(--text);flex:1;min-width:240px;outline:none">
           <span style="font-family:'JetBrains Mono';font-size:.75rem;color:var(--muted)">Shortcut: <b>Ctrl+Shift+L</b> or <b>?owner=kiran</b></span>
         </div>
 
-        <!-- Visitor Log Table -->
         <div style="overflow-x:auto;border:1px solid var(--border);border-radius:11px;max-height:380px;overflow-y:auto">
           <table style="width:100%;border-collapse:collapse;font-family:'JetBrains Mono';font-size:.76rem">
             <thead>
@@ -2494,23 +960,15 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
   let currentVisitorMeta = null;
 
   function loadStoredLogs() {
-    try {
-      const raw = localStorage.getItem(STORAGE_LOGS_KEY);
-      if (raw) visitorLogs = JSON.parse(raw);
-    } catch (e) { visitorLogs = []; }
-    try {
-      const iraw = localStorage.getItem(STORAGE_INBOX_KEY);
-      if (iraw) inquiryInbox = JSON.parse(iraw);
-    } catch (e) { inquiryInbox = []; }
+    try { const raw = localStorage.getItem(STORAGE_LOGS_KEY); if (raw) visitorLogs = JSON.parse(raw); } catch (e) { visitorLogs = []; }
+    try { const iraw = localStorage.getItem(STORAGE_INBOX_KEY); if (iraw) inquiryInbox = JSON.parse(iraw); } catch (e) { inquiryInbox = []; }
   }
-
   function saveStoredLogs() {
     try {
       localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(visitorLogs.slice(0, 500)));
       localStorage.setItem(STORAGE_INBOX_KEY, JSON.stringify(inquiryInbox.slice(0, 200)));
     } catch (e) {}
   }
-
   function parseDeviceAndBrowser() {
     const ua = navigator.userAgent || '';
     let os = 'Desktop OS';
@@ -2520,16 +978,13 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS (iPhone/iPad)';
     else if (/Mac OS X/i.test(ua)) os = 'macOS';
     else if (/Linux/i.test(ua)) os = 'Linux';
-
     let browser = 'Browser';
     if (/Edg\//i.test(ua)) browser = 'Edge';
     else if (/Chrome\//i.test(ua)) browser = 'Chrome';
     else if (/Firefox\//i.test(ua)) browser = 'Firefox';
     else if (/Safari\//i.test(ua)) browser = 'Safari';
-
     return `${os} · ${browser} (${window.screen.width}x${window.screen.height})`;
   }
-
   function parseReferrerSource() {
     const params = new URLSearchParams(window.location.search);
     const refParam = params.get('ref') || params.get('utm_source') || params.get('source');
@@ -2542,37 +997,19 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     if (/bing\./i.test(ref)) return 'Bing Search';
     if (/t\.co|twitter\.com|x\.com/i.test(ref)) return 'X / Twitter';
     if (/whatsapp|wa\.me/i.test(ref)) return 'WhatsApp';
-    try {
-      return new URL(ref).hostname;
-    } catch (e) {
-      return ref.slice(0, 45);
-    }
+    try { return new URL(ref).hostname; } catch (e) { return ref.slice(0, 45); }
   }
-
   async function fetchVisitorGeo() {
     if (currentVisitorMeta) return currentVisitorMeta;
     const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown TZ');
-    let geo = {
-      ip: 'Anonymous',
-      city: tz.split('/').pop().replace(/_/g, ' '),
-      region: '',
-      country: tz.split('/')[0] || 'Global',
-      org: 'Standard ISP'
-    };
+    let geo = { ip: 'Anonymous', city: tz.split('/').pop().replace(/_/g, ' '), region: '', country: tz.split('/')[0] || 'Global', org: 'Standard ISP' };
     try {
       const r = await fetch('https://ipwho.is/');
       if (r.ok) {
         const j = await r.json();
         if (j && j.success !== false) {
-          geo = {
-            ip: j.ip || geo.ip,
-            city: j.city || geo.city,
-            region: j.region || '',
-            country: j.country || geo.country,
-            org: (j.connection && (j.connection.org || j.connection.isp)) || j.org || geo.org
-          };
-          currentVisitorMeta = geo;
-          return geo;
+          geo = { ip: j.ip || geo.ip, city: j.city || geo.city, region: j.region || '', country: j.country || geo.country, org: (j.connection && (j.connection.org || j.connection.isp)) || j.org || geo.org };
+          currentVisitorMeta = geo; return geo;
         }
       }
     } catch (e) {}
@@ -2580,31 +1017,16 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
       const r2 = await fetch('https://ipapi.co/json/');
       if (r2.ok) {
         const j2 = await r2.json();
-        geo = {
-          ip: j2.ip || geo.ip,
-          city: j2.city || geo.city,
-          region: j2.region || '',
-          country: j2.country_name || geo.country,
-          org: j2.org || geo.org
-        };
+        geo = { ip: j2.ip || geo.ip, city: j2.city || geo.city, region: j2.region || '', country: j2.country_name || geo.country, org: j2.org || geo.org };
       }
     } catch (e) {}
-    currentVisitorMeta = geo;
-    return geo;
+    currentVisitorMeta = geo; return geo;
   }
-
   function formatIstTime(tsMs) {
     try {
-      return new Date(tsMs).toLocaleString('en-IN', {
-        timeZone: 'Asia/Kolkata',
-        day: '2-digit', month: 'short', year: 'numeric',
-        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
-      });
-    } catch (e) {
-      return new Date(tsMs).toLocaleString();
-    }
+      return new Date(tsMs).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    } catch (e) { return new Date(tsMs).toLocaleString(); }
   }
-
   function mergeLogEntry(entry) {
     if (!entry || !entry.id) return;
     if (!visitorLogs.some(x => x.id === entry.id)) {
@@ -2618,71 +1040,36 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     saveStoredLogs();
   }
   window.saveRecruiterInquiry = function(entry) {
-    mergeLogEntry(entry);
-    renderVisitorLogTable();
-    renderInboxPane();
+    mergeLogEntry(entry); renderVisitorLogTable(); renderInboxPane();
   };
-
   async function recordPortfolioEvent(eventName, forceRecord) {
     try {
       const ignoreSelf = localStorage.getItem(STORAGE_IGNORE_KEY) === '1';
       if (ignoreSelf && !forceRecord) return;
-
-      // Avoid duplicate page_view spam on same session reload within 10 mins
       const sessionKey = 'ks_logged_' + eventName.replace(/\W+/g, '_');
       const lastLogged = parseInt(sessionStorage.getItem(sessionKey) || '0', 10);
       if (!forceRecord && Date.now() - lastLogged < 600000) return;
       sessionStorage.setItem(sessionKey, String(Date.now()));
-
       const geo = await fetchVisitorGeo();
       const entry = {
         id: 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-        ts: Date.now(),
-        timeStr: formatIstTime(Date.now()),
+        ts: Date.now(), timeStr: formatIstTime(Date.now()),
         location: [geo.city, geo.region, geo.country].filter(Boolean).join(', '),
-        org: geo.org || 'ISP',
-        ip: geo.ip || '',
-        referrer: parseReferrerSource(),
-        device: parseDeviceAndBrowser(),
-        action: eventName
+        org: geo.org || 'ISP', ip: geo.ip || '', referrer: parseReferrerSource(), device: parseDeviceAndBrowser(), action: eventName
       };
-
       mergeLogEntry(entry);
-
-      // 1. Push structured JSON record to Global Cloud Log Topic (for Owner Console across devices)
-      fetch('https://ntfy.sh/' + CLOUD_LOG_TOPIC, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify(entry)
-      }).catch(() => {});
-
-      // 2. Push human-readable alert to Instant Alert Channel
+      fetch('https://ntfy.sh/' + CLOUD_LOG_TOPIC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(entry) }).catch(() => {});
       const alertMsg = `📍 ${entry.location}\n🏢 ISP/Org: ${entry.org} (${entry.ip})\n🔗 Source: ${entry.referrer}\n💻 Device: ${entry.device}\n⚡ Action: ${entry.action}\n🕒 Time: ${entry.timeStr} IST`;
-      fetch('https://ntfy.sh/' + CLOUD_ALERT_TOPIC, {
-        method: 'POST',
-        headers: {
-          'Title': `Portfolio Visit: ${entry.location} (${entry.referrer})`,
-          'Tags': 'eyes,satellite'
-        },
-        body: alertMsg
-      }).catch(() => {});
-
-      // 3. If custom Discord / Slack Webhook is saved, fire it
+      fetch('https://ntfy.sh/' + CLOUD_ALERT_TOPIC, { method: 'POST', headers: { 'Title': `Portfolio Visit: ${entry.location} (${entry.referrer})`, 'Tags': 'eyes,satellite' }, body: alertMsg }).catch(() => {});
       const customHook = localStorage.getItem(STORAGE_WEBHOOK_KEY) || '';
       if (customHook && customHook.startsWith('http')) {
         fetch(customHook, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username: 'Kiran Portfolio Telemetry',
-            content: `🔔 **New Portfolio Activity (${entry.action})**\n> **Location:** ${entry.location}\n> **Network / ISP:** ${entry.org} (\`${entry.ip}\`)\n> **Referral Source:** ${entry.referrer}\n> **Device:** ${entry.device}\n> **Time (IST):** ${entry.timeStr}`,
-            text: `New Portfolio Activity (${entry.action}) from ${entry.location} [${entry.org}] via ${entry.referrer}`
-          })
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'Kiran Portfolio Telemetry', content: `🔔 **New Portfolio Activity (${entry.action})**\n> **Location:** ${entry.location}\n> **Network / ISP:** ${entry.org} (\`${entry.ip}\`)\n> **Referral Source:** ${entry.referrer}\n> **Device:** ${entry.device}\n> **Time (IST):** ${entry.timeStr}`, text: `New Portfolio Activity (${entry.action}) from ${entry.location} [${entry.org}] via ${entry.referrer}` })
         }).catch(() => {});
       }
     } catch (e) {}
   }
-
   window.syncCloudVisitorLogs = async function(showSpinner) {
     const statusEl = document.getElementById('ownerSyncStatus');
     if (statusEl && showSpinner) statusEl.textContent = 'Syncing global cloud visitor log...';
@@ -2690,8 +1077,7 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
       const r = await fetch(`https://ntfy.sh/${CLOUD_LOG_TOPIC}/json?poll=1&since=all`);
       if (r.ok) {
         const text = await r.text();
-        const lines = text.split('\n').filter(Boolean);
-        lines.forEach(line => {
+        text.split('\n').filter(Boolean).forEach(line => {
           try {
             const msg = JSON.parse(line);
             if (msg && msg.event === 'message' && msg.message) {
@@ -2707,29 +1093,15 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     }
     renderVisitorLogTable();
   };
-
   window.renderVisitorLogTable = function() {
     const tb = document.getElementById('visitorLogTableBody');
     if (!tb) return;
     const q = (document.getElementById('visitorSearchInput')?.value || '').toLowerCase().trim();
-
-    const filtered = visitorLogs.filter(v => {
-      if (!q) return true;
-      return [v.location, v.org, v.ip, v.referrer, v.device, v.action, v.timeStr]
-        .join(' ').toLowerCase().includes(q);
-    });
-
-    // Update KPI counters
+    const filtered = visitorLogs.filter(v => !q || [v.location, v.org, v.ip, v.referrer, v.device, v.action, v.timeStr].join(' ').toLowerCase().includes(q));
     const uniqueIps = new Set(visitorLogs.map(v => v.ip || v.location)).size;
     const socialRefs = visitorLogs.filter(v => /linkedin|github|google/i.test(v.referrer || '')).length;
     const highActions = visitorLogs.filter(v => v.action && v.action !== 'Viewed Portfolio').length;
-
-    const elTotal = document.getElementById('vStatTotal');
-    const elUnique = document.getElementById('vStatUnique');
-    const elSocial = document.getElementById('vStatSocial');
-    const elActions = document.getElementById('vStatActions');
-    const elInq = document.getElementById('vStatInquiries');
-    const elTabInq = document.getElementById('inboxTabCount');
+    const elTotal = document.getElementById('vStatTotal'), elUnique = document.getElementById('vStatUnique'), elSocial = document.getElementById('vStatSocial'), elActions = document.getElementById('vStatActions'), elInq = document.getElementById('vStatInquiries'), elTabInq = document.getElementById('inboxTabCount');
     if (elTotal) elTotal.textContent = visitorLogs.length;
     if (elUnique) elUnique.textContent = uniqueIps;
     if (elSocial) elSocial.textContent = socialRefs;
@@ -2737,12 +1109,10 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
     if (elInq) elInq.textContent = inquiryInbox.length;
     if (elTabInq) elTabInq.textContent = inquiryInbox.length;
     renderInboxPane();
-
     if (!filtered.length) {
       tb.innerHTML = '<tr><td colspan="6" style="padding:1.5rem;text-align:center;color:var(--muted)">No visitor records match your filter yet. Click "Send Test Visit & Webhook" above to verify!</td></tr>';
       return;
     }
-
     const escHtml = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     tb.innerHTML = filtered.map(v => `
       <tr style="border-bottom:1px solid rgba(255,255,255,.05)">
@@ -2752,66 +1122,43 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
         <td style="padding:.55rem .75rem"><span style="background:rgba(167,139,250,.14);color:#c4b5fd;padding:.15rem .45rem;border-radius:6px;border:1px solid rgba(167,139,250,.3)">${escHtml(v.referrer)}</span></td>
         <td style="padding:.55rem .75rem;color:var(--muted)">${escHtml(v.device)}</td>
         <td style="padding:.55rem .75rem;color:#34d399;font-weight:600">${escHtml(v.action)}</td>
-      </tr>
-    `).join('');
+      </tr>`).join('');
   };
-
   window.openOwnerDashboard = function() {
-    const modal = document.getElementById('ownerLogModal');
-    if (!modal) return;
+    const modal = document.getElementById('ownerLogModal'); if (!modal) return;
     modal.classList.add('open');
     const unlocked = localStorage.getItem(STORAGE_AUTH_KEY) === '1';
     document.getElementById('ownerPinGate').style.display = unlocked ? 'none' : 'block';
     document.getElementById('ownerConsoleContent').style.display = unlocked ? 'block' : 'none';
     document.getElementById('ignoreOwnerVisitsChk').checked = localStorage.getItem(STORAGE_IGNORE_KEY) === '1';
     document.getElementById('customWebhookInput').value = localStorage.getItem(STORAGE_WEBHOOK_KEY) || '';
-    if (unlocked) {
-      renderVisitorLogTable();
-      syncCloudVisitorLogs(true);
-    } else {
-      setTimeout(() => document.getElementById('ownerPinInput')?.focus(), 100);
-    }
+    if (unlocked) { renderVisitorLogTable(); syncCloudVisitorLogs(true); }
+    else setTimeout(() => document.getElementById('ownerPinInput')?.focus(), 100);
   };
-
-  window.closeOwnerDashboard = function() {
-    document.getElementById('ownerLogModal')?.classList.remove('open');
-  };
-
+  window.closeOwnerDashboard = function() { document.getElementById('ownerLogModal')?.classList.remove('open'); };
   window.verifyOwnerPin = function() {
     const val = (document.getElementById('ownerPinInput')?.value || '').trim();
     if (val === OWNER_PIN) {
-      if (document.getElementById('ownerRememberChk')?.checked) {
-        localStorage.setItem(STORAGE_AUTH_KEY, '1');
-      }
+      if (document.getElementById('ownerRememberChk')?.checked) localStorage.setItem(STORAGE_AUTH_KEY, '1');
       document.getElementById('ownerPinErr').style.display = 'none';
       document.getElementById('ownerPinGate').style.display = 'none';
       document.getElementById('ownerConsoleContent').style.display = 'block';
-      renderVisitorLogTable();
-      syncCloudVisitorLogs(true);
-    } else {
-      document.getElementById('ownerPinErr').style.display = 'block';
-    }
+      renderVisitorLogTable(); syncCloudVisitorLogs(true);
+    } else document.getElementById('ownerPinErr').style.display = 'block';
   };
-
-  window.toggleIgnoreOwnerVisits = function(checked) {
-    localStorage.setItem(STORAGE_IGNORE_KEY, checked ? '1' : '0');
-  };
-
+  window.toggleIgnoreOwnerVisits = function(checked) { localStorage.setItem(STORAGE_IGNORE_KEY, checked ? '1' : '0'); };
   window.saveCustomWebhookUrl = function() {
     const val = (document.getElementById('customWebhookInput')?.value || '').trim();
     localStorage.setItem(STORAGE_WEBHOOK_KEY, val);
     const statusEl = document.getElementById('ownerSyncStatus');
     if (statusEl) statusEl.textContent = val ? 'Custom Webhook URL Saved! Click "Send Test Visit & Webhook" to test.' : 'Custom Webhook cleared (Cloud Push still active).';
   };
-
   window.triggerTestVisitorAlert = async function() {
     await recordPortfolioEvent('Owner Test Ping & Webhook Check', true);
     setTimeout(() => syncCloudVisitorLogs(false), 600);
   };
-
   window.renderInboxPane = function() {
-    const pane = document.getElementById('ownerInboxPane');
-    if (!pane) return;
+    const pane = document.getElementById('ownerInboxPane'); if (!pane) return;
     if (!inquiryInbox.length) {
       pane.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--muted);font-family:JetBrains Mono;font-size:.8rem">No quick inquiries recorded yet. Messages sent via #contact appear here automatically across devices via cloud sync!</div>';
       return;
@@ -2840,84 +1187,55 @@ size();draw();renderClients();observe();attachGlow();loadRepos();initVibeCanvas(
   };
   window.exportInquiriesCsv = function() {
     const rows = ['Timestamp_IST,Sender_Name,Sender_Email,Message'];
-    inquiryInbox.forEach(q => {
-      rows.push([q.timeStr, q.senderName, q.senderEmail, q.message]
-        .map(x => `"${String(x || '').replace(/"/g, '""')}"`).join(','));
-    });
-    const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kiran_portfolio_inquiries.csv'; a.click();
+    inquiryInbox.forEach(q => rows.push([q.timeStr, q.senderName, q.senderEmail, q.message].map(x => `"${String(x || '').replace(/"/g, '""')}"`).join(',')));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' })); a.download = 'kiran_portfolio_inquiries.csv'; a.click();
   };
-
   window.exportVisitorLogsCsv = function() {
     const rows = ['Timestamp_IST,Location,ISP_Organization,IP,Referrer_Source,Device_OS,Action'];
-    visitorLogs.forEach(v => {
-      rows.push([v.timeStr, v.location, v.org, v.ip, v.referrer, v.device, v.action]
-        .map(x => `"${String(x || '').replace(/"/g, '""')}"`).join(','));
-    });
-    const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'kiran_portfolio_visitor_log.csv';
-    a.click();
+    visitorLogs.forEach(v => rows.push([v.timeStr, v.location, v.org, v.ip, v.referrer, v.device, v.action].map(x => `"${String(x || '').replace(/"/g, '""')}"`).join(',')));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' })); a.download = 'kiran_portfolio_visitor_log.csv'; a.click();
   };
 
-  // 1. Secret Keyboard Shortcut: Ctrl + Shift + L
   window.addEventListener('keydown', function(e) {
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'L' || e.key === 'l')) {
-      e.preventDefault();
-      openOwnerDashboard();
+      e.preventDefault(); openOwnerDashboard();
     }
   });
 
-  // 2. Secret Triple-Click on Footer "PROFILE VIEWS" Badge
   let badgeClicks = 0, badgeTimer = null;
   const badgeEl = document.getElementById('profileViewsBadge');
   if (badgeEl) {
     badgeEl.addEventListener('click', function() {
-      badgeClicks++;
-      clearTimeout(badgeTimer);
-      if (badgeClicks >= 3) {
-        badgeClicks = 0;
-        openOwnerDashboard();
-      } else {
-        badgeTimer = setTimeout(() => { badgeClicks = 0; }, 900);
-      }
+      badgeClicks++; clearTimeout(badgeTimer);
+      if (badgeClicks >= 3) { badgeClicks = 0; openOwnerDashboard(); }
+      else badgeTimer = setTimeout(() => { badgeClicks = 0; }, 900);
     });
   }
 
-  // 3. Secret URL Query Parameter: ?owner=kiran or ?logs=1
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.get('owner') === 'kiran' || urlParams.get('logs') === '1') {
     setTimeout(openOwnerDashboard, 400);
   }
+  if (urlParams.get('open') === 'crisis') {
+    setTimeout(() => window.openCmdPalette && openCmdPalette('crisis'), 220);
+  }
 
-  // Track High-Value Clicks (Resume PDF, HIL Rack, Rack Tour, Dataflow Playground, OpenATE, EdgeVibe, PLC Ladder, TDMS Scope, OmniComm Studio, 2D SLAM, Vision Lab, Posture Lab, Gesture Lab, Speed-Trap Radar, Blog, Dost.ai, LinkedIn, Email)
-  document.querySelectorAll('a[href*="RESUME"], a[href*="hil-rack"], a[href*="rack-tour"], a[href*="dataflow"], a[href*="openate"], a[href*="edgevibe"], a[href*="plc-ladder"], a[href*="tdms-plotter"], a[href*="omnicomm"], a[href*="slam"], a[href*="vision"], a[href*="posture"], a[href*="gesture"], a[href*="speed-trap"], a[href*="blog-labview"], a[href*="dost-ai"], a[href*="linkedin.com"], a[href^="mailto:"]').forEach(a => {
+  document.querySelectorAll('a[href*="RESUME"], a[href*="labs.html"], a[href*="blog.html"], a[href*="hil-rack"], a[href*="rack-tour"], a[href*="dataflow"], a[href*="openate"], a[href*="edgevibe"], a[href*="plc-ladder"], a[href*="tdms-plotter"], a[href*="omnicomm"], a[href*="slam"], a[href*="vision"], a[href*="posture"], a[href*="gesture"], a[href*="speed-trap"], a[href*="blog-"], a[href*="dost-ai"], a[href*="linkedin.com"], a[href^="mailto:"]').forEach(a => {
     a.addEventListener('click', function() {
       const href = a.getAttribute('href') || '';
       if (href.includes('RESUME')) recordPortfolioEvent('Downloaded / Viewed Resume PDF', false);
+      else if (href.includes('labs.html')) recordPortfolioEvent('Opened Interactive Labs Hub', false);
+      else if (href.includes('blog.html')) recordPortfolioEvent('Opened Engineering Blog Hub', false);
       else if (href.includes('hil-rack')) recordPortfolioEvent('Launched Split-Screen HIL Rack', false);
-      else if (href.includes('rack-tour')) recordPortfolioEvent('Launched 19-Inch ATE Rack Tour', false);
-      else if (href.includes('openate')) recordPortfolioEvent('Launched OpenATE Test Sequencer', false);
-      else if (href.includes('edgevibe')) recordPortfolioEvent('Launched EdgeVibe-Pro FFT Lab', false);
       else if (href.includes('plc-ladder')) recordPortfolioEvent('Launched FX5U PLC Ladder Lab', false);
       else if (href.includes('tdms-plotter')) recordPortfolioEvent('Launched NI TDMS Scope Lab', false);
-      else if (href.includes('mode=challenge')) recordPortfolioEvent('Launched ATE Debug Challenge Lab', false);
-      else if (href.includes('dataflow')) recordPortfolioEvent('Launched Dataflow Playground', false);
-      else if (href.includes('omnicomm')) recordPortfolioEvent('Launched OmniComm Studio', false);
-      else if (href.includes('slam')) recordPortfolioEvent('Launched 2D LiDAR SLAM Sandbox', false);
       else if (href.includes('vision')) recordPortfolioEvent('Launched Wear-Scar Vision Lab', false);
-      else if (href.includes('posture')) recordPortfolioEvent('Launched Posture & Drowsiness Lab', false);
-      else if (href.includes('gesture')) recordPortfolioEvent('Launched Hand Gesture Controller', false);
-      else if (href.includes('speed-trap')) recordPortfolioEvent('Launched AI Speed-Trap Radar Lab', false);
-      else if (href.includes('blog-labview')) recordPortfolioEvent('Read Dataflow Architecture Blog', false);
-      else if (href.includes('dost-ai')) recordPortfolioEvent('Launched Dost.ai Assistant', false);
+      else if (href.includes('blog-')) recordPortfolioEvent('Read Engineering Case Study', false);
       else if (href.includes('linkedin')) recordPortfolioEvent('Clicked LinkedIn Profile', false);
       else if (href.includes('mailto:')) recordPortfolioEvent('Clicked Email Contact', false);
     });
   });
 
-  // Initialize & Log Visit
   loadStoredLogs();
   setTimeout(() => recordPortfolioEvent('Viewed Portfolio', false), 800);
 })();
@@ -2943,49 +1261,13 @@ function setAudienceMode(mode){
     if(badge) badge.innerHTML='<i class="fas fa-bolt"></i> Hardware + Software Builder · Bengaluru';
     if(lead) lead.innerHTML='I connect <strong>real-world machines, high-voltage power benches, and autonomous robots</strong> to clean visual software — making complex lab instruments talk, see through microscopes, and navigate rooms on their own.';
     if(aTitle) aTitle.textContent='Making real machines smart & self-testing';
-    if(aBody) aBody.innerHTML='<p>Instead of writing purely abstract web apps, I work where physical wires meet code: automated benches that qualify satellite antennas and giant electrical transformers, AI cameras that measure microscopic wear scars in seconds, and wheeled robots that map unknown rooms with lasers.</p><p>Scroll down to test my interactive browser labs — wire up a live control diagram, drive a SLAM robot, or try inspecting a microscope specimen yourself.</p>';
+    if(aBody) aBody.innerHTML='<p>Instead of writing purely abstract web apps, I work where physical wires meet code: automated benches that qualify satellite antennas and giant electrical transformers, AI cameras that measure microscopic wear scars in seconds, and wheeled robots that map unknown rooms with lasers.</p><p>Jump into the Interactive Labs hub to wire a live control diagram, drive a SLAM robot, or inspect a microscope specimen yourself.</p>';
   } else {
     if(badge) badge.innerHTML='🏴‍☠️ Thousand Sunny Research Bay · Grand Line';
     if(lead) lead.innerHTML='Grand Line Chief Engineer &mdash; tames <strong>5,000-Volt Lightning Transformers</strong>, guides robots with <strong>360° Observation Haki LiDAR</strong>, locks Sanji\'s Thermal Chamber PID to exact cooking temp, and slices <strong>2014 Spaghetti Diagrams</strong> with Santoryu!';
     if(aTitle) aTitle.textContent='From Observation Haki signals to Devil-Fruit software';
     if(aBody) aBody.innerHTML='<p>With <b>5+ years surviving high-voltage test labs</b> from Vegapunk-grade satellite dishes (ISRO SAC) to nuclear perimeter shields (NPCIL), I build automated test rigs that refuse to let a single volt step out of line.</p><p>Current mission: teaching Franky\'s desktop bots to spot wear scars faster than Sanji spots Nami, keeping Chopper\'s hydration timers armed, and never letting Zoro hold the main oscilloscope probes.</p>';
   }
-}
-
-/* ---------------- 5 kV Emergency E-Stop + Lab Health Ticker ---------------- */
-const LAB_HEALTH=[
-  '🟢 0 Magic Smoke Escaped Today',
-  '☕ Coffee-to-Code Ratio: 94.2%',
-  '🧭 Days Since Zoro Got Lost in Wiring: 0',
-  '🍝 2014 Spaghetti VIs Refactored: 47',
-  '⚡ 5 kV Bus Interlock: ARMED (Please behave)'
-];
-let labHealthIdx=0, estopClicks=0;
-function cycleLabHealth(){
-  labHealthIdx=(labHealthIdx+1)%LAB_HEALTH.length;
-  const el=document.getElementById('labHealthChip');
-  if(el) el.textContent=LAB_HEALTH[labHealthIdx];
-}
-function triggerEstop(){
-  estopClicks++;
-  window.__estopTripped=true;
-  document.body.classList.add('estop-tripped');
-  document.getElementById('estopConsole')?.classList.add('open');
-  const log=document.getElementById('estopLog');
-  const lines=[
-    '[0.00s] ⚠ FX5U PLC INTERLOCK TRIPPED · 5 kV PSU OUTPUT DISABLED · DISCHARGING CAPACITOR BANK...',
-    '[WARN] Keysight PNA-X calibration warranty quietly left the chat.',
-    '[WARN] Zoro got lost trying to find the main breaker panel (again).',
-    '[SAFE] Okay — locking all rails to Virtual Simulation Mode so nobody vaporizes the desk.',
-    '[BADGE] 🏅 Unlocked "Lab Safety Violation #404" — you saw the red button and had zero impulse control!'
-  ];
-  const msg=lines[Math.min(estopClicks-1,lines.length-1)];
-  if(log){ log.innerHTML+=`<div>${msg}</div>`; log.scrollTop=log.scrollHeight; }
-}
-function rearmEstop(){
-  window.__estopTripped=false;
-  document.body.classList.remove('estop-tripped');
-  document.getElementById('estopConsole')?.classList.remove('open');
 }
 
 /* ---------------- Throw a Lab Crisis (30s Simulator) ---------------- */
@@ -3024,99 +1306,31 @@ async function copyFieldTicket(){
   catch{document.getElementById('crisisStatusOut').textContent='Select text in ticket above to copy.';}
 }
 
-/* ---------------- Secret Luffy 5x & Konami Gear 5 Mode ---------------- */
-let luffyTaps=0, luffyTimer=null, konamiBuf=[];
+/* ---------------- Konami Gear 5 Mode ---------------- */
+let konamiBuf=[];
 const KONAMI=['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','b','a'];
-function tapCrewEasterEgg(){
-  luffyTaps++; clearTimeout(luffyTimer);
-  luffyTimer=setTimeout(()=>luffyTaps=0, 2200);
-  if(luffyTaps>=5){ luffyTaps=0; triggerGear5Mode(); }
-}
 function triggerGear5Mode(){
   document.querySelector('.orbit')?.classList.add('turbo');
-  document.getElementById('gear5Banner')?.classList.add('open');
-  setCrewMember('luffy');
-  const badge=document.getElementById('demoIsoBadge'), hudRms=document.getElementById('hudRms'), hudKurt=document.getElementById('hudKurt'), hudPeak=document.getElementById('hudPeak'), hudRelay=document.getElementById('hudRelay');
-  if(badge){ badge.className='iso-badge zone-d'; badge.textContent='ZONE D · VIBE OVERLOAD (99.9%)'; }
-  if(hudRms) hudRms.textContent='9001 mm/s';
-  if(hudKurt) hudKurt.textContent='GEAR 5 (UNBOUNDED)';
-  if(hudPeak) hudPeak.textContent='GUM-GUM Hz';
-  if(hudRelay){ hudRelay.textContent='PARTY INTERLOCK'; hudRelay.style.color='#f472b6'; }
-  const q=document.getElementById('crewQuote'), a=document.getElementById('crewAction');
-  if(a) a.textContent='[GEAR 5 · LAB OVERDRIVE]';
-  if(q) q.textContent='"Oi! Stop scrolling and go break the Split-Screen HIL Rack, detox the 2014 Spaghetti VI, or mash the 5 kV E-Stop before I eat all the lab snacks! 🍖"';
+  if(window.toggleGear5Theme) window.toggleGear5Theme('gear5');
 }
 function restoreSeriousMode(){
   document.querySelector('.orbit')?.classList.remove('turbo');
-  document.getElementById('gear5Banner')?.classList.remove('open');
-  setVibeState('normal');
-  setCrewMember('luffy');
+  if(window.toggleGear5Theme) window.toggleGear5Theme('dark');
 }
 window.addEventListener('keydown',e=>{
   konamiBuf.push(e.key.toLowerCase());
   if(konamiBuf.length>10) konamiBuf.shift();
   if(KONAMI.every((k,i)=>konamiBuf[i]===k)){ konamiBuf=[]; triggerGear5Mode(); }
 });
-document.querySelectorAll('a[href*="hil-rack"], a[href*="spaghetti"]').forEach(el=>{
-  el.addEventListener('click',()=>console.log('Workbench jump:', el.getAttribute('href')));
-});
 </script>
-
-<!-- Lab Magic-Smoke & Coffee Telemetry Popover -->
-<div id="labHealthPopover" role="dialog" aria-label="Lab Telemetry Diagnostics">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem">
-    <strong style="font-family:'Space Grotesk';font-size:.92rem;color:#6ee7b7"><i class="fas fa-flask-vial"></i> Live Lab Telemetry</strong>
-    <button type="button" onclick="toggleLabHealthPopover(false)" style="background:none;border:0;color:var(--muted);cursor:pointer"><i class="fas fa-xmark"></i></button>
-  </div>
-  <div class="lh-row">
-    <div style="display:flex;justify-content:space-between"><span>Magic Smoke Containment</span><b id="lhSmokeVal">100.0%</b></div>
-    <div class="lh-bar"><div id="lhSmokeBar" class="lh-fill" style="width:100%"></div></div>
-  </div>
-  <div class="lh-row" style="display:flex;justify-content:space-between"><span>Broken Run Arrows</span><b id="lhArrowsVal" style="color:#fbbf24">3 Active</b></div>
-  <div class="lh-row" style="display:flex;justify-content:space-between"><span>RS-485 Polarity Luck</span><b id="lhRsVal" style="color:#7dd3fc">50/50 Swapped!</b></div>
-  <div class="lh-row">
-    <div style="display:flex;justify-content:space-between"><span>Espresso Octane Level</span><b id="lhCoffeeVal">94.2%</b></div>
-    <div class="lh-bar"><div id="lhCoffeeBar" class="lh-fill" style="width:94%;background:linear-gradient(90deg,#f59e0b,#ec4899)"></div></div>
-  </div>
-  <div style="display:flex;gap:.5rem;margin-top:.75rem">
-    <button type="button" class="btn btn-primary" onclick="pourEspresso()" style="flex:1;justify-content:center;padding:.45rem .7rem;font-size:.76rem">☕ Pour Espresso (+Orbit Boost)</button>
-    <button type="button" class="btn btn-ghost" onclick="toggleLabHealthPopover(false);openPassportModal()" style="padding:.45rem .7rem;font-size:.76rem">🏆 Passport</button>
-  </div>
-</div>
 
 <!-- Steam-Style Achievement Toast -->
 <div id="achToast" role="status" aria-live="polite">
   <div id="achToastIcon">🏆</div>
   <div style="flex:1;min-width:0">
     <div id="achToastBounty" style="font-family:'JetBrains Mono';font-size:.66rem;color:#fbbf24;font-weight:700">+฿ 150,000,000 BOUNTY</div>
-    <strong id="achToastTitle" style="display:block;font-family:'Space Grotesk';font-size:.86rem;color:#f8fafc">UNLOCKED</strong>
+    <strong id="achToastTitle" style="display:block;font-family:'Space Grotesk';font-size:.86rem;color:var(--text)">UNLOCKED</strong>
     <small id="achToastDesc" style="display:block;font-size:.73rem;color:var(--muted);line-height:1.35"></small>
-  </div>
-</div>
-
-<!-- Lab Explorer Achievements & Wanted Poster Modal -->
-<div class="modal-backdrop" id="passportModal" onclick="if(event.target===this)closePassportModal()">
-  <div class="modal-box" style="max-width:860px">
-    <button class="modal-close" onclick="closePassportModal()" aria-label="Close"><i class="fas fa-xmark"></i></button>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:.85rem">
-      <div>
-        <div class="eyebrow" style="margin-bottom:.15rem">STRAW-HAT ENGINEERING CLEARANCE</div>
-        <h3 style="font-family:'Space Grotesk';font-size:1.35rem">Lab Explorer Passport &amp; Wanted Poster</h3>
-      </div>
-      <span id="passportBountyHdr" class="badge" style="margin:0;color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.12)">฿ 30,000,000 · 0/14 Unlocked</span>
-    </div>
-    <div class="passport-grid">
-      <div>
-        <div id="passportAchGrid" class="ach-list"></div>
-      </div>
-      <div class="wanted-wrap">
-        <canvas id="wantedCanvas" width="460" height="640"></canvas>
-        <div style="display:flex;gap:.5rem;width:100%;max-width:290px">
-          <input id="wantedNameInput" type="text" class="qf-inp" value="LAB EXPLORER" maxlength="18" oninput="renderWantedPoster()" placeholder="Your Pirate / Engineer Handle" style="padding:.42rem .65rem;font-size:.8rem" />
-          <button type="button" class="btn btn-primary" onclick="downloadWantedPoster()" style="padding:.42rem .8rem;font-size:.78rem;white-space:nowrap"><i class="fas fa-download"></i> PNG</button>
-        </div>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -3126,7 +1340,7 @@ document.querySelectorAll('a[href*="hil-rack"], a[href*="spaghetti"]').forEach(e
   <div class="zoro-bubble" id="lostZoroLine">"Wait... this isn't #SLAM?!"</div>
 </div>
 
-<!-- Live Captain Luffy Interactive Help Bot -->
+<!-- Live Captain Luffy Interactive Help Bot (Collapsed FAB on Portfolio Home) -->
 <div id="luffyBotDrawer" role="dialog" aria-label="Captain Luffy Interactive Crew Guide">
   <div class="bot-hdr">
     <canvas id="botAvatarCanvas" width="48" height="48"></canvas>
@@ -3163,57 +1377,7 @@ document.querySelectorAll('a[href*="hil-rack"], a[href*="spaghetti"]').forEach(e
   </form>
 </div>
 
-<!-- Quake-Style Drop-Down Hardware CLI (` Key) -->
-<div id="quakeCli" role="dialog" aria-label="Sunny Bench Hardware CLI">
-  <div class="qcli-bar">
-    <span><i class="fas fa-terminal"></i> <b>SUNNY-BENCH HARDWARE CLI v2.0</b> · Backtick (<code>&#96;</code>) toggles · Esc closes</span>
-    <div class="qcli-chips">
-      <button type="button" class="qcli-chip" onclick="runCliCmd('neofetch')">neofetch</button>
-      <button type="button" class="qcli-chip" onclick="runCliCmd('scpi *IDN?')">scpi *IDN?</button>
-      <button type="button" class="qcli-chip" onclick="runCliCmd('modbus read 40001')">modbus read 40001</button>
-      <button type="button" class="qcli-chip" onclick="runCliCmd('ls labs')">ls labs</button>
-      <button type="button" class="qcli-chip" onclick="runCliCmd('play')">play</button>
-      <button type="button" class="qcli-chip" onclick="runCliCmd('qr')">qr</button>
-      <button type="button" class="qcli-chip" onclick="toggleQuakeCli(false)" style="border-color:rgba(244,63,94,.45);color:#fda4af">✕ Close</button>
-    </div>
-  </div>
-  <div id="quakeCliOut">
-    <div class="cli-line ok">Welcome to Kiran's Zero-Backend Bench Shell. Type 'help' or click a command chip above.</div>
-  </div>
-  <form class="qcli-form" onsubmit="return handleCliSubmit(event)">
-    <span>kiran@sunny-bench:~$</span>
-    <input id="quakeCliInp" type="text" placeholder="help | neofetch | scpi *IDN? | modbus read 40001 | open slam | play | qr" autocomplete="off" maxlength="140" />
-  </form>
-</div>
-
-<!-- Hidden 30s Mini-Arcade: Luffy vs Broken Run Arrows -->
-<div class="modal-backdrop" id="luffyArcadeModal" onclick="if(event.target===this)closeLuffyArcade()">
-  <div class="modal-box" style="max-width:540px">
-    <button type="button" class="modal-close" onclick="closeLuffyArcade()" aria-label="Close"><i class="fas fa-xmark"></i></button>
-    <div style="margin-bottom:.75rem">
-      <div class="eyebrow" style="margin-bottom:.15rem">30-SECOND LABVIEW &amp; ATE MINI-ARCADE</div>
-      <h3 style="font-family:'Space Grotesk';font-size:1.25rem">🎮 Luffy vs. Broken Run Arrows</h3>
-    </div>
-    <div class="arc-hud">
-      <div class="arc-kpi">SCORE<b id="arcScoreVal">0</b></div>
-      <div class="arc-kpi">BEST<b id="arcBestVal">0</b></div>
-      <div class="arc-kpi">TIME<b id="arcTimeVal">30s</b></div>
-      <div class="arc-kpi">LIVES<b id="arcLivesVal">❤️❤️❤️</b></div>
-    </div>
-    <canvas id="arcadeCanvas" width="480" height="320"></canvas>
-    <div id="arcStatus" style="font-family:'JetBrains Mono';font-size:.74rem;color:#cbd5e1;text-align:center;margin-top:.55rem">Catch 🍖(+25) &amp; 🟩(+15) · Dodge 💔 &amp; ⚡!</div>
-    <div class="arc-touch">
-      <button type="button" class="arc-btn" onpointerdown="setArcadeMove(-1)" onpointerup="setArcadeMove(0)" onpointerleave="setArcadeMove(0)" onpointercancel="setArcadeMove(0)">◀ Left</button>
-      <button type="button" class="btn btn-primary" id="arcStartBtn" onclick="startLuffyArcade()" style="padding:.46rem .95rem;font-size:.78rem">↺ Restart Round</button>
-      <button type="button" class="arc-btn" onpointerdown="setArcadeMove(1)" onpointerup="setArcadeMove(0)" onpointerleave="setArcadeMove(0)" onpointercancel="setArcadeMove(0)">Right ▶</button>
-    </div>
-  </div>
-</div>
-
 <div id="luffyBotFab">
-  <div id="luffyTeaser" onclick="toggleLuffyBot(true)">
-    <span id="luffyTeaserText">Oi! Wanna trip a 5 kV breaker?</span>
-  </div>
   <button type="button" class="luffy-fab-btn" onclick="toggleLuffyBot()" title="Open Captain Luffy Lab Guide" aria-label="Open Captain Luffy Crew Bot">
     <canvas id="luffyFabCanvas" width="72" height="72"></canvas>
   </button>

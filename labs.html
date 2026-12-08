@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Engineering Labs &amp; Crew Arcade | Kiran Shivakumar</title>
+<meta name="description" content="Launch 14 zero-backend browser workbenches: Split-Screen Virtual HIL Rack, LabVIEW Dataflow, FX5U PLC Ladder, NI TDMS Scope, OmniComm, 2D LiDAR SLAM, Vision &amp; Crew Arcade.">
+
+<!-- Open Graph / Social -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Interactive Engineering Labs &amp; Crew Arcade | Kiran Shivakumar">
+<meta property="og:description" content="14 client-side LabVIEW, ATE, PLC, TDMS, Robotics SLAM, and Computer Vision browser sandboxes plus the Grand Line Commissioning Quest.">
+<meta property="og:url" content="https://kiran10299.github.io/labs.html">
+<meta property="og:site_name" content="Kiran Shivakumar — Engineering Workbench">
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
+
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="subpage">
+<canvas id="net"></canvas>
+<div class="blob b1"></div><div class="blob b2"></div>
+
+<nav id="nav">
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <ul id="menu">
+    <li><a href="index.html">&larr; Portfolio</a></li>
+    <li><a href="#directory">Labs Directory</a></li>
+    <li><a href="#arcade">Crew Arcade</a></li>
+    <li><a href="#repos">Open Source</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li class="mob-only-li"><a href="#arcade" onclick="event.preventDefault();document.getElementById('menu').classList.remove('open');toggleQuakeCli(true)">💻 Hardware CLI (<code>`</code>)</a></li>
+    <li class="mob-only-li"><a href="#arcade" onclick="event.preventDefault();document.getElementById('menu').classList.remove('open');openLuffyArcade()">🎮 Play Luffy Mini-Arcade</a></li>
+    <li class="mob-only-li"><a href="#arcade" onclick="event.preventDefault();document.getElementById('menu').classList.remove('open');openQrModal()">📱 Send to Phone QR &amp; PWA</a></li>
+    <li class="mob-only-li"><a href="#arcade" onclick="event.preventDefault();document.getElementById('menu').classList.remove('open');openPassportModal()">🏆 Explorer Passport &amp; Wanted Poster</a></li>
+    <li class="mob-only-li"><a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub Profile (@kiran10299)</a></li>
+  </ul>
+  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
+    <button type="button" class="btn btn-ghost nav-pill-btn" id="achNavBtn" onclick="openPassportModal()" title="Lab Explorer Achievements &amp; Wanted Poster">🏆 <span id="achNavCount">0/14</span></button>
+    <button type="button" class="btn btn-ghost nav-pill-btn" id="sfxToggleBtn" onclick="toggleLabSfx()" title="Industrial Rack SFX: OFF (Click to enable synthesized sounds)">🔇 <span class="sfx-lbl">SFX</span></button>
+    <button type="button" class="btn btn-ghost nav-pill-btn" id="cliNavBtn" onclick="toggleQuakeCli()" title="Drop-Down Hardware CLI (Backtick `)" style="font-family:'JetBrains Mono'">&gt;_</button>
+    <button type="button" class="btn btn-ghost nav-pill-btn" id="qrNavBtn" onclick="openQrModal()" title="Send Lab to Phone via QR / Install PWA">📱</button>
+    <button class="theme-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<header class="sub-hero">
+  <div class="sub-hero-inner">
+    <div class="eyebrow">// 14 zero-backend browser workbenches</div>
+    <h1>Interactive <span class="grad">Engineering Labs</span> &amp; Crew Arcade</h1>
+    <p class="lead">
+      Wire LabVIEW structures, energize 5 kV FX5U PLC interlocks, inspect binary <code>.tdms</code> waveforms, drive a 2D LiDAR SLAM robot, or challenge the Straw-Hat lab crew &mdash; 100% client-side in your browser.
+    </p>
+    <div class="sub-hero-pills">
+      <a href="#hil" class="sub-pill"><i class="fas fa-table-columns" style="color:var(--c1)"></i> Virtual HIL Rack</a>
+      <a href="#quest" class="sub-pill"><i class="fas fa-compass" style="color:#facc15"></i> Grand Line Quest</a>
+      <a href="#directory" class="sub-pill"><i class="fas fa-table-cells" style="color:var(--c2)"></i> All 12 Workbenches</a>
+      <a href="#arcade" class="sub-pill"><i class="fas fa-gamepad" style="color:#f472b6"></i> Crew Arcade</a>
+      <a href="#repos" class="sub-pill"><i class="fab fa-github" style="color:#34d399"></i> Open-Source Utilities</a>
+    </div>
+  </div>
+</header>
+
+<!-- FLAGSHIP HIL BANNER + GRAND LINE QUEST -->
+<section id="hil" style="padding:1rem 6vw 1.5rem">
+  <div class="wrap">
+    <!-- Flagship Split-Screen Virtual HIL Rack Banner -->
+    <div class="demo-card glass reveal" style="margin-bottom:1.35rem;border:1px solid rgba(56,189,248,.48);background:linear-gradient(135deg,rgba(15,23,42,.95),rgba(30,58,138,.45))">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
+        <span class="badge" style="margin:0;background:rgba(56,189,248,.18);color:#38bdf8;border-color:rgba(56,189,248,.45)">
+          <i class="fas fa-microchip"></i> LIVE VIRTUAL TEST RACK &middot; 3 SIMULATORS ON ONE SCREEN
+        </span>
+        <span class="iso-badge zone-a">BROADCASTCHANNEL SCPI HIL BUS</span>
+      </div>
+      <div class="hil-hero-row">
+        <div class="hil-hero-grid">
+          <h3 style="font-family:'Space Grotesk';font-size:1.4rem;margin-bottom:.45rem">Split-Screen Virtual HIL Rack &mdash; LabVIEW &harr; 2D SLAM &harr; OmniComm</h3>
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.55">
+            Launch all three engines docked side-by-side on one screen over a live <code>BroadcastChannel</code> SCPI bus. Rotate the <b>Dataflow Knob</b> to drive the <b>2D LiDAR Robot</b> while <b>OmniComm</b> sniffs live packets and register values, or trigger 1-click <b>HIL E-Stop</b> &amp; speed sweeps.
+          </p>
+          <div class="tags" style="margin-bottom:.2rem">
+            <span class="tag v">3-Bay Synchronized Rack</span>
+            <span class="tag v">Live SCPI BroadcastChannel</span>
+            <span class="tag v">Dataflow + SLAM + OmniComm</span>
+            <span class="tag">1-Click HIL E-Stop</span>
+            <span class="tag">Zero Backend</span>
+          </div>
+        </div>
+        <div class="hil-hero-cta">
+          <a href="hil-rack.html" class="btn btn-primary" style="justify-content:center;font-size:0.9rem;padding:.7rem 1.15rem">
+            <i class="fas fa-table-columns"></i> Launch Split-Screen HIL Rack
+          </a>
+          <a href="rack-tour.html" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1rem;border-color:rgba(56,189,248,.45);color:#bae6fd">
+            <i class="fas fa-server"></i> 19-Inch ATE Rack Tour
+          </a>
+          <a href="dataflow.html?preset=spaghetti" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1rem;border-color:rgba(250,204,21,.45);color:#fef08a">
+            <i class="fas fa-wand-magic-sparkles"></i> 🍝 Try 2014 Spaghetti VI Detox
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grand Line Commissioning Crisis Quest Strip -->
+    <div id="quest" style="scroll-margin-top:5rem">
+      <div class="quest-strip reveal" id="questStrip">
+        <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
+          <span style="font-family:'JetBrains Mono';font-size:.72rem;font-weight:700;color:#fde047"><i class="fas fa-compass"></i> GRAND LINE QUEST:</span>
+          <div class="quest-steps">
+            <a href="dataflow.html?preset=spaghetti" id="qStep_spaghetti" class="q-step">1. Detox 2014 Spaghetti</a>
+            <a href="speed-trap.html" id="qStep_speedtrap" class="q-step">2. Clock Sunny Radar</a>
+            <a href="openate.html" id="qStep_openate" class="q-step">3. Qualify 8/8 OpenATE</a>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap">
+          <span id="questProgPill" style="font-family:'JetBrains Mono';font-size:.69rem;color:var(--muted)">0 / 3 QUEST STAGES</span>
+          <button type="button" id="gear5ThemeBtn" class="g5-theme-btn" onclick="toggleGear5Theme()">🔒 Unlock Gear 5 Theme (3/3 or Meat)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FILTERABLE 12-LAB DIRECTORY -->
+<section id="directory" style="padding:2rem 6vw 4rem;scroll-margin-top:4rem">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow reveal">// interactive workbench directory</div>
+        <h2 class="title reveal" style="margin-bottom:0">All 12 Standalone Workbenches</h2>
+      </div>
+      <div class="reveal" style="color:var(--muted);font-size:0.84rem;font-family:'JetBrains Mono'">
+        <i class="fas fa-terminal" style="color:var(--c1)"></i> + Virtual HIL Rack &amp; 19-Inch ATE Rack Tour
+      </div>
+    </div>
+
+    <!-- Workbench Domain Filter Pills -->
+    <div class="lab-filters reveal" id="labFilters">
+      <button type="button" class="lab-filter-btn active" data-lcat="all" onclick="filterLabs('all')">All Labs (12)</button>
+      <button type="button" class="lab-filter-btn" data-lcat="ate" onclick="filterLabs('ate')"><i class="fas fa-diagram-project"></i> LabVIEW &amp; ATE (5)</button>
+      <button type="button" class="lab-filter-btn" data-lcat="robotics" onclick="filterLabs('robotics')"><i class="fas fa-robot"></i> Robotics &amp; Comms (2)</button>
+      <button type="button" class="lab-filter-btn" data-lcat="vision" onclick="filterLabs('vision')"><i class="fas fa-eye"></i> Computer Vision (4)</button>
+      <button type="button" class="lab-filter-btn" data-lcat="ai" onclick="filterLabs('ai')"><i class="fas fa-wand-magic-sparkles"></i> AI Assistant (1)</button>
+    </div>
+
+    <!-- Filterable 2-Column Flagship Labs Grid -->
+    <div class="lab-grid" id="labGrid">
+      <!-- 1. Dataflow Playground -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(255,165,58,.38);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(69,26,3,.36))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(255,165,58,.15);color:#ffa53a;border-color:rgba(255,165,58,.4)"><i class="fas fa-diagram-project"></i> DATAFLOW PLAYGROUND</span>
+          <span class="iso-badge zone-a">WHILE / FOR / CASE + DSP</span>
+        </div>
+        <h3>LabVIEW-Style Block Diagram &amp; Front Panel</h3>
+        <p class="lab-desc">Wire <b>While/For Loops</b> (Shift Registers, Auto-Indexing), <b>Case/Event/Sequence</b> structures, closed-loop <b>PID + Thermal Plant</b>, live <b>Mic / Serial DAQ</b>, <code>Ctrl+E</code> Front Panel, and <b>3-Mission ATE Debug Lab</b>.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">While &amp; For Loops</span>
+          <span class="tag v">Ctrl+E Front Panel</span>
+          <span class="tag v">PID Control</span>
+          <span class="tag">3-Mission Lab</span>
+        </div>
+        <div class="lab-actions">
+          <a href="dataflow.html" class="btn btn-primary"><i class="fas fa-play"></i> Launch Dataflow</a>
+          <a href="dataflow.html?preset=pid_loop&amp;view=fp" class="btn btn-ghost"><i class="fas fa-sliders"></i> PID Loop</a>
+          <a href="dataflow.html?mode=challenge" class="btn btn-ghost" style="border-color:rgba(251,191,36,.35);color:#fcd34d"><i class="fas fa-trophy"></i> Debug Lab</a>
+        </div>
+      </div>
+
+      <!-- 2. OmniComm Studio -->
+      <div class="lab-card glass reveal" data-lab-cat="robotics" style="border:1px solid rgba(34,211,238,.35);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(8,47,73,.45))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(34,211,238,.15);color:#22d3ee;border-color:rgba(34,211,238,.4)"><i class="fas fa-satellite-dish"></i> OMNICOMM STUDIO v1.0</span>
+          <span class="iso-badge zone-a">9 PROTOCOLS + CAM</span>
+        </div>
+        <h3>Universal Device, Fieldbus &amp; Camera Communicator</h3>
+        <p class="lab-desc">Hardware console &amp; Python SDK supporting <b>SCPI/VISA</b>, <b>RS-232/485</b>, <b>Modbus RTU/TCP</b>, <b>TCP/UDP/Telnet</b>, <b>CAN Bus 2.0A/B</b>, and <b>USB/TCP Camera</b> inspection with WebSerial &amp; CRC-16 calculator.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">SCPI / VISA</span>
+          <span class="tag v">Modbus RTU/TCP</span>
+          <span class="tag v">CAN 2.0A/B</span>
+          <span class="tag">WebSerial</span>
+        </div>
+        <div class="lab-actions">
+          <a href="omnicomm.html" class="btn btn-primary"><i class="fas fa-bolt"></i> Launch OmniComm</a>
+          <a href="https://github.com/kiran10299/Universal-Device-Communicator" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Python SDK</a>
+        </div>
+      </div>
+
+      <!-- 3. 2D LiDAR SLAM -->
+      <div class="lab-card glass reveal" data-lab-cat="robotics" style="border:1px solid rgba(16,185,129,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(6,78,59,.38))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(16,185,129,.16);color:#34d399;border-color:rgba(16,185,129,.42)"><i class="fas fa-robot"></i> AUTONOMOUS ROBOTICS</span>
+          <span class="iso-badge zone-a">360° LIDAR + SLAM + A*</span>
+        </div>
+        <h3>2D LiDAR &amp; Occupancy Grid SLAM Simulator</h3>
+        <p class="lab-desc">Real-time <b>360° raycasting 2D LiDAR</b>, <b>Bayesian Log-Odds Occupancy Grid SLAM</b>, autonomous <b>Frontier Exploration</b> with inflated <b>A* Path Planning</b>, obstacle painting, and WASD / touch D-pad teleop.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">360° LiDAR</span>
+          <span class="tag v">Bayesian SLAM</span>
+          <span class="tag">Frontier A*</span>
+          <span class="tag v">4 Maps</span>
+        </div>
+        <div class="lab-actions">
+          <a href="slam.html" class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#22d3ee)"><i class="fas fa-compass"></i> Launch 2D SLAM</a>
+          <a href="slam.html?preset=warehouse&amp;auto=1" class="btn btn-ghost"><i class="fas fa-route"></i> Auto-Explore Warehouse</a>
+          <a href="https://github.com/kiran10299/2D-LiDAR-SLAM-Simulator" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
+        </div>
+      </div>
+
+      <!-- 4. Wear-Scar Vision Metrology Lab -->
+      <div class="lab-card glass reveal" data-lab-cat="vision" style="border:1px solid rgba(56,189,248,.4);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(12,74,110,.38))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.42)"><i class="fas fa-microscope"></i> OPTICAL METROLOGY</span>
+          <span class="iso-badge zone-a">OTSU + µm CALIPER</span>
+        </div>
+        <h3>Wear-Scar Vision Lab &mdash; Browser Optical Pipeline</h3>
+        <p class="lab-desc">Inspired by NI Vision &amp; Ducom YOLOv5 tribology: inspect optical wear scars using <b>Contrast Gain</b>, <b>Gaussian Blur</b>, <b>Auto-Otsu</b>, <b>Morphology</b>, <b>µm Ellipse Axes</b>, interactive Caliper &amp; QA Certificate PNG export.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">Otsu &amp; Sobel</span>
+          <span class="tag v">Morphology</span>
+          <span class="tag v">µm Ellipse Fit</span>
+          <span class="tag">QA Certificate</span>
+        </div>
+        <div class="lab-actions">
+          <a href="vision.html" class="btn btn-primary"><i class="fas fa-crosshairs"></i> Launch Vision Lab</a>
+          <a href="vision.html?specimen=galling" class="btn btn-ghost"><i class="fas fa-triangle-exclamation"></i> Galling Fault (FAIL)</a>
+        </div>
+      </div>
+
+      <!-- 5. Smart Posture & Drowsiness AI Monitor -->
+      <div id="cvLabs" class="lab-card glass reveal" data-lab-cat="vision" style="border:1px solid rgba(20,184,166,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(13,148,136,.32))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(20,184,166,.16);color:#5eead4;border-color:rgba(20,184,166,.42)"><i class="fas fa-eye"></i> BIOMETRIC CV · ERGONOMICS</span>
+          <span class="iso-badge zone-a">468-PT FACEMESH + EAR</span>
+        </div>
+        <h3>Smart Posture &amp; Drowsiness AI Monitor</h3>
+        <p class="lab-desc">Test <b>Eye Aspect Ratio (EAR)</b> microsleep alerts, <b>MAR yawns</b>, <code>solvePnP</code> <b>3D Head Pose</b>, and <b>C1&ndash;C7 cervical spine load</b> in a zero-camera simulator or opt-in <b>MediaPipe FaceLandmarker</b> mode.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">EAR Microsleep</span>
+          <span class="tag v">solvePnP 3D Pose</span>
+          <span class="tag v">Spine Load</span>
+          <span class="tag">Opt-In Webcam</span>
+        </div>
+        <div class="lab-actions">
+          <a href="posture.html" class="btn btn-primary" style="background:linear-gradient(135deg,#14b8a6,#38bdf8)"><i class="fas fa-eye"></i> Launch Posture Lab</a>
+          <a href="posture.html?state=drowsy" class="btn btn-ghost" style="border-color:rgba(244,63,94,.42);color:#fda4af"><i class="fas fa-bed"></i> Microsleep Sim</a>
+          <a href="https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
+        </div>
+      </div>
+
+      <!-- 6. AI Hand Gesture PC Controller -->
+      <div class="lab-card glass reveal" data-lab-cat="vision" style="border:1px solid rgba(232,121,249,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(112,26,117,.36))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(232,121,249,.16);color:#f5d0fe;border-color:rgba(232,121,249,.42)"><i class="fas fa-hand-sparkles"></i> 21-PT HAND KINEMATICS</span>
+          <span class="iso-badge zone-a">VIRTUAL OS + HIL BRIDGE</span>
+        </div>
+        <h3>AI Hand Gesture PC Controller &amp; Virtual OS</h3>
+        <p class="lab-desc">Steer an interactive <b>Virtual Desktop OS</b> (pointer move, pinch click, right-click menu, fist drag, volume HUD, yellow-zone <b>Air Scroll</b>) via 21-point hand kinematics, EMA smoother, <b>SLAM HIL</b>, or opt-in MediaPipe webcam.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">21 Landmarks</span>
+          <span class="tag v">Air Scroll</span>
+          <span class="tag">EMA Smoother</span>
+          <span class="tag v">SLAM HIL</span>
+        </div>
+        <div class="lab-actions">
+          <a href="gesture.html" class="btn btn-primary" style="background:linear-gradient(135deg,#e879f9,#38bdf8)"><i class="fas fa-hand-pointer"></i> Launch Gesture OS</a>
+          <a href="gesture.html?gesture=scroll" class="btn btn-ghost" style="border-color:rgba(250,204,21,.45);color:#fef08a"><i class="fas fa-hand-peace"></i> Air Scroll</a>
+          <a href="https://github.com/kiran10299/AI-Hand-Gesture-Controller" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
+        </div>
+      </div>
+
+      <!-- 7. AI Trajectory & Speed-Trap Radar -->
+      <div class="lab-card glass reveal" data-lab-cat="vision" style="border:1px solid rgba(245,158,11,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(120,53,15,.36))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(245,158,11,.16);color:#fde68a;border-color:rgba(245,158,11,.42)"><i class="fas fa-gauge-high"></i> TRAJECTORY &amp; SPEED RADAR</span>
+          <span class="iso-badge zone-a">CENTROID + JET HEATMAP</span>
+        </div>
+        <h3>AI Trajectory &amp; Speed-Trap Radar</h3>
+        <p class="lab-desc">Euclidean multi-object centroid tracker with draggable calibrated <b>Gate A / B (&Delta;d/&Delta;t)</b>, gradient trajectory trails, <b>JET traffic heatmap</b>, live <code>km/h</code> histogram, opt-in video upload &amp; <b>Thousand Sunny</b> easter egg.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">Centroid Tracker</span>
+          <span class="tag v">Speed Gates</span>
+          <span class="tag v">JET Heatmap</span>
+          <span class="tag">CSV Export</span>
+        </div>
+        <div class="lab-actions">
+          <a href="speed-trap.html" class="btn btn-primary" style="background:linear-gradient(135deg,#f59e0b,#f43f5e)"><i class="fas fa-gauge-high"></i> Launch Speed-Trap</a>
+          <a href="https://github.com/kiran10299/AI-Trajectory-Speed-Estimator" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
+        </div>
+      </div>
+
+      <!-- 8. Dost.ai Assistant -->
+      <div class="lab-card glass reveal" data-lab-cat="ai" style="border:1px solid rgba(167,139,250,.38);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(46,16,101,.42))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.4)"><i class="fab fa-android"></i> ANDROID &amp; WEB · DOST.AI</span>
+          <span class="iso-badge zone-a">VISUAL AI + ENGILAB</span>
+        </div>
+        <h3>Dost.ai &mdash; Visual Assistant &amp; EngiLab</h3>
+        <p class="lab-desc">Daily-utility Android &amp; Web AI assistant combining <b>Live Multi-Engine Search (Wikipedia, GitHub &amp; Web)</b>, <b>Signal/FFT Oscilloscopes</b>, <b>4&ndash;20 mA / Ohm / RC Calculators</b>, Voice Mic &amp; TTS tools.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">Visual AI</span>
+          <span class="tag v">Live Search</span>
+          <span class="tag v">Signal Plotter</span>
+          <span class="tag">4-20mA EngiLab</span>
+        </div>
+        <div class="lab-actions">
+          <a href="dost-ai.html" class="btn btn-primary"><i class="fas fa-wand-magic-sparkles"></i> Launch Dost.ai</a>
+          <a href="https://github.com/kiran10299/NexusAI-Android-Assistant" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-android"></i> Android APK</a>
+        </div>
+      </div>
+
+      <!-- 9. OpenATE-Engine Production Test Sequencer -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(16,185,129,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(6,78,59,.34))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.42)"><i class="fas fa-microchip"></i> OPENATE SEQUENCER</span>
+          <span class="iso-badge zone-a">8-STEP PDU QUAL + HAL</span>
+        </div>
+        <h3>OpenATE-Engine Production Test Sequencer</h3>
+        <p class="lab-desc">Run the 8-step <b>DC-DC PDU Qualification</b> sequence (E3631A / 34401A / DSO-X 2012A), edit limits inline, inject <b>Lab Gremlins</b> (or Zoro GPIB trips!), and export HTML/CSV reports.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">TestStand UI</span>
+          <span class="tag v">Lab Gremlins</span>
+          <span class="tag v">SCPI HAL Log</span>
+          <span class="tag">HTML/CSV Export</span>
+        </div>
+        <div class="lab-actions">
+          <a href="openate.html" class="btn btn-primary" style="background:linear-gradient(135deg,#38bdf8,#10b981)"><i class="fas fa-play"></i> Launch OpenATE</a>
+          <a href="https://github.com/kiran10299/OpenATE-Engine" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
+        </div>
+      </div>
+
+      <!-- 10. EdgeVibe-Pro Vibration & Live Mic FFT Lab -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(56,189,248,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(30,58,138,.4))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.42)"><i class="fas fa-wave-square"></i> EDGEVIBE-PRO DSP</span>
+          <span class="iso-badge zone-a">FFT + WATERFALL + MIC</span>
+        </div>
+        <h3>EdgeVibe-Pro FFT &amp; Spectrogram Lab</h3>
+        <p class="lab-desc">Real-time <b>512-pt Radix-2 FFT</b>, scrolling Inferno <b>Waterfall Spectrogram</b>, BPFO bearing faults, <b>Modbus Holding Regs (40001–40008)</b>, bearing audio synth &amp; opt-in <b>Live Mic FFT</b>.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">Radix-2 FFT</span>
+          <span class="tag v">Waterfall</span>
+          <span class="tag v">Modbus Regs</span>
+          <span class="tag">Opt-In Mic FFT</span>
+        </div>
+        <div class="lab-actions">
+          <a href="edgevibe.html" class="btn btn-primary"><i class="fas fa-chart-area"></i> Launch EdgeVibe FFT</a>
+          <a href="https://github.com/kiran10299/EdgeVibe-Pro" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
+        </div>
+      </div>
+
+      <!-- 11. Mitsubishi FX5U PLC Ladder & 5 kV Interlock Lab -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(16,185,129,.44);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(6,95,70,.36))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.42)"><i class="fas fa-bolt"></i> FX5U PLC LADDER</span>
+          <span class="iso-badge zone-a">5 kV INTERLOCK + TON</span>
+        </div>
+        <h3>FX5U PLC Ladder Logic &amp; 5 kV Cell</h3>
+        <p class="lab-desc">Live-energized 5-rung <b>Mitsubishi FX5U ladder diagram</b> with <code>TON</code> precharge timer, dual-channel E-Stop, live I/O bit table, <b>5 kV HV Chamber Twin</b> &amp; <b>Intern Door-Bypass</b> fault test.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">5-Rung Ladder</span>
+          <span class="tag v">TON Precharge</span>
+          <span class="tag v">5 kV Safety</span>
+          <span class="tag">Arc Fault Sim</span>
+        </div>
+        <div class="lab-actions">
+          <a href="plc-ladder.html" class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fas fa-bolt"></i> Launch PLC Ladder</a>
+          <a href="rack-tour.html" class="btn btn-ghost"><i class="fas fa-server"></i> Rack Tour</a>
+        </div>
+      </div>
+
+      <!-- 12. Zero-Backend NI .tdms & Big-CSV Oscilloscope -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(56,189,248,.44);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(14,116,144,.38))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.42)"><i class="fas fa-chart-line"></i> NI .TDMS &amp; CSV SCOPE</span>
+          <span class="iso-badge zone-a">LTTB · CURSORS · FFT</span>
+        </div>
+        <h3>Zero-Backend NI .tdms &amp; Big-CSV Plotter</h3>
+        <p class="lab-desc">Drop binary LabVIEW <code>.tdms</code> or large <code>.csv</code> logs directly in browser memory (plus 50k&ndash;65k preloaded runs), inspect with <b>LTTB downsampling</b>, <b>&Delta;t/&Delta;y cursors</b> &amp; <b>FFT overlay</b>.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">Binary TDSm</span>
+          <span class="tag v">LTTB 60 fps</span>
+          <span class="tag v">Dual Cursors</span>
+          <span class="tag">Radix-2 FFT</span>
+        </div>
+        <div class="lab-actions">
+          <a href="tdms-plotter.html" class="btn btn-primary" style="background:linear-gradient(135deg,#38bdf8,#a78bfa)"><i class="fas fa-folder-open"></i> Launch TDMS Scope</a>
+          <a href="https://github.com/kiran10299/LabVIEW-Python-AI-Bridge" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Bridge</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CREW ARCADE & HARDWARE MINI-GAMES -->
+<section id="arcade" style="padding:4rem 6vw;scroll-margin-top:4rem">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow reveal">// crew arcade &amp; hardware mini-games</div>
+        <h2 class="title reveal" style="margin-bottom:0">Crew Arcade &amp; Bench Challenges</h2>
+      </div>
+      <div class="reveal" style="color:var(--muted);font-size:0.84rem;font-family:'JetBrains Mono'">
+        <i class="fas fa-trophy" style="color:#facc15"></i> Unlock 14 badges &amp; customize your Wanted Poster
+      </div>
+    </div>
+
+    <div class="demo-grid">
+      <!-- Crew 1: Straw Hat Reminders Animated Desktop Crew -->
+      <div class="demo-card glass reveal">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem">
+          <span class="badge" style="margin:0;background:rgba(239,68,68,.12);color:#f87171;border-color:rgba(239,68,68,.3)">
+            <i class="fas fa-skull"></i> Straw Hat Reminders &middot; Procedural Animation
+          </span>
+          <span id="crewRoleBadge" class="iso-badge" style="background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.35)">CAPTAIN &middot; GEAR 2</span>
+        </div>
+        <h3 style="font-family:'Space Grotesk';font-size:1.25rem;margin-bottom:.5rem">Interactive Desktop Crew Companion</h3>
+        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:1rem">
+          100% mathematical vector graphics (QPainter &amp; WinAPI Ctypes). Switch crew members to trigger live procedural animations, speech, and health reminders:
+        </p>
+
+        <!-- Character Selector -->
+        <div style="display:flex;gap:.5rem;margin-bottom:.9rem;flex-wrap:wrap">
+          <button id="btnCrewLuffy" class="btn-demo active" onclick="setCrewMember('luffy')">👒 Luffy</button>
+          <button id="btnCrewZoro" class="btn-demo" onclick="setCrewMember('zoro')">⚔️ Zoro</button>
+          <button id="btnCrewSanji" class="btn-demo" onclick="setCrewMember('sanji')">🍳 Sanji</button>
+        </div>
+
+        <!-- Animated Stage Box -->
+        <div class="crew-stage" style="background:#090d18;border-radius:12px;padding:12px 14px;border:1px solid var(--border);position:relative;display:flex;align-items:center;gap:1.1rem;min-height:150px;overflow:hidden">
+          <div class="crew-char-wrapper" style="position:relative;width:128px;height:142px;flex-shrink:0;display:grid;place-items:center">
+            <div id="crewGlow" class="crew-glow luffy-glow"></div>
+            <canvas id="crewStageCanvas" width="140" height="150" onclick="onCrewCanvasTap()" title="Click for anime attack FX (Click 5x for secret Gear 5!)" style="width:128px;height:140px;position:relative;z-index:2;cursor:pointer"></canvas>
+          </div>
+          <div class="speech-bubble" style="background:rgba(21,32,58,.8);border:1px solid rgba(56,189,248,.3);border-radius:12px;padding:.85rem 1rem;flex:1;position:relative;font-size:0.86rem;line-height:1.45">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;flex-wrap:wrap;gap:4px">
+              <span id="crewName" style="font-family:'Space Grotesk';font-weight:700;color:#38bdf8;font-size:0.82rem">Monkey D. Luffy</span>
+              <span id="crewAction" style="font-family:'JetBrains Mono';color:var(--muted);font-size:0.72rem">[Hydration Alert]</span>
+            </div>
+            <p id="crewQuote" style="color:#e2e8f0;margin:0;font-style:italic">
+              "Oi! Drink water right now or I'll activate Busoshoku Haki and Gear Second! Gomu Gomu no Hydrate! 💧"
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Reminder Action Triggers -->
+        <div style="display:flex;gap:.4rem;margin-top:.8rem;flex-wrap:wrap">
+          <button class="btn-demo" onclick="triggerReminder('water')" style="font-size:0.75rem;padding:.28rem .6rem"><i class="fas fa-droplet" style="color:#38bdf8"></i> Water (30m)</button>
+          <button class="btn-demo" onclick="triggerReminder('stretch')" style="font-size:0.75rem;padding:.28rem .6rem"><i class="fas fa-person-walking" style="color:#10b981"></i> Stretch (60m)</button>
+          <button class="btn-demo" onclick="triggerReminder('eye')" style="font-size:0.75rem;padding:.28rem .6rem"><i class="fas fa-eye" style="color:#a855f7"></i> 20-20-20 Eye</button>
+          <button class="btn-demo" onclick="triggerReminder('lunch')" style="font-size:0.75rem;padding:.28rem .6rem"><i class="fas fa-utensils" style="color:#fbbf24"></i> Lunch (1:15PM)</button>
+          <button class="btn-demo" id="btnCrewFx" onclick="triggerCrewFx()" style="font-size:0.75rem;padding:.28rem .6rem;border-color:rgba(244,114,182,.45);color:#f9a8d4"><i class="fas fa-bolt"></i> Trigger Anime FX</button>
+        </div>
+
+        <div class="vibe-hud" style="margin-top:.8rem">
+          <div><span class="hud-lbl">Engine</span><b>60 FPS Procedural Vector Rig</b></div>
+          <div><span class="hud-lbl">Tracking</span><b>WinAPI Ctypes / JS Rig</b></div>
+          <div><span class="hud-lbl">Interactivity</span><b>Gear 2 / Gear 5 / Santoryu</b></div>
+          <div><span class="hud-lbl">Footprint</span><b style="color:#10b981">Zero Sprite Sheets</b></div>
+        </div>
+
+        <div style="margin-top:auto;padding-top:1.2rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
+          <a href="https://github.com/kiran10299/Straw-Hat-Reminders" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="font-size:0.82rem;padding:.45rem .85rem">
+            <i class="fab fa-github"></i> View Straw-Hat-Reminders Repo
+          </a>
+        </div>
+      </div>
+
+      <!-- Crew 2: Friday 5:55 PM Lab Bench Fix-It Mini-Game -->
+      <div class="demo-card glass reveal" id="benchFixCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem">
+          <span class="badge" style="margin:0;background:rgba(244,63,94,.14);color:#fda4af;border-color:rgba(244,63,94,.38)">
+            <i class="fas fa-screwdriver-wrench"></i> Friday 5:55 PM Bench · Emergency Debug
+          </span>
+          <span id="benchFixBadge" class="iso-badge zone-d">CRITICAL · 3 BENCH FAULTS</span>
+        </div>
+        <h3 style="font-family:'Space Grotesk';font-size:1.25rem;margin-bottom:.5rem">Contain the Intern's Miswired Test Rack</h3>
+        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:.9rem">
+          Before shutting down for the weekend, flip all 3 hardware switches to calm the noisy oscilloscope trace and seal the lab's magic smoke:
+        </p>
+
+        <div class="bf-grid">
+          <button type="button" id="bfBtnRs485" class="bf-btn" onclick="toggleBenchFix('rs485')">⚠️ RS-485: A/B Swapped</button>
+          <button type="button" id="bfBtnProbe" class="bf-btn" onclick="toggleBenchFix('probe')">⚠️ Probe: 10x Mis-Cal</button>
+          <button type="button" id="bfBtnGnd" class="bf-btn" onclick="toggleBenchFix('gnd')">⚠️ 5 kV Gnd: Floating!</button>
+        </div>
+
+        <div style="background:#070b16;border-radius:12px;padding:8px;border:1px solid var(--border)">
+          <canvas id="benchFixCanvas" width="460" height="135" style="width:100%;height:135px;display:block"></canvas>
+        </div>
+
+        <div class="vibe-hud" style="margin-top:.85rem">
+          <div><span class="hud-lbl">Smoke Risk</span><b id="bfSmokeRisk" style="color:#f87171">96% MAGIC SMOKE</b></div>
+          <div><span class="hud-lbl">Noise Floor</span><b id="bfNoise">44.4 Vpp</b></div>
+          <div><span class="hud-lbl">Faults Remaining</span><b id="bfFaults" style="color:#fbbf24">3 ACTIVE</b></div>
+          <div><span class="hud-lbl">Reward</span><b>Unlock 🏆 + ฿200M</b></div>
+        </div>
+
+        <div style="margin-top:auto;padding-top:1.1rem;display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+          <button type="button" class="btn btn-ghost" onclick="sabotageBench()" style="font-size:0.82rem;padding:.45rem .85rem">
+            <i class="fas fa-fire"></i> Sabotage Bench Again
+          </button>
+          <button type="button" class="btn btn-primary" onclick="openPassportModal()" style="font-size:0.82rem;padding:.45rem .9rem">
+            📜 Check Wanted Bounty
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Arcade / Passport / CLI Strip -->
+    <div class="glass reveal" style="margin-top:1.35rem;padding:1.05rem 1.3rem;display:flex;align-items:center;justify-content:space-between;gap:.85rem;flex-wrap:wrap">
+      <div style="font-family:'JetBrains Mono';font-size:.82rem;color:var(--muted)">
+        <i class="fas fa-gamepad" style="color:var(--c1)"></i> <b>Crew Extras:</b> 30s Run-Arrow Arcade, 14-Badge Wanted Poster &amp; Bench Shell (<code>`</code>)
+      </div>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button type="button" class="btn btn-primary" onclick="openLuffyArcade()" style="padding:.52rem 1rem;font-size:.83rem">🎮 Play Luffy vs. Broken Run Arrows (30s)</button>
+        <button type="button" class="btn btn-ghost" onclick="openPassportModal()" style="padding:.52rem 1rem;font-size:.83rem">📜 Passport &amp; Wanted Poster</button>
+        <button type="button" class="btn btn-ghost" onclick="toggleQuakeCli(true)" style="padding:.52rem 1rem;font-size:.83rem">💻 Drop-Down Hardware CLI (<code>`</code>)</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADDITIONAL OPEN-SOURCE TOOLS (NO DUPLICATED LAB CARDS) -->
+<section id="repos" style="padding:4rem 6vw 5rem;scroll-margin-top:4rem">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow reveal">// open-source utilities &amp; desktop apps</div>
+        <h2 class="title reveal" style="margin-bottom:0">Additional Open-Source Tools</h2>
+      </div>
+      <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer" class="sec-head-link reveal">
+        <i class="fab fa-github"></i> Full GitHub Profile (@kiran10299) &rarr;
+      </a>
+    </div>
+
+    <div class="os-compact-grid">
+      <div class="os-compact-card glass reveal">
+        <div class="client" style="margin-bottom:.35rem"><i class="fas fa-code-branch"></i> Python / LabVIEW</div>
+        <h3><a href="https://github.com/kiran10299/LabVIEW-Python-AI-Bridge" target="_blank" rel="noopener noreferrer">LabVIEW-Python-AI-Bridge</a></h3>
+        <p>TCP/IPC bridge streaming LabVIEW DAQ arrays into Python ML inference pipelines for real-time predictive maintenance and anomaly scoring.</p>
+        <div class="tags" style="margin-bottom:.85rem"><span class="tag">labview</span><span class="tag">python</span><span class="tag v">predictive-maintenance</span></div>
+        <a href="https://github.com/kiran10299/LabVIEW-Python-AI-Bridge" target="_blank" rel="noopener noreferrer" class="blog-compact-link"><i class="fab fa-github"></i> View Repository &rarr;</a>
+      </div>
+
+      <div class="os-compact-card glass reveal">
+        <div class="client" style="margin-bottom:.35rem"><i class="fas fa-code-branch"></i> Python / Automation</div>
+        <h3><a href="https://github.com/kiran10299/Desktop-Super-Tools" target="_blank" rel="noopener noreferrer">Desktop-Super-Tools</a></h3>
+        <p>Everyday engineering productivity suite featuring an automated file organizer and a global-hotkey drop-down engineering scratchpad.</p>
+        <div class="tags" style="margin-bottom:.85rem"><span class="tag">python</span><span class="tag">automation</span><span class="tag v">hotkeys</span></div>
+        <a href="https://github.com/kiran10299/Desktop-Super-Tools" target="_blank" rel="noopener noreferrer" class="blog-compact-link"><i class="fab fa-github"></i> View Repository &rarr;</a>
+      </div>
+
+      <div class="os-compact-card glass reveal">
+        <div class="client" style="margin-bottom:.35rem"><i class="fas fa-code-branch"></i> Python / PyQt5</div>
+        <h3><a href="https://github.com/kiran10299/Straw-Hat-Reminders" target="_blank" rel="noopener noreferrer">Straw-Hat-Reminders</a></h3>
+        <p>Animated desktop companion (QPainter vector rig + Gear 5 Awakening mode + unit tests) reminding you to hydrate, stretch, and rest your eyes.</p>
+        <div class="tags" style="margin-bottom:.85rem"><span class="tag">python</span><span class="tag">pyqt5</span><span class="tag v">gear-5</span></div>
+        <a href="https://github.com/kiran10299/Straw-Hat-Reminders" target="_blank" rel="noopener noreferrer" class="blog-compact-link"><i class="fab fa-github"></i> View Repository &rarr;</a>
+      </div>
+    </div>
+
+    <div class="os-more-bar glass reveal">
+      <span><i class="fas fa-layer-group" style="color:var(--c1)"></i> Every lab in the directory above links to its companion repository:</span>
+      <div class="os-more-links">
+        <a href="https://github.com/kiran10299/Universal-Device-Communicator" target="_blank" rel="noopener noreferrer">OmniComm</a>
+        <a href="https://github.com/kiran10299/OpenATE-Engine" target="_blank" rel="noopener noreferrer">OpenATE</a>
+        <a href="https://github.com/kiran10299/EdgeVibe-Pro" target="_blank" rel="noopener noreferrer">EdgeVibe-Pro</a>
+        <a href="https://github.com/kiran10299/2D-LiDAR-SLAM-Simulator" target="_blank" rel="noopener noreferrer">2D SLAM</a>
+        <a href="https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor" target="_blank" rel="noopener noreferrer">Posture AI</a>
+        <a href="https://github.com/kiran10299/AI-Hand-Gesture-Controller" target="_blank" rel="noopener noreferrer">Gesture OS</a>
+        <a href="https://github.com/kiran10299/AI-Trajectory-Speed-Estimator" target="_blank" rel="noopener noreferrer">Speed Trap</a>
+        <a href="https://github.com/kiran10299/NexusAI-Android-Assistant" target="_blank" rel="noopener noreferrer">Dost.ai</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <span>Designed &amp; built by Kiran Shivakumar · © <span id="yr"></span></span>
+    <span class="footer-links">
+      <a href="index.html">&larr; Portfolio Home</a>
+      <a href="blog.html">Engineering Blog</a>
+      <a href="rack-tour.html">ATE Rack Tour</a>
+    </span>
+    <button type="button" class="health-chip" id="labHealthChip" onclick="toggleLabHealthPopover()" title="Click for live Magic-Smoke &amp; Espresso Telemetry">🟢 0 Magic Smoke Escaped Today</button>
+    <button type="button" class="estop-btn" id="estopBtn" onclick="triggerEstop()" title="Do Not Press — Live 5 kV Bench Interlock">⚠ E-STOP (5 kV)</button>
+  </div>
+</footer>
+
+<!-- 5 kV Emergency E-Stop PLC Fault Console -->
+<div class="estop-console" id="estopConsole">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem">
+    <span style="font-family:'Space Grotesk';font-weight:700;color:#f87171;font-size:.95rem"><i class="fas fa-bolt"></i> FX5U PLC INTERLOCK TRIPPED (5 kV)</span>
+    <button type="button" class="btn btn-ghost" onclick="rearmEstop()" style="padding:.28rem .65rem;font-size:.74rem;border-color:rgba(16,185,129,.5);color:#6ee7b7">🔑 Twist Key to Re-Arm</button>
+  </div>
+  <div class="estop-log" id="estopLog"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.72rem;color:var(--muted);font-family:'JetBrains Mono'">
+    <span>Press E-Stop again if you dare…</span>
+    <button type="button" class="btn btn-ghost" onclick="triggerEstop()" style="padding:.22rem .6rem;font-size:.72rem;border-color:rgba(239,68,68,.5);color:#fca5a5">Smash Again</button>
+  </div>
+</div>
+
+<!-- Secret Gear 5 Vibe Overload Floating Banner -->
+<div class="gear5-pill" id="gear5Banner">
+  <span>👒 <b>GEAR 5 VIBE OVERLOAD!</b> (Konami / Luffy 5× Unlocked)</span>
+  <button type="button" class="btn btn-ghost" onclick="restoreSeriousMode()" style="padding:.25rem .65rem;font-size:.72rem;border-color:#f472b6;color:#fdf2f8">Back to Serious Mode</button>
+</div>
+
+<!-- Lab Magic-Smoke & Coffee Telemetry Popover -->
+<div id="labHealthPopover" role="dialog" aria-label="Lab Telemetry Diagnostics">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem">
+    <strong style="font-family:'Space Grotesk';font-size:.92rem;color:#6ee7b7"><i class="fas fa-flask-vial"></i> Live Lab Telemetry</strong>
+    <button type="button" onclick="toggleLabHealthPopover(false)" style="background:none;border:0;color:var(--muted);cursor:pointer"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div class="lh-row">
+    <div style="display:flex;justify-content:space-between"><span>Magic Smoke Containment</span><b id="lhSmokeVal">100.0%</b></div>
+    <div class="lh-bar"><div id="lhSmokeBar" class="lh-fill" style="width:100%"></div></div>
+  </div>
+  <div class="lh-row" style="display:flex;justify-content:space-between"><span>Broken Run Arrows</span><b id="lhArrowsVal" style="color:#fbbf24">3 Active</b></div>
+  <div class="lh-row" style="display:flex;justify-content:space-between"><span>RS-485 Polarity Luck</span><b id="lhRsVal" style="color:#7dd3fc">50/50 Swapped!</b></div>
+  <div class="lh-row">
+    <div style="display:flex;justify-content:space-between"><span>Espresso Octane Level</span><b id="lhCoffeeVal">94.2%</b></div>
+    <div class="lh-bar"><div id="lhCoffeeBar" class="lh-fill" style="width:94%;background:linear-gradient(90deg,#f59e0b,#ec4899)"></div></div>
+  </div>
+  <div style="display:flex;gap:.5rem;margin-top:.75rem">
+    <button type="button" class="btn btn-primary" onclick="pourEspresso()" style="flex:1;justify-content:center;padding:.45rem .7rem;font-size:.76rem">☕ Pour Espresso (+Boost)</button>
+    <button type="button" class="btn btn-ghost" onclick="toggleLabHealthPopover(false);openPassportModal()" style="padding:.45rem .7rem;font-size:.76rem">🏆 Passport</button>
+  </div>
+</div>
+
+<!-- Steam-Style Achievement Toast -->
+<div id="achToast" role="status" aria-live="polite">
+  <div id="achToastIcon">🏆</div>
+  <div style="flex:1;min-width:0">
+    <div id="achToastBounty" style="font-family:'JetBrains Mono';font-size:.66rem;color:#fbbf24;font-weight:700">+฿ 150,000,000 BOUNTY</div>
+    <strong id="achToastTitle" style="display:block;font-family:'Space Grotesk';font-size:.86rem;color:var(--text)">UNLOCKED</strong>
+    <small id="achToastDesc" style="display:block;font-size:.73rem;color:var(--muted);line-height:1.35"></small>
+  </div>
+</div>
+
+<!-- Lab Explorer Achievements & Wanted Poster Modal -->
+<div class="modal-backdrop" id="passportModal" onclick="if(event.target===this)closePassportModal()">
+  <div class="modal-box" style="max-width:860px">
+    <button class="modal-close" onclick="closePassportModal()" aria-label="Close"><i class="fas fa-xmark"></i></button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:.85rem">
+      <div>
+        <div class="eyebrow" style="margin-bottom:.15rem">STRAW-HAT ENGINEERING CLEARANCE</div>
+        <h3 style="font-family:'Space Grotesk';font-size:1.35rem">Lab Explorer Passport &amp; Wanted Poster</h3>
+      </div>
+      <span id="passportBountyHdr" class="badge" style="margin:0;color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.12)">฿ 30,000,000 · 0/14 Unlocked</span>
+    </div>
+    <div class="passport-grid">
+      <div>
+        <div id="passportAchGrid" class="ach-list"></div>
+      </div>
+      <div class="wanted-wrap">
+        <canvas id="wantedCanvas" width="460" height="640"></canvas>
+        <div style="display:flex;gap:.5rem;width:100%;max-width:290px">
+          <input id="wantedNameInput" type="text" class="qf-inp" value="LAB EXPLORER" maxlength="18" oninput="renderWantedPoster()" placeholder="Your Pirate / Engineer Handle" style="padding:.42rem .65rem;font-size:.8rem" />
+          <button type="button" class="btn btn-primary" onclick="downloadWantedPoster()" style="padding:.42rem .8rem;font-size:.78rem;white-space:nowrap"><i class="fas fa-download"></i> PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Wandering Lost Zoro Canvas Walker -->
+<div id="lostZoroWalker" aria-hidden="true">
+  <canvas id="lostZoroCanvas" width="115" height="125"></canvas>
+  <div class="zoro-bubble" id="lostZoroLine">"Wait... this isn't #SLAM?!"</div>
+</div>
+
+<!-- Live Captain Luffy Interactive Help Bot -->
+<div id="luffyBotDrawer" role="dialog" aria-label="Captain Luffy Interactive Crew Guide">
+  <div class="bot-hdr">
+    <canvas id="botAvatarCanvas" width="48" height="48"></canvas>
+    <div style="flex:1;min-width:0">
+      <b id="botSpeakerName" style="font-family:'Space Grotesk';font-size:.95rem;display:block">Monkey D. Luffy</b>
+      <small id="botSpeakerSub" style="font-family:'JetBrains Mono';font-size:.67rem;color:var(--muted)">Captain · Interactive Lab Guide</small>
+    </div>
+    <button type="button" id="botTtsBtn" class="bot-chip" onclick="toggleBotTts()" title="Opt-in Browser Voice Readout">🔇 Voice: OFF</button>
+    <button type="button" onclick="toggleLuffyBot(false)" style="background:none;border:0;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:.2rem" aria-label="Close Chat"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div class="bot-haki-wrap">
+    <span>🍖 Gear 5 Meter</span>
+    <div id="luffyHakiBar"><div id="luffyHakiFill"></div></div>
+    <span id="luffyHakiPct">33% Meat</span>
+  </div>
+  <div class="bot-msgs" id="botMessages"></div>
+  <div class="bot-chips">
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('Give me a 30s tour')">🗺️ 30s Tour</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('quest status')">🏴‍☠️ Quest</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('zoro vs sanji')">⚔️ Zoro vs Sanji</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('play game')">🎮 Play Game</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('open cli')">💻 CLI (&#96;)</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('Tell me a LabVIEW joke')">🍝 Joke</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('Show me 2D SLAM robot')">⚔️ Ask SLAM</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('Thermal PID & Vision')">🍳 Ask PID/Vision</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('where is zoro')">🧭 Where is Zoro?</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('feed meat')">🍖 Feed Meat</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('What is my bounty?')">📜 My Bounty</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('Dare me to break the lab')">🚨 Dare Me</button>
+  </div>
+  <form class="bot-inp-row" onsubmit="return handleBotSubmit(event)">
+    <input id="botInput" type="text" placeholder="Ask Luffy (or try 'where is zoro' / 'feed meat')..." autocomplete="off" maxlength="160" />
+    <button type="submit" class="btn btn-primary" style="padding:.44rem .82rem;font-size:.8rem"><i class="fas fa-paper-plane"></i></button>
+  </form>
+</div>
+
+<!-- Quake-Style Drop-Down Hardware CLI (` Key) -->
+<div id="quakeCli" role="dialog" aria-label="Sunny Bench Hardware CLI">
+  <div class="qcli-bar">
+    <span><i class="fas fa-terminal"></i> <b>SUNNY-BENCH HARDWARE CLI v2.0</b> · Backtick (<code>&#96;</code>) toggles · Esc closes</span>
+    <div class="qcli-chips">
+      <button type="button" class="qcli-chip" onclick="runCliCmd('neofetch')">neofetch</button>
+      <button type="button" class="qcli-chip" onclick="runCliCmd('scpi *IDN?')">scpi *IDN?</button>
+      <button type="button" class="qcli-chip" onclick="runCliCmd('modbus read 40001')">modbus read 40001</button>
+      <button type="button" class="qcli-chip" onclick="runCliCmd('ls labs')">ls labs</button>
+      <button type="button" class="qcli-chip" onclick="runCliCmd('play')">play</button>
+      <button type="button" class="qcli-chip" onclick="runCliCmd('qr')">qr</button>
+      <button type="button" class="qcli-chip" onclick="toggleQuakeCli(false)" style="border-color:rgba(244,63,94,.45);color:#fda4af">✕ Close</button>
+    </div>
+  </div>
+  <div id="quakeCliOut">
+    <div class="cli-line ok">Welcome to Kiran's Zero-Backend Bench Shell. Type 'help' or click a command chip above.</div>
+  </div>
+  <form class="qcli-form" onsubmit="return handleCliSubmit(event)">
+    <span>kiran@sunny-bench:~$</span>
+    <input id="quakeCliInp" type="text" placeholder="help | neofetch | scpi *IDN? | modbus read 40001 | open slam | play | qr" autocomplete="off" maxlength="140" />
+  </form>
+</div>
+
+<!-- Hidden 30s Mini-Arcade: Luffy vs Broken Run Arrows -->
+<div class="modal-backdrop" id="luffyArcadeModal" onclick="if(event.target===this)closeLuffyArcade()">
+  <div class="modal-box" style="max-width:540px">
+    <button type="button" class="modal-close" onclick="closeLuffyArcade()" aria-label="Close"><i class="fas fa-xmark"></i></button>
+    <div style="margin-bottom:.75rem">
+      <div class="eyebrow" style="margin-bottom:.15rem">30-SECOND LABVIEW &amp; ATE MINI-ARCADE</div>
+      <h3 style="font-family:'Space Grotesk';font-size:1.25rem">🎮 Luffy vs. Broken Run Arrows</h3>
+    </div>
+    <div class="arc-hud">
+      <div class="arc-kpi">SCORE<b id="arcScoreVal">0</b></div>
+      <div class="arc-kpi">BEST<b id="arcBestVal">0</b></div>
+      <div class="arc-kpi">TIME<b id="arcTimeVal">30s</b></div>
+      <div class="arc-kpi">LIVES<b id="arcLivesVal">❤️❤️❤️</b></div>
+    </div>
+    <canvas id="arcadeCanvas" width="480" height="320"></canvas>
+    <div id="arcStatus" style="font-family:'JetBrains Mono';font-size:.74rem;color:#cbd5e1;text-align:center;margin-top:.55rem">Catch 🍖(+25) &amp; 🟩(+15) · Dodge 💔 &amp; ⚡!</div>
+    <div class="arc-touch">
+      <button type="button" class="arc-btn" onpointerdown="setArcadeMove(-1)" onpointerup="setArcadeMove(0)" onpointerleave="setArcadeMove(0)" onpointercancel="setArcadeMove(0)">◀ Left</button>
+      <button type="button" class="btn btn-primary" id="arcStartBtn" onclick="startLuffyArcade()" style="padding:.46rem .95rem;font-size:.78rem">↺ Restart Round</button>
+      <button type="button" class="arc-btn" onpointerdown="setArcadeMove(1)" onpointerup="setArcadeMove(0)" onpointerleave="setArcadeMove(0)" onpointercancel="setArcadeMove(0)">Right ▶</button>
+    </div>
+  </div>
+</div>
+
+<div id="luffyBotFab">
+  <div id="luffyTeaser" onclick="toggleLuffyBot(true)">
+    <span id="luffyTeaserText">Oi! Wanna trip a 5 kV breaker?</span>
+  </div>
+  <button type="button" class="luffy-fab-btn" onclick="toggleLuffyBot()" title="Open Captain Luffy Lab Guide" aria-label="Open Captain Luffy Crew Bot">
+    <canvas id="luffyFabCanvas" width="72" height="72"></canvas>
+  </button>
+</div>
+
+<div id="progress"></div><div id="spot"></div>
+<button id="toTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+<script>
+function filterLabs(cat) {
+  document.querySelectorAll('.lab-filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lcat === cat);
+  });
+  document.querySelectorAll('#labGrid .lab-card').forEach(card => {
+    const show = cat === 'all' || card.dataset.labCat === cat;
+    card.classList.toggle('is-hidden', !show);
+    if (show) card.classList.add('show');
+  });
+}
+
+const crewData = {
+  luffy: {
+    name: 'Monkey D. Luffy',
+    role: 'CAPTAIN · GEAR 2',
+    glowClass: 'luffy-glow',
+    color: '#38bdf8',
+    action: '[Hydration Alert]',
+    quote: '"Oi! Drink water right now or I\'ll activate Busoshoku Haki and Gear Second! Gomu Gomu no Hydrate! 💧"'
+  },
+  zoro: {
+    name: 'Roronoa Zoro',
+    role: 'SWORDSMAN · LOST',
+    glowClass: 'zoro-glow',
+    color: '#10b981',
+    action: '[Wandering / Stretch]',
+    quote: '"Hey, which way is the desktop boundary? The screen rotated on me! Time to do 500 push-ups and stretch! ⚔️"'
+  },
+  sanji: {
+    name: 'Sanji (Stealth Black)',
+    role: 'COOK · MELLORINE',
+    glowClass: 'sanji-glow',
+    color: '#fbbf24',
+    action: '[1:15 PM Lunch Break]',
+    quote: '"Lunch is served! Carrying a 5-star nutritional feast across your screen. You can\'t engineer without fuel! 🍳"'
+  }
+};
+
+function setCrewMember(member) {
+  ['Luffy', 'Zoro', 'Sanji'].forEach(c => {
+    const btn = document.getElementById('btnCrew' + c);
+    if (btn) btn.classList.toggle('active', c.toLowerCase() === member);
+  });
+  const data = crewData[member];
+  if (!data) return;
+  const glow = document.getElementById('crewGlow');
+  const roleBadge = document.getElementById('crewRoleBadge');
+  const nameEl = document.getElementById('crewName');
+  const actionEl = document.getElementById('crewAction');
+  const quoteEl = document.getElementById('crewQuote');
+  if (glow) glow.className = 'crew-glow ' + data.glowClass;
+  if (roleBadge) roleBadge.textContent = data.role;
+  if (nameEl) { nameEl.textContent = data.name; nameEl.style.color = data.color; }
+  if (actionEl) actionEl.textContent = data.action;
+  if (quoteEl) quoteEl.textContent = data.quote;
+}
+
+function triggerReminder(type) {
+  const quoteEl = document.getElementById('crewQuote');
+  const actionEl = document.getElementById('crewAction');
+  if (!quoteEl || !actionEl) return;
+  if (type === 'water') {
+    setCrewMember('luffy');
+    actionEl.textContent = '[Water Reminder · 30m Active]';
+    quoteEl.textContent = '"Gomu Gomu no Water Break! Hydrate your brain before debugging edge cases!" 💧';
+  } else if (type === 'stretch') {
+    setCrewMember('zoro');
+    actionEl.textContent = '[Ergonomic Stretch · 60m]';
+    quoteEl.textContent = '"Three-Sword Style: Spine Decompression! Stand up and stretch before your back turns to stone!" ⚔️';
+  } else if (type === 'eye') {
+    setCrewMember('luffy');
+    actionEl.textContent = '[20-20-20 Eye Rest Rule]';
+    quoteEl.textContent = '"Look at something 20 feet away for 20 seconds! Your Observation Haki won\'t work if your eyes get fatigued!" 👁️';
+  } else if (type === 'lunch') {
+    setCrewMember('sanji');
+    actionEl.textContent = '[Scheduled 1:15 PM Lunch]';
+    quoteEl.textContent = '"Step away from the keyboard! The cloche is lifted and gourmet nourishment is ready. Mellorine!" 🍖';
+  }
+}
+
+let estopClicks = 0;
+function triggerEstop() {
+  estopClicks++;
+  window.__estopTripped = true;
+  document.body.classList.add('estop-tripped');
+  document.getElementById('estopConsole')?.classList.add('open');
+  const log = document.getElementById('estopLog');
+  const lines = [
+    '[0.00s] ⚠ FX5U PLC INTERLOCK TRIPPED · 5 kV PSU OUTPUT DISABLED · DISCHARGING CAPACITOR BANK...',
+    '[WARN] Keysight PNA-X calibration warranty quietly left the chat.',
+    '[WARN] Zoro got lost trying to find the main breaker panel (again).',
+    '[SAFE] Okay — locking all rails to Virtual Simulation Mode so nobody vaporizes the desk.',
+    '[BADGE] 🏅 Unlocked "Lab Safety Violation #404" — you saw the red button and had zero impulse control!'
+  ];
+  const msg = lines[Math.min(estopClicks - 1, lines.length - 1)];
+  if (log) { log.innerHTML += `<div>${msg}</div>`; log.scrollTop = log.scrollHeight; }
+}
+function rearmEstop() {
+  window.__estopTripped = false;
+  document.body.classList.remove('estop-tripped');
+  document.getElementById('estopConsole')?.classList.remove('open');
+}
+
+const KONAMI = ['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','b','a'];
+let konamiBuf = [];
+function triggerGear5Mode() {
+  document.getElementById('gear5Banner')?.classList.add('open');
+  setCrewMember('luffy');
+  const q = document.getElementById('crewQuote'), a = document.getElementById('crewAction');
+  if (a) a.textContent = '[GEAR 5 · LAB OVERDRIVE]';
+  if (q) q.textContent = '"Oi! Stop scrolling and go break the Split-Screen HIL Rack, detox the 2014 Spaghetti VI, or mash the 5 kV E-Stop before I eat all the lab snacks! 🍖"';
+}
+function restoreSeriousMode() {
+  document.getElementById('gear5Banner')?.classList.remove('open');
+  setCrewMember('luffy');
+}
+window.addEventListener('keydown', e => {
+  konamiBuf.push(e.key.toLowerCase());
+  if (konamiBuf.length > 10) konamiBuf.shift();
+  if (KONAMI.every((k, i) => konamiBuf[i] === k)) { konamiBuf = []; triggerGear5Mode(); }
+});
+
+/* Network background */
+const cv = document.getElementById('net'), ctx = cv.getContext('2d');
+let pts = [], mouse = { x: -999, y: -999 };
+function size() {
+  cv.width = innerWidth; cv.height = innerHeight;
+  const n = Math.min(70, Math.floor(innerWidth * innerHeight / 20000));
+  pts = Array.from({ length: n }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35 }));
+}
+function draw() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!window.__estopTripped) {
+    for (const p of pts) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > cv.width) p.vx *= -1;
+      if (p.y < 0 || p.y > cv.height) p.vy *= -1;
+      ctx.fillStyle = 'rgba(34,211,238,.55)'; ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, 7); ctx.fill();
+    }
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 130) { ctx.strokeStyle = `rgba(167,139,250,${.15 * (1 - d / 130)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    }
+  } else {
+    for (const p of pts) { ctx.fillStyle = 'rgba(239,68,68,.42)'; ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, 7); ctx.fill(); }
+  }
+  requestAnimationFrame(draw);
+}
+addEventListener('resize', size);
+addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+size(); draw();
+
+/* Reveal + Nav + Theme + Scroll Progress */
+addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40), { passive: true });
+document.getElementById('menuBtn').onclick = () => document.getElementById('menu').classList.toggle('open');
+document.querySelectorAll('#menu a').forEach(a => a.onclick = () => document.getElementById('menu').classList.remove('open'));
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+(function () {
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', function () {
+    const r = document.documentElement;
+    const n = r.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    if (window.toggleGear5Theme) window.toggleGear5Theme(n);
+    else { r.setAttribute('data-theme', n); try { localStorage.setItem('theme', n); } catch (e) {} }
+  });
+  const bar = document.getElementById('progress'), top = document.getElementById('toTop'), spot = document.getElementById('spot');
+  function onScroll() {
+    const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? h.scrollTop / max * 100 : 0) + '%';
+    top.classList.toggle('show', h.scrollTop > 500);
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  top.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+  addEventListener('mousemove', e => {
+    spot.style.left = e.clientX + 'px'; spot.style.top = e.clientY + 'px';
+    const g = e.target.closest && e.target.closest('.glass');
+    if (g) { const r = g.getBoundingClientRect(); g.style.setProperty('--mx', (e.clientX - r.left) + 'px'); g.style.setProperty('--my', (e.clientY - r.top) + 'px'); }
+  }, { passive: true });
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; e.target.classList.add('show'); io.unobserve(e.target);
+  }), { threshold: .08 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+</script>
+<script src="lab-nav.js"></script>
+<script src="crew-hub.js"></script>
+</body>
+</html>

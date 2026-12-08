@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engineering Blog &amp; Case Studies | Kiran Shivakumar</title>
+<meta name="description" content="Technical case studies on LabVIEW Dataflow architecture, Mixed-Vendor ATE Hardware Abstraction Layers (HAL), and YOLOv5 + PyQt5 optical wear-scar metrology.">
+
+<!-- Open Graph / Social -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Engineering Blog &amp; Case Studies | Kiran Shivakumar">
+<meta property="og:description" content="In-depth architecture notes covering LabVIEW G dataflow engines, SCPI/Modbus HAL design, and YOLOv5 industrial metrology.">
+<meta property="og:url" content="https://kiran10299.github.io/blog.html">
+<meta property="og:site_name" content="Kiran Shivakumar — Engineering Blog">
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
+
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="subpage">
+<canvas id="net"></canvas>
+<div class="blob b1"></div><div class="blob b2"></div>
+
+<nav id="nav">
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <ul id="menu">
+    <li><a href="index.html">&larr; Portfolio</a></li>
+    <li><a href="labs.html" class="nav-labs-link">Interactive Labs <span class="nav-labs-badge">14</span></a></li>
+    <li><a href="#articles" class="active">Blog</a></li>
+    <li><a href="resume.html">Resume</a></li>
+    <li class="mob-only-li"><a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub Profile (@kiran10299)</a></li>
+  </ul>
+  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
+    <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer" class="btn btn-ghost nav-gh-btn" style="padding:.4rem .78rem;font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem" title="GitHub Profile"><i class="fab fa-github"></i> <span class="gh-lbl">GitHub</span></a>
+    <button class="theme-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<header class="sub-hero">
+  <div class="sub-hero-inner">
+    <div class="eyebrow">// technical deep dives</div>
+    <h1>Engineering <span class="grad">Blog</span> &amp; Case Studies</h1>
+    <p class="lead">
+      Architecture breakdowns from real industrial test benches, machine vision pipelines, and client-side dataflow runtimes &mdash; paired directly with interactive browser labs.
+    </p>
+    <div class="sub-hero-pills">
+      <a href="labs.html" class="sub-pill"><i class="fas fa-flask" style="color:var(--c1)"></i> Explore All 14 Interactive Labs</a>
+      <a href="resume.html" class="sub-pill"><i class="fas fa-file-lines" style="color:var(--c2)"></i> View 2-Page Resume</a>
+    </div>
+  </div>
+</header>
+
+<section id="articles" style="padding:1.5rem 6vw 5rem">
+  <div class="wrap">
+    <div class="blog-grid">
+      <!-- Article 1: Wear Scar Detection with YOLO & LabVIEW -->
+      <article class="blog-featured glass reveal" style="margin-top:0;display:flex;flex-direction:column">
+        <div class="blog-badge"><i class="fas fa-microscope"></i> Case Study &middot; Tribology &amp; AI</div>
+        <div class="blog-meta">
+          <span><i class="far fa-calendar-alt"></i> October 9, 2026</span>
+          <span><i class="far fa-clock"></i> 10 min read</span>
+        </div>
+        <h3 class="blog-title"><a href="blog-wear-scar-yolo-labview.html">Wear Scar Detection with YOLO, Python and LabVIEW</a></h3>
+        <p class="blog-desc">
+          Automating optical wear scar measurement on test specimens using custom YOLOv5 models, background PyQt5 camera daemons, and LabVIEW binary TCP sequencing &mdash; replacing subjective manual optical measurements with a repeatable sub-micrometre machine vision pipeline.
+        </p>
+        <div class="blog-flow">
+          <div class="flow-step"><span>1</span> DirectShow Camera</div>
+          <i class="fas fa-arrow-right flow-arrow"></i>
+          <div class="flow-step"><span>2</span> YOLOv5 + Morphology</div>
+          <i class="fas fa-arrow-right flow-arrow"></i>
+          <div class="flow-step"><span>3</span> LabVIEW Binary TCP</div>
+        </div>
+        <div class="blog-tags">
+          <span class="tag v">Computer Vision</span>
+          <span class="tag v">YOLOv5</span>
+          <span class="tag">PyQt5</span>
+          <span class="tag">OpenCV DirectShow</span>
+          <span class="tag">LabVIEW</span>
+          <span class="tag">TCP/IP Protocol</span>
+        </div>
+        <div class="blog-footer">
+          <a href="blog-wear-scar-yolo-labview.html" class="btn btn-primary" style="font-size:0.85rem">
+            <i class="fas fa-book-open"></i> Read Full Article (12 Pages)
+          </a>
+          <a href="vision.html" class="btn btn-ghost" style="font-size:0.85rem">
+            <i class="fas fa-crosshairs"></i> Launch Vision Lab
+          </a>
+        </div>
+      </article>
+
+      <!-- Article 2: Hardware Abstraction Layer for Mixed-Vendor Test Systems -->
+      <article class="blog-featured glass reveal" style="margin-top:0;display:flex;flex-direction:column">
+        <div class="blog-badge" style="background:rgba(167,139,250,.12);color:#c084fc;border-color:rgba(167,139,250,.25)">
+          <i class="fas fa-microchip"></i> Architectural Guide &middot; ATE &amp; HAL
+        </div>
+        <div class="blog-meta">
+          <span><i class="far fa-calendar-alt"></i> October 10, 2026</span>
+          <span><i class="far fa-clock"></i> 11 min read</span>
+        </div>
+        <h3 class="blog-title"><a href="blog-hal-mixed-vendor-ate.html">Designing a Hardware Abstraction Layer (HAL) for Mixed-Vendor Test Systems</a></h3>
+        <p class="blog-desc">
+          How to eliminate vendor lock-in and instrument obsolescence by decoupling test sequences from Keysight, Keithley, and Modbus hardware through abstract base interfaces, dynamic dependency injection, and zero-hardware simulation.
+        </p>
+        <div class="blog-flow">
+          <div class="flow-step"><span>1</span> Test Sequence</div>
+          <i class="fas fa-arrow-right flow-arrow"></i>
+          <div class="flow-step"><span>2</span> Abstract HAL API</div>
+          <i class="fas fa-arrow-right flow-arrow"></i>
+          <div class="flow-step"><span>3</span> SCPI / Modbus / Mock</div>
+        </div>
+        <div class="blog-tags">
+          <span class="tag c">Test Automation</span>
+          <span class="tag v">Hardware Abstraction</span>
+          <span class="tag">SCPI &amp; VISA</span>
+          <span class="tag">Modbus</span>
+          <span class="tag">LabVIEW OOP</span>
+          <span class="tag">Python</span>
+        </div>
+        <div class="blog-footer">
+          <a href="blog-hal-mixed-vendor-ate.html" class="btn btn-primary" style="font-size:0.85rem">
+            <i class="fas fa-book-open"></i> Read Full Article (11 min read)
+          </a>
+          <a href="openate.html" class="btn btn-ghost" style="font-size:0.85rem">
+            <i class="fas fa-play"></i> Launch OpenATE Lab
+          </a>
+        </div>
+      </article>
+
+      <!-- Article 3: Building a LabVIEW Dataflow Engine in Vanilla JavaScript -->
+      <article class="blog-featured glass reveal" style="margin-top:0;display:flex;flex-direction:column">
+        <div class="blog-badge" style="background:rgba(245,158,11,.14);color:#fbbf24;border-color:rgba(245,158,11,.3)">
+          <i class="fas fa-diagram-project"></i> Architecture &middot; Dataflow &amp; Control
+        </div>
+        <div class="blog-meta">
+          <span><i class="far fa-calendar-alt"></i> November 2026</span>
+          <span><i class="far fa-clock"></i> 9 min read</span>
+        </div>
+        <h3 class="blog-title"><a href="blog-labview-dataflow-browser.html">Building a LabVIEW Dataflow Engine in Vanilla JavaScript</a></h3>
+        <p class="blog-desc">
+          Inside the Dataflow Playground runtime: recursive Kahn topological scheduling across While/For/Case/Event structures, Shift Registers, discrete PID control with conditional anti-windup, and bi-directional <code>Ctrl+E</code> Front Panel sync at 60 fps.
+        </p>
+        <div class="blog-flow">
+          <div class="flow-step"><span>1</span> Wire Graph</div>
+          <i class="fas fa-arrow-right flow-arrow"></i>
+          <div class="flow-step"><span>2</span> Kahn Topo Sort</div>
+          <i class="fas fa-arrow-right flow-arrow"></i>
+          <div class="flow-step"><span>3</span> Ctrl+E 60 fps FP</div>
+        </div>
+        <div class="blog-tags">
+          <span class="tag c">Dataflow Graph</span>
+          <span class="tag v">LabVIEW Structures</span>
+          <span class="tag">Discrete PID</span>
+          <span class="tag">Topological Sort</span>
+          <span class="tag">Vanilla JS</span>
+        </div>
+        <div class="blog-footer">
+          <a href="blog-labview-dataflow-browser.html" class="btn btn-primary" style="font-size:0.85rem">
+            <i class="fas fa-book-open"></i> Read Article + Live Demos
+          </a>
+          <a href="dataflow.html" class="btn btn-ghost" style="font-size:0.85rem">
+            <i class="fas fa-diagram-project"></i> Launch Dataflow Lab
+          </a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <span>Designed &amp; built by Kiran Shivakumar · © <span id="yr"></span></span>
+    <span class="footer-links">
+      <a href="index.html">&larr; Portfolio Home</a>
+      <a href="labs.html">Interactive Labs (14)</a>
+      <a href="resume.html">Resume</a>
+    </span>
+  </div>
+</footer>
+
+<div id="progress"></div><div id="spot"></div>
+<button id="toTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+<script>
+const cv = document.getElementById('net'), ctx = cv.getContext('2d');
+let pts = [];
+function size() {
+  cv.width = innerWidth; cv.height = innerHeight;
+  const n = Math.min(60, Math.floor(innerWidth * innerHeight / 22000));
+  pts = Array.from({ length: n }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, vx: (Math.random() - .5) * .32, vy: (Math.random() - .5) * .32 }));
+}
+function draw() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (const p of pts) {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > cv.width) p.vx *= -1;
+    if (p.y < 0 || p.y > cv.height) p.vy *= -1;
+    ctx.fillStyle = 'rgba(34,211,238,.5)'; ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, 7); ctx.fill();
+  }
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+    const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (d < 130) { ctx.strokeStyle = `rgba(167,139,250,${.14 * (1 - d / 130)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  }
+  requestAnimationFrame(draw);
+}
+addEventListener('resize', size); size(); draw();
+
+addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40), { passive: true });
+document.getElementById('menuBtn').onclick = () => document.getElementById('menu').classList.toggle('open');
+document.querySelectorAll('#menu a').forEach(a => a.onclick = () => document.getElementById('menu').classList.remove('open'));
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+(function () {
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    const r = document.documentElement, n = r.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    r.setAttribute('data-theme', n); try { localStorage.setItem('theme', n); } catch (e) {}
+  });
+  const bar = document.getElementById('progress'), top = document.getElementById('toTop'), spot = document.getElementById('spot');
+  function onScroll() {
+    const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? h.scrollTop / max * 100 : 0) + '%';
+    top.classList.toggle('show', h.scrollTop > 400);
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  top.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+  addEventListener('mousemove', e => {
+    spot.style.left = e.clientX + 'px'; spot.style.top = e.clientY + 'px';
+    const g = e.target.closest && e.target.closest('.glass');
+    if (g) { const r = g.getBoundingClientRect(); g.style.setProperty('--mx', (e.clientX - r.left) + 'px'); g.style.setProperty('--my', (e.clientY - r.top) + 'px'); }
+  }, { passive: true });
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; e.target.classList.add('show'); io.unobserve(e.target);
+  }), { threshold: .08 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+</script>
+<script src="lab-nav.js"></script>
+</body>
+</html>

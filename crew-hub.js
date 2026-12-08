@@ -222,6 +222,10 @@
   });
 
   window.openPassportModal = function() {
+    if (!document.getElementById('passportModal')) {
+      window.location.href = 'labs.html?open=passport';
+      return;
+    }
     syncAchievementUi();
     document.getElementById('passportModal')?.classList.add('open');
     renderWantedPoster();
@@ -1028,8 +1032,8 @@
       setBotSpeaker('luffy');
       const msg = 'Kiran is an Application Engineer (5+ yrs, B.E. Mechatronics) who built automated RF antenna benches for ISRO SAC, nuclear perimeter monitoring for NPCIL, 5 kV transformer ATE for Tata Power, and tribology/vision/robotics rigs at Ducom Aerospace!';
       appendBotMessage('bot', 'luffy', msg, [
-        { label: '🛰️ Inspect ISRO Architecture', fn: () => { if (window.openProjectModal) openProjectModal(0); } },
-        { label: '⚡ Inspect Tata Power 5 kV Bench', fn: () => { if (window.openProjectModal) openProjectModal(2); } },
+        { label: '🛰️ Inspect ISRO Architecture', fn: () => { if (window.openProjectModal) openProjectModal(0); else window.location.href = 'index.html#projects'; } },
+        { label: '⚡ Inspect Tata Power 5 kV Bench', fn: () => { if (window.openProjectModal) openProjectModal(2); else window.location.href = 'index.html#projects'; } },
         { label: '📄 View Full Resume', href: 'resume.html' }
       ]);
       speakText(msg);
@@ -1062,9 +1066,9 @@
       setBotSpeaker('luffy');
       const msg = 'SHISHISHI! Nobody resists big shiny red industrial buttons! Mash the 5 kV E-Stop, survive the 30-second Lab Crisis Simulator, or rescue the Friday 5:55 PM Lab Bench before magic smoke leaks!';
       appendBotMessage('bot', 'luffy', msg, [
-        { label: '⚠ Smash 5 kV E-Stop!', fn: () => { if (window.triggerEstop) triggerEstop(); } },
-        { label: '🔥 Throw 30s Lab Crisis', fn: () => { if (window.openCmdPalette) openCmdPalette('crisis'); } },
-        { label: '🔌 Jump to Friday Bench', href: '#benchFixCard', fn: () => document.getElementById('benchFixCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }
+        { label: '⚠ Smash 5 kV E-Stop!', fn: () => { if (window.triggerEstop) triggerEstop(); else window.location.href = 'labs.html#arcade'; } },
+        { label: '🔥 Throw 30s Lab Crisis', fn: () => { if (window.openCmdPalette) openCmdPalette('crisis'); else window.location.href = 'index.html?open=crisis'; } },
+        { label: '🔌 Jump to Friday Bench', fn: () => { const el = document.getElementById('benchFixCard'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); else window.location.href = 'labs.html#benchFixCard'; } }
       ]);
       speakText(msg);
       return;
@@ -1072,12 +1076,12 @@
 
     if (q.includes('tour') || q.includes('coolest') || q.includes('best') || q.includes('recommend') || q.includes('lab') || q.includes('demo') || q.includes('help') || q.includes('hi') || q.includes('hello')) {
       setBotSpeaker('luffy');
-      const msg = 'Yo nakama! Welcome to Kiran\'s zero-backend Engineering Playground! Three fastest ways to have fun: dock 3 simulators in the Split-Screen HIL Rack, exorcise the 2014 Intern Spaghetti VI, or try 21-landmark Air Scroll!';
+      const msg = 'Yo nakama! Welcome to Kiran\'s zero-backend Engineering Playground! Three fastest ways to have fun: explore all 14 labs in the Lab Hub, dock 3 simulators in the Split-Screen HIL Rack, or exorcise the 2014 Intern Spaghetti VI!';
       appendBotMessage('bot', 'luffy', msg, [
+        { label: '🧪 All 14 Labs Hub', href: 'labs.html' },
         { label: '🎛️ 3-Bay HIL Rack', href: 'hil-rack.html' },
         { label: '🍝 2014 Spaghetti VI Detox', href: 'dataflow.html?preset=spaghetti' },
-        { label: '🏴‍☠️ Straw-Hat Portfolio Mode', fn: () => { if (window.setAudienceMode) setAudienceMode('pirate'); } },
-        { label: '🔍 Ctrl+K Command Palette', fn: () => { if (window.openCmdPalette) openCmdPalette('search'); } }
+        { label: '🔍 Ctrl+K Command Palette', fn: () => { if (window.openCmdPalette) openCmdPalette('search'); else window.location.href = 'index.html'; } }
       ]);
       speakText(msg);
       return;
@@ -1117,9 +1121,9 @@
 
     if (q.includes('contact') || q.includes('message') || q.includes('email')) {
       setBotSpeaker('luffy');
-      const msg = 'Sending a Den Den Mushi signal straight to Kiran! I can scroll you right to the Direct Message form.';
+      const msg = 'Sending a Den Den Mushi signal straight to Kiran! I can take you right to the Direct Message form.';
       appendBotMessage('bot', 'luffy', msg, [
-        { label: '📩 Jump to Direct Message', fn: () => document.getElementById('quickContactForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }
+        { label: '📩 Jump to Direct Message', fn: () => { const f = document.getElementById('quickContactForm'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); else window.location.href = 'index.html#contact'; } }
       ]);
       speakText(msg);
       return;
@@ -1421,9 +1425,13 @@
   }
 
   window.toggleQuakeCli = function(force) {
-    cliOpen = typeof force === 'boolean' ? force : !cliOpen;
     const el = document.getElementById('quakeCli');
-    if (el) el.classList.toggle('open', cliOpen);
+    if (!el) {
+      window.location.href = 'labs.html?open=cli';
+      return;
+    }
+    cliOpen = typeof force === 'boolean' ? force : !cliOpen;
+    el.classList.toggle('open', cliOpen);
     if (cliOpen) {
       playSfx('relay');
       setTimeout(() => document.getElementById('quakeCliInp')?.focus(), 100);
@@ -1444,7 +1452,7 @@
 
     if (root === 'help' || root === '?') {
       cliWrite([
-        'Commands: neofetch | ls labs | open <hil|rack|dataflow|openate|edgevibe|plc|tdms|omnicomm|slam|vision|posture|gesture|speed|dost|resume>',
+        'Commands: neofetch | ls labs | open <labs|blog|home|hil|rack|dataflow|openate|edgevibe|plc|tdms|omnicomm|slam|vision|posture|gesture|speed|dost|resume>',
         '          scpi <*IDN? | :MEAS:VOLT? | :SYST:ERR?> | modbus read <reg> | theme <dark|light|gear5>',
         '          play | qr | bounty | gear5 | estop | rearm | zoro | pirate | clear | exit'
       ], 'cli-line ok');
@@ -1471,6 +1479,7 @@
       ]);
     } else if (root === 'open') {
       const routes = {
+        labs: 'labs.html', blog: 'blog.html', home: 'index.html',
         hil: 'hil-rack.html', rack: 'rack-tour.html', dataflow: 'dataflow.html',
         openate: 'openate.html', edgevibe: 'edgevibe.html', plc: 'plc-ladder.html',
         tdms: 'tdms-plotter.html', omnicomm: 'omnicomm.html', slam: 'slam.html',
@@ -1549,6 +1558,10 @@
   window.setArcadeMove = dir => { arc.moveDir = dir; };
 
   window.openLuffyArcade = function() {
+    if (!document.getElementById('luffyArcadeModal')) {
+      window.location.href = 'labs.html?open=arcade';
+      return;
+    }
     arc.open = true;
     document.getElementById('luffyArcadeModal')?.classList.add('open');
     document.getElementById('arcBestVal').textContent = arc.best;
@@ -1729,14 +1742,24 @@
     appendBotMessage(
       'bot',
       'luffy',
-      'Yo! Welcome to Kiran\'s Hardware, LabVIEW, Robotics & AI Playground! Ask me for a 30s tour, a LabVIEW joke, press ` for the Hardware CLI, or say "play a game" for Luffy vs Broken Run Arrows!',
+      'Yo! Welcome to Kiran\'s Hardware, LabVIEW, Robotics & AI Playground! Ask me for a 30s tour, explore all 14 labs in the Lab Hub, or say "play a game" for Luffy vs Broken Run Arrows!',
       [
+        { label: '🧪 All 14 Labs Hub', href: 'labs.html' },
         { label: '🎛️ 3-Bay HIL Rack', href: 'hil-rack.html' },
         { label: '🎮 Play Mini-Arcade', fn: () => window.openLuffyArcade() },
         { label: '💻 Drop CLI (`)', fn: () => window.toggleQuakeCli(true) },
         { label: '📜 Wanted Poster', fn: openPassportModal }
       ]
     );
+
+    const openParam = new URLSearchParams(window.location.search).get('open');
+    if (openParam === 'passport' && document.getElementById('passportModal')) {
+      setTimeout(() => window.openPassportModal(), 160);
+    } else if (openParam === 'arcade' && document.getElementById('luffyArcadeModal')) {
+      setTimeout(() => window.openLuffyArcade(), 160);
+    } else if (openParam === 'cli' && document.getElementById('quakeCli')) {
+      setTimeout(() => window.toggleQuakeCli(true), 160);
+    }
 
     // Dynamic Browser-Tab Title Gag on tab switch
     const origTitle = document.title;
@@ -1769,7 +1792,7 @@
 
   window.addEventListener('keydown', e => {
     const inField = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
-    if (e.key === '`' && !e.ctrlKey && !e.metaKey && (!inField || document.activeElement?.id === 'quakeCliInp')) {
+    if (e.key === '`' && !e.ctrlKey && !e.metaKey && document.getElementById('quakeCli') && (!inField || document.activeElement?.id === 'quakeCliInp')) {
       e.preventDefault();
       window.toggleQuakeCli();
       return;

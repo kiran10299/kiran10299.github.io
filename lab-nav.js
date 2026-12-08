@@ -2,7 +2,8 @@
   'use strict';
 
   const LAB_LIST = [
-    { href: 'index.html#workbench', label: '🏠 All Labs · Portfolio' },
+    { href: 'labs.html', label: '🎛️ All 14 Labs · Arcade Hub' },
+    { href: 'index.html', label: '🏠 Portfolio Home' },
     { href: 'hil-rack.html', label: '🎛️ Split-Screen HIL Rack' },
     { href: 'rack-tour.html', label: '🖥️ 19-Inch ATE Rack Tour' },
     { href: 'dataflow.html', label: '⚙️ Dataflow Playground (G)' },
@@ -295,10 +296,10 @@
   /* -------------------- 3. UNIFIED SWITCH LAB DROPDOWN + SERVICE WORKER -------------------- */
   function injectLabControls() {
     const file = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    if (file === '' || file === 'index.html' || file === 'resume.html') return;
+    if (file === '' || file === 'index.html' || file === 'labs.html' || file === 'blog.html' || file === 'resume.html') return;
     if (document.body.classList.contains('embed') || window.self !== window.top) return;
 
-    const backLink = document.querySelector('header a[href^="index.html"], .topbar a[href^="index.html"]');
+    const backLink = document.querySelector('header a[href^="labs.html"], .topbar a[href^="labs.html"], header a[href^="index.html"], .topbar a[href^="index.html"]');
     const topActions = !backLink ? document.querySelector('header.top-bar .top-bar-actions') : null;
     if ((!backLink || !backLink.parentNode) && !topActions) return;
     if (document.getElementById('labSwitchSelect')) return;

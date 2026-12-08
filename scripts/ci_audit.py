@@ -139,10 +139,23 @@ class CdpClient:
 
 def check_local_links():
     missing = []
-    idx_text = open(os.path.join(ROOT, "index.html"), encoding="utf-8", errors="replace").read()
-    for match in re.findall(r'href=["\']([a-zA-Z0-9_-]+\.html)', idx_text):
-        if not os.path.exists(os.path.join(ROOT, match)):
-            missing.append(match)
+    targets = [
+        "index.html",
+        "labs.html",
+        "blog.html",
+        "blog-wear-scar-yolo-labview.html",
+        "blog-hal-mixed-vendor-ate.html",
+        "blog-labview-dataflow-browser.html",
+    ]
+    for page in targets:
+        p = os.path.join(ROOT, page)
+        if not os.path.exists(p):
+            missing.append(page)
+            continue
+        text = open(p, encoding="utf-8", errors="replace").read()
+        for match in re.findall(r'href=["\']([a-zA-Z0-9_-]+\.html)', text):
+            if not os.path.exists(os.path.join(ROOT, match)):
+                missing.append(f"{page}->{match}")
     return sorted(set(missing))
 
 
@@ -169,10 +182,10 @@ def main():
     )
 
     pages = [
-        "index.html", "hil-rack.html", "rack-tour.html", "dataflow.html",
-        "openate.html", "edgevibe.html", "plc-ladder.html", "tdms-plotter.html",
-        "omnicomm.html", "slam.html", "vision.html", "posture.html",
-        "gesture.html", "speed-trap.html", "dost-ai.html",
+        "index.html", "labs.html", "blog.html", "hil-rack.html", "rack-tour.html",
+        "dataflow.html", "openate.html", "edgevibe.html", "plc-ladder.html",
+        "tdms-plotter.html", "omnicomm.html", "slam.html", "vision.html",
+        "posture.html", "gesture.html", "speed-trap.html", "dost-ai.html",
     ]
     viewports = [(360, 800, True), (1440, 900, False)]
 
