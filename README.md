@@ -89,7 +89,12 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 
 | Shortcut / Control | Where | What Happens |
 | :--- | :--- | :--- |
-| `⚡ 60s View` / **EN \| हिन्दी \| ಕನ್ನಡ** | Hero Bar (`index.html`) | Switches instantly to a 60-second Problem → Approach → Result interviewer digest and translates hero/overview sections into English, Hindi, or Kannada |
+| `⚡ 60s View` / **EN \| हिन्दी \| ಕನ್ನಡ \| தமிழ்** | Hero Bar (`index.html`, `about.html`) | Switches to a 60-second Problem → Approach → Result executive digest and translates pages into English, Hindi, Kannada, or Tamil (persisted in `localStorage`) |
+| **Clickable SVG System Diagrams** | Client Project Modals (`index.html`) | Interactive 5-stage SVG signal-flow diagrams across all 9 industrial projects explaining protocol timing &amp; failure modes per stage |
+| **Bench Calculators &amp; Tools** | `tools.html` / `Ctrl+K` / Footer | Offline-capable `4–20 mA` loop, `IEC 60751 PT100 & Type-K`, `50 Ω/75 Ω RF dBm↔Vrms`, `Modbus CRC-16`, and `Nyquist FFT` calculators |
+| **Printable Resume QR &amp; PDF** | `resume.html` / Auto GitHub PDF | Page 2 displays a live offline QR code linking reviewers straight to all 14 live browser labs |
+| **RSS Feed &amp; Share Intents** | `feed.xml` / `blog.html` / QR Modal | Valid RSS 2.0 feed for engineering case studies plus 1-click LinkedIn &amp; X sharing inside `#qrShareModal` |
+| **🧩 Daily Challenge, Scorecard PNG &amp; Leaderboard** | Crew Arcade (`labs.html`) / `?challenge=N` | Date-seeded bench puzzles, streak counter, shareable `?challenge=N` URLs, toggleable Wanted Poster / **Engineering Scorecard PNG**, and Arcade Leaderboard |
 | `Ctrl+K` (or **Explore & Sim**) | Main Portfolio (`index.html`) | Global command palette, **Stack &amp; Spec Matcher**, and **Throw a Lab Crisis (30s Sim)** with printable Thermal Field Ticket |
 | `⚙ Engineer / 💡 Plain English / 🏴‍☠️ Straw-Hat` | Hero Bar (`index.html`) | Live 3-mode perspective translator rewriting technical copy into plain English or One Piece engineering lore |
 | **🎓 Walkthrough &amp; 📘 Learn** | `hil-rack.html` &amp; all 14 Labs (`lab-nav.js`) | 5-step guided HIL architecture tour + universal 3-step beginner Learn Mode explainer inside every workbench |
@@ -114,7 +119,7 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 ## 📄 Automated Resume PDF &amp; Headless Chrome UI Audit
 
 - **Auto Resume PDF ([`.github/workflows/resume.yml`](.github/workflows/resume.yml)):** Rebuilds `KIRAN_SHIVAKUMAR_RESUME.pdf` and `resume.pdf` from [`resume.html`](resume.html) via headless Google Chrome on pushes and on the 1st of every month.
-- **Automated Chrome UI Audit ([`.github/workflows/ci-audit.yml`](.github/workflows/ci-audit.yml) &amp; [`scripts/ci_audit.py`](scripts/ci_audit.py)):** Checks all 18 HTML pages on every push/PR across mobile (`360×800`) and desktop (`1440×900`) viewports for zero horizontal overflow, zero header clipping, zero runtime JS errors, and zero broken local links.
+- **Automated Chrome UI Audit ([`.github/workflows/ci-audit.yml`](.github/workflows/ci-audit.yml) &amp; [`scripts/ci_audit.py`](scripts/ci_audit.py)):** Checks all 19 HTML pages on every push/PR across mobile (`360×800`) and desktop (`1440×900`) viewports, XML feeds (`sitemap.xml` / `feed.xml`), Light &amp; Gear 5 theme WCAG contrast, mobile drawer toggles, zero runtime JS errors, and zero broken local links.
 
 ---
 
@@ -123,13 +128,14 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 ```text
 kiran10299.github.io/
 ├── .github/workflows/resume.yml       # Automated Chrome PDF build action
-├── .github/workflows/ci-audit.yml     # Automated 18-page Chrome UI & link CI audit
+├── .github/workflows/ci-audit.yml     # Automated 19-page Chrome UI, theme & link CI audit
 ├── scripts/ci_audit.py                # Zero-dependency CDP audit runner
 ├── site.css                           # Shared design tokens, themes & responsive layout rules
-├── index.html                         # Slim front door: 60s View, EN/HI/KN, PAR modals, clickable skills
+├── index.html                         # Slim front door: 60s View, EN/HI/KN/TA, clickable SVG PAR modals
 ├── about.html                         # Dedicated Engineering Story, Now Snapshot & 4-Step Debug Log
 ├── labs.html                          # Dedicated 14-lab directory, Daily Puzzle, Quest, Crew Arcade
-├── blog.html                          # Dedicated Engineering Blog & Case Studies index
+├── tools.html                         # Offline bench calculators (4-20 mA, PT100/Type-K, RF, CRC-16, Nyquist)
+├── blog.html / feed.xml               # Dedicated Engineering Blog, Case Studies & RSS 2.0 feed
 ├── crew-hub.js                        # 6-member One Piece vector rigs, Daily Challenge, Leaderboard, SFX/haptics
 ├── lab-nav.js                         # Unified Switch Lab bar, 14-lab Learn Mode, pure-JS QR modal & SW bootstrap
 ├── manifest.json / sw.js              # Offline PWA manifest & cache-first service worker

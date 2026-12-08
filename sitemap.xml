@@ -4,6 +4,8 @@
   <url><loc>https://kiran10299.github.io/labs.html</loc><priority>0.95</priority></url>
   <url><loc>https://kiran10299.github.io/blog.html</loc><priority>0.85</priority></url>
   <url><loc>https://kiran10299.github.io/about.html</loc><priority>0.85</priority></url>
+  <url><loc>https://kiran10299.github.io/tools.html</loc><priority>0.85</priority></url>
+  <url><loc>https://kiran10299.github.io/feed.xml</loc><priority>0.6</priority></url>
   <url><loc>https://kiran10299.github.io/hil-rack.html</loc><priority>0.9</priority></url>
   <url><loc>https://kiran10299.github.io/rack-tour.html</loc><priority>0.9</priority></url>
   <url><loc>https://kiran10299.github.io/dataflow.html</loc><priority>0.9</priority></url>

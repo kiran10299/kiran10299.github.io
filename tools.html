@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bench Calculators &amp; Engineering Cheat-Sheet | Kiran Shivakumar</title>
+<meta name="description" content="Zero-backend hardware bench utilities: 4-20 mA loop & wire drop, IEC 60751 PT100 & Type-K RTD/TC, 50 Ohm RF dBm/Vrms, Modbus RTU CRC-16 hex builder, and Nyquist FFT bin calculator.">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bench Calculators &amp; Engineering Cheat-Sheet | Kiran Shivakumar">
+<meta property="og:description" content="Instant offline calculators for 4-20 mA, PT100, Type-K thermocouples, RF dBm/Vrms, Modbus CRC-16, and Nyquist DAQ sampling.">
+<meta property="og:url" content="https://kiran10299.github.io/tools.html">
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bench Calculators &amp; Engineering Cheat-Sheet | Kiran Shivakumar">
+<meta name="twitter:description" content="Zero-backend 4-20 mA, PT100, Type-K, RF dBm, Modbus CRC-16 &amp; Nyquist FFT bench tools.">
+<meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Kiran Shivakumar Bench Calculators & Cheat-Sheet","url":"https://kiran10299.github.io/tools.html","applicationCategory":"EngineeringUtility","operatingSystem":"Any","author":{"@type":"Person","name":"Kiran Shivakumar"}}</script>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="subpage">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Primary navigation">
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <ul id="menu">
+    <li><a href="index.html">&larr; Portfolio</a></li>
+    <li><a href="about.html">Story</a></li>
+    <li><a href="labs.html" class="nav-labs-link">Interactive Labs <span class="nav-labs-badge">14</span></a></li>
+    <li><a href="tools.html" class="active">Bench Tools</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="resume.html">Resume</a></li>
+    <li class="mob-only-li"><a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub Profile (@kiran10299)</a></li>
+  </ul>
+  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
+    <button type="button" class="btn btn-ghost nav-pill-btn" onclick="openQrModal && openQrModal()" title="Share or install offline PWA"><i class="fas fa-qrcode"></i></button>
+    <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer" class="btn btn-ghost nav-gh-btn" style="padding:.4rem .78rem;font-size:.85rem;display:inline-flex;align-items:center;gap:.4rem" title="GitHub Profile"><i class="fab fa-github"></i> <span class="gh-lbl">GitHub</span></a>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation menu" aria-controls="menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<header class="sub-hero">
+  <div class="sub-hero-inner">
+    <div class="eyebrow">// offline pocket utilities for test engineers</div>
+    <h1>Bench <span class="grad">Calculators</span> &amp; Cheat-Sheet</h1>
+    <p class="lead">
+      Instant client-side ATE, sensor, RF, and fieldbus math — works completely offline (PWA cached) with zero server calls.
+    </p>
+    <div class="sub-hero-pills">
+      <a href="#loopCard" class="sub-pill"><i class="fas fa-wave-square" style="color:var(--c1)"></i> 4–20 mA Loop</a>
+      <a href="#tempCard" class="sub-pill"><i class="fas fa-temperature-half" style="color:#f59e0b"></i> PT100 / Type-K</a>
+      <a href="#rfCard" class="sub-pill"><i class="fas fa-tower-broadcast" style="color:var(--c2)"></i> RF dBm ↔ Vrms</a>
+      <a href="#crcCard" class="sub-pill"><i class="fas fa-microchip" style="color:#34d399"></i> Modbus CRC-16</a>
+      <a href="#nyquistCard" class="sub-pill"><i class="fas fa-chart-area" style="color:#f472b6"></i> Nyquist / FFT</a>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+<section style="padding:1rem 6vw 5rem">
+  <div class="wrap">
+    <div class="calc-grid">
+
+      <!-- 1. 4-20 mA Process Loop -->
+      <article class="calc-card glass" id="loopCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
+          <span class="badge" style="margin:0"><i class="fas fa-wave-square"></i> PROCESS SIGNALING</span>
+          <span id="maStatusBadge" class="calc-status ok">Nominal 4–20 mA</span>
+        </div>
+        <h3>4–20 mA Scaling &amp; Loop Budget</h3>
+        <div class="calc-row">
+          <div class="calc-fld">
+            <label for="maCur">Loop Current (mA)</label>
+            <input id="maCur" class="calc-in" type="number" step="0.1" value="12.0">
+          </div>
+          <div class="calc-fld">
+            <label for="maEng">Eng. Value (bar / °C)</label>
+            <input id="maEng" class="calc-in" type="number" step="0.1" value="50.0">
+          </div>
+        </div>
+        <div class="calc-row">
+          <div class="calc-fld">
+            <label for="maLrv">Zero / 4 mA (LRV)</label>
+            <input id="maLrv" class="calc-in" type="number" step="1" value="0">
+          </div>
+          <div class="calc-fld">
+            <label for="maUrv">Span / 20 mA (URV)</label>
+            <input id="maUrv" class="calc-in" type="number" step="1" value="100">
+          </div>
+        </div>
+        <div class="calc-row">
+          <div class="calc-fld">
+            <label for="maVsup">Loop Supply (VDC)</label>
+            <input id="maVsup" class="calc-in" type="number" step="0.5" value="24">
+          </div>
+          <div class="calc-fld">
+            <label for="maRtot">Shunt + Wire Ω Total</label>
+            <input id="maRtot" class="calc-in" type="number" step="1" value="250">
+          </div>
+        </div>
+        <div id="maOut" class="calc-out"></div>
+      </article>
+
+      <!-- 2. PT100 (IEC 60751) & Type-K -->
+      <article class="calc-card glass" id="tempCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
+          <span class="badge" style="margin:0;color:#fbbf24;border-color:rgba(251,191,36,.4)"><i class="fas fa-temperature-half"></i> THERMAL SENSORS</span>
+          <span class="calc-status">IEC 60751 · ITS-90</span>
+        </div>
+        <h3>PT100 RTD &amp; Type-K Thermocouple</h3>
+        <div class="calc-row">
+          <div class="calc-fld">
+            <label for="ptOhm">PT100 Resistance (Ω)</label>
+            <input id="ptOhm" class="calc-in" type="number" step="0.01" value="100.00">
+          </div>
+          <div class="calc-fld">
+            <label for="ptDegC">PT100 Temp (°C)</label>
+            <input id="ptDegC" class="calc-in" type="number" step="0.01" value="0.00">
+          </div>
+        </div>
+        <div class="calc-row">
+          <div class="calc-fld">
+            <label for="tcMv">Type-K Meas (mV)</label>
+            <input id="tcMv" class="calc-in" type="number" step="0.01" value="4.096">
+          </div>
+          <div class="calc-fld">
+            <label for="tcCjc">Cold Junction CJC (°C)</label>
+            <input id="tcCjc" class="calc-in" type="number" step="0.5" value="25.0">
+          </div>
+        </div>
+        <div id="tempOut" class="calc-out"></div>
+      </article>
+
+      <!-- 3. RF Power & Voltage -->
+      <article class="calc-card glass" id="rfCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
+          <span class="badge" style="margin:0;color:#a78bfa;border-color:rgba(167,139,250,.4)"><i class="fas fa-tower-broadcast"></i> RF / PNA-X</span>
+          <div class="calc-preset-row">
+            <button type="button" class="btn btn-ghost" onclick="setRfZ(50)" id="rfZ50" style="padding:.22rem .55rem;font-size:.72rem;border-color:var(--c1);color:var(--c1)">50 Ω</button>
+            <button type="button" class="btn btn-ghost" onclick="setRfZ(75)" id="rfZ75" style="padding:.22rem .55rem;font-size:.72rem">75 Ω</button>
+          </div>
+        </div>
+        <h3>RF Power &amp; Voltage Converter</h3>
+        <div class="calc-row">
+          <div class="calc-fld">
+            <label for="rfDbm">Power (dBm)</label>
+            <input id="rfDbm" class="calc-in" type="number" step="0.1" value="0.0">
+          </div>
+          <div class="calc-fld">
+            <label for="rfMw">Power (mW)</label>
+            <input id="rfMw" class="calc-in" type="number" step="0.001" value="1.000">
+          </div>
+        </div>
+        <div class="calc-fld">
+          <label for="rfVrms">Voltage (Vrms)</label>
+          <input id="rfVrms" class="calc-in" type="number" step="0.0001" value="0.2236">
+        </div>
+        <div id="rfOut" class="calc-out"></div>
+      </article>
+
+      <!-- 4. Modbus RTU CRC-16 -->
+      <article class="calc-card glass" id="crcCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
+          <span class="badge" style="margin:0;color:#34d399;border-color:rgba(16,185,129,.4)"><i class="fas fa-microchip"></i> FIELDBUS</span>
+          <span class="calc-status ok">Poly 0xA001 · Little-Endian</span>
+        </div>
+        <h3>Modbus RTU CRC-16 Frame Builder</h3>
+        <div class="calc-preset-row">
+          <button type="button" class="btn btn-ghost" onclick="setCrcPreset('01 03 00 00 00 02')" style="padding:.25rem .6rem;font-size:.71rem">Read 40001</button>
+          <button type="button" class="btn btn-ghost" onclick="setCrcPreset('01 05 00 00 FF 00')" style="padding:.25rem .6rem;font-size:.71rem">FX5U Coil ON</button>
+          <button type="button" class="btn btn-ghost" onclick="setCrcPreset('02 01 00 00 00 08')" style="padding:.25rem .6rem;font-size:.71rem">ADAM-4050 DI</button>
+        </div>
+        <div class="calc-fld">
+          <label for="crcHexIn">PDU Hex Bytes (Space-Separated)</label>
+          <input id="crcHexIn" class="calc-in" type="text" value="01 03 00 00 00 02" autocomplete="off">
+        </div>
+        <div class="calc-fld">
+          <label for="crcVerifyIn">Verify Captured Frame (with trailing 2 CRC bytes)</label>
+          <input id="crcVerifyIn" class="calc-in" type="text" value="01 03 00 00 00 02 C4 0B" autocomplete="off">
+        </div>
+        <div id="crcOut" class="calc-out"></div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" onclick="copyCrcFrame()" style="padding:.44rem .88rem;font-size:.78rem"><i class="fas fa-copy"></i> Copy TX Frame</button>
+          <a href="omnicomm.html" class="btn btn-ghost" style="padding:.44rem .88rem;font-size:.78rem">Test in OmniComm &rarr;</a>
+        </div>
+      </article>
+
+      <!-- 5. Nyquist, Anti-Aliasing & FFT Bin Resolution -->
+      <article class="calc-card glass" id="nyquistCard" style="grid-column:1 / -1">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
+          <span class="badge" style="margin:0;color:#f472b6;border-color:rgba(244,114,182,.4)"><i class="fas fa-chart-area"></i> HIGH-SPEED DAQ &amp; FFT</span>
+          <span id="nyqBadge" class="calc-status ok">Clean Anti-Alias Margin</span>
+        </div>
+        <h3>Nyquist, Anti-Aliasing &amp; FFT Resolution Calculator</h3>
+        <div class="calc-row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <div class="calc-fld">
+            <label for="nyqFmax">Max Signal Freq fmax (Hz)</label>
+            <input id="nyqFmax" class="calc-in" type="number" step="100" value="10000">
+          </div>
+          <div class="calc-fld">
+            <label for="nyqFs">Sample Rate fs (S/s)</label>
+            <input id="nyqFs" class="calc-in" type="number" step="100" value="51200">
+          </div>
+          <div class="calc-fld">
+            <label for="nyqN">FFT Window Size (N pts)</label>
+            <select id="nyqN" class="calc-in">
+              <option value="256">256</option>
+              <option value="512">512</option>
+              <option value="1024">1024</option>
+              <option value="2048" selected>2048</option>
+              <option value="4096">4096</option>
+              <option value="8192">8192</option>
+              <option value="16384">16384</option>
+            </select>
+          </div>
+        </div>
+        <div id="nyqOut" class="calc-out"></div>
+        <div style="display:flex;gap:.55rem;flex-wrap:wrap">
+          <a href="edgevibe.html" class="btn btn-ghost" style="padding:.44rem .88rem;font-size:.78rem"><i class="fas fa-wave-square"></i> Try Live EdgeVibe 512-pt FFT</a>
+          <a href="tdms-plotter.html" class="btn btn-ghost" style="padding:.44rem .88rem;font-size:.78rem"><i class="fas fa-chart-line"></i> Open NI .tdms Oscilloscope</a>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>Designed &amp; built by Kiran Shivakumar · © <span id="yr"></span></span>
+    <span class="health-chip" title="No analytics, IP, or ISP logging anywhere on this site"><i class="fas fa-shield-halved"></i> Zero-Tracking Static Site</span>
+    <span class="footer-links">
+      <a href="index.html">&larr; Portfolio Home</a>
+      <a href="about.html">Journey &amp; Debug Story</a>
+      <a href="labs.html">Interactive Labs (14)</a>
+      <a href="blog.html">Engineering Blog</a>
+      <a href="resume.html">Resume</a>
+    </span>
+  </div>
+</footer>
+
+<div id="progress"></div><div id="spot"></div>
+<button type="button" id="toTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+<script>
+/* 1. 4-20 mA Process Loop */
+function updateMa(source) {
+  const lrv = parseFloat(document.getElementById('maLrv').value) || 0;
+  const urv = parseFloat(document.getElementById('maUrv').value) || 100;
+  const span = (urv - lrv) || 1;
+  let ma = parseFloat(document.getElementById('maCur').value);
+  let eng = parseFloat(document.getElementById('maEng').value);
+
+  if (source === 'eng' && isFinite(eng)) {
+    ma = 4 + ((eng - lrv) / span) * 16;
+    document.getElementById('maCur').value = ma.toFixed(2);
+  } else if (isFinite(ma)) {
+    eng = lrv + ((ma - 4) / 16) * span;
+    document.getElementById('maEng').value = eng.toFixed(2);
+  } else { ma = 4; eng = lrv; }
+
+  const pct = ((ma - 4) / 16) * 100;
+  const vsup = parseFloat(document.getElementById('maVsup').value) || 24;
+  const rtot = parseFloat(document.getElementById('maRtot').value) || 250;
+  const vdrop20 = 0.020 * rtot;
+  const head = vsup - vdrop20;
+
+  const b = document.getElementById('maStatusBadge');
+  let st = 'Nominal 4–20 mA', cls = 'calc-status ok';
+  if (ma < 3.8) { st = 'FAULT: Wire Break (< 3.8 mA NAMUR)'; cls = 'calc-status warn'; }
+  else if (ma > 20.5) { st = 'FAULT: Over-Range (> 20.5 mA)'; cls = 'calc-status warn'; }
+  else if (head < 8) { st = 'LOW HEADROOM (< 8V for Transmitter)'; cls = 'calc-status warn'; }
+  b.className = cls; b.textContent = st;
+
+  document.getElementById('maOut').textContent =
+    `Span: ${pct.toFixed(1)}% | Current: ${ma.toFixed(2)} mA -> ${eng.toFixed(2)} EU | Drop @ 20 mA: ${vdrop20.toFixed(2)} V (${rtot} Ω) · Transmitter Headroom: ${head.toFixed(2)} VDC`;
+}
+['maCur','maLrv','maUrv','maVsup','maRtot'].forEach(id => document.getElementById(id).addEventListener('input', () => updateMa('ma')));
+document.getElementById('maEng').addEventListener('input', () => updateMa('eng'));
+updateMa('ma');
+
+/* 2. PT100 (IEC 60751 R0=100) + Type-K (NIST ITS-90) */
+const PT_A = 3.9083e-3, PT_B = -5.775e-7, PT_C = -4.183e-12;
+function ptTempToR(t) {
+  return t >= 0 ? 100 * (1 + PT_A * t + PT_B * t * t) : 100 * (1 + PT_A * t + PT_B * t * t + PT_C * (t - 100) * t * t * t);
+}
+function ptRToTemp(r) {
+  if (r >= 100) {
+    const disc = PT_A * PT_A - 4 * PT_B * (1 - r / 100);
+    return (-PT_A + Math.sqrt(Math.max(0, disc))) / (2 * PT_B);
+  }
+  let t = (r - 100) / 0.385;
+  for (let i = 0; i < 8; i++) {
+    const f = ptTempToR(t) - r;
+    const df = (ptTempToR(t + 0.01) - ptTempToR(t - 0.01)) / 0.02;
+    if (Math.abs(df) > 1e-6) t -= f / df;
+  }
+  return t;
+}
+function tcKTempToMv(t) {
+  if (t < 0) return t * 0.03945;
+  const c = [-0.017600413686, 0.038921204975, 1.8558770032e-5, -9.9457592874e-8, 3.1840945719e-10, -5.6072844889e-13, 5.6075059059e-16, -3.2020720003e-19, 9.7151147152e-23, -1.2104721275e-26];
+  let v = 0, p = 1;
+  for (let i = 0; i < c.length; i++) { v += c[i] * p; p *= t; }
+  if (t >= 0) v += 0.1185976 * Math.exp(-0.0001183432 * Math.pow(t - 126.9686, 2));
+  return v;
+}
+function tcKMvToTemp(mv) {
+  let lo = -100, hi = 1300;
+  for (let i = 0; i < 32; i++) {
+    const mid = 0.5 * (lo + hi);
+    if (tcKTempToMv(mid) < mv) lo = mid; else hi = mid;
+  }
+  return 0.5 * (lo + hi);
+}
+function updateTemp(src) {
+  let ohm = parseFloat(document.getElementById('ptOhm').value);
+  let deg = parseFloat(document.getElementById('ptDegC').value);
+  if (src === 'deg' && isFinite(deg)) {
+    ohm = ptTempToR(deg);
+    document.getElementById('ptOhm').value = ohm.toFixed(2);
+  } else if (isFinite(ohm)) {
+    deg = ptRToTemp(ohm);
+    document.getElementById('ptDegC').value = deg.toFixed(2);
+  }
+  const mv = parseFloat(document.getElementById('tcMv').value) || 0;
+  const cjc = parseFloat(document.getElementById('tcCjc').value) || 0;
+  const cjcMv = tcKTempToMv(cjc);
+  const absMv = mv + cjcMv;
+  const tcDeg = tcKMvToTemp(absMv);
+  document.getElementById('tempOut').textContent =
+    `PT100 (${ohm.toFixed(2)} Ω) = ${deg.toFixed(2)} °C (${(deg * 9 / 5 + 32).toFixed(1)} °F) | Type-K: ${(mv >= 0 ? '+' : '') + mv.toFixed(3)} mV + CJC ${cjc.toFixed(1)} °C (${cjcMv.toFixed(3)} mV) = ${tcDeg.toFixed(2)} °C`;
+}
+document.getElementById('ptOhm').addEventListener('input', () => updateTemp('ohm'));
+document.getElementById('ptDegC').addEventListener('input', () => updateTemp('deg'));
+['tcMv','tcCjc'].forEach(id => document.getElementById(id).addEventListener('input', () => updateTemp('tc')));
+updateTemp('ohm');
+
+/* 3. RF dBm <-> mW <-> Vrms */
+let rfZ0 = 50;
+function setRfZ(z) {
+  rfZ0 = z;
+  document.getElementById('rfZ50').style.borderColor = z === 50 ? 'var(--c1)' : 'var(--border)';
+  document.getElementById('rfZ50').style.color = z === 50 ? 'var(--c1)' : 'var(--text)';
+  document.getElementById('rfZ75').style.borderColor = z === 75 ? 'var(--c1)' : 'var(--border)';
+  document.getElementById('rfZ75').style.color = z === 75 ? 'var(--c1)' : 'var(--text)';
+  updateRf('dbm');
+}
+function updateRf(src) {
+  let dbm = parseFloat(document.getElementById('rfDbm').value);
+  let mw = parseFloat(document.getElementById('rfMw').value);
+  let vrms = parseFloat(document.getElementById('rfVrms').value);
+  if (src === 'mw' && mw > 0) {
+    dbm = 10 * Math.log10(mw);
+    vrms = Math.sqrt((mw / 1000) * rfZ0);
+    document.getElementById('rfDbm').value = dbm.toFixed(2);
+    document.getElementById('rfVrms').value = vrms.toFixed(4);
+  } else if (src === 'vrms' && vrms > 0) {
+    mw = ((vrms * vrms) / rfZ0) * 1000;
+    dbm = 10 * Math.log10(mw);
+    document.getElementById('rfDbm').value = dbm.toFixed(2);
+    document.getElementById('rfMw').value = mw.toFixed(3);
+  } else if (isFinite(dbm)) {
+    mw = Math.pow(10, dbm / 10);
+    vrms = Math.sqrt((mw / 1000) * rfZ0);
+    document.getElementById('rfMw').value = mw.toFixed(3);
+    document.getElementById('rfVrms').value = vrms.toFixed(4);
+  } else { dbm = 0; mw = 1; vrms = Math.sqrt(0.001 * rfZ0); }
+  const vpp = vrms * 2 * Math.SQRT2;
+  const dbuv = 106.99 + 20 * Math.log10(Math.max(1e-9, vrms / 0.2236067977));
+  document.getElementById('rfOut').textContent =
+    `@ ${rfZ0} Ω: ${dbm.toFixed(2)} dBm | ${mw.toFixed(4)} mW (${(mw / 1000).toFixed(6)} W) | ${vrms.toFixed(4)} Vrms (${vpp.toFixed(4)} Vpp) | ~${dbuv.toFixed(1)} dBµV`;
+}
+document.getElementById('rfDbm').addEventListener('input', () => updateRf('dbm'));
+document.getElementById('rfMw').addEventListener('input', () => updateRf('mw'));
+document.getElementById('rfVrms').addEventListener('input', () => updateRf('vrms'));
+updateRf('dbm');
+
+/* 4. Modbus RTU CRC-16 */
+let lastTxFrame = '01 03 00 00 00 02 C4 0B';
+function modbusCrc16(bytes) {
+  let crc = 0xFFFF;
+  for (const b of bytes) {
+    crc ^= b & 0xFF;
+    for (let j = 0; j < 8; j++) crc = (crc & 1) ? ((crc >>> 1) ^ 0xA001) : (crc >>> 1);
+  }
+  return crc & 0xFFFF;
+}
+function parseHexBytes(str) {
+  return (str || '').trim().split(/[\s,:-]+/).filter(Boolean).map(tok => parseInt(tok.replace(/^0x/i,''), 16)).filter(v => !Number.isNaN(v) && v >= 0 && v <= 255);
+}
+function setCrcPreset(hex) {
+  document.getElementById('crcHexIn').value = hex;
+  const bytes = parseHexBytes(hex);
+  const c = modbusCrc16(bytes);
+  const lo = (c & 0xFF).toString(16).toUpperCase().padStart(2, '0');
+  const hi = ((c >> 8) & 0xFF).toString(16).toUpperCase().padStart(2, '0');
+  document.getElementById('crcVerifyIn').value = `${hex} ${lo} ${hi}`;
+  updateCrc();
+}
+function updateCrc() {
+  const bytes = parseHexBytes(document.getElementById('crcHexIn').value);
+  const c = modbusCrc16(bytes);
+  const lo = (c & 0xFF).toString(16).toUpperCase().padStart(2, '0');
+  const hi = ((c >> 8) & 0xFF).toString(16).toUpperCase().padStart(2, '0');
+  const baseHex = bytes.map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+  lastTxFrame = bytes.length ? `${baseHex} ${lo} ${hi}` : `${lo} ${hi}`;
+
+  const vBytes = parseHexBytes(document.getElementById('crcVerifyIn').value);
+  let vTxt = 'Enter >= 4 bytes to verify';
+  if (vBytes.length >= 4) {
+    const payload = vBytes.slice(0, -2);
+    const ec = modbusCrc16(payload);
+    const eLo = ec & 0xFF, eHi = (ec >> 8) & 0xFF;
+    const gLo = vBytes[vBytes.length - 2], gHi = vBytes[vBytes.length - 1];
+    const ok = eLo === gLo && eHi === gHi;
+    vTxt = ok ? `✅ CRC VALID (${eLo.toString(16).toUpperCase().padStart(2,'0')} ${eHi.toString(16).toUpperCase().padStart(2,'0')})`
+              : `❌ CRC MISMATCH (Expected ${eLo.toString(16).toUpperCase().padStart(2,'0')} ${eHi.toString(16).toUpperCase().padStart(2,'0')})`;
+  }
+  document.getElementById('crcOut').textContent = `Wire CRC (Lo Hi): ${lo} ${hi} (0x${c.toString(16).toUpperCase().padStart(4,'0')}) | Full TX: ${lastTxFrame}\nVerify Frame: ${vTxt}`;
+}
+function copyCrcFrame() {
+  navigator.clipboard?.writeText(lastTxFrame).then(() => {
+    document.getElementById('crcOut').textContent = `Copied TX Frame: ${lastTxFrame}`;
+  }).catch(() => {});
+}
+document.getElementById('crcHexIn').addEventListener('input', updateCrc);
+document.getElementById('crcVerifyIn').addEventListener('input', updateCrc);
+updateCrc();
+
+/* 5. Nyquist & FFT Bin Calculator */
+function updateNyquist() {
+  const fmax = Math.max(1, parseFloat(document.getElementById('nyqFmax').value) || 1);
+  const fs = Math.max(1, parseFloat(document.getElementById('nyqFs').value) || 1);
+  const N = parseInt(document.getElementById('nyqN').value, 10) || 2048;
+  const fnyq = fs / 2;
+  const osr = fs / fmax;
+  const df = fs / N;
+  const winMs = (N / fs) * 1000;
+  const recFs = Math.ceil(fmax * 2.56);
+
+  const b = document.getElementById('nyqBadge');
+  if (fs <= 2 * fmax) { b.className = 'calc-status warn'; b.textContent = 'ALIASING RISK (fs <= 2·fmax)'; }
+  else if (osr < 2.5) { b.className = 'calc-status'; b.textContent = 'Tight Transition Band (< 2.5x)'; }
+  else { b.className = 'calc-status ok'; b.textContent = 'Clean Anti-Alias Margin (>= 2.5x)'; }
+
+  document.getElementById('nyqOut').textContent =
+    `Nyquist Limit (fs/2): ${fnyq.toFixed(1)} Hz | Oversampling: ${osr.toFixed(2)}× | FFT Bin Δf: ${df.toFixed(3)} Hz/bin | Capture Window T: ${winMs.toFixed(2)} ms | Recommended Anti-Alias Rate (>=2.56×): >= ${recFs} S/s`;
+}
+['nyqFmax','nyqFs','nyqN'].forEach(id => document.getElementById(id).addEventListener('input', updateNyquist));
+updateNyquist();
+
+/* Shared background & nav hooks */
+const cv = document.getElementById('net'), ctx = cv.getContext('2d');
+let pts = [], netRaf = 0;
+const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size() {
+  cv.width = innerWidth; cv.height = innerHeight;
+  const n = Math.min(55, Math.floor(innerWidth * innerHeight / 24000));
+  pts = Array.from({ length: n }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3 }));
+}
+function draw(once) {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (const p of pts) {
+    if (!once) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > cv.width) p.vx *= -1; if (p.y < 0 || p.y > cv.height) p.vy *= -1; }
+    ctx.fillStyle = 'rgba(34,211,238,.48)'; ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, 7); ctx.fill();
+  }
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+    const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (d < 130) { ctx.strokeStyle = `rgba(167,139,250,${.14 * (1 - d / 130)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  }
+  if (!once && !document.hidden) netRaf = requestAnimationFrame(() => draw(false));
+}
+addEventListener('resize', () => { size(); if (reducedMotion) draw(true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !reducedMotion && !netRaf) draw(false); else if (document.hidden && netRaf) { cancelAnimationFrame(netRaf); netRaf = 0; } });
+(window.requestIdleCallback || (fn => setTimeout(fn, 120)))(() => { size(); draw(reducedMotion); });
+
+addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40), { passive: true });
+const menuEl = document.getElementById('menu'), menuBtn = document.getElementById('menuBtn');
+menuBtn.onclick = () => { const open = menuEl.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+document.querySelectorAll('#menu a').forEach(a => a.onclick = () => { menuEl.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); });
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+(function () {
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    const r = document.documentElement, n = r.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    r.setAttribute('data-theme', n); try { localStorage.setItem('theme', n); } catch (e) {}
+  });
+  const bar = document.getElementById('progress'), top = document.getElementById('toTop'), spot = document.getElementById('spot');
+  function onScroll() {
+    const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? h.scrollTop / max * 100 : 0) + '%';
+    top.classList.toggle('show', h.scrollTop > 400);
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  top.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+  addEventListener('mousemove', e => {
+    spot.style.left = e.clientX + 'px'; spot.style.top = e.clientY + 'px';
+    const g = e.target.closest && e.target.closest('.glass');
+    if (g) { const r = g.getBoundingClientRect(); g.style.setProperty('--mx', (e.clientX - r.left) + 'px'); g.style.setProperty('--my', (e.clientY - r.top) + 'px'); }
+  }, { passive: true });
+})();
+</script>
+<script src="lab-nav.js"></script>
+</body>
+</html>

@@ -13,6 +13,12 @@
 <meta property="og:url" content="https://kiran10299.github.io/labs.html">
 <meta property="og:site_name" content="Kiran Shivakumar — Engineering Workbench">
 <meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Interactive Engineering Labs &amp; Crew Arcade | Kiran Shivakumar">
+<meta name="twitter:description" content="14 client-side LabVIEW, PLC, NI TDMS, SLAM &amp; Vision browser labs + Daily Challenge.">
+<meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Interactive Engineering Labs & Crew Arcade","url":"https://kiran10299.github.io/labs.html","author":{"@type":"Person","name":"Kiran Shivakumar"}}</script>
+<link rel="alternate" type="application/rss+xml" title="Kiran Shivakumar Engineering Blog" href="feed.xml">
 
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,6 +38,7 @@
   <ul id="menu">
     <li><a href="index.html">&larr; Portfolio</a></li>
     <li><a href="about.html">Story</a></li>
+    <li><a href="tools.html">Bench Tools</a></li>
     <li><a href="#directory">Labs Directory</a></li>
     <li><a href="#arcade">Crew Arcade</a></li>
     <li><a href="#repos">Open Source</a></li>
@@ -520,6 +527,10 @@
 
     <!-- Daily Engineering Challenge Puzzle -->
     <div id="dailyChallengeCard" class="daily-card glass">
+      <div id="dailyChallengeBanner" class="challenge-banner">
+        <span><i class="fas fa-bolt"></i> SHARED CHALLENGE ACTIVE &mdash; Can you beat this engineering question?</span>
+        <button type="button" class="btn btn-ghost" onclick="copyDailyChallengeLink()" style="padding:.22rem .6rem;font-size:.7rem">🔗 Share Link</button>
+      </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;margin-bottom:.65rem">
         <div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap">
           <span class="badge" style="margin:0;background:rgba(16,185,129,.14);color:#6ee7b7;border-color:rgba(16,185,129,.35)"><i class="fas fa-puzzle-piece"></i> DAILY ENGINEERING CHALLENGE</span>
@@ -527,6 +538,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
           <span id="dailyStreakPill" class="streak-pill">🔥 Streak: 0 days</span>
+          <button type="button" class="btn btn-ghost" onclick="copyDailyChallengeLink()" style="padding:.32rem .72rem;font-size:.75rem">🔗 Share Challenge</button>
           <button type="button" class="btn btn-ghost" onclick="nextDailyPracticePuzzle()" style="padding:.32rem .72rem;font-size:.75rem">🎲 Practice Another</button>
         </div>
       </div>
@@ -611,6 +623,7 @@
     <span class="footer-links">
       <a href="index.html">&larr; Portfolio Home</a>
       <a href="about.html">About &amp; Debug Story</a>
+      <a href="tools.html">Bench Calculators</a>
       <a href="blog.html">Engineering Blog</a>
       <a href="rack-tour.html">ATE Rack Tour</a>
     </span>
@@ -686,9 +699,13 @@
         <div id="passportAchGrid" class="ach-list"></div>
       </div>
       <div class="wanted-wrap">
+        <div class="poster-mode-bar" role="group" aria-label="Certificate style toggle">
+          <button type="button" id="btnModeWanted" class="poster-mode-btn active" onclick="setPosterMode('wanted')">🏴‍☠️ Wanted Poster</button>
+          <button type="button" id="btnModeScorecard" class="poster-mode-btn" onclick="setPosterMode('scorecard')">📊 Lab Scorecard</button>
+        </div>
         <canvas id="wantedCanvas" width="460" height="640"></canvas>
         <div style="display:flex;gap:.5rem;width:100%;max-width:290px">
-          <input id="wantedNameInput" type="text" class="qf-inp" value="LAB EXPLORER" maxlength="18" oninput="renderWantedPoster()" placeholder="Your Pirate / Engineer Handle" style="padding:.42rem .65rem;font-size:.8rem" />
+          <input id="wantedNameInput" type="text" class="qf-inp" value="LAB EXPLORER" maxlength="18" oninput="renderWantedPoster()" placeholder="Your Engineer / Crew Handle" style="padding:.42rem .65rem;font-size:.8rem" />
           <button type="button" class="btn btn-primary" onclick="downloadWantedPoster()" style="padding:.42rem .8rem;font-size:.78rem;white-space:nowrap"><i class="fas fa-download"></i> PNG</button>
         </div>
       </div>

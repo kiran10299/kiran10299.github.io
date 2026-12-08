@@ -3,6 +3,7 @@
 
   const LAB_LIST = [
     { href: 'labs.html', label: '🎛️ All 14 Labs · Arcade Hub' },
+    { href: 'tools.html', label: '🧮 Bench Calculators & Tools' },
     { href: 'index.html', label: '🏠 Portfolio Home' },
     { href: 'hil-rack.html', label: '🎛️ Split-Screen HIL Rack' },
     { href: 'rack-tour.html', label: '🖥️ 19-Inch ATE Rack Tour' },
@@ -262,7 +263,9 @@
         <div class="qr-url" id="qrModalUrl"></div>
         <div class="qr-btns">
           <button type="button" class="qr-btn" id="qrCopyBtn" onclick="copyQrUrl()">📋 Copy URL</button>
-          <button type="button" class="qr-btn prim" id="qrInstallBtn" onclick="installLabsPwa()">⬇ Install Offline App</button>
+          <button type="button" class="qr-btn" onclick="shareQrUrl('linkedin')">🔗 LinkedIn</button>
+          <button type="button" class="qr-btn" onclick="shareQrUrl('x')">𝕏 Post</button>
+          <button type="button" class="qr-btn prim" id="qrInstallBtn" onclick="installLabsPwa()">⬇ Offline App</button>
         </div>
         <div id="qrHintOut" style="font-family:'JetBrains Mono',monospace;font-size:.66rem;color:#94a3b8;margin-top:.55rem"></div>
       </div>`;
@@ -291,6 +294,17 @@
     } catch {
       document.getElementById('qrHintOut').textContent = 'Select link above to copy.';
     }
+  };
+
+  window.shareQrUrl = function(net) {
+    const url = document.getElementById('qrModalUrl')?.textContent || window.location.href;
+    const title = document.title || 'Kiran Shivakumar — Interactive Engineering Workbench';
+    const uEnc = encodeURIComponent(url);
+    const tEnc = encodeURIComponent(title + ' — Zero-backend LabVIEW, PLC, SLAM & Vision workbench:');
+    const href = net === 'linkedin'
+      ? `https://www.linkedin.com/sharing/share-offsite/?url=${uEnc}`
+      : `https://twitter.com/intent/tweet?text=${tEnc}&url=${uEnc}`;
+    window.open(href, '_blank', 'noopener,noreferrer');
   };
 
   window.installLabsPwa = async function() {
@@ -497,7 +511,7 @@
   /* -------------------- 4. UNIFIED SWITCH LAB DROPDOWN + SERVICE WORKER -------------------- */
   function injectLabControls() {
     const file = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    if (file === '' || file === 'index.html' || file === 'labs.html' || file === 'blog.html' || file === 'about.html' || file === 'resume.html') return;
+    if (file === '' || file === 'index.html' || file === 'labs.html' || file === 'blog.html' || file === 'about.html' || file === 'tools.html' || file === 'resume.html') return;
     if (document.body.classList.contains('embed') || window.self !== window.top) return;
 
     const backLink = document.querySelector('header a[href^="labs.html"], .topbar a[href^="labs.html"], header a[href^="index.html"], .topbar a[href^="index.html"]');

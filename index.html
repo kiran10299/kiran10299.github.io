@@ -23,6 +23,7 @@
 <meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png">
 
 <link rel="manifest" href="manifest.json">
+<link rel="alternate" type="application/rss+xml" title="Kiran Shivakumar Engineering Blog" href="feed.xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Kiran Shivakumar","url":"https://kiran10299.github.io/","sameAs":["https://github.com/kiran10299","https://www.linkedin.com/in/kiranshivakumar"],"jobTitle":"Application Engineer","worksFor":{"@type":"Organization","name":"Ducom Aerospace Pvt Ltd"},"alumniOf":"The Oxford College of Engineering, Bengaluru","knowsAbout":["LabVIEW","Automated Test Equipment","Modbus","SCPI","ROS","2D LiDAR SLAM","Computer Vision","Python"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -47,6 +48,7 @@
     <li><a href="#skills">Skills</a></li>
     <li><a href="#contact">Contact</a></li>
     <li class="mob-only-li"><a href="about.html"><i class="fas fa-compass"></i> Journey, Now &amp; Debug Story</a></li>
+    <li class="mob-only-li"><a href="tools.html"><i class="fas fa-calculator"></i> Bench Calculators</a></li>
     <li class="mob-only-li"><a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub Profile (@kiran10299)</a></li>
   </ul>
   <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
@@ -67,6 +69,7 @@
           <button type="button" class="lang-btn active" data-lang="en" onclick="setSiteLang('en')">EN</button>
           <button type="button" class="lang-btn" data-lang="hi" onclick="setSiteLang('hi')">हिन्दी</button>
           <button type="button" class="lang-btn" data-lang="kn" onclick="setSiteLang('kn')">ಕನ್ನಡ</button>
+          <button type="button" class="lang-btn" data-lang="ta" onclick="setSiteLang('ta')">தமிழ்</button>
         </div>
         <button type="button" class="q60-toggle-btn" id="quickModeBtn" onclick="toggleQuick60Mode()" aria-pressed="false" title="Collapse into a crisp 1-screen engineering summary">
           <i class="fas fa-bolt"></i> 60s View
@@ -216,9 +219,14 @@
         <div style="font-family:'JetBrains Mono';font-size:.72rem;color:var(--c1);font-weight:700;margin-bottom:.15rem">// NOW &amp; FIELD NOTES</div>
         <div style="font-size:.89rem;color:var(--muted)"><b style="color:var(--text)">Currently building:</b> Zero-backend browser simulators for FX5U PLC ladder interlocks, binary NI <code>.tdms</code> oscilloscopes, and multi-sensor ROS/CV stacks.</div>
       </div>
-      <a href="about.html" class="btn btn-ghost" style="padding:.55rem 1rem;font-size:.84rem;border-color:rgba(56,189,248,.4);color:var(--c1)">
-        <i class="fas fa-compass"></i> My Journey, Now &amp; How I Debug &rarr;
-      </a>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <a href="about.html" class="btn btn-ghost" style="padding:.55rem 1rem;font-size:.84rem;border-color:rgba(56,189,248,.4);color:var(--c1)">
+          <i class="fas fa-compass"></i> My Journey, Now &amp; How I Debug &rarr;
+        </a>
+        <a href="tools.html" class="btn btn-ghost" style="padding:.55rem .95rem;font-size:.84rem">
+          <i class="fas fa-calculator"></i> Bench Calculators
+        </a>
+      </div>
     </div>
   </div>
 </section>
@@ -570,6 +578,7 @@
     <span class="footer-links">
       <a href="about.html">Journey &amp; Debug Story</a>
       <a href="labs.html">Interactive Labs (14)</a>
+      <a href="tools.html">Bench Tools</a>
       <a href="blog.html">Engineering Blog</a>
       <a href="resume.html">Resume</a>
       <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -590,6 +599,13 @@ const clientProjects=[
   approach:"Architected a LabVIEW Queued State Machine driving PNA-X N5264B, MXG, E4446A, power meters, and positioners over GPIB/VISA/SCPI & LAN.",
   result:"Delivered repeatable stepped-frequency radiation-pattern sweeps with automated cut-plot visualization and CSV report generation.",
   archFlow:["Sweep Config UI","LabVIEW Queued State Machine","PNA-X / MXG SCPI + Positioner","S-Param & Radiation Matrix","Automated Cut Plot & CSV/Report"],
+  archNotes:[
+    "Operator defines frequency bands, IF bandwidth, azimuth/elevation step resolution, and calibration kits prior to sweep.",
+    "Queued State Machine cleanly separates motion commands, RF trigger sync, UI updates, and error handling without blocking.",
+    "Drives Keysight PNA-X N5264B, MXG N5183B, E4446A, power meter & positioners via GPIB/VISA/SCPI & TCP/IP with timeout guards.",
+    "Captures phase/magnitude S-parameters at each settled positioner angle into indexed 2D trace arrays.",
+    "Generates repeatable antenna cut-plot visualizations and traceable CSV test reports automatically per sweep."
+  ],
   highlights:"Deterministic stepped-frequency sweep synchronized with dual-axis azimuth/elevation positioners and automated S-parameter & pattern post-processing."},
  {client:"NPCIL · Kakrapar APP",icon:"fa-shield-halved",domain:"Nuclear Perimeter I&C",
   title:"Perimeter Automated Detection System",
@@ -600,6 +616,13 @@ const clientProjects=[
   approach:"Polled Advantech ADAM-4050 DI nodes over redundant RS-485 Modbus RTU with debounce logic, driving ADAM-4060 annunciator relays.",
   result:"Commissioned a continuous 24/7 operator acknowledgement console with immutable timestamped audit logging.",
   archFlow:["Microwave & PIR Field Sensors","RS-485 ADAM-4050 DI Poll","Debounce & Tamper Logic","ADAM-4060 Relay Annunciator","Operator ACK & Audit Logger"],
+  archNotes:[
+    "Perimeter microwave barriers and PIR detectors wire into isolated digital channels with line-supervision contact inputs.",
+    "Modbus RTU polling loop reads Advantech ADAM-4050 registers over differential RS-485 with CRC-16 integrity verification.",
+    "Filters electrical transients via debounce windows and flags open-circuit tamper or offline node timeouts.",
+    "Energizes Advantech ADAM-4060 output relays immediately upon verified intrusion/tamper state change.",
+    "Latches operator acknowledgement workflow alongside timestamped 24/7 audit trail logs."
+  ],
   highlights:"24/7 continuous polling over redundant RS-485 fieldbus with sub-second alarm latching, operator acknowledgement workflow, and immutable event logs."},
  {client:"Tata Power",icon:"fa-bolt",domain:"High-Voltage Power ATE",
   title:"Transformer Testing Bench & Software",
@@ -610,6 +633,13 @@ const clientProjects=[
   approach:"Built a mixed-vendor HAL coordinating WT500, XTRM-3A, XWRM-25A & 5 kV IR meters via VISA/RS-232/SCPI alongside FX5U PLC Modbus TCP interlocks.",
   result:"Unified all 9 HV/load tests into a single automated bench enforcing emergency safety interlocks and Pass/Fail certificates.",
   archFlow:["PLC Safety Interlock Check","HV / Load Switcher Matrix","WT500 + XTRM + XWRM + IR DAQ","Thermal & Ratio Limits Engine","Pass/Fail Certificate Generator"],
+  archNotes:[
+    "Verifies Mitsubishi FX5U hardware E-Stop, cage-door switch, and earthing relays over Modbus TCP before energizing HV paths.",
+    "Routes UUT terminals safely across 9 automated test circuits (no-load, full-load, DVDF, ratio, winding, IR) via PLC contactors.",
+    "Abstracts Yokogawa WT500, Motwani XTRM-3A, XWRM-25A, and 5 kV IR testers behind a unified mixed-vendor HAL (VISA/RS-232/SCPI).",
+    "Computes core loss, turns ratio deviation, winding resistance temperature correction, and insulation acceptance limits live.",
+    "Generates serial-linked Pass/Fail qualification certificates and trips HV relays safely on out-of-bounds faults."
+  ],
   highlights:"Multi-instrument mixed-vendor HAL orchestrating Mitsubishi FX5U PLC contactors alongside 5 kV insulation and precision power analyzers with emergency abort interlocks."},
  {client:"LG India",icon:"fa-plug-circle-bolt",domain:"Consumer Production ATE",
   title:"Power Consumption Test Automation",
@@ -620,6 +650,13 @@ const clientProjects=[
   approach:"Coupled conveyor proximity interrupts via Mitsubishi FX5U PLC to trigger HIOKI PW3335 harmonic/watt acquisition in LabVIEW.",
   result:"Eliminated manual operator transcription with automatic barcode-linked Excel/PDF shift reports per appliance.",
   archFlow:["Conveyor Prox Sensor","FX5U PLC Cycle Start","HIOKI PW3335 Harmonic/Watt Read","Live Waveform & Trend UI","Barcode-Linked Shift Report"],
+  archNotes:[
+    "Optical/inductive proximity sensor detects unit arrival at the automated line test station.",
+    "FX5U PLC debounces fixture clamping and signals LabVIEW over Modbus TCP to begin the test window.",
+    "Queries HIOKI PW3335 over RS-232/LAN SCPI for active power (W), RMS current, power factor, and harmonics.",
+    "Displays live trend curves and immediate Pass/Fail tolerance lamps for line operators.",
+    "Exports barcode-keyed CSV/Excel shift logs with zero manual operator key-in."
+  ],
   highlights:"Zero-touch production-line cycle triggered from conveyor proximity sensors, logging Watts/PF/Harmonics per serial number directly to Excel/PDF reports."},
  {client:"GACL India",icon:"fa-car-battery",domain:"Industrial Process DAQ",
   title:"Cell Voltage Monitoring System",
@@ -630,6 +667,13 @@ const clientProjects=[
   approach:"Engineered parallel asynchronous LabVIEW TCP worker pools with per-node staggered timeouts and threshold watchdogs.",
   result:"Maintained resilient plant-wide voltage trend monitoring and imbalance alarms across all 19 distributed GM10 nodes.",
   archFlow:["19× Yokogawa GM10 Field Nodes","Async LabVIEW TCP Poll Pool","Parallel Cell Normalizer","Imbalance & Threshold Watchdog","Plant-Wide HMIs & Trend Archive"],
+  archNotes:[
+    "19 Yokogawa GM10 SmartDAC+ loggers sample distributed chlor-alkali electrolytic cell voltage channels locally.",
+    "Parallel LabVIEW TCP/Modbus worker loops poll each IP independently so one offline unit never stalls sibling polls.",
+    "Normalizes scaled millivolt/volt arrays and tags communication health per node cleanly.",
+    "Evaluates per-cell imbalance and threshold alarms with operator alert acknowledgement.",
+    "Writes continuous historical trends to plant archive files with shift inspection views."
+  ],
   highlights:"Scaled concurrent TCP/IP acquisition across 19 distributed Yokogawa data loggers with staggered timeout recovery so one offline node never stalls the plant."},
  {client:"Electrohms India",icon:"fa-wave-square",domain:"AC Characterization ATE",
   title:"ATE for Frequency Response",
@@ -640,6 +684,13 @@ const clientProjects=[
   approach:"Automated logarithmic frequency stepping on Keysight 33210A AWG paired with adaptive vertical auto-ranging on DSO-X 2012A over VISA.",
   result:"Computed clean 20·log(Gain) dB Bode plots and automated test reports across wide attenuation bands.",
   archFlow:["Log Frequency Grid","33210A AWG Auto-Amplitude","DSO-X 2012A Auto-Scale Capture","Ch1/Ch2 RMS & dB Gain Calc","Bode Gain Curve + Test Report"],
+  archNotes:[
+    "Configures logarithmic frequency points, drive voltage limits, and settle time per decade.",
+    "Programs Keysight 33210A AWG output frequency and amplitude via VISA/SCPI.",
+    "Adjusts Keysight DSO-X 2012A horizontal timebase and vertical V/div dynamically to avoid ADC clipping or floor noise.",
+    "Queries Vrms on Ch1 (input) and Ch2 (output) to compute exact 20·log10(Vout/Vin) gain in dB.",
+    "Plots live frequency response curve and saves pass/fail lot qualification reports."
+  ],
   highlights:"Adaptive auto-ranging oscilloscope vertical scale during logarithmic frequency sweeps to preserve SNR across wide attenuation bands."},
  {client:"Oman Fiber Optics",icon:"fa-circle-nodes",domain:"Optical Metrology SW",
   title:"ConnectOTDR",
@@ -650,6 +701,13 @@ const clientProjects=[
   approach:"Built a unified HAL abstracting EXFO FTB-500 and Anritsu MT9085 trace acquisition and Bellcore SOR splice/event parsing.",
   result:"Enabled one standardized fiber QA acceptance suite across both instrument fleets with consolidated reports.",
   archFlow:["Wavelength & Pulse Config","EXFO / Anritsu HAL Driver","OTDR Backscatter Acquisition","Splice / Connector Event Parser","Consolidated Fiber QA Report"],
+  archNotes:[
+    "Sets fiber wavelength (1310/1550 nm), pulse width, refractive index, and averaging duration in one UI.",
+    "Unified Hardware Abstraction Layer dispatches uniform commands across EXFO FTB-500 and Anritsu MT9085 units.",
+    "Captures backscatter trace curves and Bellcore SOR data cleanly over Ethernet TCP/IP.",
+    "Identifies splice losses, connector reflectance, fiber end-of-spool, and distance markers against QA budgets.",
+    "Generates standardized optical link QA certificates independent of underlying OTDR hardware."
+  ],
   highlights:"Unified HAL abstracting EXFO FTB-500 and Anritsu MT9085 OTDR trace acquisition so technicians run one standardized acceptance suite across both fleets."},
  {client:"Ducom Aerospace",icon:"fa-person-walking",domain:"Embedded AI & Vision",
   title:"Vision-Based Human Tracking",
@@ -660,6 +718,13 @@ const clientProjects=[
   approach:"Combined YOLOv5/v8 detection, DeepSORT Kalman + appearance association, and MediaPipe facial landmarks inside threaded capture queues.",
   result:"Maintained persistent multi-object track IDs and annotated live telemetry overlays without starving frame capture.",
   archFlow:["Multi-Cam Frame Grabber","YOLOv5/v8 Detector","DeepSORT Kalman ID Tracker","MediaPipe Landmark Overlay","Real-Time Annotated HUD"],
+  archNotes:[
+    "Producer thread ingests DirectShow/RTSP frames continuously into bounded queues so slow frames never lag camera I/O.",
+    "Runs YOLO object inference producing calibrated person bounding boxes and confidence scores.",
+    "Associates detections across frames using DeepSORT Kalman state prediction and cosine appearance descriptors.",
+    "Extracts optional MediaPipe landmarks/pose regions inside tracked person ROIs.",
+    "Renders live track IDs, trajectory trails, and diagnostic telemetry overlays at smooth interactive FPS."
+  ],
   highlights:"Multi-threaded capture + inference pipeline sustaining persistent track IDs through occlusion using appearance embeddings and Kalman filtering."},
  {client:"Ducom Aerospace",icon:"fa-robot",domain:"Autonomous Mobile Robotics",
   title:"Robotic Mapping & Live Video",
@@ -670,6 +735,13 @@ const clientProjects=[
   approach:"Integrated differential odometry, IMU, and 2D LiDAR `/scan` topics into ROS occupancy-grid SLAM with RViz trajectory & live video feeds.",
   result:"Unified simulation-to-platform ROS stack giving operators real-time map awareness alongside synced video.",
   archFlow:["Differential Odometry & IMU","2D LiDAR Scan Publisher","SLAM Scan Matching & Map","RViz Trajectory + Teleop UI","Synced Live Video Telemetry"],
+  archNotes:[
+    "Publishes wheel encoder odometry + IMU yaw updates onto /odom and TF base_link transforms.",
+    "Streams 360-degree planar range vectors on /scan identically from Gazebo simulation or physical LiDAR.",
+    "Performs scan matching and Bayesian occupancy-grid probability updates into /map.",
+    "Visualizes live robot footprint, map inflation, and planned paths inside RViz alongside operator teleop.",
+    "Muxes onboard camera stream onto the operator panel for combined situational awareness."
+  ],
   highlights:"End-to-end simulation-to-platform ROS stack unifying occupancy-grid SLAM mapping, TF frames, Gazebo validation, and low-latency operator video."}
 ];
 
@@ -685,8 +757,24 @@ function renderClients(){
      <div class="arch-hint"><i class="fas fa-sitemap"></i> Problem &rarr; Approach &rarr; Result &amp; Signal Flow</div>
    </div>`).join('');
 }
+let curArchProj=null;
+function splitNodeLbl(txt){
+  const w=String(txt||'').split(/\s+/);
+  if(w.length<=2)return [txt,''];
+  const mid=Math.ceil(w.length/2);
+  return [w.slice(0,mid).join(' '), w.slice(mid).join(' ')];
+}
+function selectArchNode(idx){
+  if(!curArchProj)return;
+  const flow=curArchProj.archFlow||[], notes=curArchProj.archNotes||[];
+  const safeIdx=Math.max(0,Math.min(flow.length-1,idx));
+  document.querySelectorAll('#paSvgWrap .arch-node-g').forEach((g,k)=>g.classList.toggle('active',k===safeIdx));
+  document.getElementById('paNodeDetailTitle').textContent=`STAGE 0${safeIdx+1} · ${(flow[safeIdx]||'').toUpperCase()}`;
+  document.getElementById('paNodeDetailText').textContent=notes[safeIdx]||curArchProj.highlights||'';
+}
 function openProjectModal(i){
   const p=clientProjects[i];if(!p)return;
+  curArchProj=p;
   document.getElementById('paClientBadge').textContent=p.client;
   document.getElementById('paDomainBadge').textContent=p.domain||'SYSTEM ARCHITECTURE';
   document.getElementById('paTitle').textContent=p.title;
@@ -694,7 +782,18 @@ function openProjectModal(i){
   document.getElementById('paProblem').textContent=p.problem||'';
   document.getElementById('paApproach').textContent=p.approach||'';
   document.getElementById('paResult').textContent=p.result||'';
-  document.getElementById('paFlow').innerHTML=(p.archFlow||[]).map((step,idx)=>`${idx?'<i class="fas fa-arrow-right arch-arrow"></i>':''}<span class="arch-node">${esc(step)}</span>`).join('');
+  const flow=p.archFlow||[];
+  const svgNodes=flow.map((step,idx)=>{
+    const x=6+idx*152, lines=splitNodeLbl(step);
+    const arrow=idx<flow.length-1?`<path class="arch-wire" d="M${x+136} 56 L${x+150} 56 M${x+144} 50 L${x+151} 56 L${x+144} 62"/>`:'';
+    return `<g class="arch-node-g${idx===0?' active':''}" tabindex="0" role="button" aria-label="Stage ${idx+1}: ${esc(step)}" onclick="selectArchNode(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectArchNode(${idx})}">
+      <rect class="arch-node-rect" x="${x}" y="14" width="136" height="84" rx="11"/>
+      <text class="arch-node-step" x="${x+11}" y="33">STAGE 0${idx+1}</text>
+      <text class="arch-node-lbl" x="${x+11}" y="53">${esc(lines[0])}${lines[1]?`<tspan x="${x+11}" dy="15">${esc(lines[1])}</tspan>`:''}</text>
+    </g>${arrow}`;
+  }).join('');
+  document.getElementById('paSvgWrap').innerHTML=`<svg class="arch-svg" viewBox="0 0 760 112" role="img" aria-label="${esc(p.title)} Interactive Pipeline Diagram">${svgNodes}</svg>`;
+  selectArchNode(0);
   document.getElementById('paProtocols').innerHTML=(p.protocols||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('');
   document.getElementById('paHardware').innerHTML=(p.hw||[]).map(x=>`<span class="tag v">${esc(x)}</span>`).join('');
   document.getElementById('paHighlights').textContent=p.highlights||'';
@@ -791,10 +890,26 @@ const SITE_I18N={
     blogTitle:'ಎಂಜಿನಿಯರಿಂಗ್ ಬ್ಲಾಗ್ ಮತ್ತು ಕೇಸ್ ಸ್ಟಡೀಸ್',
     skillsTitle:'ಕೌಶಲ್ಯಗಳು ಮತ್ತು ತಂತ್ರಜ್ಞಾನಗಳು',
     contactTitle:'ಒಟ್ಟಾಗಿ ಹೊಸದನ್ನು <span class="grad">ನಿರ್ಮಿಸೋಣ</span>'
+  },
+  ta:{
+    heroBadge:'<i class="fas fa-location-dot"></i> பெங்களூரு, இந்தியா',
+    heroLead:'விண்வெளி, அணுசக்தி, மின் மற்றும் விண்வெளி ஆய்வுத் துறைகளுக்கான <strong>LabVIEW சோதனை மற்றும் அளவீட்டு அமைப்புகளையும்</strong>, <strong>Python, ROS மற்றும் கணினி பார்வை</strong> தீர்வுகளையும் உருவாக்கும் அப்ளிகேஷன் பொறியாளர்.',
+    ctaWork:'<i class="fas fa-rocket"></i> என் திட்டங்களைப் பார்க்க',
+    ctaLabs:'<i class="fas fa-flask"></i> 14 நேரடி ஆய்வகங்கள் &rarr;',
+    aboutEyebrow:'// என்னைப் பற்றி',
+    aboutTitle:'வன்பொருள் சிக்னல்களிலிருந்து நுண்ணறிவு மென்பொருள் வரை',
+    aboutBody:'<p><strong>ISRO (SAC), NPCIL, Tata Power மற்றும் LG India</strong> போன்ற நிறுவனங்களுக்காக LabVIEW அடிப்படையிலான தானியங்கி சோதனை அமைப்புகளை உருவாக்குவதில் <strong><span class="yrs">5+</span> ஆண்டுகள் அனுபவம்</strong> கொண்ட <strong>மெக்கட்ரானிக்ஸ் பொறியாளர்</strong>.</p><p><strong>Ducom Aerospace</strong> நிறுவனத்தில் விசை, வெப்பநிலை, ஈரப்பதம், அதிர்வு மற்றும் AE சென்சார்களுக்கான டிரைபாலஜி மென்பொருள், YOLO/DeepSORT மனித கண்காணிப்பு மற்றும் ROS SLAM ரோபோடிக்ஸ் ஆகியவற்றில் பணியாற்றுகிறேன்.</p>',
+    expTitle:'பணி அனுபவம்',
+    projTitle:'தொழில்துறை திட்டங்கள்',
+    labsTitle:'சிறப்பு நேரடி ஆய்வகங்கள்',
+    blogTitle:'பொறியியல் கட்டுரைகள் &amp; ஆய்வுகள்',
+    skillsTitle:'திறன்கள் மற்றும் தொழில்நுட்பங்கள்',
+    contactTitle:'ஒன்றிணைந்து <span class="grad">சிறப்பானதை உருவாக்குவோம்</span>'
   }
 };
 function setSiteLang(lang){
   currentLang=lang||'en';
+  try{localStorage.setItem('ks_site_lang',currentLang);}catch(e){}
   document.documentElement.setAttribute('lang',currentLang);
   document.querySelectorAll('#langSwitcher .lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===currentLang));
   if(currentLang==='en'){
@@ -833,6 +948,7 @@ function setSiteLang(lang){
 /* ---------------- Ctrl+K Command Palette & Stack Matcher ---------------- */
 const CMD_ITEMS=[
   ...clientProjects.map((p,idx)=>({kind:'Project',title:`${p.client} — ${p.title}`,sub:`${p.domain} · ${p.hw.concat(p.protocols||[]).join(', ')}`,action:()=>{closeCmdPalette();openProjectModal(idx);}})),
+  {kind:'Tools',title:'🧮 Offline Bench Calculators & Cheat-Sheet',sub:'4-20 mA scaling, PT100 IEC 60751 & Type-K, RF dBm/Vrms, Modbus CRC-16, Nyquist FFT',href:'tools.html'},
   {kind:'Executive',title:'⚡ Toggle 60-Second Interviewer Executive View',sub:'Collapse portfolio into one crisp summary screen with Problem -> Approach -> Result proof cards',action:()=>{closeCmdPalette();toggleQuick60Mode();}},
   {kind:'Story',title:'🧭 About Kiran — Engineering Journey, Now & Interactive Debug Story',sub:'Oxford Bengaluru -> Access Automation -> Ducom Aerospace + 4-step hardware fault walkthrough',href:'about.html'},
   {kind:'Hub',title:'Interactive Labs & Crew Arcade Hub (All 14 Labs + Daily Puzzle)',sub:'Grand Line Quest, 12 Workbenches, 6-Crew Companion, Daily Challenge, Arcade Leaderboard & Poster',href:'labs.html'},
@@ -1005,6 +1121,7 @@ document.querySelectorAll('#menu a').forEach(a=>a.onclick=()=>{menuEl.classList.
 document.getElementById('yr').textContent=new Date().getFullYear();
 
 renderClients();observe();attachGlow();
+(function(){try{const s=localStorage.getItem('ks_site_lang');if(s&&SITE_I18N[s])setSiteLang(s);}catch(e){}})();
 (window.requestIdleCallback||((fn)=>setTimeout(fn,120)))(()=>{size();draw(reducedMotion);});
 if(new URLSearchParams(window.location.search).get('open')==='crisis'){setTimeout(()=>openCmdPalette('crisis'),220);}
 </script>
@@ -1027,9 +1144,13 @@ if(new URLSearchParams(window.location.search).get('open')==='crisis'){setTimeou
     </div>
 
     <div style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--c1);text-transform:uppercase;letter-spacing:.08em;margin-top:1.1rem">
-      <i class="fas fa-diagram-project"></i> Signal Flow &amp; Control Pipeline
+      <i class="fas fa-diagram-project"></i> Interactive System Architecture &amp; Signal Flow <span style="color:var(--muted);font-weight:400">(Click any block)</span>
     </div>
-    <div class="arch-flow" id="paFlow"></div>
+    <div id="paSvgWrap"></div>
+    <div id="paNodeDetail">
+      <div id="paNodeDetailTitle">STAGE 1</div>
+      <p id="paNodeDetailText"></p>
+    </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.1rem">
       <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:1rem">

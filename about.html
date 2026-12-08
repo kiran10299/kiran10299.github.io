@@ -11,6 +11,12 @@
 <meta property="og:description" content="Hardware-meets-software story across LabVIEW ATE, ROS robotics, and Computer Vision.">
 <meta property="og:url" content="https://kiran10299.github.io/about.html">
 <meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="About Kiran Shivakumar | Journey, Now &amp; How I Debug">
+<meta name="twitter:description" content="Engineering story across B.E. Mechatronics, Access Automation (ISRO, NPCIL, Tata Power) and Ducom Aerospace.">
+<meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"AboutPage","name":"About Kiran Shivakumar","url":"https://kiran10299.github.io/about.html","mainEntity":{"@type":"Person","name":"Kiran Shivakumar","jobTitle":"Application Engineer","worksFor":{"@type":"Organization","name":"Ducom Aerospace Pvt Ltd"}}}</script>
+<link rel="alternate" type="application/rss+xml" title="Kiran Shivakumar Engineering Blog" href="feed.xml">
 
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,6 +37,7 @@
     <li><a href="index.html">&larr; Portfolio</a></li>
     <li><a href="#journey" class="active">About &amp; Story</a></li>
     <li><a href="labs.html" class="nav-labs-link">Interactive Labs <span class="nav-labs-badge">14</span></a></li>
+    <li><a href="tools.html">Bench Tools</a></li>
     <li><a href="blog.html">Blog</a></li>
     <li><a href="resume.html">Resume</a></li>
     <li class="mob-only-li"><a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub Profile (@kiran10299)</a></li>
@@ -44,15 +51,24 @@
 
 <header class="sub-hero">
   <div class="sub-hero-inner">
-    <div class="eyebrow">// behind the resume</div>
-    <h1>About <span class="grad">Kiran</span> &mdash; Journey, Now &amp; How I Debug</h1>
-    <p class="lead">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;margin-bottom:.35rem">
+      <div class="eyebrow" id="aboutHeroEyebrow" style="margin-bottom:0">// behind the resume</div>
+      <div class="lang-bar" id="langSwitcher" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang="en" onclick="setAboutLang('en')">EN</button>
+        <button type="button" class="lang-btn" data-lang="hi" onclick="setAboutLang('hi')">हिन्दी</button>
+        <button type="button" class="lang-btn" data-lang="kn" onclick="setAboutLang('kn')">ಕನ್ನಡ</button>
+        <button type="button" class="lang-btn" data-lang="ta" onclick="setAboutLang('ta')">தமிழ்</button>
+      </div>
+    </div>
+    <h1 id="aboutHeroTitle">About <span class="grad">Kiran</span> &mdash; Journey, Now &amp; How I Debug</h1>
+    <p class="lead" id="aboutHeroLead">
       Mechatronics engineer based in Bengaluru, India &mdash; bridging physical instruments, high-voltage PLC racks, and modern Python / ROS / Vision software.
     </p>
     <div class="sub-hero-pills">
       <a href="#journey" class="sub-pill"><i class="fas fa-road" style="color:var(--c1)"></i> Engineering Journey</a>
       <a href="#now" class="sub-pill"><i class="fas fa-bolt" style="color:#facc15"></i> Now Snapshot</a>
       <a href="#debugStory" class="sub-pill"><i class="fas fa-bug" style="color:#f472b6"></i> How I Debug Incident</a>
+      <a href="tools.html" class="sub-pill"><i class="fas fa-calculator" style="color:#38bdf8"></i> Bench Calculators</a>
       <a href="labs.html" class="sub-pill"><i class="fas fa-flask" style="color:#34d399"></i> 14 Browser Labs</a>
     </div>
   </div>
@@ -63,7 +79,7 @@
 <section id="journey" style="padding:1.5rem 6vw 3.5rem">
   <div class="wrap">
     <div class="eyebrow reveal">// chapters</div>
-    <h2 class="title reveal" style="margin-bottom:2rem">From Mechatronics Student to Test &amp; Robotics Systems</h2>
+    <h2 class="title reveal" id="aboutSecJourney" style="margin-bottom:2rem">From Mechatronics Student to Test &amp; Robotics Systems</h2>
     <div class="journey-grid">
       <article class="journey-card glass reveal">
         <div class="client" style="margin-bottom:0"><i class="fas fa-graduation-cap"></i> 2017 &ndash; 2021</div>
@@ -187,6 +203,7 @@
     <span class="footer-links">
       <a href="index.html">&larr; Portfolio Home</a>
       <a href="labs.html">Interactive Labs (14)</a>
+      <a href="tools.html">Bench Tools</a>
       <a href="blog.html">Engineering Blog</a>
       <a href="resume.html">Resume</a>
     </span>
@@ -248,6 +265,52 @@ function setDebugStep(idx) {
   document.getElementById('dbgConsole').textContent = s.term;
 }
 setDebugStep(0);
+
+const ABOUT_ORIG = {
+  eyebrow: document.getElementById('aboutHeroEyebrow')?.textContent || '',
+  title: document.getElementById('aboutHeroTitle')?.innerHTML || '',
+  lead: document.getElementById('aboutHeroLead')?.textContent || '',
+  secJ: document.getElementById('aboutSecJourney')?.textContent || ''
+};
+const ABOUT_I18N = {
+  hi: {
+    eyebrow: '// रिज्यूमे के पीछे की कहानी',
+    title: '<span class="grad">किरण</span> के बारे में &mdash; सफ़र, अभी और डिबगिंग लॉग',
+    lead: 'बेंगलुरु, भारत में स्थित मेक्ट्रॉनिक्स इंजीनियर — हार्डवेयर उपकरणों, हाई-वोल्टेज PLC रैक और आधुनिक Python / ROS / विज़न सॉफ्टवेयर का संगम।',
+    secJ: 'मेक्ट्रॉनिक्स छात्र से टेस्ट एवं रोबोटिक्स सिस्टम इंजीनियर तक'
+  },
+  kn: {
+    eyebrow: '// ರೆಸ್ಯೂಮ್ ಹಿಂದಿನ ಪಯಣ',
+    title: '<span class="grad">ಕಿರಣ್</span> ಬಗ್ಗೆ &mdash; ಪಯಣ, ಈಗ ಮತ್ತು ಡಿಬಗ್ ವಿಧಾನ',
+    lead: 'ಬೆಂಗಳೂರು, ಭಾರತದಲ್ಲಿರುವ ಮೆಕಾಟ್ರಾನಿಕ್ಸ್ ಎಂಜಿನಿಯರ್ — ಭೌತಿಕ ಉಪಕರಣಗಳು, 5 kV PLC ರ್ಯಾಕ್‌ಗಳು ಮತ್ತು ಆಧುನಿಕ Python / ROS / ವಿಷನ್ ಸಾಫ್ಟ್‌ವೇರ್.',
+    secJ: 'ಮೆಕಾಟ್ರಾನಿಕ್ಸ್ ವಿದ್ಯಾರ್ಥಿಯಿಂದ ಟೆಸ್ಟ್ ಮತ್ತು ರೋಬೋಟಿಕ್ಸ್ ಸಿಸ್ಟಮ್ಸ್ ವರೆಗೆ'
+  },
+  ta: {
+    eyebrow: '// விண்ணப்பத்திற்குப் பின்னால்',
+    title: '<span class="grad">கிரண்</span> பற்றி &mdash; பயணம், இப்போது &amp; பிழைதிருத்தம்',
+    lead: 'பெங்களூரு, இந்தியாவைச் சேர்ந்த மெக்கட்ரானிக்ஸ் பொறியாளர் — வன்பொருள் கருவிகள், 5 kV PLC ரேக் மற்றும் நவீன Python / ROS / கணினி பார்வை மென்பொருள்.',
+    secJ: 'மெக்கட்ரானிக்ஸ் மாணவரிடமிருந்து சோதனை &amp; ரோபோடிக்ஸ் அமைப்புகள் வரை'
+  }
+};
+function setAboutLang(lang) {
+  const l = lang || 'en';
+  try { localStorage.setItem('ks_site_lang', l); } catch (e) {}
+  document.documentElement.setAttribute('lang', l);
+  document.querySelectorAll('#langSwitcher .lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+  if (l === 'en') {
+    document.getElementById('aboutHeroEyebrow').textContent = ABOUT_ORIG.eyebrow;
+    document.getElementById('aboutHeroTitle').innerHTML = ABOUT_ORIG.title;
+    document.getElementById('aboutHeroLead').textContent = ABOUT_ORIG.lead;
+    document.getElementById('aboutSecJourney').textContent = ABOUT_ORIG.secJ;
+    return;
+  }
+  const d = ABOUT_I18N[l]; if (!d) return;
+  document.getElementById('aboutHeroEyebrow').textContent = d.eyebrow;
+  document.getElementById('aboutHeroTitle').innerHTML = d.title;
+  document.getElementById('aboutHeroLead').textContent = d.lead;
+  document.getElementById('aboutSecJourney').innerHTML = d.secJ;
+}
+(function () { try { const s = localStorage.getItem('ks_site_lang'); if (s && ABOUT_I18N[s]) setAboutLang(s); } catch (e) {} })();
 
 const cv = document.getElementById('net'), ctx = cv.getContext('2d');
 let pts = [], netRaf = 0;

@@ -838,11 +838,123 @@
     getState: () => rig
   };
 
+  let posterMode = 'wanted';
+  window.setPosterMode = function(mode) {
+    posterMode = mode === 'scorecard' ? 'scorecard' : 'wanted';
+    document.getElementById('btnModeWanted')?.classList.toggle('active', posterMode === 'wanted');
+    document.getElementById('btnModeScorecard')?.classList.toggle('active', posterMode === 'scorecard');
+    if (window.renderWantedPoster) window.renderWantedPoster();
+  };
+
+  function drawEngineeringScorecard(cv, ctx) {
+    const W = cv.width, H = cv.height;
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#070b16');
+    bg.addColorStop(0.55, '#0f172a');
+    bg.addColorStop(1, '#151f3b');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+    ctx.lineWidth = 3;
+    roundRect(ctx, 14, 14, W - 28, H - 28, 16);
+    ctx.stroke();
+
+    const gradBar = ctx.createLinearGradient(32, 0, W - 32, 0);
+    gradBar.addColorStop(0, '#22d3ee');
+    gradBar.addColorStop(1, '#a78bfa');
+    ctx.fillStyle = gradBar;
+    ctx.fillRect(32, 34, W - 64, 4);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 12px "JetBrains Mono", monospace';
+    ctx.fillText('ZERO-BACKEND LAB & ATE BENCHMARK', 32, 62);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 26px "Space Grotesk", sans-serif';
+    ctx.fillText('ENGINEERING SCORECARD', 32, 96);
+
+    const rawName = (document.getElementById('wantedNameInput')?.value || 'LAB EXPLORER').trim().toUpperCase().slice(0, 18) || 'LAB EXPLORER';
+    const tier = unlockedSet.size >= 10 ? 'CHIEF ARCHITECT' : unlockedSet.size >= 5 ? 'SENIOR BENCH ENG' : 'FIELD EXPLORER';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '12px "JetBrains Mono", monospace';
+    ctx.fillText(`CANDIDATE HANDLE: ${rawName} · ${tier}`, 32, 126);
+
+    let arcBest = 0;
+    try { arcBest = parseInt(localStorage.getItem('ks_arcade_best_v1') || '0', 10) || 0; } catch {}
+    let streak = { count: 0, best: 0 };
+    try { streak = JSON.parse(localStorage.getItem('ks_daily_streak_v1') || '{"count":0,"best":0}') || { count: 0, best: 0 }; } catch {}
+
+    const kpis = [
+      { lbl: 'LAB BADGES', val: `${unlockedSet.size} / ${ACH_DEFS.length}`, col: '#22d3ee' },
+      { lbl: 'DAILY STREAK', val: `${streak.count || 0}d (Best ${streak.best || 0})`, col: '#34d399' },
+      { lbl: 'ARCADE BEST', val: `${arcBest} pts`, col: '#fbbf24' }
+    ];
+    kpis.forEach((k, i) => {
+      const kx = 32 + i * 134;
+      ctx.fillStyle = 'rgba(255,255,255,0.05)';
+      ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+      ctx.lineWidth = 1.4;
+      roundRect(ctx, kx, 148, 124, 72, 10);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.fillText(k.lbl, kx + 10, 170);
+      ctx.fillStyle = k.col;
+      ctx.font = 'bold 18px "Space Grotesk", sans-serif';
+      ctx.fillText(k.val, kx + 10, 200);
+    });
+
+    ctx.fillStyle = '#a78bfa';
+    ctx.font = 'bold 12px "JetBrains Mono", monospace';
+    ctx.fillText('VERIFIED INTERACTIVE LABS COMPLETED:', 32, 256);
+
+    const unlockedDefs = ACH_DEFS.filter(a => unlockedSet.has(a.id));
+    if (!unlockedDefs.length) {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '13px "Inter", sans-serif';
+      ctx.fillText('Complete any simulation or daily puzzle to log tracks.', 32, 290);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('• Try 5 kV FX5U PLC Ladder, Daily Puzzle, or 2D SLAM!', 32, 316);
+    } else {
+      unlockedDefs.slice(0, 8).forEach((a, idx) => {
+        const y = 286 + idx * 34;
+        ctx.fillStyle = 'rgba(56,189,248,0.08)';
+        ctx.strokeStyle = 'rgba(56,189,248,0.22)';
+        ctx.lineWidth = 1;
+        roundRect(ctx, 32, y - 20, W - 64, 28, 7);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 12px "Inter", sans-serif';
+        ctx.fillText(`${a.icon} ${a.title}`, 42, y - 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillText('PASS', W - 44, y - 2);
+        ctx.textAlign = 'left';
+      });
+    }
+
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    roundRect(ctx, 32, H - 72, W - 64, 38, 8);
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = 'bold 11px "JetBrains Mono", monospace';
+    ctx.fillText('KIRAN SHIVAKUMAR · KIRAN10299.GITHUB.IO/LABS.HTML', W * 0.5, H - 48);
+  }
+
   /* -------------------- 4. WANTED POSTER CANVAS GENERATOR -------------------- */
+  const _origPosterWrap = true;
   window.renderWantedPoster = function() {
     const cv = document.getElementById('wantedCanvas');
     if (!cv) return;
     const ctx = cv.getContext('2d');
+    if (posterMode === 'scorecard') {
+      drawEngineeringScorecard(cv, ctx);
+      return;
+    }
     const W = cv.width, H = cv.height;
 
     // Aged parchment background
@@ -959,7 +1071,7 @@
     if (!cv) return;
     const a = document.createElement('a');
     a.href = cv.toDataURL('image/png');
-    a.download = 'kiran_lab_wanted_poster.png';
+    a.download = posterMode === 'scorecard' ? 'kiran_engineering_scorecard.png' : 'kiran_lab_wanted_poster.png';
     a.click();
     playSfx('ach');
   };
@@ -2082,6 +2194,7 @@
   }
 
   let dailyIdxOverride = null;
+  let currentRenderedDailyIdx = 0;
 
   window.renderDailyChallenge = function() {
     const qEl = document.getElementById('dailyQuestionText');
@@ -2094,10 +2207,11 @@
     const today = getDateKey(0);
     const streak = loadDailyStreak();
     const isPractice = dailyIdxOverride !== null;
-    const pIdx = isPractice ? (dailyIdxOverride % DAILY_PUZZLES.length) : getDailyIndex(today);
+    const pIdx = isPractice ? (Math.abs(dailyIdxOverride) % DAILY_PUZZLES.length) : getDailyIndex(today);
+    currentRenderedDailyIdx = pIdx;
     const puz = DAILY_PUZZLES[pIdx];
 
-    if (tagEl) tagEl.textContent = isPractice ? `PRACTICE · ${puz.tag}` : `DAILY · ${today} · ${puz.tag}`;
+    if (tagEl) tagEl.textContent = isPractice ? `CHALLENGE #${pIdx + 1} · ${puz.tag}` : `DAILY · ${today} · ${puz.tag}`;
     if (stEl) stEl.textContent = `🔥 Streak: ${streak.count} day${streak.count === 1 ? '' : 's'} (Best ${streak.best})`;
     qEl.textContent = puz.q;
     if (expEl) { expEl.textContent = !isPractice && streak.lastDate === today ? '✅ Today\'s challenge solved! Want another practice question?' : ''; }
@@ -2156,6 +2270,21 @@
     dailyIdxOverride = (base + 1) % DAILY_PUZZLES.length;
     window.renderDailyChallenge();
     playSfx('relay');
+  };
+
+  window.copyDailyChallengeLink = function() {
+    const url = `https://kiran10299.github.io/labs.html?challenge=${currentRenderedDailyIdx}`;
+    const expEl = document.getElementById('dailyFeedback');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        if (expEl) { expEl.style.color = '#38bdf8'; expEl.textContent = `🔗 Challenge link copied: ${url}`; }
+      }).catch(() => {
+        if (expEl) { expEl.style.color = '#38bdf8'; expEl.textContent = `🔗 Share URL: ${url}`; }
+      });
+    } else if (expEl) {
+      expEl.style.color = '#38bdf8';
+      expEl.textContent = `🔗 Share URL: ${url}`;
+    }
   };
 
   /* -------------------- 10. UNIFIED 60 FPS ANIMATION LOOP -------------------- */
@@ -2248,7 +2377,16 @@
       ]
     );
 
-    const openParam = new URLSearchParams(window.location.search).get('open');
+    const qParams = new URLSearchParams(window.location.search);
+    const challParam = qParams.get('challenge');
+    if (challParam !== null && /^\d+$/.test(challParam)) {
+      dailyIdxOverride = parseInt(challParam, 10) % DAILY_PUZZLES.length;
+      renderDailyChallenge();
+      document.getElementById('dailyChallengeBanner')?.classList.add('open');
+      setTimeout(() => document.getElementById('dailyChallengeCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 180);
+    }
+
+    const openParam = qParams.get('open');
     if (openParam === 'passport' && document.getElementById('passportModal')) {
       setTimeout(() => window.openPassportModal(), 160);
     } else if (openParam === 'arcade' && document.getElementById('luffyArcadeModal')) {
