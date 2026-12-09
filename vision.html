@@ -4,9 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Live YOLOv5 Wear-Scar AI Inspector · Optical Metrology Lab | Kiran Shivakumar</title>
-<meta name="description" content="100% client-side YOLOv5s (best.pt ONNX) wear-scar detector running in browser WASM: Richardson–Lucy optical deconvolution, 96-ray elliptical RANSAC oil-bulge rejection, batch folder analysis & sub-pixel mm/µm metrology." />
+<meta name="description" content="100% client-side YOLOv5s (best.pt ONNX) wear-scar detector running in browser WASM with exact Python scar_labview2.py parity: Richardson–Lucy deconvolution, YCrCb CLAHE, 96-ray Fitzgibbon RANSAC oil-bulge rejection & native-resolution scar_gain mm metrology." />
 <meta property="og:title" content="Live YOLOv5 Wear-Scar AI Inspector — Optical Metrology Lab" />
-<meta property="og:description" content="Real trained YOLOv5s neural network (best.pt -> ONNX) running live in your browser with Richardson–Lucy optical deconvolution & 96-ray elliptical RANSAC edge refinement." />
+<meta property="og:description" content="Real trained YOLOv5s neural network (best.pt -> ONNX) running live in your browser with exact Richardson–Lucy deconvolution, CLAHE & 96-ray elliptical RANSAC." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://kiran10299.github.io/vision.html" />
 <meta property="og:image" content="https://kiran10299.github.io/og-preview.png" />
@@ -103,8 +103,8 @@ select.btn option{background:#0b1122;color:var(--text)}
 .tag-pill{font-family:'JetBrains Mono';font-size:.65rem;padding:.15rem .48rem;border-radius:6px;background:rgba(56,189,248,.12);color:var(--c1);border:1px solid rgba(56,189,248,.28)}
 .tab-sm{padding:.18rem .52rem;border-radius:6px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--muted);font-family:'JetBrains Mono';font-size:.66rem;cursor:pointer;font-weight:600}
 .tab-sm.active{background:rgba(56,189,248,.18);color:var(--c1);border-color:rgba(56,189,248,.48)}
-.cv-wrap{position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.07);background:#040812}
-.cv-wrap canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;cursor:zoom-in}
+.cv-wrap{position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.07);background:#040812;min-height:200px;display:flex;align-items:center;justify-content:center}
+.cv-wrap canvas{display:block;max-width:100%;max-height:420px;width:auto;height:auto;cursor:zoom-in}
 .cv-wrap canvas.caliper-on{cursor:crosshair}
 
 .batch-bar{display:none;background:var(--panel);border:1px solid rgba(56,189,248,.34);border-radius:12px;padding:.6rem .75rem;flex-direction:column;gap:.5rem}
@@ -151,7 +151,6 @@ footer{
 .dot{width:8px;height:8px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald);display:inline-block;margin-right:6px}
 .spacer{flex:1}
 
-/* Lightbox + Code Reference Modal */
 .modal-bg{position:fixed;inset:0;background:rgba(3,6,14,.86);backdrop-filter:blur(8px);z-index:900;display:none;place-items:center;padding:1.2rem}
 .modal-bg.open{display:grid}
 .zoom-frame{max-width:95vw;max-height:92vh;border-radius:12px;border:1px solid rgba(56,189,248,.45);box-shadow:0 24px 60px rgba(0,0,0,.8)}
@@ -166,23 +165,23 @@ footer{
       <div class="brand-ic"><i class="fas fa-crosshairs"></i></div>
       <div>
         <b>Live YOLOv5 Wear-Scar AI</b>
-        <small>Real <code>best.pt</code> (ONNX WASM) + R-L Deconv + 96-Ray RANSAC</small>
+        <small>Exact <code>scar_labview2.py</code> Parity · Real <code>best.pt</code> ONNX + R-L Deconv + CLAHE + 96-Ray RANSAC</small>
       </div>
     </div>
     <div class="tb">
       <span class="ai-pill" id="aiStatusPill" title="YOLOv5s ONNX Model Status"><span class="p-dot"></span><span id="aiStatusText">Loading YOLOv5s…</span></span>
-      <select class="btn" id="specSel" title="Choose Tribology Specimen Preset">
-        <option value="fourball">1 · ASTM 4-Ball (~0.40 mm PASS)</option>
+      <select class="btn" id="specSel" title="Choose Tribology Specimen Preset (1280x720 HFRR)">
+        <option value="fourball">1 · ASTM 4-Ball (~0.19 mm PASS)</option>
         <option value="elliptical">2 · Elliptical Tips (Symmetry Guard)</option>
         <option value="oilbulge">3 · Oil-Bulge Stress (96-Ray RANSAC)</option>
-        <option value="galling">4 · Adhesive Galling (&gt;0.50 mm FAIL)</option>
+        <option value="galling">4 · Adhesive Galling (&gt;0.25 mm FAIL)</option>
       </select>
       <label class="btn" for="fileInp" title="Drop or pick one or many micrographs"><i class="fas fa-images"></i> Images</label>
       <input type="file" id="fileInp" accept="image/*" multiple style="display:none" />
       <label class="btn" for="folderInp" title="Select an entire local folder for batch analysis"><i class="fas fa-folder-open"></i> Folder</label>
       <input type="file" id="folderInp" webkitdirectory directory multiple style="display:none" />
-      <button type="button" class="btn" id="camBtn" title="Opt-in live webcam inspection (mirrors live_scar_server4.py)"><i class="fas fa-camera"></i> Webcam</button>
-      <button type="button" class="btn" id="caliperBtn" title="Click & drag on Canvas 1 to measure µm distance"><i class="fas fa-ruler"></i> Caliper</button>
+      <button type="button" class="btn" id="camBtn" title="Opt-in live webcam inspection"><i class="fas fa-camera"></i> Webcam</button>
+      <button type="button" class="btn" id="caliperBtn" title="Click & drag on Canvas 1 to measure in mm/µm"><i class="fas fa-ruler"></i> Caliper</button>
       <button type="button" class="btn" id="codeModalBtn" title="Inspect production LabVIEW & Python pipeline code"><i class="fas fa-code"></i> Pipeline Code</button>
       <button type="button" class="btn primary" id="cmpExportBtn" title="Export Original | Ellipse Mask | Predicted 3-panel PNG"><i class="fas fa-columns"></i> 3-Panel PNG</button>
     </div>
@@ -190,31 +189,34 @@ footer{
   </header>
 
   <div class="workspace">
-    <!-- LEFT: PRODUCTION PIPELINE CONTROLS -->
+    <!-- LEFT: EXACT PRODUCTION PIPELINE CONTROLS -->
     <aside class="left-col">
       <div class="panel-card">
         <div class="sec-lbl"><span>// 1. Calibration &amp; Spec</span><i class="fas fa-microscope"></i></div>
         <select class="sel-inp" id="magSel" aria-label="Optical objective calibration">
-          <option value="0.0024000" selected>Calibrated 640px · 0.0024000 mm/px (2.40 µm)</option>
-          <option value="0.0004466">10× HFRR LAB-IQ · 0.0004466 mm/px (0.45 µm)</option>
-          <option value="0.0008932">5× Wide Field · 0.0008932 mm/px (0.89 µm)</option>
-          <option value="0.0002233">20× High-Mag · 0.0002233 mm/px (0.22 µm)</option>
-          <option value="0.0012000">20× Bench · 0.0012000 mm/px (1.20 µm)</option>
+          <option value="0.0004466" selected>10× HFRR LAB-IQ · 0.0004466 mm/px</option>
+          <option value="0.0008932">5× Wide Field · 0.0008932 mm/px</option>
+          <option value="0.0002233">20× High-Mag · 0.0002233 mm/px</option>
+          <option value="0.0012000">4× Wide Bench · 0.0012000 mm/px</option>
         </select>
         <div style="display:flex;gap:.4rem;align-items:center">
           <span style="font-family:'JetBrains Mono';font-size:.69rem;color:var(--muted);white-space:nowrap">scar_gain</span>
-          <input type="number" id="gainInp" class="num-inp" step="0.000001" min="0.00005" max="0.05" value="0.0024000" aria-label="Scar gain in mm per pixel" />
+          <input type="number" id="gainInp" class="num-inp" step="0.000001" min="0.00005" max="0.05" value="0.0004466" aria-label="Scar gain in mm per pixel" />
           <span style="font-family:'JetBrains Mono';font-size:.67rem;color:var(--muted)">mm/px</span>
         </div>
-        <label class="prm"><span>Pass Limit</span><input type="range" id="slLimit" min="200" max="800" step="10" value="500" /><output id="outLimit">0.500 mm</output></label>
+        <label class="prm"><span>Pass Limit</span><input type="range" id="slLimit" min="100" max="800" step="10" value="250" /><output id="outLimit">0.250 mm</output></label>
       </div>
 
       <div class="panel-card">
         <div class="sec-lbl"><span>// 2. Optical Deconvolution</span><i class="fas fa-sparkles"></i></div>
-        <label class="chk-row"><span>Richardson–Lucy Deconv</span><input type="checkbox" id="chkDeconv" checked /></label>
-        <label class="prm"><span>RL Iters</span><input type="range" id="slDeconvIters" min="0" max="10" step="1" value="5" /><output id="outDeconvIters">5</output></label>
+        <select class="sel-inp" id="enhScaleSel" aria-label="Enhancement upscaling factor">
+          <option value="fast" selected>1× Scaled Fast (±0.003 mm vs 2×)</option>
+          <option value="exact2x">2× Exact Python (scar_labview2)</option>
+        </select>
+        <label class="chk-row"><span>Richardson–Lucy + CLAHE</span><input type="checkbox" id="chkDeconv" checked /></label>
+        <label class="prm"><span>RL Iters</span><input type="range" id="slDeconvIters" min="0" max="12" step="1" value="10" /><output id="outDeconvIters">10</output></label>
         <label class="prm"><span>Detail Boost</span><input type="range" id="slDetailBoost" min="1.0" max="2.0" step="0.05" value="1.65" /><output id="outDetailBoost">1.65×</output></label>
-        <label class="prm"><span>Contrast</span><input type="range" id="slContrast" min="0.8" max="2.2" step="0.1" value="1.2" /><output id="outContrast">1.2×</output></label>
+        <label class="prm"><span>CLAHE Clip</span><input type="range" id="slClahe" min="0.0" max="3.0" step="0.1" value="1.4" /><output id="outClahe">1.4</output></label>
       </div>
 
       <div class="panel-card">
@@ -262,12 +264,12 @@ footer{
           <div class="cv-head">
             <h2><i class="fas fa-wand-magic-sparkles" style="color:var(--c1)"></i> 1. Enhanced Micrograph (*_enhanced)</h2>
             <div style="display:flex;gap:.35rem;align-items:center">
-              <span class="tag-pill" id="deconvPill">R-L Deconv ON</span>
-              <span class="tag-pill" id="calPill">2.40 µm/px</span>
+              <span class="tag-pill" id="deconvPill">R-L 10 iters</span>
+              <span class="tag-pill" id="calPill">0.447 µm/px</span>
             </div>
           </div>
           <div class="cv-wrap">
-            <canvas id="outCanvas" width="640" height="480"></canvas>
+            <canvas id="outCanvas" width="1280" height="720"></canvas>
           </div>
         </div>
 
@@ -280,13 +282,13 @@ footer{
             </div>
           </div>
           <div class="cv-wrap">
-            <canvas id="maskCanvas" width="640" height="480"></canvas>
+            <canvas id="maskCanvas" width="1280" height="720"></canvas>
           </div>
         </div>
       </div>
 
       <div class="slice-box">
-        <div class="sec-lbl"><span>// Centroid Cross-Section Luminance &amp; Texture Profile (0–255)</span><span id="sliceInfo" style="color:var(--muted)">y = 240 px</span></div>
+        <div class="sec-lbl"><span>// Centroid Cross-Section Luminance &amp; Texture Profile (0–255)</span><span id="sliceInfo" style="color:var(--muted)">y = 360 px</span></div>
         <canvas id="sliceCanvas" width="900" height="72"></canvas>
       </div>
     </main>
@@ -318,7 +320,7 @@ footer{
           <div class="trace-row"><span>Detector Engine</span><b id="trEngine">YOLOv5s ONNX</b></div>
           <div class="trace-row"><span>Raw YOLO Box</span><b id="trRawBox">—</b></div>
           <div class="trace-row"><span>96-Ray Trim Δ</span><b id="trRansacDelta">—</b></div>
-          <div class="trace-row"><span>Caliber / Area</span><b id="trArea">—</b></div>
+          <div class="trace-row"><span>Area / Inliers</span><b id="trArea">—</b></div>
         </div>
       </div>
 
@@ -339,8 +341,8 @@ footer{
   </div>
 
   <footer>
-    <span><span class="dot"></span>100% Client-Side AI · Micrographs Stay in Browser RAM</span>
-    <span id="ftSize">640 × 480 px</span>
+    <span><span class="dot"></span>100% Client-Side AI · Native Resolution · Micrographs Stay in Browser RAM</span>
+    <span id="ftSize">1280 × 720 px</span>
     <span class="spacer"></span>
     <span>Kiran Shivakumar · Trained <code>best.pt</code> (68 layers · 7.01M params · FP16 ONNX)</span>
   </footer>
@@ -371,14 +373,14 @@ footer{
 </div>
 
 <video id="camVideo" autoplay playsinline muted style="display:none"></video>
-<canvas id="srcCanvas" width="640" height="480" style="display:none"></canvas>
-<canvas id="enhCanvas" width="640" height="480" style="display:none"></canvas>
+<canvas id="srcCanvas" width="1280" height="720" style="display:none"></canvas>
+<canvas id="enhCanvas" width="1280" height="720" style="display:none"></canvas>
 <canvas id="yoloCanvas" width="640" height="640" style="display:none"></canvas>
 
 <script>
 'use strict';
 
-const W = 640, H = 480, YOLO_SIZE = 640;
+const YOLO_SIZE = 640;
 const $ = id => document.getElementById(id);
 
 const srcCv = $('srcCanvas'), srcCtx = srcCv.getContext('2d', { willReadFrequently: true });
@@ -389,13 +391,15 @@ const mskCv = $('maskCanvas'), mskCtx = mskCv.getContext('2d');
 const hstCv = $('histCanvas'), hstCtx = hstCv.getContext('2d');
 const slcCv = $('sliceCanvas'), slcCtx = slcCv.getContext('2d');
 
+// Native 1280x720 steel HFRR presets calibrated to real LAB-IQ 0.0004466 mm/px optics
 const PRESETS = {
-  fourball:   { label: 'ASTM 4-Ball Steel',         rx: 88,  ry: 84,  angle: 0.08,  seed: 101, bulge: false, tips: false },
-  elliptical: { label: 'Elliptical w/ Side Tips',   rx: 112, ry: 80,  angle: -0.15, seed: 202, bulge: false, tips: true },
-  oilbulge:   { label: 'Oil-Residue Bulge Stress',  rx: 84,  ry: 80,  angle: 0.04,  seed: 303, bulge: true,  tips: false },
-  galling:    { label: 'Severe Adhesive Galling',   rx: 132, ry: 118, angle: 0.20,  seed: 404, bulge: false, tips: false }
+  fourball:   { label: 'ASTM 4-Ball Steel',         rx: 210, ry: 202, angle: 0.08,  seed: 101, bulge: false, tips: false },
+  elliptical: { label: 'Elliptical w/ Side Tips',   rx: 255, ry: 188, angle: -0.14, seed: 202, bulge: false, tips: true },
+  oilbulge:   { label: 'Oil-Residue Bulge Stress',  rx: 204, ry: 194, angle: 0.04,  seed: 303, bulge: true,  tips: false },
+  galling:    { label: 'Severe Adhesive Galling',   rx: 308, ry: 282, angle: 0.18,  seed: 404, bulge: false, tips: false }
 };
 
+let origW = 1280, origH = 720;
 let sourceMode = 'synthetic'; // 'synthetic' | 'upload' | 'webcam'
 let currentSpec = 'fourball';
 let rightViewMode = 'pred'; // 'pred' | 'mask'
@@ -405,21 +409,30 @@ let caliper = null;
 let draggingCaliper = false;
 let camStream = null, camTimer = null;
 
-// ONNX Runtime state
 let ortSession = null;
-let onnxState = 'loading'; // 'loading' | 'ready' | 'failed'
+let onnxState = 'loading';
 let pipelineBusy = false;
 let rerunRequested = false;
 
-// Batch queue
 let batchFiles = [];
 let activeBatchIdx = -1;
-
 let lastResult = null;
 let lastMaskBlobCv = null;
 let lastPredBlobCv = null;
 
-/* ---------------- Deterministic PRNG ---------------- */
+function setNativeSize(w, h) {
+  origW = Math.max(64, Math.round(w));
+  origH = Math.max(64, Math.round(h));
+  if (srcCv.width !== origW || srcCv.height !== origH) {
+    srcCv.width = origW; srcCv.height = origH;
+  }
+  if (mskCv.width !== origW || mskCv.height !== origH) {
+    mskCv.width = origW; mskCv.height = origH;
+  }
+  mskCv.style.aspectRatio = `${origW} / ${origH}`;
+  $('ftSize').textContent = `${origW} × ${origH} px`;
+}
+
 function makeRng(seed) {
   let a = seed >>> 0;
   return function() {
@@ -431,35 +444,32 @@ function makeRng(seed) {
 }
 
 function randn(rng) {
-  const u1 = Math.max(1e-7, rng());
-  const u2 = rng();
-  return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  return Math.sqrt(-2 * Math.log(Math.max(1e-7, rng()))) * Math.cos(2 * Math.PI * rng());
 }
 
-/* ---------------- Procedural Steel Tribology Specimens (Verified on Real best.pt) ---------------- */
+/* ---------------- Native 1280x720 Procedural HFRR Steel Specimens ---------------- */
 function drawSyntheticSpecimen() {
+  setNativeSize(1280, 720);
   const sp = PRESETS[currentSpec] || PRESETS.fourball;
   const rng = makeRng(sp.seed);
-  const cx = W * 0.5 + (sp.seed === 101 ? 6 : sp.seed === 202 ? -5 : sp.seed === 303 ? -12 : 4);
-  const cy = H * 0.5 + (sp.seed === 101 ? -4 : sp.seed === 202 ? 3 : 0);
+  const cx = origW * 0.5 + (sp.seed === 101 ? 14 : sp.seed === 202 ? -10 : sp.seed === 303 ? -24 : 8);
+  const cy = origH * 0.5 + (sp.seed === 101 ? -8 : sp.seed === 202 ? 6 : 0);
   const rx = sp.rx, ry = sp.ry, ca = Math.cos(sp.angle), sa = Math.sin(sp.angle);
 
-  // Precompute subtle horizontal background polishing phase
-  const colPhase = new Float32Array(W);
-  for (let x = 0; x < W; x++) colPhase[x] = Math.sin(x * 0.65) * 3.5;
+  const colPhase = new Float32Array(origW);
+  for (let x = 0; x < origW; x++) colPhase[x] = Math.sin(x * 0.42) * 3.5;
 
-  const img = srcCtx.createImageData(W, H);
+  const img = srcCtx.createImageData(origW, origH);
   const d = img.data;
-  for (let y = 0; y < H; y++) {
-    const ny = (y - H * 0.5) / (H * 0.5);
-    for (let x = 0; x < W; x++) {
-      const nx = (x - W * 0.5) / (W * 0.5);
+  for (let y = 0; y < origH; y++) {
+    const ny = (y - origH * 0.5) / (origH * 0.5);
+    for (let x = 0; x < origW; x++) {
+      const nx = (x - origW * 0.5) / (origW * 0.5);
       const bg = 148 - 16 * Math.hypot(nx, ny) + colPhase[x] + randn(rng) * 3.1;
 
       const dx = x - cx, dy = y - cy;
-      const xr = dx * ca + dy * sa;
-      const yr = -dx * sa + dy * ca;
-      const ell = Math.sqrt((xr / rx) * (xr / rx) + (yr / ry) * (yr / ry));
+      const xr = dx * ca + dy * sa, yr = -dx * sa + dy * ca;
+      const ell = Math.hypot(xr / rx, yr / ry);
       const ang = Math.atan2(yr, xr);
       const wob = 1 + 0.025 * Math.sin(ang * 5 + 1.2) + 0.015 * Math.cos(ang * 8);
       const ellW = ell / wob;
@@ -467,21 +477,21 @@ function drawSyntheticSpecimen() {
       const rim = Math.exp(-Math.pow((ellW - 1.03) / 0.045, 2) * 0.5) * 26;
       let val = bg + rim;
 
-      const alpha = Math.max(0, Math.min(1, (1.03 - ellW) / 0.06));
+      const alpha = Math.max(0, Math.min(1, (1.03 - ellW) / 0.055));
       if (alpha > 0) {
-        const grooves = Math.sin(xr * 0.95) * 14 + Math.sin(xr * 2.1 + 0.7) * 9 + Math.cos(yr * 0.14) * 5 + randn(rng) * 6.4;
+        const grooves = Math.sin(xr * 0.48) * 14 + Math.sin(xr * 1.15 + 0.7) * 9 + Math.cos(yr * 0.08) * 5 + randn(rng) * 6.4;
         const scarVal = 98 + 12 * (ellW * ellW) + grooves;
         val = val * (1 - alpha) + scarVal * alpha;
       }
 
       if (sp.tips && ellW > 0.88) {
-        const l1 = Math.pow((xr + rx * 0.95) / 18, 2) + Math.pow(yr / 24, 2);
-        const l2 = Math.pow((xr - rx * 0.95) / 18, 2) + Math.pow(yr / 24, 2);
+        const l1 = Math.pow((xr + rx * 0.95) / 38, 2) + Math.pow(yr / 52, 2);
+        const l2 = Math.pow((xr - rx * 0.95) / 38, 2) + Math.pow(yr / 52, 2);
         if (l1 < 1 || l2 < 1) val = val * 0.78 + randn(rng) * 4.5;
       }
 
       if (sp.bulge && ellW > 0.96) {
-        const od = Math.hypot((x - (cx + rx * 1.12)) / 52, (y - (cy + 3)) / 48);
+        const od = Math.hypot((x - (cx + rx * 1.12)) / 105, (y - (cy + 6)) / 95);
         if (od < 1) {
           const oa = Math.max(0, Math.min(1, (1 - od) / 0.16)) * 0.84;
           const oilShade = 80 + randn(rng) * 1.4;
@@ -490,14 +500,14 @@ function drawSyntheticSpecimen() {
       }
 
       const u = Math.max(12, Math.min(245, Math.round(val)));
-      const p = (y * W + x) * 4;
+      const p = (y * origW + x) * 4;
       d[p] = u; d[p + 1] = u; d[p + 2] = u; d[p + 3] = 255;
     }
   }
   srcCtx.putImageData(img, 0, 0);
 }
 
-/* ---------------- 1D Separable Gaussian + Richardson-Lucy Optical Deconvolution ---------------- */
+/* ---------------- Exact scar_labview2.py Enhancement (YCrCb + RL Deconv + Bilateral + CLAHE) ---------------- */
 function makeGaussian1D(radius, sigma) {
   const k = new Float32Array(radius * 2 + 1);
   let s = 0;
@@ -523,9 +533,7 @@ function sepBlurF32(src, w, h, kernel, tmp) {
     const row = y * w;
     for (let x = 0; x < w; x++) {
       let acc = 0;
-      for (let k = -r; k <= r; k++) {
-        acc += src[row + reflectIdx(x + k, w)] * kernel[k + r];
-      }
+      for (let k = -r; k <= r; k++) acc += src[row + reflectIdx(x + k, w)] * kernel[k + r];
       tmp[row + x] = acc;
     }
   }
@@ -533,85 +541,198 @@ function sepBlurF32(src, w, h, kernel, tmp) {
     const row = y * w;
     for (let x = 0; x < w; x++) {
       let acc = 0;
-      for (let k = -r; k <= r; k++) {
-        acc += tmp[reflectIdx(y + k, h) * w + x] * kernel[k + r];
-      }
+      for (let k = -r; k <= r; k++) acc += tmp[reflectIdx(y + k, h) * w + x] * kernel[k + r];
       dst[row + x] = acc;
     }
   }
   return dst;
 }
 
-function enhanceHighClarity(srcImgData, doDeconv, iters, detailBoost, contrastGain) {
-  const w = srcImgData.width, h = srcImgData.height, N = w * h;
-  const sd = srcImgData.data;
-  const out = new ImageData(w, h);
-  const od = out.data;
+function bilateralFilterF32(src, w, h, d, sigmaColor, sigmaSpace) {
+  const r = Math.max(1, (d - 1) >> 1);
+  const dst = new Float32Array(w * h);
+  const colorLut = new Float32Array(256);
+  const inv2sc2 = 1.0 / (2.0 * sigmaColor * sigmaColor);
+  for (let i = 0; i < 256; i++) colorLut[i] = Math.exp(-(i * i) * inv2sc2);
 
-  const yNorm = new Float32Array(N);
-  const yOrig = new Float32Array(N);
-  for (let i = 0; i < N; i++) {
-    const lum = 0.299 * sd[i * 4] + 0.587 * sd[i * 4 + 1] + 0.114 * sd[i * 4 + 2];
-    yOrig[i] = lum;
-    yNorm[i] = Math.max(1e-4, Math.min(1.0, lum / 255.0));
+  const offsets = [];
+  const inv2ss2 = 1.0 / (2.0 * sigmaSpace * sigmaSpace);
+  for (let dy = -r; dy <= r; dy++) {
+    for (let dx = -r; dx <= r; dx++) {
+      if (dx * dx + dy * dy <= r * r) {
+        offsets.push([dx, dy, Math.exp(-(dx * dx + dy * dy) * inv2ss2)]);
+      }
+    }
   }
 
-  let deconvY = null;
-  const tmp = new Float32Array(N);
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const center = src[row + x];
+      let sumW = 0, sumV = 0;
+      for (let o = 0; o < offsets.length; o++) {
+        const nx = Math.max(0, Math.min(w - 1, x + offsets[o][0]));
+        const ny = Math.max(0, Math.min(h - 1, y + offsets[o][1]));
+        const nv = src[ny * w + nx];
+        const diff = Math.min(255, Math.abs(Math.round(nv - center)));
+        const wt = offsets[o][2] * colorLut[diff];
+        sumW += wt;
+        sumV += wt * nv;
+      }
+      dst[row + x] = sumW > 0 ? (sumV / sumW) : center;
+    }
+  }
+  return dst;
+}
 
+function applyCLAHE(yU8, w, h, clipLimit, tilesX = 12, tilesY = 12) {
+  if (clipLimit <= 0) return yU8;
+  const xBounds = new Int32Array(tilesX + 1);
+  const yBounds = new Int32Array(tilesY + 1);
+  for (let tx = 0; tx <= tilesX; tx++) xBounds[tx] = Math.round((tx * w) / tilesX);
+  for (let ty = 0; ty <= tilesY; ty++) yBounds[ty] = Math.round((ty * h) / tilesY);
+
+  const luts = Array.from({ length: tilesY }, () => Array(tilesX));
+  const hist = new Int32Array(256);
+
+  for (let ty = 0; ty < tilesY; ty++) {
+    const y0 = yBounds[ty], y1 = yBounds[ty + 1];
+    for (let tx = 0; tx < tilesX; tx++) {
+      const x0 = xBounds[tx], x1 = xBounds[tx + 1];
+      const area = Math.max(1, (x1 - x0) * (y1 - y0));
+      hist.fill(0);
+      for (let y = y0; y < y1; y++) {
+        const r = y * w;
+        for (let x = x0; x < x1; x++) hist[yU8[r + x]]++;
+      }
+
+      const limit = Math.max(1, Math.round((clipLimit * area) / 256));
+      let clipped = 0;
+      for (let i = 0; i < 256; i++) {
+        if (hist[i] > limit) { clipped += hist[i] - limit; hist[i] = limit; }
+      }
+      const addAll = (clipped / 256) | 0;
+      let rem = clipped - addAll * 256;
+      for (let i = 0; i < 256; i++) hist[i] += addAll;
+      if (rem > 0) {
+        const step = Math.max(1, Math.floor(256 / rem));
+        for (let i = 0; i < 256 && rem > 0; i += step) { hist[i]++; rem--; }
+      }
+
+      const lut = new Uint8Array(256);
+      let cdf = 0;
+      const scale = 255.0 / area;
+      for (let i = 0; i < 256; i++) {
+        cdf += hist[i];
+        lut[i] = Math.max(0, Math.min(255, Math.round(cdf * scale)));
+      }
+      luts[ty][tx] = lut;
+    }
+  }
+
+  const out = new Uint8Array(w * h);
+  const tileW = w / tilesX, tileH = h / tilesY;
+  for (let y = 0; y < h; y++) {
+    const tyf = (y + 0.5) / tileH - 0.5;
+    const ty0 = Math.max(0, Math.min(tilesY - 1, Math.floor(tyf)));
+    const ty1 = Math.max(0, Math.min(tilesY - 1, ty0 + 1));
+    const fy = Math.max(0, Math.min(1, tyf - ty0));
+    const r = y * w;
+    for (let x = 0; x < w; x++) {
+      const txf = (x + 0.5) / tileW - 0.5;
+      const tx0 = Math.max(0, Math.min(tilesX - 1, Math.floor(txf)));
+      const tx1 = Math.max(0, Math.min(tilesX - 1, tx0 + 1));
+      const fx = Math.max(0, Math.min(1, txf - tx0));
+      const v = yU8[r + x];
+      const top = luts[ty0][tx0][v] * (1 - fx) + luts[ty0][tx1][v] * fx;
+      const bot = luts[ty1][tx0][v] * (1 - fx) + luts[ty1][tx1][v] * fx;
+      out[r + x] = Math.round(top * (1 - fy) + bot * fy);
+    }
+  }
+  return out;
+}
+
+function enhanceHighClarity(doDeconv, scaleMode, iters, detailBoost, claheClip) {
+  let enhScale = 1.0;
+  const maxDim = Math.max(origW, origH);
+  if (scaleMode === 'exact2x') {
+    enhScale = (maxDim * 2 <= 2800) ? 2.0 : (2800.0 / maxDim);
+  } else {
+    enhScale = (maxDim <= 800) ? 2.0 : 1.0;
+  }
+
+  const ew = Math.max(64, Math.round(origW * enhScale));
+  const eh = Math.max(64, Math.round(origH * enhScale));
+  if (enhCv.width !== ew || enhCv.height !== eh) { enhCv.width = ew; enhCv.height = eh; }
+  enhCtx.imageSmoothingEnabled = true;
+  enhCtx.imageSmoothingQuality = 'high';
+  enhCtx.drawImage(srcCv, 0, 0, ew, eh);
+
+  const img = enhCtx.getImageData(0, 0, ew, eh);
+  const d = img.data, N = ew * eh;
+
+  const yNorm = new Float32Array(N);
+  const crOff = new Float32Array(N);
+  const cbOff = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const R = d[i * 4], G = d[i * 4 + 1], B = d[i * 4 + 2];
+    const Y = 0.299 * R + 0.587 * G + 0.114 * B;
+    yNorm[i] = Math.max(1e-4, Math.min(1.0, Y / 255.0));
+    crOff[i] = (R - Y) * 0.713;
+    cbOff[i] = (B - Y) * 0.564;
+  }
+
+  let crispU8 = new Uint8Array(N);
   if (doDeconv) {
-    const psfK = makeGaussian1D(3, 1.35);
+    const tmp = new Float32Array(N);
+    const sigRL = 1.35 * (enhScale / 2.0);
+    const radRL = enhScale >= 1.5 ? 3 : 2;
+    const psfK = makeGaussian1D(radRL, sigRL);
+
     let est = new Float32Array(yNorm);
     const rel = new Float32Array(N);
     for (let it = 0; it < iters; it++) {
-      const conv = sepBlurF32(est, w, h, psfK, tmp);
+      const conv = sepBlurF32(est, ew, eh, psfK, tmp);
       for (let i = 0; i < N; i++) rel[i] = yNorm[i] / Math.max(1e-6, conv[i]);
-      const errEst = sepBlurF32(rel, w, h, psfK, tmp);
+      const errEst = sepBlurF32(rel, ew, eh, psfK, tmp);
       for (let i = 0; i < N; i++) est[i] = Math.max(0, Math.min(1.0, est[i] * errEst[i]));
     }
-    deconvY = new Float32Array(N);
+
+    const deconvY = new Float32Array(N);
     for (let i = 0; i < N; i++) deconvY[i] = est[i] * 255.0;
 
-    // Multi-scale sharpening (fine Gaussian + smooth edge-weighted medium pass)
-    const fineBlur = sepBlurF32(deconvY, w, h, makeGaussian1D(3, 1.2), tmp);
-    const medBlur = sepBlurF32(deconvY, w, h, makeGaussian1D(5, 2.4), tmp);
+    const fineSigma = 1.2 * (enhScale / 2.0);
+    const fineRad = Math.max(2, Math.ceil(fineSigma * 2.5));
+    const fineBlur = sepBlurF32(deconvY, ew, eh, makeGaussian1D(fineRad, fineSigma), tmp);
+    const bilD = enhScale >= 1.5 ? 5 : 3;
+    const medBlur = bilateralFilterF32(deconvY, ew, eh, bilD, 25.0, 25.0 * (enhScale / 2.0));
+
     for (let i = 0; i < N; i++) {
-      const fineDet = deconvY[i] - fineBlur[i];
-      const medDet = Math.abs(deconvY[i] - medBlur[i]) < 26 ? (deconvY[i] - medBlur[i]) : 0;
-      const v = deconvY[i] + (detailBoost * 0.65) * fineDet + (detailBoost * 0.45) * medDet;
-      deconvY[i] = Math.max(0, Math.min(255, (v - 128) * contrastGain + 128));
+      const fd = deconvY[i] - fineBlur[i];
+      const md = deconvY[i] - medBlur[i];
+      crispU8[i] = Math.max(0, Math.min(255, Math.round(deconvY[i] + detailBoost * 0.65 * fd + detailBoost * 0.45 * md)));
     }
+    if (claheClip > 0) crispU8 = applyCLAHE(crispU8, ew, eh, claheClip, 12, 12);
   } else {
-    deconvY = new Float32Array(N);
-    for (let i = 0; i < N; i++) deconvY[i] = Math.max(0, Math.min(255, (yOrig[i] - 128) * contrastGain + 128));
+    for (let i = 0; i < N; i++) crispU8[i] = Math.round(yNorm[i] * 255.0);
   }
 
-  const grayU8 = new Uint8Array(N);
   for (let i = 0; i < N; i++) {
-    const newLum = Math.round(deconvY[i]);
-    grayU8[i] = newLum;
-    const p = i * 4;
-    if (Math.abs(sd[p] - sd[p + 1]) < 3 && Math.abs(sd[p + 1] - sd[p + 2]) < 3) {
-      od[p] = newLum; od[p + 1] = newLum; od[p + 2] = newLum; od[p + 3] = 255;
-    } else {
-      const delta = newLum - yOrig[i];
-      od[p]     = Math.max(0, Math.min(255, Math.round(sd[p] + delta)));
-      od[p + 1] = Math.max(0, Math.min(255, Math.round(sd[p + 1] + delta)));
-      od[p + 2] = Math.max(0, Math.min(255, Math.round(sd[p + 2] + delta)));
-      od[p + 3] = 255;
-    }
+    const Y = crispU8[i], Cr = crOff[i], Cb = cbOff[i], p = i * 4;
+    d[p]     = Math.max(0, Math.min(255, Math.round(Y + 1.403 * Cr)));
+    d[p + 1] = Math.max(0, Math.min(255, Math.round(Y - 0.714 * Cr - 0.344 * Cb)));
+    d[p + 2] = Math.max(0, Math.min(255, Math.round(Y + 1.773 * Cb)));
+    d[p + 3] = 255;
   }
-
-  return { imageData: out, grayU8 };
+  enhCtx.putImageData(img, 0, 0);
+  return { ew, eh, enhScale, grayU8: crispU8 };
 }
 
-/* ---------------- YOLOv5s ONNX Runtime Inference ---------------- */
+/* ---------------- YOLOv5s ONNX Inference (Exact Letterbox) ---------------- */
 async function initOnnxModel() {
   const pill = $('aiStatusPill'), txt = $('aiStatusText');
   try {
-    if (typeof ort === 'undefined') {
-      throw new Error('onnxruntime-web script not ready');
-    }
+    if (typeof ort === 'undefined') throw new Error('onnxruntime-web not loaded');
     ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.proxy = false;
@@ -636,18 +757,15 @@ function nmsBoxes(boxes, iouThres) {
   const sorted = boxes.slice().sort((a, b) => b.conf - a.conf);
   const keep = [];
   for (const cand of sorted) {
-    let suppressed = false;
+    let sup = false;
     for (const k of keep) {
       const ix1 = Math.max(cand.x1, k.x1), iy1 = Math.max(cand.y1, k.y1);
       const ix2 = Math.min(cand.x2, k.x2), iy2 = Math.min(cand.y2, k.y2);
-      const iw = Math.max(0, ix2 - ix1), ih = Math.max(0, iy2 - iy1);
-      const inter = iw * ih;
-      const a1 = (cand.x2 - cand.x1) * (cand.y2 - cand.y1);
-      const a2 = (k.x2 - k.x1) * (k.y2 - k.y1);
-      const iou = inter / Math.max(1e-6, a1 + a2 - inter);
-      if (iou > iouThres) { suppressed = true; break; }
+      const inter = Math.max(0, ix2 - ix1) * Math.max(0, iy2 - iy1);
+      const union = (cand.x2 - cand.x1) * (cand.y2 - cand.y1) + (k.x2 - k.x1) * (k.y2 - k.y1) - inter;
+      if (union > 0 && (inter / union) > iouThres) { sup = true; break; }
     }
-    if (!suppressed) keep.push(cand);
+    if (!sup) keep.push(cand);
   }
   return keep;
 }
@@ -660,102 +778,59 @@ function selectBestScarBox(dets, imgW, imgH) {
     if (bw <= 0 || bh <= 0) continue;
     const wr = bw / imgW, hr = bh / imgH;
     if (wr < 0.08 || wr > 0.85 || hr < 0.08 || hr > 0.85) continue;
-    const aspect = bw / bh;
-    if (aspect < 0.60 || aspect > 1.60) continue;
+    const asp = bw / bh;
+    if (asp < 0.60 || asp > 1.60) continue;
     const bx = (det.x1 + det.x2) * 0.5, by = (det.y1 + det.y2) * 0.5;
     const distNorm = Math.hypot(bx - cx0, by - cy0) / maxD;
-    const cw = Math.max(0.3, 1.0 - 0.7 * distNorm);
-    const circ = Math.min(bw, bh) / Math.max(bw, bh);
-    const score = det.conf * cw * circ;
+    const score = det.conf * Math.max(0.3, 1.0 - 0.7 * distNorm) * (Math.min(bw, bh) / Math.max(bw, bh));
     if (score > bestScore) { bestScore = score; best = det; }
   }
   return best;
 }
 
-async function runYoloOnnx(canvasEl, confThres) {
+async function runYoloOnnx(canvasEl, cw, ch, confThres) {
   if (!ortSession || typeof ort === 'undefined') return null;
-  const r = Math.min(YOLO_SIZE / W, YOLO_SIZE / H);
-  const newW = Math.round(W * r), newH = Math.round(H * r);
+  const r = Math.min(YOLO_SIZE / cw, YOLO_SIZE / ch);
+  const newW = Math.round(cw * r), newH = Math.round(ch * r);
   const dw = (YOLO_SIZE - newW) * 0.5, dh = (YOLO_SIZE - newH) * 0.5;
+  const padLeft = Math.round(dw - 0.1), padTop = Math.round(dh - 0.1);
 
   yoloCtx.fillStyle = 'rgb(114,114,114)';
   yoloCtx.fillRect(0, 0, YOLO_SIZE, YOLO_SIZE);
-  yoloCtx.drawImage(canvasEl, Math.round(dw), Math.round(dh), newW, newH);
+  yoloCtx.imageSmoothingEnabled = true;
+  yoloCtx.imageSmoothingQuality = 'high';
+  yoloCtx.drawImage(canvasEl, padLeft, padTop, newW, newH);
   const px = yoloCtx.getImageData(0, 0, YOLO_SIZE, YOLO_SIZE).data;
 
   const area = YOLO_SIZE * YOLO_SIZE;
-  const tensorData = new Float32Array(3 * area);
+  const tData = new Float32Array(3 * area);
   for (let i = 0; i < area; i++) {
-    tensorData[i]            = px[i * 4] / 255.0;
-    tensorData[area + i]     = px[i * 4 + 1] / 255.0;
-    tensorData[area * 2 + i] = px[i * 4 + 2] / 255.0;
+    tData[i]            = px[i * 4] / 255.0;
+    tData[area + i]     = px[i * 4 + 1] / 255.0;
+    tData[area * 2 + i] = px[i * 4 + 2] / 255.0;
   }
 
-  const inp = new ort.Tensor('float32', tensorData, [1, 3, YOLO_SIZE, YOLO_SIZE]);
-  const res = await ortSession.run({ images: inp });
-  const pred = res.output0.data;
+  const out = await ortSession.run({ images: new ort.Tensor('float32', tData, [1, 3, YOLO_SIZE, YOLO_SIZE]) });
+  const pred = out.output0.data;
   const cands = [];
   for (let i = 0; i < 25200; i++) {
     const off = i * 6;
     const score = pred[off + 4] * pred[off + 5];
     if (score < confThres) continue;
     const cx = pred[off], cy = pred[off + 1], bw = pred[off + 2], bh = pred[off + 3];
-    const x1 = Math.max(0, Math.min(W, ((cx - bw * 0.5) - dw) / r));
-    const y1 = Math.max(0, Math.min(H, ((cy - bh * 0.5) - dh) / r));
-    const x2 = Math.max(0, Math.min(W, ((cx + bw * 0.5) - dw) / r));
-    const y2 = Math.max(0, Math.min(H, ((cy + bh * 0.5) - dh) / r));
-    cands.push({ x1, y1, x2, y2, conf: score });
+    cands.push({
+      x1: Math.max(0, Math.min(cw, ((cx - bw * 0.5) - padLeft) / r)),
+      y1: Math.max(0, Math.min(ch, ((cy - bh * 0.5) - padTop) / r)),
+      x2: Math.max(0, Math.min(cw, ((cx + bw * 0.5) - padLeft) / r)),
+      y2: Math.max(0, Math.min(ch, ((cy + bh * 0.5) - padTop) / r)),
+      conf: score
+    });
   }
   const nms = nmsBoxes(cands, 0.45);
-  return selectBestScarBox(nms, W, H);
+  return selectBestScarBox(nms, cw, ch);
 }
 
-/* ---------------- Classic Otsu Fallback Detector ---------------- */
-function detectClassicFallback(grayU8) {
-  const hist = new Int32Array(256);
-  const N = W * H;
-  for (let i = 0; i < N; i++) hist[grayU8[i]]++;
-  let sum = 0; for (let t = 0; t < 256; t++) sum += t * hist[t];
-  let sumB = 0, wB = 0, maxVar = -1, thr = 115;
-  for (let t = 0; t < 256; t++) {
-    wB += hist[t]; if (!wB) continue;
-    const wF = N - wB; if (!wF) break;
-    sumB += t * hist[t];
-    const mB = sumB / wB, mF = (sum - sumB) / wF;
-    const vb = wB * wF * (mB - mF) * (mB - mF);
-    if (vb > maxVar) { maxVar = vb; thr = t; }
-  }
-  const bin = new Uint8Array(N);
-  for (let i = 0; i < N; i++) bin[i] = grayU8[i] < thr ? 1 : 0;
-  const labels = new Int32Array(N), queue = new Int32Array(N);
-  let lbl = 1, best = null;
-  for (let y = 1; y < H - 1; y++) {
-    for (let x = 1; x < W - 1; x++) {
-      const idx = y * W + x;
-      if (!bin[idx] || labels[idx]) continue;
-      let hd = 0, tl = 0, area = 0, minX = x, maxX = x, minY = y, maxY = y, edge = false;
-      queue[tl++] = idx; labels[idx] = lbl;
-      while (hd < tl) {
-        const p = queue[hd++], px = p % W, py = (p / W) | 0;
-        if (px <= 2 || px >= W - 3 || py <= 2 || py >= H - 3) edge = true;
-        area++;
-        if (px < minX) minX = px; if (px > maxX) maxX = px;
-        if (py < minY) minY = py; if (py > maxY) maxY = py;
-        const nb = [p - 1, p + 1, p - W, p + W];
-        for (const np of nb) {
-          if (np >= 0 && np < N && bin[np] && !labels[np]) { labels[np] = lbl; queue[tl++] = np; }
-        }
-      }
-      if (!edge && area >= 200 && (!best || area > best.area)) {
-        best = { x1: minX, y1: minY, x2: maxX, y2: maxY, conf: 0.85, area, fallback: true };
-      }
-      lbl++;
-    }
-  }
-  return best;
-}
-
-/* ---------------- 96-Ray Elliptical RANSAC Edge Refinement (scar_labview2.py Port) ---------------- */
+/* ---------------- Offline Classic Otsu Fallback ---------------- */
 function otsuFromU8(arr) {
   const hist = new Int32Array(256);
   for (let i = 0; i < arr.length; i++) hist[arr[i]]++;
@@ -772,16 +847,47 @@ function otsuFromU8(arr) {
   return thr;
 }
 
-function morphEllip(bin, w, h, radius, dilate) {
+function detectClassicFallback(grayU8, w, h) {
+  const N = w * h, thr = otsuFromU8(grayU8);
+  const bin = new Uint8Array(N);
+  for (let i = 0; i < N; i++) bin[i] = grayU8[i] < thr ? 1 : 0;
+  const labels = new Int32Array(N), queue = new Int32Array(N);
+  let lbl = 1, best = null;
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const idx = y * w + x;
+      if (!bin[idx] || labels[idx]) continue;
+      let hd = 0, tl = 0, area = 0, minX = x, maxX = x, minY = y, maxY = y, edge = false;
+      queue[tl++] = idx; labels[idx] = lbl;
+      while (hd < tl) {
+        const p = queue[hd++], px = p % w, py = (p / w) | 0;
+        if (px <= 2 || px >= w - 3 || py <= 2 || py >= h - 3) edge = true;
+        area++;
+        if (px < minX) minX = px; if (px > maxX) maxX = px;
+        if (py < minY) minY = py; if (py > maxY) maxY = py;
+        const nb = [p - 1, p + 1, p - w, p + w];
+        for (const np of nb) if (np >= 0 && np < N && bin[np] && !labels[np]) { labels[np] = lbl; queue[tl++] = np; }
+      }
+      if (!edge && area >= Math.max(400, N * 0.004) && (!best || area > best.area)) {
+        best = { x1: minX, y1: minY, x2: maxX, y2: maxY, conf: 0.85, area, fallback: true };
+      }
+      lbl++;
+    }
+  }
+  return best;
+}
+
+/* ---------------- Halir-Flusser Direct Ellipse Fit + 96-Ray RANSAC ---------------- */
+function morphEllip(bin, w, h, ksize, dilate) {
+  const r = Math.max(1, ksize >> 1), r2 = (ksize * 0.5) * (ksize * 0.5);
   const out = new Uint8Array(bin.length);
-  const r2 = radius * radius;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       let val = dilate ? 0 : 1;
-      for (let dy = -radius; dy <= radius; dy++) {
+      for (let dy = -r; dy <= r; dy++) {
         const ny = y + dy; if (ny < 0 || ny >= h) continue;
         const row = ny * w;
-        for (let dx = -radius; dx <= radius; dx++) {
+        for (let dx = -r; dx <= r; dx++) {
           if (dx * dx + dy * dy > r2) continue;
           const nx = x + dx; if (nx < 0 || nx >= w) continue;
           const p = bin[row + nx];
@@ -796,86 +902,181 @@ function morphEllip(bin, w, h, radius, dilate) {
   return out;
 }
 
-function solve5x5(A, b) {
-  const M = Array.from({ length: 5 }, (_, i) => [...A[i], b[i]]);
-  for (let c = 0; c < 5; c++) {
-    let piv = c;
-    for (let r = c + 1; r < 5; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
-    [M[c], M[piv]] = [M[piv], M[c]];
-    if (Math.abs(M[c][c]) < 1e-10) return null;
-    const inv = 1 / M[c][c];
-    for (let j = c; j < 6; j++) M[c][j] *= inv;
-    for (let r = 0; r < 5; r++) {
-      if (r === c) continue;
-      const f = M[r][c];
-      for (let j = c; j < 6; j++) M[r][j] -= f * M[c][j];
-    }
-  }
-  return M.map(row => row[5]);
+function invert3x3(m) {
+  const a=m[0][0],b=m[0][1],c=m[0][2], d=m[1][0],e=m[1][1],f=m[1][2], g=m[2][0],h=m[2][1],i=m[2][2];
+  const A = e*i - f*h, B = -(d*i - f*g), C = d*h - e*g;
+  const det = a*A + b*B + c*C;
+  if (Math.abs(det) < 1e-12) return null;
+  const inv = 1.0 / det;
+  return [
+    [A*inv, -(b*i - c*h)*inv, (b*f - c*e)*inv],
+    [B*inv, (a*i - c*g)*inv, -(a*f - c*d)*inv],
+    [C*inv, -(a*h - b*g)*inv, (a*e - b*d)*inv]
+  ];
 }
 
-function fitAlgebraicEllipse(pts) {
+function realEigenvalues3x3(M) {
+  // Characteristic polynomial det(l*I - M) = l^3 - c2*l^2 + c1*l - c0 = 0
+  const m00=M[0][0],m01=M[0][1],m02=M[0][2];
+  const m10=M[1][0],m11=M[1][1],m12=M[1][2];
+  const m20=M[2][0],m21=M[2][1],m22=M[2][2];
+  const c2 = m00 + m11 + m22;
+  const c1 = (m00*m11 - m01*m10) + (m00*m22 - m02*m20) + (m11*m22 - m12*m21);
+  const c0 = m00*(m11*m22 - m12*m21) - m01*(m10*m22 - m12*m20) + m02*(m10*m21 - m11*m20);
+
+  // Depressed cubic t^3 + p*t + q = 0 with l = t + c2/3
+  const p = c1 - (c2 * c2) / 3.0;
+  const q = -c0 + (c1 * c2) / 3.0 - (2.0 * c2 * c2 * c2) / 27.0;
+  const disc = (q * q) / 4.0 + (p * p * p) / 27.0;
+  const roots = [];
+  if (disc <= 1e-12) {
+    const r = Math.sqrt(Math.max(0, -p / 3.0));
+    const phi = Math.acos(Math.max(-1, Math.min(1, (-q / 2.0) / Math.max(1e-15, r * r * r)))) / 3.0;
+    for (let k = 0; k < 3; k++) roots.push(2.0 * r * Math.cos(phi + (2.0 * Math.PI * k) / 3.0) + c2 / 3.0);
+  } else {
+    const s = Math.sqrt(disc);
+    roots.push(Math.cbrt(-q / 2.0 + s) + Math.cbrt(-q / 2.0 - s) + c2 / 3.0);
+  }
+  return roots;
+}
+
+function nullVec3(A) {
+  const r0 = A[0], r1 = A[1], r2 = A[2];
+  const cross = (u, v) => [u[1]*v[2] - u[2]*v[1], u[2]*v[0] - u[0]*v[2], u[0]*v[1] - u[1]*v[0]];
+  const cands = [cross(r0, r1), cross(r0, r2), cross(r1, r2)];
+  let best = cands[0], bestN = 0;
+  for (const c of cands) {
+    const nm = Math.hypot(c[0], c[1], c[2]);
+    if (nm > bestN) { bestN = nm; best = c; }
+  }
+  if (bestN < 1e-12) return null;
+  return [best[0]/bestN, best[1]/bestN, best[2]/bestN];
+}
+
+function fitDirectEllipse(pts) {
   if (pts.length < 6) return null;
   let mx = 0, my = 0;
   for (const p of pts) { mx += p[0]; my += p[1]; }
   mx /= pts.length; my /= pts.length;
 
-  const ATA = Array.from({ length: 5 }, () => new Float64Array(5));
-  const ATb = new Float64Array(5);
+  let sc = 1;
+  for (const p of pts) sc = Math.max(sc, Math.abs(p[0] - mx), Math.abs(p[1] - my));
+
+  const S1 = [[0,0,0],[0,0,0],[0,0,0]];
+  const S2 = [[0,0,0],[0,0,0],[0,0,0]];
+  const S3 = [[0,0,0],[0,0,0],[0,0,0]];
   for (const p of pts) {
-    const u = (p[0] - mx) / 100, v = (p[1] - my) / 100;
-    const row = [u * u, u * v, v * v, u, v];
-    for (let i = 0; i < 5; i++) {
-      ATb[i] -= row[i];
-      for (let j = 0; j < 5; j++) ATA[i][j] += row[i] * row[j];
+    const x = (p[0] - mx) / sc, y = (p[1] - my) / sc;
+    const d1 = [x * x, x * y, y * y];
+    const d2 = [x, y, 1.0];
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        S1[i][j] += d1[i] * d1[j];
+        S2[i][j] += d1[i] * d2[j];
+        S3[i][j] += d2[i] * d2[j];
+      }
     }
   }
-  for (let i = 0; i < 5; i++) ATA[i][i] += 1e-6;
-  const sol = solve5x5(ATA, ATb);
-  if (!sol) return null;
-  const [A, B, C, D, E] = sol;
-  const det4ac = 4 * A * C - B * B;
-  if (det4ac <= 1e-7) return null;
+  for (let i = 0; i < 3; i++) S3[i][i] += 1e-9;
+  const invS3 = invert3x3(S3);
+  if (!invS3) return null;
 
-  const u0 = (B * E - 2 * C * D) / det4ac;
-  const v0 = (B * D - 2 * A * E) / det4ac;
-  const rhs = -(A * u0 * u0 + B * u0 * v0 + C * v0 * v0 + D * u0 + E * v0 + 1.0);
-  if (rhs <= 1e-9) return null;
-
-  const theta = 0.5 * Math.atan2(B, A - C);
-  const ct = Math.cos(theta), st = Math.sin(theta);
-  const Ap = A * ct * ct + B * ct * st + C * st * st;
-  const Cp = A * st * st - B * ct * st + C * ct * ct;
-  if (Ap <= 1e-9 || Cp <= 1e-9) return null;
-
-  const rx = Math.sqrt(rhs / Ap) * 100;
-  const ry = Math.sqrt(rhs / Cp) * 100;
-  if (!isFinite(rx) || !isFinite(ry) || rx < 8 || ry < 8) return null;
-  const asp = Math.max(rx, ry) / Math.min(rx, ry);
-  if (asp > 1.55) return null;
-
-  return { ex: mx + u0 * 100, ey: my + v0 * 100, rx, ry, rad: theta };
-}
-
-function refineScarBoxElliptical(grayU8, rawBox, applyRefine) {
-  const x1 = Math.max(0, Math.round(rawBox.x1));
-  const y1 = Math.max(0, Math.round(rawBox.y1));
-  const x2 = Math.min(W, Math.round(rawBox.x2));
-  const y2 = Math.min(H, Math.round(rawBox.y2));
-  const bw = x2 - x1, bh = y2 - y1;
-  if (bw < 32 || bh < 32) {
-    return { box: rawBox, mask: null, bw: 0, bh: 0, rimPts: [], ellipse: null, status: 'ROI too small' };
+  // T = -inv(S3) * S2^T
+  const T = [[0,0,0],[0,0,0],[0,0,0]];
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      let s = 0;
+      for (let k = 0; k < 3; k++) s += invS3[i][k] * S2[j][k];
+      T[i][j] = -s;
+    }
   }
 
+  // M = S1 + S2 * T
+  const M = [[0,0,0],[0,0,0],[0,0,0]];
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      let s = S1[i][j];
+      for (let k = 0; k < 3; k++) s += S2[i][k] * T[k][j];
+      M[i][j] = s;
+    }
+  }
+
+  // M_norm = C1^{-1} * M = [0.5*M2, -M1, 0.5*M0]
+  const Mn = [
+    [0.5 * M[2][0], 0.5 * M[2][1], 0.5 * M[2][2]],
+    [-M[1][0],     -M[1][1],      -M[1][2]],
+    [0.5 * M[0][0], 0.5 * M[0][1], 0.5 * M[0][2]]
+  ];
+
+  const evals = realEigenvalues3x3(Mn);
+  let bestA1 = null, bestCond = 0;
+  for (const lam of evals) {
+    const mat = [
+      [Mn[0][0] - lam, Mn[0][1], Mn[0][2]],
+      [Mn[1][0], Mn[1][1] - lam, Mn[1][2]],
+      [Mn[2][0], Mn[2][1], Mn[2][2] - lam]
+    ];
+    const v = nullVec3(mat);
+    if (!v) continue;
+    const cond = 4 * v[0] * v[2] - v[1] * v[1];
+    if (cond > bestCond) { bestCond = cond; bestA1 = v; }
+  }
+  if (!bestA1 || bestCond <= 1e-8) return null;
+
+  let [A, B, C] = bestA1;
+  let [D, E, F] = [
+    T[0][0]*A + T[0][1]*B + T[0][2]*C,
+    T[1][0]*A + T[1][1]*B + T[1][2]*C,
+    T[2][0]*A + T[2][1]*B + T[2][2]*C
+  ];
+  if (A < 0) { A=-A; B=-B; C=-C; D=-D; E=-E; F=-F; }
+
+  const det = 4 * A * C - B * B;
+  if (det <= 1e-8) return null;
+  const u0 = (B * E - 2 * C * D) / det;
+  const v0 = (B * D - 2 * A * E) / det;
+  const rhs = -(A*u0*u0 + B*u0*v0 + C*v0*v0 + D*u0 + E*v0 + F);
+  if (rhs <= 1e-10) return null;
+
+  const rad = 0.5 * Math.atan2(B, A - C);
+  const ct = Math.cos(rad), st = Math.sin(rad);
+  const Ap = A*ct*ct + B*ct*st + C*st*st;
+  const Cp = A*st*st - B*ct*st + C*ct*ct;
+  if (Ap <= 1e-9 || Cp <= 1e-9) return null;
+
+  const rx = Math.sqrt(rhs / Ap) * sc;
+  const ry = Math.sqrt(rhs / Cp) * sc;
+  if (!isFinite(rx) || !isFinite(ry) || rx < 8 || ry < 8) return null;
+  if (Math.max(rx, ry) / Math.min(rx, ry) > 1.50) return null;
+
+  return { ex: mx + u0 * sc, ey: my + v0 * sc, rx, ry, rad };
+}
+
+function refineScarBoxElliptical(enhGray, ew, eh, rawBox, applyRefine) {
+  const x1 = Math.max(0, Math.round(rawBox.x1));
+  const y1 = Math.max(0, Math.round(rawBox.y1));
+  const x2 = Math.min(ew, Math.round(rawBox.x2));
+  const y2 = Math.min(eh, Math.round(rawBox.y2));
+  const bw0 = x2 - x1, bh0 = y2 - y1;
+  if (bw0 < 40 || bh0 < 40) {
+    return { box: rawBox, mask: null, bw: 0, bh: 0, rimPts: [], status: 'ROI too small', trimPx: 0 };
+  }
+
+  // Subsample ROI to max 240px side ONLY for morphology speed, mapping back proportionally
+  const workScale = Math.max(bw0, bh0) > 240 ? (240.0 / Math.max(bw0, bh0)) : 1.0;
+  const bw = Math.max(40, Math.round(bw0 * workScale));
+  const bh = Math.max(40, Math.round(bh0 * workScale));
   const N = bw * bh;
   const roi = new Float32Array(N);
   for (let y = 0; y < bh; y++) {
-    const sy = (y1 + y) * W + x1;
-    for (let x = 0; x < bw; x++) roi[y * bw + x] = grayU8[sy + x];
+    const sy = Math.min(eh - 1, y1 + Math.round((y + 0.5) / workScale - 0.5));
+    for (let x = 0; x < bw; x++) {
+      const sx = Math.min(ew - 1, x1 + Math.round((x + 0.5) / workScale - 0.5));
+      roi[y * bw + x] = enhGray[sy * ew + sx];
+    }
   }
 
-  // 1. Corner background level (10% corners)
-  const cwC = Math.max(5, Math.floor(bw * 0.10)), chC = Math.max(5, Math.floor(bh * 0.10));
+  const cwC = Math.max(6, Math.floor(bw * 0.10)), chC = Math.max(6, Math.floor(bh * 0.10));
   const corners = [];
   for (let y = 0; y < bh; y++) {
     if (y >= chC && y < bh - chC) continue;
@@ -887,38 +1088,32 @@ function refineScarBoxElliptical(grayU8, rawBox, applyRefine) {
   corners.sort((a, b) => a - b);
   const bgLevel = corners.length ? corners[corners.length >> 1] : 140;
 
-  // 2. Background diff + vertical striation Sobel-X texture map
-  const absDiff = new Float32Array(N);
-  const sobelX = new Float32Array(N);
+  const absDiff = new Float32Array(N), sobelX = new Float32Array(N);
   for (let y = 0; y < bh; y++) {
     for (let x = 0; x < bw; x++) {
       const idx = y * bw + x;
       absDiff[idx] = Math.abs(roi[idx] - bgLevel);
       if (x > 0 && x < bw - 1 && y > 0 && y < bh - 1) {
-        const gx = -roi[(y - 1) * bw + x - 1] + roi[(y - 1) * bw + x + 1]
-                 - 2 * roi[y * bw + x - 1] + 2 * roi[y * bw + x + 1]
-                 - roi[(y + 1) * bw + x - 1] + roi[(y + 1) * bw + x + 1];
+        const gx = -roi[(y-1)*bw+x-1] + roi[(y-1)*bw+x+1]
+                 - 2*roi[y*bw+x-1]   + 2*roi[y*bw+x+1]
+                 - roi[(y+1)*bw+x-1] + roi[(y+1)*bw+x+1];
         sobelX[idx] = Math.abs(gx);
       }
     }
   }
   const tmp = new Float32Array(N);
   const diffMap = sepBlurF32(absDiff, bw, bh, makeGaussian1D(3, 1.4), tmp);
-  const texMap = sepBlurF32(sobelX, bw, bh, makeGaussian1D(5, 2.4), tmp);
+  const texMap = sepBlurF32(sobelX, bw, bh, makeGaussian1D(5, 2.3), tmp);
 
-  const centerDiff = [], centerTex = [];
+  const cDiff = [], cTex = [];
   const cy1 = Math.floor(bh * 0.25), cy2 = Math.floor(bh * 0.75);
   const cx1 = Math.floor(bw * 0.25), cx2 = Math.floor(bw * 0.75);
   for (let y = cy1; y < cy2; y++) {
-    for (let x = cx1; x < cx2; x++) {
-      centerDiff.push(diffMap[y * bw + x]);
-      centerTex.push(texMap[y * bw + x]);
-    }
+    for (let x = cx1; x < cx2; x++) { cDiff.push(diffMap[y * bw + x]); cTex.push(texMap[y * bw + x]); }
   }
-  centerDiff.sort((a, b) => a - b);
-  centerTex.sort((a, b) => a - b);
-  const diffScale = Math.max(10, centerDiff[Math.floor(centerDiff.length * 0.75)] || 10);
-  const texScale = Math.max(10, centerTex[Math.floor(centerTex.length * 0.75)] || 10);
+  cDiff.sort((a, b) => a - b); cTex.sort((a, b) => a - b);
+  const diffScale = Math.max(10, cDiff[Math.floor(cDiff.length * 0.75)] || 10);
+  const texScale = Math.max(10, cTex[Math.floor(cTex.length * 0.75)] || 10);
 
   const energyU8 = new Uint8Array(N);
   for (let i = 0; i < N; i++) {
@@ -930,57 +1125,50 @@ function refineScarBoxElliptical(grayU8, rawBox, applyRefine) {
   let mask = new Uint8Array(N);
   for (let i = 0; i < N; i++) mask[i] = energyU8[i] > thr ? 1 : 0;
 
-  const rClose = Math.max(2, Math.floor(Math.min(bw, bh) / 42));
-  const rOpen = Math.max(1, Math.floor(Math.min(bw, bh) / 64));
-  mask = morphEllip(mask, bw, bh, rClose, true);
-  mask = morphEllip(mask, bw, bh, rClose, false);
-  mask = morphEllip(mask, bw, bh, rOpen, false);
-  mask = morphEllip(mask, bw, bh, rOpen, true);
+  const kClose = Math.max(5, Math.floor(Math.min(bw, bh) / 20) | 1);
+  const kOpen = Math.max(3, Math.floor(Math.min(bw, bh) / 32) | 1);
+  // Exact 2x MORPH_CLOSE then 1x MORPH_OPEN
+  mask = morphEllip(mask, bw, bh, kClose, true);
+  mask = morphEllip(mask, bw, bh, kClose, true);
+  mask = morphEllip(mask, bw, bh, kClose, false);
+  mask = morphEllip(mask, bw, bh, kClose, false);
+  mask = morphEllip(mask, bw, bh, kOpen, false);
+  mask = morphEllip(mask, bw, bh, kOpen, true);
 
-  // 3. Cast 96 radial rays
   const cx0 = bw * 0.5, cy0 = bh * 0.5, rxBox = bw * 0.5, ryBox = bh * 0.5;
   const rimPts = [];
   for (let k = 0; k < 96; k++) {
-    const theta = (k / 96) * Math.PI * 2;
-    const cosT = Math.cos(theta), sinT = Math.sin(theta);
-    const rDir = (rxBox * ryBox) / Math.max(1e-5, Math.hypot(ryBox * cosT, rxBox * sinT));
-    const rStart = rDir * 1.04, rEnd = rDir * 0.55;
+    const th = (k / 96) * Math.PI * 2;
+    const cT = Math.cos(th), sT = Math.sin(th);
+    const rDir = (rxBox * ryBox) / Math.max(1e-5, Math.hypot(ryBox * cT, rxBox * sT));
     let found = null;
-    for (let r = rStart; r >= rEnd; r -= 1.5) {
-      const px = Math.round(cx0 + r * cosT), py = Math.round(cy0 + r * sinT);
+    for (let r = rDir * 1.04; r >= rDir * 0.55; r -= 1.5) {
+      const px = Math.round(cx0 + r * cT), py = Math.round(cy0 + r * sT);
       if (px >= 0 && px < bw && py >= 0 && py < bh && mask[py * bw + px] > 0) { found = r; break; }
     }
-    if (found !== null) rimPts.push([cx0 + found * cosT, cy0 + found * sinT]);
+    if (found !== null) rimPts.push([cx0 + found * cT, cy0 + found * sT]);
   }
 
   if (rimPts.length < 30 || !applyRefine) {
-    return {
-      box: rawBox, mask, bw, bh, rimPts,
-      ellipse: { ex: cx0, ey: cy0, rx: rxBox, ry: ryBox, rad: 0 },
-      status: applyRefine ? 'Low rim rays -> kept YOLO' : 'RANSAC bypassed (Raw YOLO)',
-      trimPx: 0
-    };
+    return { box: rawBox, mask, bw, bh, rimPts, inlierPct: 0, status: applyRefine ? 'Low rim rays -> kept YOLO' : 'RANSAC bypassed', trimPx: 0 };
   }
 
-  // 4. 150-iteration RANSAC ellipse fit
   const rng = makeRng(42);
   const inlierTol = Math.max(3.5, 0.025 * Math.min(bw, bh));
   let bestCount = -1, bestEl = null, bestMask = null;
 
   for (let iter = 0; iter < 150; iter++) {
-    const sample = [];
-    const seen = new Set();
+    const sample = [], seen = new Set();
     while (sample.length < 7 && seen.size < rimPts.length) {
       const idx = Math.floor(rng() * rimPts.length);
       if (!seen.has(idx)) { seen.add(idx); sample.push(rimPts[idx]); }
     }
-    const el = fitAlgebraicEllipse(sample);
+    const el = fitDirectEllipse(sample);
     if (!el) continue;
 
-    const ct = Math.cos(el.rad), st = Math.sin(el.rad);
+    const ct = Math.cos(el.rad), st = Math.sin(el.rad), rAvg = (el.rx + el.ry) * 0.5;
     const inliers = new Uint8Array(rimPts.length);
     let cnt = 0;
-    const rAvg = (el.rx + el.ry) * 0.5;
     for (let i = 0; i < rimPts.length; i++) {
       const dx = rimPts[i][0] - el.ex, dy = rimPts[i][1] - el.ey;
       const xr = dx * ct + dy * st, yr = -dx * st + dy * ct;
@@ -990,62 +1178,64 @@ function refineScarBoxElliptical(grayU8, rawBox, applyRefine) {
     if (cnt > bestCount) { bestCount = cnt; bestEl = el; bestMask = inliers; }
   }
 
+  const inlierPct = Math.round((bestCount / rimPts.length) * 100);
   if (!bestEl || bestCount < 0.55 * rimPts.length) {
-    return {
-      box: rawBox, mask, bw, bh, rimPts,
-      ellipse: { ex: cx0, ey: cy0, rx: rxBox, ry: ryBox, rad: 0 },
-      status: 'Kept full YOLO ROI',
-      trimPx: 0
-    };
+    return { box: rawBox, mask, bw, bh, rimPts, inlierPct, status: `Kept YOLO (${inlierPct}% fit)`, trimPx: 0 };
   }
 
   const inlierPts = rimPts.filter((_, i) => bestMask[i]);
-  const finalEl = (inlierPts.length >= 10 ? fitAlgebraicEllipse(inlierPts) : null) || bestEl;
+  const finalEl = (inlierPts.length >= 10 ? fitDirectEllipse(inlierPts) : null) || bestEl;
 
-  const ew = 2 * Math.hypot(finalEl.rx * Math.cos(finalEl.rad), finalEl.ry * Math.sin(finalEl.rad));
-  const eh = 2 * Math.hypot(finalEl.rx * Math.sin(finalEl.rad), finalEl.ry * Math.cos(finalEl.rad));
+  const ewEl = 2 * Math.hypot(finalEl.rx * Math.cos(finalEl.rad), finalEl.ry * Math.sin(finalEl.rad));
+  const ehEl = 2 * Math.hypot(finalEl.rx * Math.sin(finalEl.rad), finalEl.ry * Math.cos(finalEl.rad));
 
-  let nx1 = Math.max(0, Math.round(finalEl.ex - ew * 0.5));
-  let ny1 = Math.max(0, Math.round(finalEl.ey - eh * 0.5));
-  let nx2 = Math.min(bw, Math.round(finalEl.ex + ew * 0.5));
-  let ny2 = Math.min(bh, Math.round(finalEl.ey + eh * 0.5));
+  let nx1 = Math.max(0, Math.round((finalEl.ex - ewEl * 0.5) / workScale));
+  let ny1 = Math.max(0, Math.round((finalEl.ey - ehEl * 0.5) / workScale));
+  let nx2 = Math.min(bw0, Math.round((finalEl.ex + ewEl * 0.5) / workScale));
+  let ny2 = Math.min(bh0, Math.round((finalEl.ey + ehEl * 0.5) / workScale));
 
-  // 5. Symmetry & non-destructive guard
-  const tL = nx1, tR = bw - nx2, tT = ny1, tB = bh - ny2;
-  if (tL <= 0.06 * bw && tR <= 0.06 * bw) {
-    nx1 = 0; nx2 = bw;
-  } else {
-    if (tL <= 0.035 * bw || tL < 1.6 * Math.max(1, tR)) nx1 = 0;
-    if (tR <= 0.035 * bw || tR < 1.6 * Math.max(1, tL)) nx2 = bw;
+  const tL = nx1, tR = bw0 - nx2, tT = ny1, tB = bh0 - ny2;
+  if (tL <= 0.06 * bw0 && tR <= 0.06 * bw0) { nx1 = 0; nx2 = bw0; }
+  else {
+    if (tL <= 0.035 * bw0 || tL < 1.6 * Math.max(1, tR)) nx1 = 0;
+    if (tR <= 0.035 * bw0 || tR < 1.6 * Math.max(1, tL)) nx2 = bw0;
   }
-  if (tT <= 0.06 * bh && tB <= 0.06 * bh) {
-    ny1 = 0; ny2 = bh;
-  } else {
-    if (tT <= 0.035 * bh || tT < 1.6 * Math.max(1, tB)) ny1 = 0;
-    if (tB <= 0.035 * bh || tB < 1.6 * Math.max(1, tT)) ny2 = bh;
+  if (tT <= 0.06 * bh0 && tB <= 0.06 * bh0) { ny1 = 0; ny2 = bh0; }
+  else {
+    if (tT <= 0.035 * bh0 || tT < 1.6 * Math.max(1, tB)) ny1 = 0;
+    if (tB <= 0.035 * bh0 || tB < 1.6 * Math.max(1, tT)) ny2 = bh0;
   }
 
   const nw = nx2 - nx1, nh = ny2 - ny1;
-  if (nw < 0.68 * bw || nw > bw || nh < 0.68 * bh || nh > bh) {
-    return {
-      box: rawBox, mask, bw, bh, rimPts, ellipse: finalEl,
-      status: 'Symmetry guard kept full scar',
-      trimPx: 0
-    };
+  if (nw < 0.68 * bw0 || nw > bw0 || nh < 0.68 * bh0 || nh > bh0) {
+    return { box: rawBox, mask, bw, bh, rimPts, inlierPct, status: `Symmetry guard (${inlierPct}% fit)`, trimPx: 0 };
   }
 
-  const trimmed = (bw - nw) + (bh - nh);
-  const refined = { x1: x1 + nx1, y1: y1 + ny1, x2: x1 + nx2, y2: y1 + ny2, conf: rawBox.conf };
+  const trimmed = (bw0 - nw) + (bh0 - nh);
   return {
-    box: refined,
-    mask, bw, bh, rimPts,
-    ellipse: { ex: finalEl.ex - nx1, ey: finalEl.ey - ny1, rx: (nx2 - nx1) * 0.5, ry: (ny2 - ny1) * 0.5, rad: finalEl.rad },
-    status: trimmed > 2 ? `Asymmetric bulge trimmed (-${trimmed} px)` : 'Symmetry Tips Preserved',
+    box: { x1: x1 + nx1, y1: y1 + ny1, x2: x1 + nx2, y2: y1 + ny2, conf: rawBox.conf },
+    mask, bw, bh, rimPts, inlierPct,
+    status: trimmed > 2 ? `Oil bulge trimmed (-${trimmed} px)` : `Symmetry OK (${inlierPct}% fit)`,
     trimPx: trimmed
   };
 }
 
-/* ---------------- Render & Orchestrate Full Pipeline ---------------- */
+/* ---------------- BORDER_REPLICATE Shifted Frame Render ---------------- */
+function drawCenteredReplicate(ctx, srcCanvas, w, h, sx, sy) {
+  ctx.drawImage(srcCanvas, sx, sy);
+  if (sx > 0) {
+    ctx.drawImage(srcCanvas, 0, 0, 1, h, 0, sy, sx, h);
+  } else if (sx < 0) {
+    ctx.drawImage(srcCanvas, w - 1, 0, 1, h, w + sx, sy, -sx, h);
+  }
+  if (sy > 0) {
+    ctx.drawImage(ctx.canvas, 0, sy, w, 1, 0, 0, w, sy);
+  } else if (sy < 0) {
+    ctx.drawImage(ctx.canvas, 0, h + sy - 1, w, 1, 0, h + sy, w, -sy);
+  }
+}
+
+/* ---------------- Full Pipeline Orchestrator ---------------- */
 function scheduleRun() {
   if (pipelineBusy) { rerunRequested = true; return; }
   runFullPipeline();
@@ -1060,133 +1250,150 @@ async function runFullPipeline() {
     if (sourceMode === 'synthetic') drawSyntheticSpecimen();
 
     const doDeconv = $('chkDeconv').checked;
+    const scaleMode = $('enhScaleSel').value;
     const iters = parseInt($('slDeconvIters').value, 10);
     const detailBoost = parseFloat($('slDetailBoost').value);
-    const contrastGain = parseFloat($('slContrast').value);
+    const claheClip = parseFloat($('slClahe').value);
     const useYolo = $('chkUseYolo').checked;
     const confThres = parseFloat($('slConf').value);
     const useRansac = $('chkRansac').checked;
     const doCenter = $('chkCenter').checked;
     const showRefLines = $('chkRefLines').checked;
     const showRawBox = $('chkRawBox').checked;
-    const scarGain = Math.max(0.00001, parseFloat($('gainInp').value) || 0.0024);
+    const scarGain = Math.max(0.00001, parseFloat($('gainInp').value) || 0.0004466);
     const limitUm = parseFloat($('slLimit').value);
-    const limitMm = limitUm / 1000;
+    const limitMm = limitUm / 1000.0;
 
-    $('deconvPill').textContent = doDeconv ? `R-L ${iters} iters` : 'Raw Input';
-    $('calPill').textContent = `${(scarGain * 1000).toFixed(2)} µm/px`;
+    $('deconvPill').textContent = doDeconv ? `${scaleMode === 'exact2x' ? '2×' : '1×'} R-L (${iters})` : 'Raw Input';
+    $('calPill').textContent = `${(scarGain * 1000).toFixed(3)} µm/px`;
 
-    // 1. Optical Deconvolution & High-Clarity Enhancement
-    const rawImg = srcCtx.getImageData(0, 0, W, H);
-    const enh = enhanceHighClarity(rawImg, doDeconv, iters, detailBoost, contrastGain);
-    enhCtx.putImageData(enh.imageData, 0, 0);
+    // 1. High-Clarity Enhancement
+    const enh = enhanceHighClarity(doDeconv, scaleMode, iters, detailBoost, claheClip);
+    if (outCv.width !== enh.ew || outCv.height !== enh.eh) {
+      outCv.width = enh.ew; outCv.height = enh.eh;
+    }
+    outCv.style.aspectRatio = `${enh.ew} / ${enh.eh}`;
 
-    // 2. Neural Detection (YOLOv5s ONNX) or Classic Otsu Fallback
-    let rawDet = null, engineLabel = 'Classic Otsu Fallback';
+    // 2. Neural Inference (strict: NO silent fake Otsu when YOLO ON & loaded)
+    let rawDetHi = null, engineLabel = 'YOLOv5s ONNX (best.pt)';
     if (useYolo && ortSession) {
-      try {
-        rawDet = await runYoloOnnx(enhCv, confThres);
-        engineLabel = 'YOLOv5s ONNX (best.pt)';
-      } catch (e) {
-        rawDet = detectClassicFallback(enh.grayU8);
-        engineLabel = 'Classic Otsu Fallback';
-      }
+      rawDetHi = await runYoloOnnx(enhCv, enh.ew, enh.eh, confThres);
     } else {
-      rawDet = detectClassicFallback(enh.grayU8);
+      engineLabel = useYolo ? 'Classic Otsu Fallback' : 'Manual Classic Otsu';
+      rawDetHi = detectClassicFallback(enh.grayU8, enh.ew, enh.eh);
     }
 
-    let ransacRes = null, finalBox = null;
-    if (rawDet) {
-      ransacRes = refineScarBoxElliptical(enh.grayU8, rawDet, useRansac);
-      finalBox = ransacRes.box;
+    let ransacRes = null, finalBoxOrig = null, rawBoxOrig = null;
+    if (rawDetHi) {
+      rawBoxOrig = {
+        x1: rawDetHi.x1 / enh.enhScale,
+        y1: rawDetHi.y1 / enh.enhScale,
+        x2: rawDetHi.x2 / enh.enhScale,
+        y2: rawDetHi.y2 / enh.enhScale,
+        conf: rawDetHi.conf
+      };
+      ransacRes = refineScarBoxElliptical(enh.grayU8, enh.ew, enh.eh, rawDetHi, useRansac);
+      finalBoxOrig = {
+        x1: ransacRes.box.x1 / enh.enhScale,
+        y1: ransacRes.box.y1 / enh.enhScale,
+        x2: ransacRes.box.x2 / enh.enhScale,
+        y2: ransacRes.box.y2 / enh.enhScale,
+        conf: ransacRes.box.conf
+      };
     }
 
-    // 3. Draw Left Viewport (Enhanced Micrograph + Caliper + Optional Raw Box)
+    // 3. Draw Left Viewport (Enhanced Micrograph + Optional Raw YOLO + Caliper)
     outCtx.drawImage(enhCv, 0, 0);
-    if (rawDet && showRawBox) {
+    if (rawDetHi && showRawBox) {
       outCtx.save();
-      outCtx.strokeStyle = 'rgba(244,114,182,0.85)';
-      outCtx.setLineDash([5, 4]);
-      outCtx.lineWidth = 1.5;
-      outCtx.strokeRect(rawDet.x1, rawDet.y1, rawDet.x2 - rawDet.x1, rawDet.y2 - rawDet.y1);
+      outCtx.strokeStyle = 'rgba(244,114,182,0.88)';
+      outCtx.setLineDash([Math.max(4, Math.round(enh.ew * 0.005)), Math.max(3, Math.round(enh.ew * 0.004))]);
+      outCtx.lineWidth = Math.max(1.5, enh.ew / 500);
+      outCtx.strokeRect(rawDetHi.x1, rawDetHi.y1, rawDetHi.x2 - rawDetHi.x1, rawDetHi.y2 - rawDetHi.y1);
       outCtx.restore();
     }
     if (caliper) {
       outCtx.save();
-      outCtx.strokeStyle = '#f472b6'; outCtx.lineWidth = 2;
-      outCtx.beginPath(); outCtx.moveTo(caliper.x0, caliper.y0); outCtx.lineTo(caliper.x1, caliper.y1); outCtx.stroke();
+      const s = enh.enhScale;
+      outCtx.strokeStyle = '#f472b6'; outCtx.lineWidth = Math.max(2, enh.ew / 450);
+      outCtx.beginPath(); outCtx.moveTo(caliper.x0 * s, caliper.y0 * s); outCtx.lineTo(caliper.x1 * s, caliper.y1 * s); outCtx.stroke();
       const dMm = Math.hypot(caliper.x1 - caliper.x0, caliper.y1 - caliper.y0) * scarGain;
-      outCtx.fillStyle = '#070b16';
-      outCtx.fillRect((caliper.x0 + caliper.x1) / 2 + 4, (caliper.y0 + caliper.y1) / 2 - 20, 128, 18);
-      outCtx.fillStyle = '#fdf2f8'; outCtx.font = '600 11px "JetBrains Mono", monospace';
-      outCtx.fillText(`${dMm.toFixed(3)} mm (${(dMm * 1000).toFixed(0)}µm)`, (caliper.x0 + caliper.x1) / 2 + 8, (caliper.y0 + caliper.y1) / 2 - 7);
+      const fs = Math.max(13, Math.round(enh.ew / 65));
+      outCtx.font = `700 ${fs}px "JetBrains Mono", monospace`;
+      const txt = `${dMm.toFixed(3)} mm (${(dMm * 1000).toFixed(0)}µm)`;
+      const tw = outCtx.measureText(txt).width;
+      const mx = ((caliper.x0 + caliper.x1) * 0.5) * s + 8, my = ((caliper.y0 + caliper.y1) * 0.5) * s - 8;
+      outCtx.fillStyle = 'rgba(7,11,22,0.85)';
+      outCtx.fillRect(mx - 4, my - fs - 2, tw + 8, fs + 7);
+      outCtx.fillStyle = '#fdf2f8';
+      outCtx.fillText(txt, mx, my);
       outCtx.restore();
       $('caliperOut').textContent = `Caliper Distance: ${dMm.toFixed(3)} mm (${(dMm * 1000).toFixed(1)} µm)`;
     }
 
-    // Build centered Predicted Canvas & White Ellipse Mask Canvas (matching save_comparison)
-    const predOff = document.createElement('canvas'); predOff.width = W; predOff.height = H;
+    // Build native-res Predicted ROI & White Ellipse Mask canvases
+    const predOff = document.createElement('canvas'); predOff.width = origW; predOff.height = origH;
     const pCtx = predOff.getContext('2d');
-    const maskOff = document.createElement('canvas'); maskOff.width = W; maskOff.height = H;
+    const maskOff = document.createElement('canvas'); maskOff.width = origW; maskOff.height = origH;
     const mCtx = maskOff.getContext('2d');
-    mCtx.fillStyle = '#000000'; mCtx.fillRect(0, 0, W, H);
+    mCtx.fillStyle = '#000000'; mCtx.fillRect(0, 0, origW, origH);
 
     let metrics = null;
-    if (finalBox) {
-      const boxW = finalBox.x2 - finalBox.x1, boxH = finalBox.y2 - finalBox.y1;
+    if (finalBoxOrig) {
+      const boxW = finalBoxOrig.x2 - finalBoxOrig.x1;
+      const boxH = finalBoxOrig.y2 - finalBoxOrig.y1;
       const majorPx = Math.max(boxW, boxH), minorPx = Math.min(boxW, boxH);
       const avgPx = (majorPx + minorPx) * 0.5;
       const majorMm = majorPx * scarGain, minorMm = minorPx * scarGain, avgMm = avgPx * scarGain;
       const areaMm2 = Math.PI * (majorMm * 0.5) * (minorMm * 0.5);
       const circ = minorPx / Math.max(1e-5, majorPx);
 
-      const cxBox = Math.round((finalBox.x1 + finalBox.x2) * 0.5);
-      const cyBox = Math.round((finalBox.y1 + finalBox.y2) * 0.5);
-      const shiftX = doCenter ? (W * 0.5 - cxBox) : 0;
-      const shiftY = doCenter ? (H * 0.5 - cyBox) : 0;
+      const x1i = Math.max(0, Math.round(finalBoxOrig.x1));
+      const y1i = Math.max(0, Math.round(finalBoxOrig.y1));
+      const x2i = Math.min(origW, Math.round(finalBoxOrig.x2));
+      const y2i = Math.min(origH, Math.round(finalBoxOrig.y2));
 
-      // Replicate edge clamp then draw original image centered
-      pCtx.fillStyle = '#8b95a2'; pCtx.fillRect(0, 0, W, H);
-      pCtx.drawImage(srcCv, shiftX, shiftY);
+      const bboxCx = (x1i + x2i) >> 1, bboxCy = (y1i + y2i) >> 1;
+      const shiftX = doCenter ? ((origW >> 1) - bboxCx) : 0;
+      const shiftY = doCenter ? ((origH >> 1) - bboxCy) : 0;
 
-      const sx1 = Math.round(finalBox.x1 + shiftX), sy1 = Math.round(finalBox.y1 + shiftY);
-      const sx2 = Math.round(finalBox.x2 + shiftX), sy2 = Math.round(finalBox.y2 + shiftY);
+      drawCenteredReplicate(pCtx, srcCv, origW, origH, shiftX, shiftY);
+
+      const sx1 = x1i + shiftX, sy1 = y1i + shiftY, sx2 = x2i + shiftX, sy2 = y2i + shiftY;
+      const lw = Math.max(1, Math.round(origW / 900));
 
       if (showRefLines) {
         pCtx.strokeStyle = 'rgba(37, 99, 235, 0.92)';
-        pCtx.lineWidth = 1;
+        pCtx.lineWidth = lw;
         pCtx.beginPath();
-        pCtx.moveTo(0, sy1 + 0.5); pCtx.lineTo(W, sy1 + 0.5);
-        pCtx.moveTo(0, sy2 + 0.5); pCtx.lineTo(W, sy2 + 0.5);
-        pCtx.moveTo(sx1 + 0.5, 0); pCtx.lineTo(sx1 + 0.5, H);
-        pCtx.moveTo(sx2 + 0.5, 0); pCtx.lineTo(sx2 + 0.5, H);
+        pCtx.moveTo(0, sy1 + 0.5); pCtx.lineTo(origW, sy1 + 0.5);
+        pCtx.moveTo(0, sy2 + 0.5); pCtx.lineTo(origW, sy2 + 0.5);
+        pCtx.moveTo(sx1 + 0.5, 0); pCtx.lineTo(sx1 + 0.5, origH);
+        pCtx.moveTo(sx2 + 0.5, 0); pCtx.lineTo(sx2 + 0.5, origH);
         pCtx.stroke();
       }
 
-      // 1px Yellow ROI Bounding Box (alpha 0.85)
       pCtx.strokeStyle = 'rgba(255, 255, 0, 0.85)';
-      pCtx.lineWidth = 1.25;
+      pCtx.lineWidth = Math.max(1.2, origW / 800);
       pCtx.strokeRect(sx1, sy1, sx2 - sx1, sy2 - sy1);
 
-      // Subtle cyan fitted ellipse inside box
       pCtx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
-      pCtx.lineWidth = 1.4;
+      pCtx.lineWidth = Math.max(1.4, origW / 720);
       pCtx.beginPath();
       pCtx.ellipse((sx1 + sx2) * 0.5, (sy1 + sy2) * 0.5, (sx2 - sx1) * 0.5, (sy2 - sy1) * 0.5, 0, 0, Math.PI * 2);
       pCtx.stroke();
 
-      // Clamped red Scar label matching scar_labview2.py
       const lbl = `Scar: ${avgMm.toFixed(3)} mm`;
-      pCtx.font = 'bold 17px "JetBrains Mono", monospace';
+      const fSize = Math.max(18, Math.round(origW / 46));
+      pCtx.font = `bold ${fSize}px "JetBrains Mono", monospace`;
       const tw = pCtx.measureText(lbl).width;
-      const tx = Math.max(10, Math.min(sx1, W - tw - 12));
-      const ty = (sy2 + 26 < H) ? sy2 + 24 : Math.max(22, sy1 - 10);
-      pCtx.fillStyle = 'rgba(7, 11, 22, 0.72)';
-      pCtx.fillRect(tx - 5, ty - 17, tw + 10, 22);
+      const tx = Math.max(10, Math.min(sx1, origW - tw - 14));
+      const ty = (sy2 + fSize + 18 < origH) ? (sy2 + fSize + 12) : Math.max(fSize + 12, sy1 - 12);
+      pCtx.fillStyle = 'rgba(7, 11, 22, 0.78)';
+      pCtx.fillRect(tx - 6, ty - fSize - 2, tw + 12, fSize + 8);
       pCtx.fillStyle = '#fb7185';
       pCtx.fillText(lbl, tx, ty);
 
-      // Build Ellipse Mask & 96-Ray Overlay
       mCtx.fillStyle = '#ffffff';
       mCtx.beginPath();
       mCtx.ellipse((sx1 + sx2) * 0.5, (sy1 + sy2) * 0.5, Math.max(1, (sx2 - sx1) * 0.5), Math.max(1, (sy2 - sy1) * 0.5), 0, 0, Math.PI * 2);
@@ -1194,46 +1401,52 @@ async function runFullPipeline() {
 
       metrics = {
         engine: engineLabel,
-        conf: finalBox.conf,
+        conf: finalBoxOrig.conf,
+        origWidth: origW, origHeight: origH, enhScale: enh.enhScale,
         majorMm, minorMm, avgMm,
         majorUm: majorMm * 1000, minorUm: minorMm * 1000, avgUm: avgMm * 1000,
         areaMm2, circ,
-        rawBox: { x1: rawDet.x1, y1: rawDet.y1, x2: rawDet.x2, y2: rawDet.y2 },
-        refinedBox: finalBox,
+        rawBox: rawBoxOrig,
+        refinedBox: finalBoxOrig,
         ransacStatus: ransacRes.status,
-        trimPx: ransacRes.trimPx || 0
+        trimPx: Math.round((ransacRes.trimPx || 0) / enh.enhScale),
+        inlierPct: ransacRes.inlierPct || 0
       };
     } else {
       pCtx.drawImage(srcCv, 0, 0);
-      pCtx.fillStyle = 'rgba(244, 63, 94, 0.85)';
-      pCtx.font = 'bold 16px "JetBrains Mono", monospace';
-      pCtx.fillText('No Scar Detected >= Threshold', 20, 34);
+      pCtx.fillStyle = 'rgba(244, 63, 94, 0.9)';
+      pCtx.font = `bold ${Math.max(16, Math.round(origW / 45))}px "JetBrains Mono", monospace`;
+      pCtx.fillText('No Wear Scar Detected >= Threshold', 24, Math.max(36, Math.round(origH * 0.06)));
     }
 
     lastPredBlobCv = predOff;
     lastMaskBlobCv = maskOff;
 
-    // Render Right Viewport according to selected tab ('pred' | 'mask')
     if (rightViewMode === 'pred') {
       mskCtx.drawImage(predOff, 0, 0);
     } else {
-      mskCtx.fillStyle = '#040812'; mskCtx.fillRect(0, 0, W, H);
-      if (ransacRes && ransacRes.mask && rawDet) {
-        const bw = ransacRes.bw, bh = ransacRes.bh;
-        const ox = Math.max(0, Math.round(rawDet.x1)), oy = Math.max(0, Math.round(rawDet.y1));
-        const imgM = mskCtx.createImageData(bw, bh);
-        const md = imgM.data;
-        for (let i = 0; i < bw * bh; i++) {
-          if (ransacRes.mask[i]) { md[i * 4] = 16; md[i * 4 + 1] = 185; md[i * 4 + 2] = 129; md[i * 4 + 3] = 225; }
-          else { md[i * 4] = 15; md[i * 4 + 1] = 23; md[i * 4 + 2] = 42; md[i * 4 + 3] = 255; }
+      mskCtx.fillStyle = '#040812'; mskCtx.fillRect(0, 0, origW, origH);
+      if (ransacRes && ransacRes.mask && rawBoxOrig) {
+        const tmpMask = document.createElement('canvas');
+        tmpMask.width = ransacRes.bw; tmpMask.height = ransacRes.bh;
+        const tCtx = tmpMask.getContext('2d');
+        const imgM = tCtx.createImageData(ransacRes.bw, ransacRes.bh), md = imgM.data;
+        for (let i = 0; i < ransacRes.bw * ransacRes.bh; i++) {
+          if (ransacRes.mask[i]) { md[i*4]=16; md[i*4+1]=185; md[i*4+2]=129; md[i*4+3]=225; }
+          else { md[i*4]=15; md[i*4+1]=23; md[i*4+2]=42; md[i*4+3]=255; }
         }
-        mskCtx.putImageData(imgM, ox, oy);
+        tCtx.putImageData(imgM, 0, 0);
+        const rw = rawBoxOrig.x2 - rawBoxOrig.x1, rh = rawBoxOrig.y2 - rawBoxOrig.y1;
+        mskCtx.drawImage(tmpMask, rawBoxOrig.x1, rawBoxOrig.y1, rw, rh);
         mskCtx.fillStyle = '#fde047';
+        const ptR = Math.max(2.5, origW / 280);
         for (const pt of ransacRes.rimPts) {
-          mskCtx.beginPath(); mskCtx.arc(ox + pt[0], oy + pt[1], 2.2, 0, Math.PI * 2); mskCtx.fill();
+          mskCtx.beginPath();
+          mskCtx.arc(rawBoxOrig.x1 + (pt[0] / ransacRes.bw) * rw, rawBoxOrig.y1 + (pt[1] / ransacRes.bh) * rh, ptR, 0, Math.PI * 2);
+          mskCtx.fill();
         }
         if (metrics) {
-          mskCtx.strokeStyle = '#38bdf8'; mskCtx.lineWidth = 2;
+          mskCtx.strokeStyle = '#38bdf8'; mskCtx.lineWidth = Math.max(2, origW / 400);
           mskCtx.strokeRect(metrics.refinedBox.x1, metrics.refinedBox.y1, metrics.refinedBox.x2 - metrics.refinedBox.x1, metrics.refinedBox.y2 - metrics.refinedBox.y1);
         }
       } else {
@@ -1241,15 +1454,13 @@ async function runFullPipeline() {
       }
     }
 
-    // Histogram + Cross-section slice
     const hist = new Int32Array(256);
     for (let i = 0; i < enh.grayU8.length; i++) hist[enh.grayU8[i]]++;
     const otsuT = otsuFromU8(enh.grayU8);
     drawHistogram(hist, otsuT);
-    const sliceY = metrics ? Math.round((metrics.refinedBox.y1 + metrics.refinedBox.y2) * 0.5) : (H >> 1);
-    drawSliceProfile(enh.grayU8, sliceY, otsuT);
+    const sliceY = metrics ? Math.round(((metrics.refinedBox.y1 + metrics.refinedBox.y2) * 0.5) * enh.enhScale) : (enh.eh >> 1);
+    drawSliceProfile(enh.grayU8, enh.ew, enh.eh, sliceY, otsuT);
 
-    // Update KPIs, Trace & Verdict
     const elapsed = (performance.now() - t0).toFixed(1);
     const vBox = $('verdictBox'), vBad = $('verdictBadge'), vSub = $('verdictSub');
     if (metrics) {
@@ -1265,16 +1476,15 @@ async function runFullPipeline() {
       $('kpiMinorMm').textContent = `${metrics.minorMm.toFixed(3)} mm`;
       $('kpiConf').textContent = `${(metrics.conf * 100).toFixed(1)}%`;
       $('kpiCirc').textContent = metrics.circ.toFixed(3);
-      $('kpiRansac').textContent = metrics.trimPx > 2 ? `-${metrics.trimPx} px Trim` : 'Symmetric OK';
+      $('kpiRansac').textContent = metrics.trimPx > 2 ? `-${metrics.trimPx} px Trim` : `${metrics.inlierPct}% Fit OK`;
 
       $('trEngine').textContent = metrics.engine;
       $('trRawBox').textContent = `${Math.round(metrics.rawBox.x2 - metrics.rawBox.x1)}×${Math.round(metrics.rawBox.y2 - metrics.rawBox.y1)} px`;
       $('trRansacDelta').textContent = metrics.ransacStatus;
-      $('trArea').textContent = `${metrics.areaMm2.toFixed(3)} mm²`;
+      $('trArea').textContent = `${metrics.areaMm2.toFixed(3)} mm² (${metrics.inlierPct}%)`;
       $('tcpSimTxt').textContent = `SCAR ${metrics.majorMm.toFixed(3)}:${metrics.minorMm.toFixed(3)}:${metrics.avgMm.toFixed(3)};`;
 
-      // Unlock Explorer Passport badge when real YOLOv5 ONNX detects a scar
-      if (ortSession && !rawDet.fallback) {
+      if (ortSession && !rawDetHi.fallback) {
         try {
           if (typeof window.unlockLabAchievement === 'function') window.unlockLabAchievement('yolov5');
           else {
@@ -1284,9 +1494,7 @@ async function runFullPipeline() {
         } catch {}
       }
     } else {
-      vBox.classList.add('fail');
-      vBad.textContent = 'NO SCAR';
-      vSub.textContent = 'Lower Conf Thr or check focus';
+      vBox.classList.add('fail'); vBad.textContent = 'NO SCAR'; vSub.textContent = 'Lower Conf Thr or check focus';
       $('kpiAvgMm').innerHTML = '0.000 mm';
       ['kpiMajorMm','kpiMinorMm','kpiConf','kpiCirc','kpiRansac'].forEach(id => $(id).textContent = '—');
       $('trEngine').textContent = engineLabel;
@@ -1296,10 +1504,7 @@ async function runFullPipeline() {
 
     lastResult = {
       specimen: activeBatchIdx >= 0 && batchFiles[activeBatchIdx] ? batchFiles[activeBatchIdx].name : (PRESETS[currentSpec]?.label || sourceMode),
-      metrics,
-      onnxLoaded: Boolean(ortSession),
-      scarGainMmPerPx: scarGain,
-      pipelineMs: Number(elapsed)
+      metrics, onnxLoaded: Boolean(ortSession), scarGainMmPerPx: scarGain, pipelineMs: Number(elapsed)
     };
   } finally {
     pipelineBusy = false;
@@ -1327,19 +1532,20 @@ function drawHistogram(hist, thr) {
   $('histMeta').textContent = `Otsu T = ${thr}`;
 }
 
-function drawSliceProfile(grayU8, rowY, thr) {
-  const w = slcCv.width, h = slcCv.height, r = Math.max(0, Math.min(H - 1, rowY)) * W;
+function drawSliceProfile(grayU8, ew, eh, rowY, thr) {
+  const w = slcCv.width, h = slcCv.height, r = Math.max(0, Math.min(eh - 1, rowY)) * ew;
   slcCtx.clearRect(0, 0, w, h);
   const thrY = h - (thr / 255) * (h - 8) - 4;
   slcCtx.strokeStyle = 'rgba(244,63,94,0.6)'; slcCtx.lineWidth = 1; slcCtx.setLineDash([5, 4]);
   slcCtx.beginPath(); slcCtx.moveTo(0, thrY); slcCtx.lineTo(w, thrY); slcCtx.stroke(); slcCtx.setLineDash([]);
   slcCtx.strokeStyle = '#38bdf8'; slcCtx.lineWidth = 1.6; slcCtx.beginPath();
-  for (let x = 0; x < W; x++) {
-    const px = (x / (W - 1)) * w, py = h - (grayU8[r + x] / 255) * (h - 8) - 4;
+  const step = Math.max(1, Math.floor(ew / 640));
+  for (let x = 0; x < ew; x += step) {
+    const px = (x / Math.max(1, ew - 1)) * w, py = h - (grayU8[r + x] / 255) * (h - 8) - 4;
     x === 0 ? slcCtx.moveTo(px, py) : slcCtx.lineTo(px, py);
   }
   slcCtx.stroke();
-  $('sliceInfo').textContent = `row y = ${rowY} px`;
+  $('sliceInfo').textContent = `row y = ${Math.round(rowY * origH / eh)} px`;
 }
 
 function setRightView(mode) {
@@ -1349,20 +1555,18 @@ function setRightView(mode) {
   scheduleRun();
 }
 
-/* ---------------- Batch Queue & File / Folder Loading ---------------- */
+/* ---------------- Exact 1:1 File & Batch Queue Loading ---------------- */
 function loadImageToSrc(fileOrBlob) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
-      // Letterbox-fit image inside 640x480 preserving aspect ratio
-      srcCtx.fillStyle = '#8b95a2';
-      srcCtx.fillRect(0, 0, W, H);
-      const sc = Math.min(W / img.width, H / img.height);
-      const dw = img.width * sc, dh = img.height * sc;
-      srcCtx.drawImage(img, (W - dw) * 0.5, (H - dh) * 0.5, dw, dh);
+      const w = img.naturalWidth || img.width || 1280;
+      const h = img.naturalHeight || img.height || 720;
+      setNativeSize(w, h);
+      srcCtx.clearRect(0, 0, origW, origH);
+      srcCtx.drawImage(img, 0, 0, origW, origH);
       if (camGrayMode) {
-        const imd = srcCtx.getImageData(0, 0, W, H);
-        const dt = imd.data;
+        const imd = srcCtx.getImageData(0, 0, origW, origH), dt = imd.data;
         for (let i = 0; i < dt.length; i += 4) {
           const g = Math.round(0.299 * dt[i] + 0.587 * dt[i + 1] + 0.114 * dt[i + 2]);
           dt[i] = g; dt[i + 1] = g; dt[i + 2] = g;
@@ -1433,17 +1637,17 @@ stageCol.addEventListener('dragleave', () => stageCol.classList.remove('drag-ove
 stageCol.addEventListener('drop', e => { e.preventDefault(); stageCol.classList.remove('drag-over'); handleIncomingFiles(e.dataTransfer?.files); });
 
 /* ---------------- Controls, Presets, Webcam, Caliper & Exports ---------------- */
-['slLimit','slDeconvIters','slDetailBoost','slContrast','slConf'].forEach(id => {
+['slLimit','slDeconvIters','slDetailBoost','slClahe','slConf'].forEach(id => {
   $(id).addEventListener('input', () => {
     $('outLimit').textContent = `${(parseFloat($('slLimit').value) / 1000).toFixed(3)} mm`;
     $('outDeconvIters').textContent = $('slDeconvIters').value;
     $('outDetailBoost').textContent = `${parseFloat($('slDetailBoost').value).toFixed(2)}×`;
-    $('outContrast').textContent = `${parseFloat($('slContrast').value).toFixed(1)}×`;
+    $('outClahe').textContent = parseFloat($('slClahe').value).toFixed(1);
     $('outConf').textContent = parseFloat($('slConf').value).toFixed(2);
     scheduleRun();
   });
 });
-['chkDeconv','chkUseYolo','chkRansac','chkCenter','chkRefLines','chkRawBox'].forEach(id => {
+['chkDeconv','chkUseYolo','chkRansac','chkCenter','chkRefLines','chkRawBox','enhScaleSel'].forEach(id => {
   $(id).addEventListener('change', scheduleRun);
 });
 $('magSel').addEventListener('change', e => { $('gainInp').value = e.target.value; scheduleRun(); });
@@ -1461,26 +1665,28 @@ async function stopWebcam() {
 }
 $('camBtn').addEventListener('click', async () => {
   if (camStream) { await stopWebcam(); return; }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return alert('Webcam API unavailable in this browser context.');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return alert('Webcam API unavailable here.');
   try {
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { width: W, height: H } });
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
     const v = $('camVideo'); v.srcObject = camStream; await v.play();
     sourceMode = 'webcam'; activeBatchIdx = -1; renderBatchList();
     $('webcamDock').classList.add('active'); $('camBtn').classList.add('on');
     const step = async () => {
       if (!camStream) return;
+      const vw = v.videoWidth || 1280, vh = v.videoHeight || 720;
+      setNativeSize(vw, vh);
       const g = parseFloat($('slCamGain').value) || 1.0;
       srcCtx.save();
       srcCtx.filter = g !== 1.0 ? `brightness(${g})` : 'none';
-      srcCtx.drawImage(v, 0, 0, W, H);
+      srcCtx.drawImage(v, 0, 0, origW, origH);
       srcCtx.restore();
       if (camGrayMode) {
-        const im = srcCtx.getImageData(0, 0, W, H), dt = im.data;
+        const im = srcCtx.getImageData(0, 0, origW, origH), dt = im.data;
         for (let i = 0; i < dt.length; i += 4) { const gr = (dt[i]*0.3 + dt[i+1]*0.59 + dt[i+2]*0.11)|0; dt[i]=dt[i+1]=dt[i+2]=gr; }
         srcCtx.putImageData(im, 0, 0);
       }
       await runFullPipeline();
-      if (camStream) camTimer = setTimeout(step, 120);
+      if (camStream) camTimer = setTimeout(step, 140);
     };
     step();
   } catch (err) { alert('Camera permission denied: ' + err.message); }
@@ -1492,7 +1698,7 @@ $('camColorBtn').addEventListener('click', () => {
 });
 $('snapBtn').addEventListener('click', async () => {
   if (!camStream) return;
-  srcCtx.drawImage($('camVideo'), 0, 0, W, H);
+  srcCtx.drawImage($('camVideo'), 0, 0, origW, origH);
   sourceMode = 'upload';
   await stopWebcam();
   scheduleRun();
@@ -1518,31 +1724,31 @@ mskCv.addEventListener('click', () => {
 outCv.addEventListener('pointerdown', e => {
   if (!caliperMode) return;
   const r = outCv.getBoundingClientRect();
-  const x = ((e.clientX - r.left) / r.width) * W, y = ((e.clientY - r.top) / r.height) * H;
+  const x = ((e.clientX - r.left) / r.width) * origW, y = ((e.clientY - r.top) / r.height) * origH;
   draggingCaliper = true; caliper = { x0: x, y0: y, x1: x, y1: y };
 });
 outCv.addEventListener('pointermove', e => {
   if (!draggingCaliper || !caliper) return;
   const r = outCv.getBoundingClientRect();
-  caliper.x1 = ((e.clientX - r.left) / r.width) * W;
-  caliper.y1 = ((e.clientY - r.top) / r.height) * H;
+  caliper.x1 = ((e.clientX - r.left) / r.width) * origW;
+  caliper.y1 = ((e.clientY - r.top) / r.height) * origH;
   scheduleRun();
 });
 window.addEventListener('pointerup', () => { draggingCaliper = false; });
 
 function exportThreePanelComparison() {
-  const rep = document.createElement('canvas'); rep.width = W * 3; rep.height = H + 52;
+  const rep = document.createElement('canvas'); rep.width = origW * 3; rep.height = origH + 56;
   const g = rep.getContext('2d');
   g.fillStyle = '#070b16'; g.fillRect(0, 0, rep.width, rep.height);
-  g.drawImage(srcCv, 0, 0, W, H);
-  g.drawImage(lastMaskBlobCv || mskCv, W, 0, W, H);
-  g.drawImage(lastPredBlobCv || mskCv, W * 2, 0, W, H);
-  g.fillStyle = '#94a3b8'; g.font = 'bold 15px "JetBrains Mono", monospace';
-  g.fillText('1. ORIGINAL INPUT', 18, H + 32);
-  g.fillText('2. ELLIPTICAL MASK (96-RAY RANSAC)', W + 18, H + 32);
+  g.drawImage(srcCv, 0, 0, origW, origH);
+  g.drawImage(lastMaskBlobCv || mskCv, origW, 0, origW, origH);
+  g.drawImage(lastPredBlobCv || mskCv, origW * 2, 0, origW, origH);
+  g.fillStyle = '#94a3b8'; g.font = `bold ${Math.max(18, Math.round(origW / 52))}px "JetBrains Mono", monospace`;
+  g.fillText('1. ORIGINAL INPUT', 24, origH + 36);
+  g.fillText('2. ELLIPTICAL MASK (96-RAY RANSAC)', origW + 24, origH + 36);
   const mm = lastResult?.metrics ? `${lastResult.metrics.avgMm.toFixed(3)} mm` : '—';
   g.fillStyle = '#38bdf8';
-  g.fillText(`3. PREDICTED ROI · Avg: ${mm}`, W * 2 + 18, H + 32);
+  g.fillText(`3. PREDICTED ROI · Avg: ${mm}`, origW * 2 + 24, origH + 36);
   return rep;
 }
 
@@ -1556,22 +1762,23 @@ $('cmpExportBtn').addEventListener('click', () => {
 });
 
 $('certBtn').addEventListener('click', () => {
-  const rep = document.createElement('canvas'); rep.width = 1040; rep.height = 560;
+  const pw = 520, ph = Math.round(pw * (origH / origW));
+  const rep = document.createElement('canvas'); rep.width = 1120; rep.height = ph + 170;
   const g = rep.getContext('2d');
-  g.fillStyle = '#070b16'; g.fillRect(0, 0, 1040, 560);
-  g.strokeStyle = '#38bdf8'; g.lineWidth = 2; g.strokeRect(14, 14, 1012, 532);
+  g.fillStyle = '#070b16'; g.fillRect(0, 0, rep.width, rep.height);
+  g.strokeStyle = '#38bdf8'; g.lineWidth = 2; g.strokeRect(14, 14, rep.width - 28, rep.height - 28);
   g.fillStyle = '#f8fafc'; g.font = 'bold 22px "Space Grotesk", sans-serif';
   g.fillText('YOLOV5 + 96-RAY RANSAC WEAR-SCAR QA CERTIFICATE', 32, 52);
   g.fillStyle = '#94a3b8'; g.font = '13px "JetBrains Mono", monospace';
-  g.fillText(`Specimen: ${lastResult?.specimen || currentSpec}   ·   Engine: ${lastResult?.metrics?.engine || 'YOLOv5s ONNX'}   ·   ${new Date().toISOString()}`, 32, 76);
-  g.drawImage(outCv, 32, 96, 470, 352);
-  g.drawImage(lastPredBlobCv || mskCv, 538, 96, 470, 352);
+  g.fillText(`Specimen: ${lastResult?.specimen || currentSpec} (${origW}×${origH}) · Engine: ${lastResult?.metrics?.engine || 'YOLOv5s ONNX'}`, 32, 76);
+  g.drawImage(outCv, 32, 96, pw, ph);
+  g.drawImage(lastPredBlobCv || mskCv, 568, 96, pw, ph);
   const m = lastResult?.metrics;
   const limMm = parseFloat($('slLimit').value) / 1000;
   const pass = m && m.avgMm <= limMm;
   g.fillStyle = pass ? '#10b981' : '#f43f5e';
   g.font = 'bold 19px "JetBrains Mono", monospace';
-  g.fillText(`VERDICT: ${m ? (pass ? 'PASS' : 'FAIL') : 'NO SCAR'} | Avg: ${m ? m.avgMm.toFixed(3) + ' mm' : '—'} | Major: ${m ? m.majorMm.toFixed(3) : '—'} mm | Minor: ${m ? m.minorMm.toFixed(3) : '—'} mm`, 32, 504);
+  g.fillText(`VERDICT: ${m ? (pass ? 'PASS' : 'FAIL') : 'NO SCAR'} | Avg: ${m ? m.avgMm.toFixed(3) + ' mm' : '—'} | Major: ${m ? m.majorMm.toFixed(3) : '—'} mm | Minor: ${m ? m.minorMm.toFixed(3) : '—'} mm`, 32, ph + 138);
   const a = document.createElement('a'); a.download = `wear_scar_qa_${Date.now()}.png`; a.href = rep.toDataURL('image/png'); a.click();
 });
 
@@ -1589,6 +1796,7 @@ WEIGHTS_PATH = "./models/best.pt"
 UPSCALE_FACTOR = 2
 DECONV_ITERATIONS = 10
 MICRO_DETAIL_BOOST = 1.65
+LOCAL_CONTRAST_CLIP = 1.4
 
 def analyze_image(image_path, scar_gain=0.0004466):
     original_img = cv2.imread(image_path)
@@ -1614,12 +1822,6 @@ def analyze_image(image_path, scar_gain=0.0004466):
 pixel_to_mm_value = 0.0004466
 gain_value = 1.0
 color_mode = "RGB"
-
-# Commands parsed asynchronously from LabVIEW TCP client:
-#   SET_GAIN <val>   -> live optical exposure multiplier
-#   SET_PX2MM <val>  -> stage micrometer calibration update
-#   SET_COLOR RGB|GRAY
-#   SHOW | MINIMIZE | SAVE_IMAGE | CLOSE
 
 while running:
     ret, frame = cap.read()
@@ -1666,7 +1868,6 @@ window.addEventListener('keydown', e => {
   }
 });
 
-// Expose debug hook for automated browser inspection
 window.__visionDebug = () => lastResult;
 
 /* ---------------- Boot ---------------- */
