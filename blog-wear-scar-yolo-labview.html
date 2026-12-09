@@ -213,6 +213,15 @@ footer{text-align:center;padding:3rem 1.5rem;color:var(--muted);font-size:.85rem
 
   <article class="article-content">
 
+    <div class="callout" style="border-color:rgba(16,185,129,.42);border-left-color:#10b981;background:rgba(6,78,59,.22)">
+      <h4 style="color:#6ee7b7"><i class="fas fa-crosshairs"></i> Live Interactive Demo: Run the Trained <code>best.pt</code> Model in Your Browser</h4>
+      <p style="margin-bottom:.85rem">You don't need Python or CUDA installed to test this system. The actual trained <strong>YOLOv5s weights</strong> (exported to a 13.8 MB FP16 ONNX model) run 100% client-side in WebAssembly &mdash; complete with <strong>Richardson&ndash;Lucy optical deconvolution</strong>, <strong>96-ray elliptical RANSAC</strong> oil-bulge rejection, folder batch queues, and opt-in webcam streaming.</p>
+      <div style="display:flex;gap:.65rem;flex-wrap:wrap">
+        <a href="vision.html" class="back-btn" style="margin-bottom:0;background:rgba(16,185,129,.22);border-color:rgba(16,185,129,.45);color:#6ee7b7;font-weight:700"><i class="fas fa-play"></i> Launch Live YOLOv5 AI Inspector</a>
+        <a href="vision.html?specimen=oilbulge" class="back-btn" style="margin-bottom:0"><i class="fas fa-flask"></i> Test Oil-Bulge RANSAC Trim</a>
+      </div>
+    </div>
+
     <h2><i class="fas fa-bullseye" style="color:var(--c1)"></i> Why I Built This</h2>
     <p>
       In tribological testing (evaluating friction, wear and lubrication on ball-on-disc or pin-on-disk test rigs), measuring the wear scar on a metallic or ceramic test specimen is critical for calculating the wear volume and anti-wear properties of lubricants.
@@ -523,6 +532,16 @@ if __name__ == '__main__':
       <li><strong>Inference &amp; Measure:</strong> LabVIEW sends image path to detection viewer (<code>0x01</code>), then requests results (<code>0x13</code>).</li>
       <li><strong>Report Generation:</strong> LabVIEW reads the JSON reply (<code>{"major_um": 421.8, "minor_um": 415.2, "mean_um": 418.5}</code>) and appends values to the certified ASTM test certificate.</li>
     </ol>
+
+    <h2><i class="fas fa-wand-magic-sparkles" style="color:var(--c1)"></i> Optical Clarity &amp; 96-Ray Elliptical RANSAC Edge Guard</h2>
+    <p>
+      In field tests across heavily lubricated tribology specimens, two edge cases lowered raw bounding-box accuracy: slight microscope focus blur on glossy bevels, and dark single-sided oil meniscus bulges sticking to one rim of the wear scar. To harden <code>scar_labview2.py</code> and the browser runtime, the production pipeline adds three deterministic post/pre-stages:
+    </p>
+    <ul>
+      <li><strong>Richardson&ndash;Lucy Optical Deconvolution:</strong> Applies iterative Lucy&ndash;Richardson deconvolution with a 7&times;7 Gaussian PSF (&sigma;=1.35) plus multi-scale high-frequency boosting before YOLOv5 inference, crispening faint vertical wear striations.</li>
+      <li><strong>Background + Sobel-X Striation Energy Map:</strong> Combines intensity deviation against the ROI's 4 corners with vertical abrasion gradient texture (`|Sobel X|`), naturally separating textured metallic scars from smooth oil droplets.</li>
+      <li><strong>96-Ray Elliptical RANSAC + Symmetry Guard:</strong> Casts 96 inward radial rays around the scar perimeter, runs a 150-iteration RANSAC ellipse fit, and enforces a symmetry rule &mdash; trimming an edge only if an asymmetric single-sided oil bulge is detected while leaving symmetrical wear tips untouched.</li>
+    </ul>
 
     <h2><i class="fas fa-lightbulb" style="color:var(--c1)"></i> Key Engineering Takeaways</h2>
     <div class="callout tip">

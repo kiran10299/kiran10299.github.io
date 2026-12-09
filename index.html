@@ -88,6 +88,7 @@
         <button type="button" class="mode-opt active" style="padding:.15rem .5rem" onclick="setAudienceMode('engineer')">Back to Serious Mode</button>
       </div>
       <div class="cta">
+        <a href="vision.html" class="btn btn-ai-live" id="heroCtaAi"><span class="live-dot"></span> Live YOLOv5 AI Detector</a>
         <a href="#projects" class="btn btn-primary" id="heroCtaWork"><i class="fas fa-rocket"></i> View My Work</a>
         <a href="labs.html" class="btn btn-ghost" id="heroCtaLabs" style="border-color:rgba(56,189,248,.42);color:var(--c1)"><i class="fas fa-flask"></i> 14 Live Labs &rarr;</a>
         <a href="KIRAN_SHIVAKUMAR_RESUME.pdf" class="btn btn-ghost" id="heroCtaResume" download="KIRAN SHIVAKUMAR RESUME.pdf"><i class="fas fa-file-arrow-down"></i> Resume PDF</a>
@@ -125,9 +126,9 @@
         <p style="color:var(--muted);font-size:.9rem;margin-top:.25rem">B.E. Mechatronics (CGPA 8.1, Bengaluru) · Ducom Aerospace &amp; Access Automation · LabVIEW, ATE, SCPI/Modbus, Python, ROS &amp; Computer Vision</p>
       </div>
       <div style="display:flex;gap:.55rem;flex-wrap:wrap">
+        <a href="vision.html" class="btn btn-ai-live" style="padding:.52rem .95rem;font-size:.84rem"><span class="live-dot"></span> Live YOLOv5 AI</a>
         <a href="KIRAN_SHIVAKUMAR_RESUME.pdf" class="btn btn-primary" style="padding:.55rem 1rem;font-size:.84rem" download="KIRAN SHIVAKUMAR RESUME.pdf"><i class="fas fa-file-arrow-down"></i> Resume PDF</a>
         <a href="hil-rack.html" class="btn btn-ghost" style="padding:.52rem .95rem;font-size:.84rem"><i class="fas fa-table-columns"></i> Split-Screen HIL Rack</a>
-        <a href="plc-ladder.html" class="btn btn-ghost" style="padding:.52rem .95rem;font-size:.84rem"><i class="fas fa-bolt"></i> FX5U PLC Ladder</a>
         <button type="button" class="btn btn-ghost" onclick="toggleQuick60Mode(false)" style="padding:.52rem .95rem;font-size:.84rem;border-color:rgba(250,204,21,.45);color:var(--c1)">&larr; Full Portfolio</button>
       </div>
     </div>
@@ -162,11 +163,11 @@
 
       <div class="q60-card glass">
         <div class="client" style="margin-bottom:0"><i class="fas fa-robot"></i> Ducom Aerospace</div>
-        <h3>Tribology DAQ, Vision &amp; ROS SLAM</h3>
+        <h3>Tribology DAQ, YOLOv5 Vision &amp; ROS SLAM</h3>
         <div class="q60-par">
-          <div><b>Problem</b>Test rigs needed synchronized multi-sensor acquisition, consistent optical inspection, and mobile robot mapping.</div>
-          <div><b>Approach</b>Developed QMH/DQMH LabVIEW DAQ (force, temp, humidity, vibration, AE), Python/YOLO/DeepSORT/MediaPipe human tracking, and ROS/Gazebo SLAM navigation.</div>
-          <div><b>Result</b>Production tribology software, persistent multi-camera tracking, and live land-robot SLAM visualization.</div>
+          <div><b>Problem</b>Test rigs needed synchronized multi-sensor acquisition, automated sub-pixel wear-scar metrology, and mobile robot mapping.</div>
+          <div><b>Approach</b>Built QMH/DQMH LabVIEW DAQ + production YOLOv5s + 96-ray RANSAC wear-scar pipeline (live ONNX demo on site) and ROS/Gazebo SLAM.</div>
+          <div><b>Result</b>Automated Pass/Fail optical QA (zero manual caliper variance), persistent human tracking, and live land-robot SLAM.</div>
         </div>
       </div>
     </div>
@@ -287,12 +288,42 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <div class="eyebrow reveal">// zero-backend browser simulators</div>
+        <div class="eyebrow reveal">// flagship browser AI &amp; hardware simulators</div>
         <h2 class="title reveal" id="labsTitle" style="margin-bottom:0">Featured Interactive Labs</h2>
       </div>
       <a href="labs.html" class="sec-head-link reveal">
         Explore All 14 Labs &amp; Crew Arcade &rarr;
       </a>
+    </div>
+
+    <!-- #1 FLAGSHIP AI SPOTLIGHT: REAL TRAINED YOLOv5 ONNX IN BROWSER -->
+    <div class="flagship-ai-card glass reveal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.55rem">
+        <span class="badge ai-badge-live" style="margin:0;background:rgba(16,185,129,.18);color:#6ee7b7;border-color:rgba(16,185,129,.45)">
+          <span class="live-dot"></span> REAL TRAINED YOLOv5s (best.pt) RUNNING IN YOUR BROWSER &middot; ZERO BACKEND
+        </span>
+        <span class="iso-badge zone-a">ONNX WASM &middot; 96-RAY RANSAC</span>
+      </div>
+      <h3 style="font-family:'Space Grotesk';font-size:clamp(1.25rem,2.4vw,1.6rem);margin-bottom:.42rem">Live YOLOv5 Wear-Scar AI Inspector &mdash; Tribology Optical Metrology</h3>
+      <p style="font-size:.93rem;color:var(--muted);line-height:1.58;max-width:920px">
+        Executes Kiran's custom-trained <b>YOLOv5s neural network</b> (exported cleanly to 13.8 MB FP16 ONNX inside WebAssembly) directly in your browser. Drop your own microscope folder, test the built-in steel tribology presets, or stream an opt-in camera through <b>Richardson&ndash;Lucy optical deconvolution</b>, <b>96-ray elliptical RANSAC oil-bulge rejection</b>, and calibrated sub-pixel <code>mm / &mu;m</code> measurements.
+      </p>
+      <div class="ai-pipeline-strip">
+        <span class="ai-pipe-node"><i class="fas fa-images"></i> Micrograph / Folder / Cam</span>
+        <i class="fas fa-arrow-right ai-pipe-arr"></i>
+        <span class="ai-pipe-node"><i class="fas fa-wand-magic-sparkles"></i> R-L Deconvolution</span>
+        <i class="fas fa-arrow-right ai-pipe-arr"></i>
+        <span class="ai-pipe-node hi"><i class="fas fa-brain"></i> YOLOv5s ONNX (best.pt)</span>
+        <i class="fas fa-arrow-right ai-pipe-arr"></i>
+        <span class="ai-pipe-node hi"><i class="fas fa-circle-notch"></i> 96-Ray Elliptical RANSAC</span>
+        <i class="fas fa-arrow-right ai-pipe-arr"></i>
+        <span class="ai-pipe-node"><i class="fas fa-ruler"></i> Centered ROI &amp; mm QA</span>
+      </div>
+      <div class="lab-actions" style="margin-top:.2rem">
+        <a href="vision.html" class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#38bdf8)"><i class="fas fa-crosshairs"></i> Launch Live YOLOv5 AI Detector</a>
+        <a href="vision.html?specimen=oilbulge" class="btn btn-ghost" style="border-color:rgba(16,185,129,.42);color:var(--c1)"><i class="fas fa-flask"></i> Test Oil-Bulge RANSAC Trim</a>
+        <a href="blog-wear-scar-yolo-labview.html" class="btn btn-ghost"><i class="fas fa-book-open"></i> Read LabVIEW + YOLO Case Study</a>
+      </div>
     </div>
 
     <div class="lab-grid">
@@ -353,22 +384,22 @@
         </div>
       </div>
 
-      <!-- 4. Wear-Scar Vision Metrology Lab -->
+      <!-- 4. 2D LiDAR & Occupancy Grid SLAM Simulator -->
       <div class="lab-card glass reveal" style="border:1px solid rgba(167,139,250,.4);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(46,16,101,.38))">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.42)"><i class="fas fa-microscope"></i> OPTICAL METROLOGY</span>
-          <span class="iso-badge zone-a">OTSU + µm CALIPER</span>
+          <span class="badge" style="margin:0;background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.42)"><i class="fas fa-robot"></i> AUTONOMOUS ROBOTICS</span>
+          <span class="iso-badge zone-a">360° LIDAR + SLAM + A*</span>
         </div>
-        <h3>Wear-Scar Vision Lab &mdash; Browser Optical Pipeline</h3>
-        <p class="lab-desc">Inspired by NI Vision &amp; Ducom YOLOv5 tribology: inspect optical wear scars using Contrast Gain, Gaussian Blur, Auto-Otsu, Morphology, &mu;m Ellipse Axes, Caliper, and QA Certificate export.</p>
+        <h3>2D LiDAR &amp; Occupancy Grid SLAM Simulator</h3>
+        <p class="lab-desc">Real-time 360&deg; raycasting 2D LiDAR, Bayesian Log-Odds occupancy grid mapping, autonomous Frontier Exploration with inflated A* path planning, obstacle painting, and WASD teleop.</p>
         <div class="tags" style="margin-top:.2rem">
-          <span class="tag v">Otsu &amp; Sobel</span>
-          <span class="tag v">µm Ellipse Fit</span>
-          <span class="tag">QA Certificate</span>
+          <span class="tag v">Bayesian SLAM</span>
+          <span class="tag v">Frontier A*</span>
+          <span class="tag">4 Arena Maps</span>
         </div>
         <div class="lab-actions">
-          <a href="vision.html" class="btn btn-primary"><i class="fas fa-crosshairs"></i> Launch Vision Lab</a>
-          <a href="vision.html?specimen=galling" class="btn btn-ghost"><i class="fas fa-triangle-exclamation"></i> Galling Fault (FAIL)</a>
+          <a href="slam.html" class="btn btn-primary"><i class="fas fa-compass"></i> Launch 2D SLAM</a>
+          <a href="slam.html?preset=warehouse&amp;auto=1" class="btn btn-ghost"><i class="fas fa-route"></i> Auto-Explore Warehouse</a>
         </div>
       </div>
     </div>
@@ -476,8 +507,9 @@
         <div class="ic"><i class="fas fa-brain"></i></div>
         <h4>Computer Vision &amp; AI</h4>
         <div class="tags">
-          <a class="skill-link v" href="vision.html" title="Launch Optical Wear-Scar Vision Lab">OpenCV</a>
-          <a class="skill-link v" href="speed-trap.html" title="Launch AI Trajectory &amp; Speed Radar">YOLO / Tracking</a>
+          <a class="skill-link v" href="vision.html" title="Launch Live YOLOv5 ONNX + 96-Ray RANSAC Wear-Scar Lab">OpenCV + RANSAC</a>
+          <a class="skill-link v" href="vision.html" title="Run Real Trained YOLOv5s (best.pt) Live in Browser">YOLOv5 Live AI</a>
+          <a class="skill-link" href="speed-trap.html" title="Launch AI Trajectory &amp; Speed Radar">Trajectory / DeepSORT</a>
           <a class="skill-link v" href="posture.html" title="Launch FaceMesh Posture &amp; EAR Lab">MediaPipe Face</a>
           <a class="skill-link v" href="gesture.html" title="Launch 21-Landmark Hand Gesture OS">Hand Kinematics</a>
           <a class="skill-link v" href="dost-ai.html" title="Launch Dost.ai Visual AI Assistant">TensorFlow / AI</a>
@@ -947,6 +979,7 @@ function setSiteLang(lang){
 
 /* ---------------- Ctrl+K Command Palette & Stack Matcher ---------------- */
 const CMD_ITEMS=[
+  {kind:'Flagship AI',title:'🔬 Live YOLOv5 Wear-Scar AI Inspector (Real best.pt ONNX + 96-Ray RANSAC)',sub:'Runs trained best.pt in browser WASM · Richardson-Lucy deconvolution · Batch folder/webcam QA',href:'vision.html'},
   ...clientProjects.map((p,idx)=>({kind:'Project',title:`${p.client} — ${p.title}`,sub:`${p.domain} · ${p.hw.concat(p.protocols||[]).join(', ')}`,action:()=>{closeCmdPalette();openProjectModal(idx);}})),
   {kind:'Tools',title:'🧮 Offline Bench Calculators & Cheat-Sheet',sub:'4-20 mA scaling, PT100 IEC 60751 & Type-K, RF dBm/Vrms, Modbus CRC-16, Nyquist FFT',href:'tools.html'},
   {kind:'Executive',title:'⚡ Toggle 60-Second Interviewer Executive View',sub:'Collapse portfolio into one crisp summary screen with Problem -> Approach -> Result proof cards',action:()=>{closeCmdPalette();toggleQuick60Mode();}},
@@ -958,7 +991,7 @@ const CMD_ITEMS=[
   {kind:'Live Lab',title:'3-Mission Broken ATE Debug Challenge Lab',sub:'Diagnose PID oscillation, 60 Hz hum interference & 4-20 mA formula fault + Certificate',href:'dataflow.html?mode=challenge'},
   {kind:'Live Lab',title:'OmniComm Studio — Universal Protocol & HIL Console',sub:'SCPI/VISA, RS-232/485, Modbus RTU/TCP, CAN Bus 2.0, USB Cam & Browser HIL Bus',href:'omnicomm.html'},
   {kind:'Live Lab',title:'2D LiDAR & Occupancy Grid SLAM Sandbox',sub:'360° LiDAR raycaster, Bayesian log-odds SLAM, frontier auto-explore & inflated A*',href:'slam.html'},
-  {kind:'Live Lab',title:'Wear-Scar Vision Lab — Optical Metrology Pipeline',sub:'Contrast, Blur, Auto-Otsu, Morphology Open/Close, Sobel & principal-axis µm caliper',href:'vision.html'},
+  {kind:'Live Lab',title:'Live YOLOv5 Wear-Scar AI Inspector — Optical Metrology + RANSAC',sub:'Trained best.pt ONNX WASM inference, R-L Deconv, 96-Ray RANSAC, scar_gain mm & batch folder QA',href:'vision.html'},
   {kind:'Live Lab',title:'Smart Posture & Drowsiness AI Monitor',sub:'EAR/MAR fatigue biometrics, solvePnP 3D head pose, cervical spine load & opt-in MediaPipe cam',href:'posture.html'},
   {kind:'Live Lab',title:'AI Hand Gesture PC Controller & Virtual OS Sandbox',sub:'21-landmark hand kinematics, yellow-zone air scroll, pinch click, EMA smoother & SLAM HIL bridge',href:'gesture.html'},
   {kind:'Live Lab',title:'AI Trajectory & Speed-Trap Radar Lab',sub:'Euclidean centroid tracker, draggable Gate A/B (km/h), trajectory trails, JET heatmap & Thousand Sunny',href:'speed-trap.html'},
@@ -1012,7 +1045,7 @@ const JD_MATRIX=[
   {skill:'Industrial Fieldbus (Modbus RTU/TCP, RS-485, RS-232, CAN)',keys:['modbus','rs485','rs-485','rs232','rs-232','can bus','canbus','serial','uart','tcp/ip','udp','fieldbus','scada'],proof:'Delivered NPCIL ADAM-4050/4060 RS-485 & GACL 19× GM10 TCP/IP SCADA + OmniComm Studio.',link:'omnicomm.html',linkLbl:'Open OmniComm Studio',projIdx:1},
   {skill:'PLC Interlocks & Industrial DAQ',keys:['plc','fx5u','mitsubishi','adam','interlock','daq','data acquisition','sensor'],proof:'Integrated Mitsubishi FX5U PLCs & Advantech ADAM modules for Tata Power & LG India safety interlocks.',link:'plc-ladder.html',linkLbl:'Launch PLC Ladder Lab',projIdx:2},
   {skill:'Python Automation & Desktop UI (PyQt5)',keys:['python','pyqt','pyqt5','desktop','ctypes','ipc','scripting'],proof:'Built OpenATE-Engine, EdgeVibe-Pro, Ducom PyQt5 camera daemons & Straw-Hat Reminders.',link:'omnicomm.html',linkLbl:'Inspect Python SDK',projIdx:7},
-  {skill:'Computer Vision & Optical Metrology (OpenCV, YOLO)',keys:['opencv','yolo','yolov5','yolov8','deepsort','computer vision','vision','wear scar','metrology','camera','centroid','speed estimation','trajectory','heatmap'],proof:'Deployed YOLOv5 + OpenCV wear-scar metrology, trajectory centroid speed estimation (AI-Trajectory-Speed-Estimator), and optical inspection pipelines.',link:'vision.html',linkLbl:'Launch Vision Lab',projIdx:7},
+  {skill:'Computer Vision & Optical Metrology (OpenCV, YOLOv5 ONNX)',keys:['opencv','yolo','yolov5','yolov8','onnx','ransac','deconvolution','lab-iq','scar','deepsort','computer vision','vision','wear scar','metrology','camera','centroid','speed estimation','trajectory','heatmap'],proof:'Deployed production YOLOv5s (best.pt) + R-L deconvolution + 96-ray RANSAC wear-scar pipeline (live ONNX in browser!), plus DeepSORT & centroid speed-trap tracking.',link:'vision.html',linkLbl:'Launch Live YOLOv5 AI',projIdx:7},
   {skill:'MediaPipe Biometrics & Gesture HCI (FaceMesh, Hand Landmarks)',keys:['mediapipe','facemesh','hand tracking','gesture','posture','drowsiness','ear','head pose','ergonomics','pyautogui'],proof:'Built real-time EAR/MAR drowsiness monitor with solvePnP 3D head pose & 21-landmark AI Hand Gesture OS controller.',link:'posture.html',linkLbl:'Try Posture & Gesture Labs',projIdx:7},
   {skill:'Autonomous Robotics (ROS, SLAM, LiDAR, Gazebo, RViz)',keys:['ros','slam','lidar','gazebo','rviz','navigation','path planning','a*','robotics'],proof:'Built ROS land-robot SLAM mapping/video stack + live browser 2D LiDAR & Occupancy Grid SLAM.',link:'slam.html',linkLbl:'Launch 2D LiDAR SLAM',projIdx:8},
   {skill:'Signal Processing, Vibration FFT & Closed-Loop PID',keys:['fft','dsp','vibration','signal processing','pid','control loop','filtering','kurtosis'],proof:'Implemented 1 kS/s FFT spectrum analyzers, EdgeVibe-Pro predictive DSP & closed-loop PID controller.',link:'dataflow.html?preset=pid_loop&view=fp',linkLbl:'Try Live PID Loop'}

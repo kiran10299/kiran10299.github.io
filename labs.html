@@ -50,7 +50,7 @@
     <li class="mob-only-li"><a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub Profile (@kiran10299)</a></li>
   </ul>
   <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
-    <button type="button" class="btn btn-ghost nav-pill-btn" id="achNavBtn" onclick="openPassportModal()" title="Lab Explorer Achievements &amp; Wanted Poster">🏆 <span id="achNavCount">0/15</span></button>
+    <button type="button" class="btn btn-ghost nav-pill-btn" id="achNavBtn" onclick="openPassportModal()" title="Lab Explorer Achievements &amp; Wanted Poster">🏆 <span id="achNavCount">0/16</span></button>
     <button type="button" class="btn btn-ghost nav-pill-btn" id="sfxToggleBtn" onclick="toggleLabSfx()" title="Industrial Rack SFX + Mobile Haptics: OFF (Click to enable synthesized sounds &amp; vibrate)">🔇 <span class="sfx-lbl">SFX</span></button>
     <button type="button" class="btn btn-ghost nav-pill-btn" id="cliNavBtn" onclick="toggleQuakeCli()" title="Drop-Down Hardware CLI (Backtick `)" style="font-family:'JetBrains Mono'">&gt;_</button>
     <button type="button" class="btn btn-ghost nav-pill-btn" id="qrNavBtn" onclick="openQrModal()" title="Send Lab to Phone via QR / Install PWA">📱</button>
@@ -111,6 +111,38 @@
           </a>
           <a href="dataflow.html?preset=spaghetti" class="btn btn-ghost" style="justify-content:center;font-size:0.84rem;padding:.52rem 1rem;border-color:rgba(250,204,21,.45);color:#fef08a">
             <i class="fas fa-wand-magic-sparkles"></i> 🍝 Try 2014 Spaghetti VI Detox
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flagship Live YOLOv5 Wear-Scar AI Banner -->
+    <div class="flagship-ai-card glass reveal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:.6rem">
+        <span class="badge ai-badge-live" style="margin:0;background:rgba(16,185,129,.18);color:#6ee7b7;border-color:rgba(16,185,129,.45)">
+          <span class="live-dot"></span> REAL TRAINED YOLOv5s (best.pt) IN BROWSER &middot; ZERO BACKEND
+        </span>
+        <span class="iso-badge zone-a">ONNX WASM &middot; 96-RAY RANSAC</span>
+      </div>
+      <div class="hil-hero-row">
+        <div class="hil-hero-grid">
+          <h3 style="font-family:'Space Grotesk';font-size:1.35rem;margin-bottom:.42rem">Live YOLOv5 Wear-Scar AI Inspector &mdash; Richardson&ndash;Lucy Deconv + RANSAC</h3>
+          <p style="font-size:.9rem;color:var(--muted);margin-bottom:.75rem;line-height:1.55">
+            Execute the production Ducom Tribology vision model directly in WebAssembly: <b>Richardson&ndash;Lucy deconvolution</b> sharpens blur, <b>YOLOv5s ONNX</b> locates the wear scar, and <b>96-ray elliptical RANSAC</b> rejects single-sided oil bulges while exporting 3-panel PNG comparisons.
+          </p>
+          <div class="tags" style="margin-bottom:.2rem">
+            <span class="tag v">YOLOv5s best.pt (ONNX)</span>
+            <span class="tag v">R-L Deconvolution</span>
+            <span class="tag v">96-Ray RANSAC</span>
+            <span class="tag">Folder Batch + Cam</span>
+          </div>
+        </div>
+        <div class="hil-hero-cta">
+          <a href="vision.html" class="btn btn-primary" style="justify-content:center;font-size:.9rem;padding:.7rem 1.15rem;background:linear-gradient(135deg,#10b981,#38bdf8)">
+            <i class="fas fa-crosshairs"></i> Launch Live YOLOv5 AI
+          </a>
+          <a href="vision.html?specimen=oilbulge" class="btn btn-ghost" style="justify-content:center;font-size:.84rem;padding:.52rem 1rem">
+            <i class="fas fa-flask"></i> Oil-Bulge RANSAC Test
           </a>
         </div>
       </div>
@@ -222,23 +254,23 @@
         </div>
       </div>
 
-      <!-- 4. Wear-Scar Vision Metrology Lab -->
-      <div class="lab-card glass reveal" data-lab-cat="vision" style="border:1px solid rgba(56,189,248,.4);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(12,74,110,.38))">
+      <!-- 4. Live YOLOv5 Wear-Scar AI Inspector -->
+      <div class="lab-card glass reveal" data-lab-cat="vision" style="border:1px solid rgba(16,185,129,.45);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(6,78,59,.38))">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
-          <span class="badge" style="margin:0;background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.42)"><i class="fas fa-microscope"></i> OPTICAL METROLOGY</span>
-          <span class="iso-badge zone-a">OTSU + µm CALIPER</span>
+          <span class="badge" style="margin:0;background:rgba(16,185,129,.18);color:#6ee7b7;border-color:rgba(16,185,129,.45)"><i class="fas fa-microscope"></i> REAL YOLOv5s ONNX (best.pt)</span>
+          <span class="iso-badge zone-a">R-L DECONV + 96-RAY RANSAC</span>
         </div>
-        <h3>Wear-Scar Vision Lab &mdash; Browser Optical Pipeline</h3>
-        <p class="lab-desc">Inspired by NI Vision &amp; Ducom YOLOv5 tribology: inspect optical wear scars using <b>Contrast Gain</b>, <b>Gaussian Blur</b>, <b>Auto-Otsu</b>, <b>Morphology</b>, <b>µm Ellipse Axes</b>, interactive Caliper &amp; QA Certificate PNG export.</p>
+        <h3>Live YOLOv5 Wear-Scar AI Inspector</h3>
+        <p class="lab-desc">Runs Kiran's trained <code>best.pt</code> (FP16 ONNX in WASM) with <b>Richardson&ndash;Lucy deconvolution</b>, <b>96-ray elliptical RANSAC</b>, multi-image folder queue, opt-in webcam, and 3-panel PNG export.</p>
         <div class="tags" style="margin-top:.2rem">
-          <span class="tag v">Otsu &amp; Sobel</span>
-          <span class="tag v">Morphology</span>
-          <span class="tag v">µm Ellipse Fit</span>
-          <span class="tag">QA Certificate</span>
+          <span class="tag v">YOLOv5s ONNX</span>
+          <span class="tag v">R-L Deconv</span>
+          <span class="tag v">96-Ray RANSAC</span>
+          <span class="tag">Folder + Cam</span>
         </div>
         <div class="lab-actions">
-          <a href="vision.html" class="btn btn-primary"><i class="fas fa-crosshairs"></i> Launch Vision Lab</a>
-          <a href="vision.html?specimen=galling" class="btn btn-ghost"><i class="fas fa-triangle-exclamation"></i> Galling Fault (FAIL)</a>
+          <a href="vision.html" class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#38bdf8)"><i class="fas fa-crosshairs"></i> Launch YOLOv5 AI</a>
+          <a href="vision.html?specimen=oilbulge" class="btn btn-ghost"><i class="fas fa-flask"></i> Oil-Bulge Stress Test</a>
         </div>
       </div>
 
@@ -416,7 +448,7 @@
         <h2 class="title reveal" style="margin-bottom:0">Crew Arcade &amp; Bench Challenges</h2>
       </div>
       <div class="reveal" style="color:var(--muted);font-size:0.84rem;font-family:'JetBrains Mono'">
-        <i class="fas fa-trophy" style="color:#facc15"></i> Unlock 15 badges, solve Daily Puzzle &amp; customize Wanted Poster
+        <i class="fas fa-trophy" style="color:#facc15"></i> Unlock 16 badges, solve Daily Puzzle &amp; customize Wanted Poster
       </div>
     </div>
 
@@ -550,7 +582,7 @@
     <!-- Compact Arcade / Passport / CLI Strip -->
     <div class="glass" style="margin-top:1.35rem;padding:1.05rem 1.3rem;display:flex;align-items:center;justify-content:space-between;gap:.85rem;flex-wrap:wrap">
       <div style="font-family:'JetBrains Mono';font-size:.82rem;color:var(--muted)">
-        <i class="fas fa-gamepad" style="color:var(--c1)"></i> <b>Crew Extras:</b> 30s Run-Arrow Arcade + Local High Scores, 15-Badge Wanted Poster &amp; Bench Shell (<code>`</code>)
+        <i class="fas fa-gamepad" style="color:var(--c1)"></i> <b>Crew Extras:</b> 30s Run-Arrow Arcade + Local High Scores, 16-Badge Wanted Poster &amp; Bench Shell (<code>`</code>)
       </div>
       <div style="display:flex;gap:.6rem;flex-wrap:wrap">
         <button type="button" class="btn btn-primary" onclick="openLuffyArcade()" style="padding:.52rem 1rem;font-size:.83rem">🎮 Play Luffy vs. Broken Run Arrows (30s)</button>

@@ -14,7 +14,7 @@
     { href: 'tdms-plotter.html', label: '📊 NI TDMS & Big-CSV Scope' },
     { href: 'omnicomm.html', label: '📡 OmniComm Studio (9 Protos)' },
     { href: 'slam.html', label: '🤖 2D LiDAR & SLAM Sandbox' },
-    { href: 'vision.html', label: '🔬 Wear-Scar Vision Lab' },
+    { href: 'vision.html', label: '🔬 Live YOLOv5 Wear-Scar AI' },
     { href: 'posture.html', label: '👁️ Posture & Drowsiness AI' },
     { href: 'gesture.html', label: '🖐️ AI Hand Gesture OS' },
     { href: 'speed-trap.html', label: '🚗 Trajectory & Speed Radar' },
@@ -403,12 +403,12 @@
       ]
     },
     'vision.html': {
-      title: 'Wear-Scar Optical Metrology Lab',
-      subtitle: 'Thresholding · Morphology · Sub-Pixel Ellipse Fitting',
+      title: 'Live YOLOv5 Wear-Scar AI Inspector',
+      subtitle: 'Trained best.pt (ONNX WASM) · R-L Deconv · 96-Ray RANSAC',
       steps: [
-        { tag: '1. What Is It?', heading: 'Turning microscope camera pixels into exact micrometre specs', body: 'Raw microscope lighting varies between shifts. Auto-Otsu thresholding separates dark wear scars from clean metal, Morphology removes specks, and principal axes fit width & height in µm.' },
-        { tag: '2. Real-World Use', heading: 'Automated aerospace & tribology quality control', body: 'Replaces subjective human microscope eyepiece guesses with fast, repeatable QA pass/fail certificates.' },
-        { tag: '3. Try This Now', heading: 'Switch specimens & measure with the µm Caliper', body: 'Compare a normal scar vs. Galling Fault (FAIL), tweak blur/morphology sliders, and export a QA certificate.' }
+        { tag: '1. What Is It?', heading: 'Real trained YOLOv5s neural network + optical refinement in your browser', body: 'Loads the actual custom-trained best.pt weights via ONNX Runtime Web, runs Richardson–Lucy deconvolution to crisp microscope blur, detects the scar ROI, and refines edges using 96-ray elliptical RANSAC.' },
+        { tag: '2. Real-World Use', heading: 'Automated tribology QA replacing manual micrometer eyepiece guesses', body: 'Separates textured metallic wear striations from smooth single-sided oil meniscus droplets while preserving symmetrical wear tips, then outputs calibrated scar_gain (mm / µm) certificates.' },
+        { tag: '3. Try This Now', heading: 'Test Oil-Bulge RANSAC & drop a whole local image folder', body: 'Wait 1–2s for YOLOv5s best.pt to turn green in the header, switch presets (try Oil-Bulge Stress), inspect the 96-Ray Mask tab, or drop micrographs / export a 3-panel comparison PNG.' }
       ]
     },
     'posture.html': {

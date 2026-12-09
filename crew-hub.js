@@ -17,7 +17,8 @@
     { id: 'edgevibe',  icon: '📈', title: 'ISO 10816 Vibration Sage',   bounty: 280000000, desc: 'Caught a Zone C/D bearing spall or enabled Live Mic FFT in EdgeVibe-Pro.' },
     { id: 'plc',       icon: '⚡', title: '5 kV Ladder Master',         bounty: 260000000, desc: 'Safely energized the FX5U HV Contactor to 5.0 kV without bypasses.' },
     { id: 'tdms',      icon: '📊', title: 'High-Speed Signal Sleuth',   bounty: 240000000, desc: 'Inspected NI .tdms / Big-CSV traces with dual cursors or FFT overlay.' },
-    { id: 'daily',     icon: '🧩', title: 'Daily Lab Solver',           bounty: 150000000, desc: 'Solved the Daily Engineering Challenge puzzle on Labs Hub.' }
+    { id: 'daily',     icon: '🧩', title: 'Daily Lab Solver',           bounty: 150000000, desc: 'Solved the Daily Engineering Challenge puzzle on Labs Hub.' },
+    { id: 'yolov5',    icon: '🔬', title: 'Neural Scar Inspector',      bounty: 300000000, desc: 'Ran live browser YOLOv5s (best.pt) ONNX wear-scar detection in Vision Lab.' }
   ];
 
   /* -------------------- 1. OPT-IN INDUSTRIAL RACK SFX (MUTED BY DEFAULT) -------------------- */
@@ -1275,6 +1276,17 @@
       return;
     }
 
+    if (q.includes('yolo') || q.includes('scar') || q.includes('ransac') || q.includes('onnx') || q.includes('deconv') || q.includes('microscope') || q.includes('vision')) {
+      setBotSpeaker('sanji');
+      const vMsg = 'Mellorine-precision metrology! Kiran\'s REAL trained YOLOv5s model (best.pt -> ONNX WASM) runs live in your browser with Richardson-Lucy optical deconvolution and 96-ray elliptical RANSAC to trim oil bulges without touching real wear tips!';
+      appendBotMessage('bot', 'sanji', vMsg, [
+        { label: '🔬 Launch Live YOLOv5 AI', href: 'vision.html' },
+        { label: '🧪 Oil-Bulge RANSAC Test', href: 'vision.html?specimen=oilbulge' }
+      ]);
+      speakText(vMsg);
+      return;
+    }
+
     if (q.includes('openate') || q.includes('sequencer') || q.includes('gremlin') || q.includes('qualification')) {
       setBotSpeaker('luffy');
       const msg = 'Check out the OpenATE-Engine Production Test Sequencer! Run all 8 DC-DC converter steps, inject a Lab Gremlin (like Zoro unplugging the GPIB cable!), and export a compliance report!';
@@ -1862,7 +1874,8 @@
         hil: 'hil-rack.html', rack: 'rack-tour.html', dataflow: 'dataflow.html',
         openate: 'openate.html', edgevibe: 'edgevibe.html', plc: 'plc-ladder.html',
         tdms: 'tdms-plotter.html', omnicomm: 'omnicomm.html', slam: 'slam.html',
-        vision: 'vision.html', posture: 'posture.html', gesture: 'gesture.html',
+        vision: 'vision.html', yolo: 'vision.html', scar: 'vision.html',
+        posture: 'posture.html', gesture: 'gesture.html',
         speed: 'speed-trap.html', dost: 'dost-ai.html', resume: 'resume.html'
       };
       const dest = routes[parts[1]?.toLowerCase()];
