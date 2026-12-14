@@ -927,6 +927,44 @@ html[data-theme=light] .challenge-banner,html[data-theme=gear5] .challenge-banne
 html[data-theme=light] .nav-labs-link,html[data-theme=gear5] .nav-labs-link{color:#0e7490;border-color:rgba(8,145,178,.35)}
 html[data-theme=light] .nav-labs-badge,html[data-theme=gear5] .nav-labs-badge{color:#0f172a}
 
+/* Executive Project Architecture Case-Study Modal Upgrades */
+.pa-dossier-top{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-bottom:.7rem}
+.pa-ref-pill{font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;padding:.24rem .62rem;border-radius:7px;background:rgba(99,102,241,.2);border:1px solid rgba(129,140,248,.45);color:#c7d2fe;letter-spacing:.06em}
+.pa-meta-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem;margin-bottom:.9rem;padding:.72rem .85rem;border-radius:12px;border:1px solid var(--border);background:rgba(15,23,42,.48)}
+@media(max-width:700px){.pa-meta-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pa-meta-cell small{display:block;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pa-meta-cell b{display:block;font-size:.82rem;color:var(--text);margin-top:.14rem;line-height:1.3}
+.par-box.par-p{border-left:3px solid #fb7185}
+.par-box.par-a{border-left:3px solid var(--c1)}
+.par-box.par-r{border-left:3px solid #34d399}
+.pa-flow-hdr{margin-top:1.05rem;margin-bottom:.45rem}
+.pa-stage-pills{display:flex;flex-wrap:wrap;gap:.38rem;margin-bottom:.35rem}
+.pa-stage-pill{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:600;padding:.26rem .62rem;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;transition:.16s}
+.pa-stage-pill:hover{color:var(--text);border-color:var(--c1)}
+.pa-stage-pill.active{background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.52)}
+.arch-node-bar{fill:rgba(56,189,248,.35);transition:fill .16s}
+.arch-node-g.active .arch-node-bar{fill:#38bdf8}
+.pa-bom-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:1rem}
+@media(max-width:640px){.pa-bom-grid{grid-template-columns:1fr}}
+.pa-bom-box{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:.95rem}
+.pa-highlights-box{margin-top:.95rem;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.25);border-left:3px solid #10b981;border-radius:12px;padding:.95rem}
+.pa-footer{margin-top:1.15rem;padding-top:.95rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap}
+.pa-footer-actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+
+html[data-theme=light] .pa-ref-pill{background:rgba(79,70,229,.1);border-color:rgba(79,70,229,.35);color:#4338ca}
+html[data-theme=gear5] .pa-ref-pill{background:rgba(217,119,6,.12);border-color:rgba(217,119,6,.4);color:#92400e}
+html[data-theme=light] .pa-meta-bar,html[data-theme=gear5] .pa-meta-bar{background:rgba(15,23,42,.04);border-color:rgba(15,23,42,.12)}
+html[data-theme=light] .pa-bom-box,html[data-theme=gear5] .pa-bom-box{background:rgba(15,23,42,.03);border-color:rgba(15,23,42,.12)}
+html[data-theme=light] .pa-stage-pill,html[data-theme=gear5] .pa-stage-pill{background:rgba(255,255,255,.85);color:#475569}
+html[data-theme=light] .pa-stage-pill.active{background:rgba(8,145,178,.14);color:#0e7490;border-color:#0891b2}
+html[data-theme=gear5] .pa-stage-pill.active{background:rgba(217,119,6,.16);color:#92400e;border-color:#d97706}
+html[data-theme=light] .arch-node-bar,html[data-theme=gear5] .arch-node-bar{fill:rgba(8,145,178,.35)}
+html[data-theme=light] .arch-node-g.active .arch-node-bar{fill:#0891b2}
+html[data-theme=gear5] .arch-node-g.active .arch-node-bar{fill:#d97706}
+html[data-theme=light] .par-box.par-p h4,html[data-theme=gear5] .par-box.par-p h4{color:#be123c!important}
+html[data-theme=light] .par-box.par-r h4,html[data-theme=gear5] .par-box.par-r h4{color:#047857!important}
+html[data-theme=light] .pa-highlights-box h4,html[data-theme=light] .pa-highlights-box>div:first-child,html[data-theme=gear5] .pa-highlights-box>div:first-child{color:#047857!important}
+
 /* Live YOLOv5 AI Hero CTA & Flagship Card */
 .btn-ai-live{
   border:1px solid rgba(16,185,129,.55);

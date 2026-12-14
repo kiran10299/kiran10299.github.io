@@ -622,7 +622,8 @@
 <script>
 /* ---------- data from resume (with factual Problem / Approach / Result) ---------- */
 const clientProjects=[
- {client:"SAC · ISRO",icon:"fa-satellite-dish",domain:"Aerospace RF ATE",
+ {id:"ARCH-01",role:"LabVIEW ATE Architect",labUrl:"rack-tour.html",labLabel:"Launch 3D RF Rack Tour",
+  client:"SAC · ISRO",icon:"fa-satellite-dish",domain:"Aerospace RF ATE",
   title:"Antenna Testing DAQ & Reporting",
   desc:"Configures antennas by frequency, bandwidth and measurement specs, drives DUT/feed positioners and measures radiation patterns.",
   hw:["PNA-X N5264B","MXG N5183B","Spectrum Analyzer E4446A","Power Meter","Positioners"],
@@ -639,7 +640,8 @@ const clientProjects=[
     "Generates repeatable antenna cut-plot visualizations and traceable CSV test reports automatically per sweep."
   ],
   highlights:"Deterministic stepped-frequency sweep synchronized with dual-axis azimuth/elevation positioners and automated S-parameter & pattern post-processing."},
- {client:"NPCIL · Kakrapar APP",icon:"fa-shield-halved",domain:"Nuclear Perimeter I&C",
+ {id:"ARCH-02",role:"Fieldbus & Safety I&C Engineer",labUrl:"omnicomm.html",labLabel:"Open Modbus RTU Console",
+  client:"NPCIL · Kakrapar APP",icon:"fa-shield-halved",domain:"Nuclear Perimeter I&C",
   title:"Perimeter Automated Detection System",
   desc:"Monitors and acknowledges alarms from microwave detectors and PIR sensors around a nuclear power plant perimeter.",
   hw:["Advantech ADAM-4050","Advantech ADAM-4060"],
@@ -656,7 +658,8 @@ const clientProjects=[
     "Latches operator acknowledgement workflow alongside timestamped 24/7 audit trail logs."
   ],
   highlights:"24/7 continuous polling over redundant RS-485 fieldbus with sub-second alarm latching, operator acknowledgement workflow, and immutable event logs."},
- {client:"Tata Power",icon:"fa-bolt",domain:"High-Voltage Power ATE",
+ {id:"ARCH-03",role:"Mixed-Vendor HAL Architect",labUrl:"plc-ladder.html",labLabel:"Open FX5U 5 kV PLC Lab",
+  client:"Tata Power",icon:"fa-bolt",domain:"High-Voltage Power ATE",
   title:"Transformer Testing Bench & Software",
   desc:"Automated test bench covering no-load, full-load, temperature rise, vector group, DVDF, HV, turns ratio, winding and insulation resistance tests.",
   hw:["Yokogawa WT500","Motwani XTRM-3A","Motwani XWRM-25A","5 kV IR Tester","FX5U PLC"],
@@ -673,7 +676,8 @@ const clientProjects=[
     "Generates serial-linked Pass/Fail qualification certificates and trips HV relays safely on out-of-bounds faults."
   ],
   highlights:"Multi-instrument mixed-vendor HAL orchestrating Mitsubishi FX5U PLC contactors alongside 5 kV insulation and precision power analyzers with emergency abort interlocks."},
- {client:"LG India",icon:"fa-plug-circle-bolt",domain:"Consumer Production ATE",
+ {id:"ARCH-04",role:"Production ATE Developer",labUrl:"openate.html",labLabel:"Open OpenATE Sequencer",
+  client:"LG India",icon:"fa-plug-circle-bolt",domain:"Consumer Production ATE",
   title:"Power Consumption Test Automation",
   desc:"Automates monitoring, recording and display of test parameters from power analyzers, proximity sensors and PLC, with automatic report generation.",
   hw:["HIOKI PW3335","FX5U PLC","Proximity Sensor"],
@@ -690,7 +694,8 @@ const clientProjects=[
     "Exports barcode-keyed CSV/Excel shift logs with zero manual operator key-in."
   ],
   highlights:"Zero-touch production-line cycle triggered from conveyor proximity sensors, logging Watts/PF/Harmonics per serial number directly to Excel/PDF reports."},
- {client:"GACL India",icon:"fa-car-battery",domain:"Industrial Process DAQ",
+ {id:"ARCH-05",role:"Networked DAQ Engineer",labUrl:"edgevibe.html",labLabel:"Open Multi-Channel DAQ Lab",
+  client:"GACL India",icon:"fa-car-battery",domain:"Industrial Process DAQ",
   title:"Cell Voltage Monitoring System",
   desc:"Networked DAQ interfacing 19 Yokogawa GM10 units for continuous remote acquisition and monitoring of cell voltages.",
   hw:["Yokogawa GM10 × 19","TCP/IP"],
@@ -707,7 +712,8 @@ const clientProjects=[
     "Writes continuous historical trends to plant archive files with shift inspection views."
   ],
   highlights:"Scaled concurrent TCP/IP acquisition across 19 distributed Yokogawa data loggers with staggered timeout recovery so one offline node never stalls the plant."},
- {client:"Electrohms India",icon:"fa-wave-square",domain:"AC Characterization ATE",
+ {id:"ARCH-06",role:"AC Characterization Engineer",labUrl:"tdms-plotter.html",labLabel:"Open Waveform & Scope Lab",
+  client:"Electrohms India",icon:"fa-wave-square",domain:"AC Characterization ATE",
   title:"ATE for Frequency Response",
   desc:"Controls an AWG and oscilloscope to generate optimal input signals, measure RMS values and compute frequency response in dB (20·log Gain).",
   hw:["Keysight 33210A","Keysight DSO-X 2012A"],
@@ -724,7 +730,8 @@ const clientProjects=[
     "Plots live frequency response curve and saves pass/fail lot qualification reports."
   ],
   highlights:"Adaptive auto-ranging oscilloscope vertical scale during logarithmic frequency sweeps to preserve SNR across wide attenuation bands."},
- {client:"Oman Fiber Optics",icon:"fa-circle-nodes",domain:"Optical Metrology SW",
+ {id:"ARCH-07",role:"Optical Metrology HAL Dev",labUrl:"omnicomm.html",labLabel:"Open Unified HAL Console",
+  client:"Oman Fiber Optics",icon:"fa-circle-nodes",domain:"Optical Metrology SW",
   title:"ConnectOTDR",
   desc:"Optical fibre test software that measures wavelength, resolution, pulse width and distance across multiple OTDR platforms.",
   hw:["EXFO FTB-500","Anritsu MT9085"],
@@ -741,7 +748,8 @@ const clientProjects=[
     "Generates standardized optical link QA certificates independent of underlying OTDR hardware."
   ],
   highlights:"Unified HAL abstracting EXFO FTB-500 and Anritsu MT9085 OTDR trace acquisition so technicians run one standardized acceptance suite across both fleets."},
- {client:"Ducom Aerospace",icon:"fa-person-walking",domain:"Embedded AI & Vision",
+ {id:"ARCH-08",role:"Vision & AI Pipeline Engineer",labUrl:"vision.html",labLabel:"Launch Live YOLOv5 Vision Lab",
+  client:"Ducom Aerospace",icon:"fa-person-walking",domain:"Embedded AI & Vision",
   title:"Vision-Based Human Tracking",
   desc:"Surveillance pipeline with detection, facial landmarks, segmentation and multi-object tracking for following human movement.",
   hw:["YOLO","DeepSORT","MediaPipe","OpenCV"],
@@ -758,7 +766,8 @@ const clientProjects=[
     "Renders live track IDs, trajectory trails, and diagnostic telemetry overlays at smooth interactive FPS."
   ],
   highlights:"Multi-threaded capture + inference pipeline sustaining persistent track IDs through occlusion using appearance embeddings and Kalman filtering."},
- {client:"Ducom Aerospace",icon:"fa-robot",domain:"Autonomous Mobile Robotics",
+ {id:"ARCH-09",role:"ROS & SLAM Engineer",labUrl:"slam.html",labLabel:"Launch Live 2D LiDAR SLAM",
+  client:"Ducom Aerospace",icon:"fa-robot",domain:"Autonomous Mobile Robotics",
   title:"Robotic Mapping & Live Video",
   desc:"ROS-based land robot platform with SLAM mapping of robot movement and live video visualisation.",
   hw:["ROS","Gazebo","RViz","SLAM"],
@@ -786,7 +795,7 @@ function renderClients(){
      <div class="client"><i class="fas ${p.icon}"></i>${p.client}</div>
      <h3>${p.title}</h3><p>${p.desc}</p>
      <div class="tags">${p.hw.map(h=>`<span class="tag v">${h}</span>`).join('')}</div>
-     <div class="arch-hint"><i class="fas fa-sitemap"></i> Problem &rarr; Approach &rarr; Result &amp; Signal Flow</div>
+     <div class="arch-hint"><i class="fas fa-sitemap"></i> ${p.id} · Architecture Report &amp; Signal Flow</div>
    </div>`).join('');
 }
 let curArchProj=null;
@@ -796,43 +805,228 @@ function splitNodeLbl(txt){
   const mid=Math.ceil(w.length/2);
   return [w.slice(0,mid).join(' '), w.slice(mid).join(' ')];
 }
+function buildArchSvgMarkup(flow,interactive){
+  const list=flow||[];
+  const nodes=list.map((step,idx)=>{
+    const x=6+idx*152, lines=splitNodeLbl(step);
+    const arrow=idx<list.length-1?`<path class="arch-wire" d="M${x+136} 58 L${x+150} 58 M${x+144} 52 L${x+151} 58 L${x+144} 64"/>`:'';
+    const attrs=interactive
+      ?`class="arch-node-g${idx===0?' active':''}" tabindex="0" role="button" aria-label="Stage ${idx+1}: ${esc(step)}" onclick="selectArchNode(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectArchNode(${idx})}"`
+      :`class="arch-node-g"`;
+    return `<g ${attrs}>
+      <rect class="arch-node-rect" x="${x}" y="12" width="136" height="90" rx="10"/>
+      <rect class="arch-node-bar" x="${x}" y="12" width="136" height="5" rx="3"/>
+      <text class="arch-node-step" x="${x+11}" y="35">STAGE 0${idx+1}</text>
+      <text class="arch-node-lbl" x="${x+11}" y="57">${esc(lines[0])}${lines[1]?`<tspan x="${x+11}" dy="16">${esc(lines[1])}</tspan>`:''}</text>
+    </g>${arrow}`;
+  }).join('');
+  return `<svg class="arch-svg" viewBox="0 0 760 116" role="img" aria-label="Interactive 5-Stage Signal Flow Diagram">${nodes}</svg>`;
+}
 function selectArchNode(idx){
   if(!curArchProj)return;
   const flow=curArchProj.archFlow||[], notes=curArchProj.archNotes||[];
   const safeIdx=Math.max(0,Math.min(flow.length-1,idx));
   document.querySelectorAll('#paSvgWrap .arch-node-g').forEach((g,k)=>g.classList.toggle('active',k===safeIdx));
+  document.querySelectorAll('#paStagePills .pa-stage-pill').forEach((b,k)=>b.classList.toggle('active',k===safeIdx));
   document.getElementById('paNodeDetailTitle').textContent=`STAGE 0${safeIdx+1} · ${(flow[safeIdx]||'').toUpperCase()}`;
   document.getElementById('paNodeDetailText').textContent=notes[safeIdx]||curArchProj.highlights||'';
 }
 function openProjectModal(i){
   const p=clientProjects[i];if(!p)return;
   curArchProj=p;
+  const hwCount=(p.hw||[]).length, busCount=(p.protocols||[]).length;
+  document.getElementById('paRefBadge').textContent=p.id||'ARCH-BRIEF';
   document.getElementById('paClientBadge').textContent=p.client;
   document.getElementById('paDomainBadge').textContent=p.domain||'SYSTEM ARCHITECTURE';
   document.getElementById('paTitle').textContent=p.title;
   document.getElementById('paDesc').textContent=p.desc;
+  document.getElementById('paMetaClient').textContent=p.client;
+  document.getElementById('paMetaDomain').textContent=p.domain||'Industrial ATE';
+  document.getElementById('paMetaRole').textContent=p.role||'Lead Systems Engineer';
+  document.getElementById('paMetaCount').textContent=`${hwCount} HW Nodes · ${busCount} Buses`;
   document.getElementById('paProblem').textContent=p.problem||'';
   document.getElementById('paApproach').textContent=p.approach||'';
   document.getElementById('paResult').textContent=p.result||'';
   const flow=p.archFlow||[];
-  const svgNodes=flow.map((step,idx)=>{
-    const x=6+idx*152, lines=splitNodeLbl(step);
-    const arrow=idx<flow.length-1?`<path class="arch-wire" d="M${x+136} 56 L${x+150} 56 M${x+144} 50 L${x+151} 56 L${x+144} 62"/>`:'';
-    return `<g class="arch-node-g${idx===0?' active':''}" tabindex="0" role="button" aria-label="Stage ${idx+1}: ${esc(step)}" onclick="selectArchNode(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectArchNode(${idx})}">
-      <rect class="arch-node-rect" x="${x}" y="14" width="136" height="84" rx="11"/>
-      <text class="arch-node-step" x="${x+11}" y="33">STAGE 0${idx+1}</text>
-      <text class="arch-node-lbl" x="${x+11}" y="53">${esc(lines[0])}${lines[1]?`<tspan x="${x+11}" dy="15">${esc(lines[1])}</tspan>`:''}</text>
-    </g>${arrow}`;
-  }).join('');
-  document.getElementById('paSvgWrap').innerHTML=`<svg class="arch-svg" viewBox="0 0 760 112" role="img" aria-label="${esc(p.title)} Interactive Pipeline Diagram">${svgNodes}</svg>`;
+  const pillsEl=document.getElementById('paStagePills');
+  if(pillsEl){
+    pillsEl.innerHTML=flow.map((step,idx)=>`<button type="button" class="pa-stage-pill${idx===0?' active':''}" onclick="selectArchNode(${idx})">0${idx+1} · ${esc(step)}</button>`).join('');
+  }
+  document.getElementById('paSvgWrap').innerHTML=buildArchSvgMarkup(flow,true);
   selectArchNode(0);
   document.getElementById('paProtocols').innerHTML=(p.protocols||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('');
   document.getElementById('paHardware').innerHTML=(p.hw||[]).map(x=>`<span class="tag v">${esc(x)}</span>`).join('');
   document.getElementById('paHighlights').textContent=p.highlights||'';
+  const labLink=document.getElementById('paLabLink'), labLabel=document.getElementById('paLabLabel');
+  if(labLink&&labLabel){
+    labLink.href=p.labUrl||'labs.html';
+    labLabel.textContent=p.labLabel||'Launch Matching Live Lab';
+  }
   document.getElementById('projectArchModal').classList.add('open');
 }
 function closeProjectModal(){
   document.getElementById('projectArchModal').classList.remove('open');
+}
+function buildProjectReportHtml(p){
+  const flow=p.archFlow||[], notes=p.archNotes||[];
+  const svgHtml=buildArchSvgMarkup(flow,false);
+  const stageRows=flow.map((step,idx)=>`<tr>
+    <td class="st-num">STAGE 0${idx+1}</td>
+    <td class="st-name">${esc(step)}</td>
+    <td>${esc(notes[idx]||'')}</td>
+  </tr>`).join('');
+  const protoTags=(p.protocols||[]).map(x=>`<span class="bom-tag bus">${esc(x)}</span>`).join('');
+  const hwTags=(p.hw||[]).map(x=>`<span class="bom-tag hw">${esc(x)}</span>`).join('');
+  const liveLabUrl=`https://kiran10299.github.io/${p.labUrl||'labs.html'}`;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(p.id||'ARCH')} — ${esc(p.title)} | Architecture Brief</title>
+<style>
+@page{size:A4 portrait;margin:10mm 11mm}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;background:#e2e8f0;line-height:1.42;font-size:9.3pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.topbar{position:sticky;top:0;z-index:20;background:#0f172a;color:#f8fafc;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #0284c7}
+.topbar-t{font-weight:700;font-size:13px}
+.topbar-btns{display:flex;gap:8px}
+.tb-btn{padding:6px 13px;border-radius:7px;border:1px solid rgba(148,163,184,.35);background:rgba(255,255,255,.1);color:#fff;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
+.tb-btn.pri{background:linear-gradient(135deg,#0284c7,#4f46e5);border-color:transparent}
+.sheet{width:210mm;min-height:276mm;margin:8mm auto;background:#fff;box-shadow:0 16px 42px -12px rgba(15,23,42,.3);overflow:hidden}
+.hdr{background:linear-gradient(135deg,#0f172a,#172554 70%,#1e1b4b);color:#fff;padding:7.5mm 10mm 6mm;border-bottom:3px solid #0284c7;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm}
+.hdr-ref{font-family:'JetBrains Mono',Consolas,monospace;font-size:7.5pt;font-weight:700;color:#38bdf8;letter-spacing:.9px;text-transform:uppercase;margin-bottom:1.2mm}
+.hdr h1{font-size:17pt;font-weight:700;line-height:1.12;color:#fff}
+.hdr-sub{font-size:8.6pt;color:#cbd5e1;margin-top:1.4mm;max-width:130mm}
+.hdr-author{text-align:right;font-size:7.6pt;color:#cbd5e1;flex-shrink:0}
+.hdr-author b{display:block;color:#fff;font-size:8.6pt}
+.meta-strip{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #cbd5e1;background:#f8fafc}
+.meta-cell{padding:2.6mm 3.5mm;border-right:1px solid #cbd5e1}
+.meta-cell:last-child{border-right:none}
+.meta-cell small{display:block;font-family:'JetBrains Mono',Consolas,monospace;font-size:6.5pt;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px}
+.meta-cell b{display:block;font-size:8.4pt;color:#0f172a;margin-top:.5mm}
+.body{padding:5.5mm 10mm 7mm}
+.sec-h{font-size:9pt;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#0f172a;display:flex;align-items:center;gap:2.5mm;margin:4mm 0 2.2mm}
+.sec-h:first-child{margin-top:0}
+.sec-h::before{content:'';width:3px;height:3.2mm;background:linear-gradient(180deg,#0284c7,#4f46e5)}
+.sec-h::after{content:'';flex:1;height:1px;background:#cbd5e1}
+.par-row{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-bottom:3mm}
+.par-card{border:1px solid #e2e8f0;border-top:2.5px solid #0284c7;border-radius:1.8mm;padding:2.6mm 3mm;background:#f8fafc}
+.par-card.p{border-top-color:#e11d48}
+.par-card.a{border-top-color:#0284c7}
+.par-card.r{border-top-color:#059669}
+.par-card h4{font-family:'JetBrains Mono',Consolas,monospace;font-size:7.2pt;text-transform:uppercase;letter-spacing:.5px;margin-bottom:1mm}
+.par-card.p h4{color:#be123c}
+.par-card.a h4{color:#0369a1}
+.par-card.r h4{color:#047857}
+.par-card p{font-size:8.2pt;color:#334155;line-height:1.38}
+.svg-box{border:1px solid #cbd5e1;border-radius:2mm;padding:2.5mm;background:#f8fafc;margin-bottom:3mm}
+.arch-svg{width:100%;height:auto;display:block}
+.arch-node-rect{fill:#fff;stroke:#0284c7;stroke-width:1.4}
+.arch-node-bar{fill:#0284c7}
+.arch-node-step{font-family:'JetBrains Mono',Consolas,monospace;font-size:9.5px;fill:#0369a1;font-weight:700}
+.arch-node-lbl{font-family:'Inter',sans-serif;font-size:11px;fill:#0f172a;font-weight:600}
+.arch-wire{stroke:#4f46e5;stroke-width:1.8;fill:none}
+.stage-tbl{width:100%;border-collapse:collapse;border:1px solid #cbd5e1;margin-bottom:3.5mm;font-size:8pt}
+.stage-tbl th{background:#f1f5f9;text-align:left;padding:1.8mm 2.5mm;font-size:7.2pt;text-transform:uppercase;color:#0f172a;border-bottom:1px solid #cbd5e1}
+.stage-tbl td{padding:1.7mm 2.5mm;border-bottom:1px solid #e2e8f0;color:#334155;vertical-align:top}
+.stage-tbl tr:last-child td{border-bottom:none}
+.st-num{width:20mm;font-family:'JetBrains Mono',Consolas,monospace;font-weight:700;color:#0369a1;white-space:nowrap}
+.st-name{width:42mm;font-weight:700;color:#0f172a}
+.bom-grid{display:grid;grid-template-columns:1fr 1fr;gap:3.2mm;margin-bottom:3.5mm}
+.bom-box{border:1px solid #cbd5e1;border-radius:1.8mm;padding:2.6mm 3mm;background:#fff}
+.bom-box h5{font-family:'JetBrains Mono',Consolas,monospace;font-size:7pt;color:#4f46e5;text-transform:uppercase;margin-bottom:1.5mm}
+.bom-tags{display:flex;flex-wrap:wrap;gap:1.4mm}
+.bom-tag{font-size:7.4pt;padding:.7mm 2mm;border-radius:1.2mm;font-weight:600}
+.bom-tag.bus{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.bom-tag.hw{background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe}
+.hi-box{border:1px solid #a7f3d0;border-left:3px solid #059669;background:#ecfdf5;border-radius:1.8mm;padding:2.6mm 3.2mm}
+.hi-box small{display:block;font-family:'JetBrains Mono',Consolas,monospace;font-size:6.8pt;font-weight:700;color:#047857;text-transform:uppercase;margin-bottom:.7mm}
+.hi-box p{font-size:8.3pt;color:#064e3b;line-height:1.4}
+.doc-foot{margin-top:4mm;padding-top:2.2mm;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-family:'JetBrains Mono',Consolas,monospace;font-size:6.9pt;color:#64748b}
+.doc-foot a{color:#0369a1;text-decoration:none;font-weight:600}
+@media print{body{background:#fff}.topbar{display:none!important}.sheet{margin:0;box-shadow:none;width:100%;min-height:auto}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-t">${esc(p.id||'ARCH')} · ${esc(p.title)} — Architecture Case-Study Report</div>
+  <div class="topbar-btns">
+    <a class="tb-btn" href="${esc(liveLabUrl)}" target="_blank">Open Matching Live Lab</a>
+    <button type="button" class="tb-btn pri" onclick="window.print()">Print / Save PDF</button>
+    <button type="button" class="tb-btn" onclick="window.close()">Close</button>
+  </div>
+</div>
+<article class="sheet">
+  <header class="hdr">
+    <div>
+      <div class="hdr-ref">Engineering Architecture Brief · ${esc(p.id||'ARCH')}</div>
+      <h1>${esc(p.title)}</h1>
+      <div class="hdr-sub">${esc(p.desc)}</div>
+    </div>
+    <div class="hdr-author">
+      <b>Kiran Shivakumar</b>
+      <span>Application Engineer · Bengaluru</span><br>
+      <span>kiran10299@gmail.com</span><br>
+      <span>kiran10299.github.io</span>
+    </div>
+  </header>
+  <div class="meta-strip">
+    <div class="meta-cell"><small>Client / Organization</small><b>${esc(p.client)}</b></div>
+    <div class="meta-cell"><small>Engineering Domain</small><b>${esc(p.domain||'ATE & DAQ')}</b></div>
+    <div class="meta-cell"><small>Delivery Role</small><b>${esc(p.role||'Lead Systems Engineer')}</b></div>
+    <div class="meta-cell"><small>Interactive Proof</small><b>${esc((p.labUrl||'labs.html').replace('.html',''))}</b></div>
+  </div>
+  <div class="body">
+    <h2 class="sec-h">Executive Summary (Problem · Approach · Result)</h2>
+    <div class="par-row">
+      <div class="par-card p"><h4>Problem Statement</h4><p>${esc(p.problem||'')}</p></div>
+      <div class="par-card a"><h4>Architecture &amp; Approach</h4><p>${esc(p.approach||'')}</p></div>
+      <div class="par-card r"><h4>Delivered Outcome</h4><p>${esc(p.result||'')}</p></div>
+    </div>
+    <h2 class="sec-h">5-Stage System Signal Flow Diagram</h2>
+    <div class="svg-box">${svgHtml}</div>
+    <h2 class="sec-h">Stage-by-Stage Signal Flow Specification</h2>
+    <table class="stage-tbl">
+      <thead><tr><th>Stage</th><th>Subsystem Block</th><th>Deterministic Operation &amp; Dataflow</th></tr></thead>
+      <tbody>${stageRows}</tbody>
+    </table>
+    <h2 class="sec-h">Protocols, Hardware &amp; Key Highlights</h2>
+    <div class="bom-grid">
+      <div class="bom-box"><h5>Protocols &amp; Fieldbuses</h5><div class="bom-tags">${protoTags}</div></div>
+      <div class="bom-box"><h5>Hardware &amp; Software Stack</h5><div class="bom-tags">${hwTags}</div></div>
+    </div>
+    <div class="hi-box">
+      <small>Key Architectural Highlight</small>
+      <p>${esc(p.highlights||'')}</p>
+    </div>
+    <div class="doc-foot">
+      <span>Prepared by Kiran Shivakumar · LabVIEW ATE, AI Vision &amp; Robotics Portfolio</span>
+      <span>Live Lab: <a href="${esc(liveLabUrl)}" target="_blank">${esc(liveLabUrl)}</a></span>
+    </div>
+  </div>
+</article>
+</body>
+</html>`;
+}
+function downloadProjectArchitectureBrief(){
+  if(!curArchProj)return;
+  const html=buildProjectReportHtml(curArchProj);
+  const slug=String(curArchProj.title||'project').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const fname=`${String(curArchProj.id||'ARCH').toLowerCase()}-${slug}-architecture-brief.html`;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=fname;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+function exportProjectArchitectureReport(){
+  if(!curArchProj)return;
+  const html=buildProjectReportHtml(curArchProj);
+  const w=window.open('','_blank');
+  if(!w){downloadProjectArchitectureBrief();return;}
+  w.document.open();w.document.write(html);w.document.close();w.focus();
 }
 async function sendQuickInquiry(e){
   e.preventDefault();
@@ -1161,48 +1355,66 @@ if(new URLSearchParams(window.location.search).get('open')==='crisis'){setTimeou
 
 <!-- SYSTEM ARCHITECTURE & SIGNAL-FLOW MODAL FOR CLIENT PROJECTS -->
 <div class="modal-backdrop" id="projectArchModal" role="dialog" aria-modal="true" aria-labelledby="paTitle" onclick="if(event.target===this)closeProjectModal()">
-  <div class="modal-box" style="max-width:820px">
+  <div class="modal-box pa-modal-box" style="max-width:860px">
     <button type="button" class="modal-close" onclick="closeProjectModal()" aria-label="Close"><i class="fas fa-xmark"></i></button>
-    <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-bottom:.75rem">
+    <div class="pa-dossier-top">
+      <span class="pa-ref-pill" id="paRefBadge">ARCH-01</span>
       <span class="badge" id="paClientBadge" style="margin:0">CLIENT</span>
       <span class="iso-badge zone-a" id="paDomainBadge">SYSTEM ARCHITECTURE</span>
     </div>
-    <h3 id="paTitle" style="font-family:'Space Grotesk';font-size:1.45rem;margin-bottom:.55rem">Project Title</h3>
-    <p id="paDesc" style="color:var(--muted);font-size:.94rem;line-height:1.6;margin-bottom:.9rem"></p>
+    <h3 id="paTitle" style="font-family:'Space Grotesk';font-size:1.45rem;margin-bottom:.42rem">Project Title</h3>
+    <p id="paDesc" style="color:var(--muted);font-size:.93rem;line-height:1.58;margin-bottom:.85rem"></p>
+
+    <div class="pa-meta-bar">
+      <div class="pa-meta-cell"><small>Client / Org</small><b id="paMetaClient">—</b></div>
+      <div class="pa-meta-cell"><small>Engineering Domain</small><b id="paMetaDomain">—</b></div>
+      <div class="pa-meta-cell"><small>Role Scope</small><b id="paMetaRole">—</b></div>
+      <div class="pa-meta-cell"><small>Interfaces</small><b id="paMetaCount">—</b></div>
+    </div>
 
     <div class="par-grid">
-      <div class="par-box"><h4 style="color:#fda4af"><i class="fas fa-circle-exclamation"></i> Problem</h4><p id="paProblem"></p></div>
-      <div class="par-box"><h4 style="color:var(--c1)"><i class="fas fa-gears"></i> Approach</h4><p id="paApproach"></p></div>
-      <div class="par-box"><h4 style="color:#34d399"><i class="fas fa-check-double"></i> Result</h4><p id="paResult"></p></div>
+      <div class="par-box par-p"><h4 style="color:#fda4af"><i class="fas fa-circle-exclamation"></i> Problem</h4><p id="paProblem"></p></div>
+      <div class="par-box par-a"><h4 style="color:var(--c1)"><i class="fas fa-gears"></i> Approach</h4><p id="paApproach"></p></div>
+      <div class="par-box par-r"><h4 style="color:#34d399"><i class="fas fa-check-double"></i> Result</h4><p id="paResult"></p></div>
     </div>
 
-    <div style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--c1);text-transform:uppercase;letter-spacing:.08em;margin-top:1.1rem">
-      <i class="fas fa-diagram-project"></i> Interactive System Architecture &amp; Signal Flow <span style="color:var(--muted);font-weight:400">(Click any block)</span>
+    <div class="pa-flow-hdr">
+      <span style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--c1);text-transform:uppercase;letter-spacing:.08em">
+        <i class="fas fa-diagram-project"></i> Interactive System Architecture &amp; Signal Flow <span style="color:var(--muted);font-weight:400">(Click any block)</span>
+      </span>
     </div>
+    <div class="pa-stage-pills" id="paStagePills"></div>
     <div id="paSvgWrap"></div>
     <div id="paNodeDetail">
-      <div id="paNodeDetailTitle">STAGE 1</div>
+      <div id="paNodeDetailTitle">STAGE 01</div>
       <p id="paNodeDetailText"></p>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.1rem">
-      <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:1rem">
+    <div class="pa-bom-grid">
+      <div class="pa-bom-box">
         <div style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--c2);margin-bottom:.5rem"><i class="fas fa-plug"></i> PROTOCOLS &amp; BUSES</div>
         <div class="tags" id="paProtocols"></div>
       </div>
-      <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:1rem">
+      <div class="pa-bom-box">
         <div style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--c1);margin-bottom:.5rem"><i class="fas fa-microchip"></i> HARDWARE &amp; STACK</div>
         <div class="tags" id="paHardware"></div>
       </div>
     </div>
 
-    <div style="margin-top:1.1rem;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.25);border-radius:12px;padding:1rem">
+    <div class="pa-highlights-box">
       <div style="font-family:'JetBrains Mono';font-size:.74rem;color:#34d399;margin-bottom:.4rem"><i class="fas fa-shield-halved"></i> ENGINEERING HIGHLIGHTS</div>
       <div id="paHighlights" style="font-size:.88rem;color:#cbd5e1;line-height:1.55"></div>
     </div>
 
-    <div style="margin-top:1.2rem;display:flex;justify-content:flex-end">
-      <button type="button" class="btn btn-ghost" onclick="closeProjectModal()" style="font-size:0.85rem;padding:.45rem 1.05rem">Close Architecture View</button>
+    <div class="pa-footer">
+      <a id="paLabLink" class="btn btn-ai-live" href="labs.html" style="font-size:.82rem;padding:.48rem .95rem">
+        <i class="fas fa-flask"></i> <span id="paLabLabel">Launch Matching Live Lab</span>
+      </a>
+      <div class="pa-footer-actions">
+        <button type="button" class="btn btn-primary" onclick="exportProjectArchitectureReport()" style="font-size:.83rem;padding:.48rem 1rem"><i class="fas fa-print"></i> Export A4 Architecture Report</button>
+        <button type="button" class="btn btn-ghost" onclick="downloadProjectArchitectureBrief()" style="font-size:.83rem;padding:.48rem .92rem"><i class="fas fa-file-arrow-down"></i> Download Brief</button>
+        <button type="button" class="btn btn-ghost" onclick="closeProjectModal()" style="font-size:.83rem;padding:.48rem .92rem">Close</button>
+      </div>
     </div>
   </div>
 </div>
