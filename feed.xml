@@ -7,6 +7,13 @@
     <language>en-us</language>
     <atom:link href="https://kiran10299.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Live YOLOv5s Wear-Scar ONNX AI Lab &amp; Executive A4 Report Suite</title>
+      <link>https://kiran10299.github.io/vision.html</link>
+      <guid>https://kiran10299.github.io/vision.html</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 +0530</pubDate>
+      <description>Client-side YOLOv5s (13.8 MB FP16 ONNX) optical wear-scar detector with Richardson–Lucy deconvolution &amp; 96-ray RANSAC achieving ±0.003 mm Python parity, plus unified A4 printable certificates across labs and projects.</description>
+    </item>
+    <item>
       <title>Wear Scar Detection with YOLO, Python and LabVIEW</title>
       <link>https://kiran10299.github.io/blog-wear-scar-yolo-labview.html</link>
       <guid>https://kiran10299.github.io/blog-wear-scar-yolo-labview.html</guid>

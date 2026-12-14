@@ -496,12 +496,49 @@ footer{
   window.exportHtmlReport = function() {
     const uut = document.getElementById('uutSerialInp').value || 'UUT-PDU-2026-9904';
     const passed = state.results.filter(r => r.status === 'PASS').length;
+    const failed = state.results.filter(r => r.status === 'FAIL' || r.status === 'ABORT').length;
+    const gremlin = document.querySelector('.g-btn.active span')?.textContent || 'Nominal Bench';
+    const verdict = document.getElementById('verdictTitle')?.textContent || `${passed}/${STEPS.length} PASS`;
+    const waveCv = document.getElementById('ateWaveCanvas');
+    const rows = state.results.map(r => [
+      `#${r.id}`,
+      r.name,
+      r.inst,
+      typeof r.measured === 'number' ? r.measured.toFixed(4) : (r.measured || '—'),
+      `${r.low} .. ${r.high} ${r.unit}`,
+      r.status
+    ]);
+    if (window.KsReportKit) {
+      const html = window.KsReportKit.buildA4Certificate({
+        docRef: 'KS-ATE-QUAL',
+        title: 'OpenATE Compliance Qualification Report',
+        subtitle: 'Sequence: PDU_DC_DC_Converter_Full_Qualification · Mixed-Vendor SCPI/VISA Hardware Abstraction Layer',
+        verdict: verdict,
+        verdictKind: failed > 0 ? 'fail' : (passed === STEPS.length ? 'pass' : 'info'),
+        verdictSub: `Passed: ${passed}/${STEPS.length} Steps · Scenario: ${gremlin}`,
+        liveUrl: 'https://kiran10299.github.io/openate.html',
+        meta: [
+          { label: 'UUT Serial', value: uut },
+          { label: 'Steps Passed', value: `${passed} / ${STEPS.length}` },
+          { label: 'Fault Profile', value: gremlin },
+          { label: 'Cycle Duration', value: document.getElementById('kpiTime')?.textContent || '0.00 s' }
+        ],
+        images: waveCv ? [{ caption: 'Live HAL Signal & Limit Tolerance Capture', dataUrl: waveCv.toDataURL('image/png') }] : [],
+        table: {
+          title: 'Parametric Qualification Steps (8-Step Executive)',
+          headers: ['Step', 'Test Name', 'Instrument HAL', 'Measured', 'Spec Limits', 'Verdict'],
+          styleLastCol: true,
+          rows: rows
+        },
+        notesTitle: 'Mixed-Vendor HAL Summary',
+        notes: 'Every sequence step communicates through decoupled VISA/SCPI and Modbus TCP commands modeled after Kiran Shivakumar’s Tata Power, LG India, and Electrohms production ATE platforms.'
+      });
+      window.KsReportKit.openOrDownload(html, `openate_report_${uut}.html`);
+      return;
+    }
     const trs = state.results.map(r => `<tr><td>${r.id}</td><td>${r.name}</td><td>${r.inst}</td><td>${typeof r.measured === 'number' ? r.measured.toFixed(4) : (r.measured || '—')}</td><td>${r.low}..${r.high} ${r.unit}</td><td style="font-weight:700;color:${r.status === 'PASS' ? '#047857' : '#be123c'}">${r.status}</td></tr>`).join('');
-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>OpenATE Report - ${uut}</title><style>body{font-family:Inter,Arial,sans-serif;padding:32px;color:#0f172a}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:13px}th{background:#f1f5f9}</style></head><body><h1>OpenATE-Engine Compliance Report</h1><p><b>Sequence:</b> PDU_DC_DC_Converter_Full_Qualification | <b>UUT:</b> ${uut} | <b>Passed:</b> ${passed}/${STEPS.length} | <b>Timestamp:</b> ${new Date().toISOString()}</p><table><thead><tr><th>#</th><th>Step</th><th>Instrument</th><th>Measured</th><th>Limits</th><th>Verdict</th></tr></thead><tbody>${trs}</tbody></table></body></html>`;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-    a.download = `openate_report_${uut}.html`;
-    a.click();
+    const fallback = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>OpenATE Report - ${uut}</title></head><body><h1>OpenATE Report</h1><table>${trs}</table></body></html>`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([fallback], { type: 'text/html' })); a.download = `openate_report_${uut}.html`; a.click();
   };
 
   function drawScope() {
@@ -562,6 +599,7 @@ footer{
   requestAnimationFrame(drawScope);
 })();
 </script>
+<script src="report-kit.js"></script>
 <script src="lab-nav.js"></script>
 </body>
 </html>

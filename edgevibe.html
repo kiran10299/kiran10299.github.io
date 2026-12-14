@@ -133,6 +133,7 @@ footer{
       <button id="btnSynth" class="btn" onclick="toggleAudioSynth()"><i class="fas fa-volume-xmark"></i> Bearing Audio: OFF</button>
       <button id="btnMic" class="btn" onclick="toggleMicFft()"><i class="fas fa-microphone"></i> Opt-In Mic FFT</button>
       <button class="btn" onclick="exportVibeCsv()"><i class="fas fa-file-csv"></i> CSV</button>
+      <button class="btn primary" onclick="exportVibeA4Report()"><i class="fas fa-file-lines"></i> A4 Audit</button>
       <div class="spacer"></div>
       <a href="https://github.com/kiran10299/EdgeVibe-Pro" target="_blank" rel="noopener noreferrer" class="btn"><i class="fab fa-github"></i> Python Source</a>
       <a href="labs.html" class="btn"><i class="fas fa-arrow-left"></i> All Labs</a>
@@ -427,6 +428,48 @@ footer{
     a.click();
   };
 
+  window.exportVibeA4Report = function() {
+    if (!window.KsReportKit) return;
+    const vTitle = document.getElementById('verdictTitle')?.textContent || 'ZONE_A';
+    const vSub = document.getElementById('verdictSub')?.textContent || '';
+    const vKind = /ZONE_D|CRITICAL/i.test(vTitle) ? 'fail' : (/ZONE_B|ZONE_C|ALERT/i.test(vTitle) ? 'warn' : 'pass');
+    const mbRows = [...document.querySelectorAll('#mbBody tr')].map(tr => [...tr.children].map(td => td.textContent.trim()));
+    const html = window.KsReportKit.buildA4Certificate({
+      docRef: 'KS-VIB-ISO',
+      title: 'EdgeVibe-Pro ISO 10816-3 Vibration Diagnostic Audit',
+      subtitle: '512-pt Radix-2 FFT · Time-Domain Kurtosis & Crest Analysis · Modbus TCP Holding Register Snapshot',
+      verdict: vTitle,
+      verdictKind: vKind,
+      verdictSub: vSub,
+      liveUrl: 'https://kiran10299.github.io/edgevibe.html',
+      meta: [
+        { label: 'Machine Profile', value: st.fault.toUpperCase() },
+        { label: 'Shaft Speed', value: `${st.rpm} RPM (${(st.rpm / 60).toFixed(1)} Hz 1×)` },
+        { label: 'Sampling Rate', value: '1,000 Hz (4-Ch DAQ)' },
+        { label: 'Input Mode', value: st.micActive ? 'Live Microphone FFT' : 'Simulated IEPE Signal' }
+      ],
+      kpis: [
+        { label: 'RMS Velocity', value: document.getElementById('kpiRms')?.textContent || '—' },
+        { label: 'Peak Amp', value: document.getElementById('kpiPeak')?.textContent || '—' },
+        { label: 'Kurtosis / Crest', value: `${document.getElementById('kpiKurt')?.textContent || '—'} · ${document.getElementById('kpiCrest')?.textContent || '—'}` },
+        { label: 'Dominant Freq', value: document.getElementById('kpiDom')?.textContent || '—' }
+      ],
+      images: [
+        { caption: '1. Time-Domain Vibration Waveform (mm/s)', dataUrl: timeCv.toDataURL('image/png') },
+        { caption: '2. 512-pt Radix-2 FFT Magnitude Spectrum (0–500 Hz)', dataUrl: fftCv.toDataURL('image/png') }
+      ],
+      table: {
+        title: 'Modbus TCP Gateway Holding Registers (40001–40008)',
+        headers: ['Register', 'Mapped Signal', 'Encoded Value'],
+        styleLastCol: false,
+        rows: mbRows.length ? mbRows : [['40001', 'RMS Velocity', document.getElementById('kpiRms')?.textContent || '0']]
+      },
+      notesTitle: 'Condition Monitoring Diagnostic',
+      notes: `Captured from EdgeVibe-Pro predictive maintenance workbench (${document.getElementById('kpiEnv')?.textContent || ''}). Use harmonic markers (1×, 2×, BPFO) to differentiate rotor unbalance, misalignment, and rolling-element bearing spalls.`
+    });
+    window.KsReportKit.openOrDownload(html, `edgevibe_audit_${st.fault}_${st.rpm}rpm.html`);
+  };
+
   function generateDaqWindow() {
     const f1 = st.rpm / 60;
     const bpfo = f1 * 3.58;
@@ -630,6 +673,7 @@ footer{
   requestAnimationFrame(step);
 })();
 </script>
+<script src="report-kit.js"></script>
 <script src="lab-nav.js"></script>
 </body>
 </html>

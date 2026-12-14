@@ -136,6 +136,7 @@ footer{
       <button id="btnResetCell" class="btn" style="display:none;border-color:rgba(16,185,129,.6);background:rgba(16,185,129,.2);color:#6ee7b7" onclick="repairFuseAndJumper()"><i class="fas fa-screwdriver-wrench"></i> Replace Fuse &amp; Pull Jumper</button>
       <button id="btnIntern" class="btn warn" onclick="toggleInternBypass()"><i class="fas fa-skull-crossbones"></i> Intern Bypassed Door</button>
       <div class="spacer"></div>
+      <button class="btn" style="background:linear-gradient(135deg,#0284c7,#4f46e5);border:none;font-weight:700" onclick="exportPlcA4Cert()"><i class="fas fa-file-lines"></i> A4 Cert</button>
       <a href="rack-tour.html" class="btn"><i class="fas fa-server"></i> Rack Tour</a>
       <a href="labs.html" class="btn"><i class="fas fa-arrow-left"></i> All Labs</a>
     </div>
@@ -626,8 +627,51 @@ footer{
   syncTon();
   syncInputButtons();
   requestAnimationFrame(frame);
+
+  window.exportPlcA4Cert = function() {
+    if (!window.KsReportKit) return;
+    const vTitle = document.getElementById('verdictTitle')?.textContent || 'STANDBY';
+    const vSub = document.getElementById('verdictSub')?.textContent || '';
+    const vKind = (plc.fuseBlown || !plc.m0_safetyOk) ? 'fail' : (plc.internBypass ? 'warn' : (plc.y0_hvContactor ? 'pass' : 'info'));
+    const ioRows = [...document.querySelectorAll('#ioBody tr')].map(tr => [...tr.children].map(td => td.textContent.trim()));
+    const html = window.KsReportKit.buildA4Certificate({
+      docRef: 'KS-PLC-5KV',
+      title: 'FX5U Safety Interlock & 5 kV Test Cell Audit',
+      subtitle: 'Mitsubishi GX Works Scan Logic Twin · Dual-Channel E-Stop · TON Precharge · Bleed Discharge Verification',
+      verdict: vTitle,
+      verdictKind: vKind,
+      verdictSub: vSub,
+      liveUrl: 'https://kiran10299.github.io/plc-ladder.html',
+      meta: [
+        { label: 'PLC Platform', value: 'Mitsubishi FX5U (10 ms Scan)' },
+        { label: 'Bus Voltage', value: `${plc.hvKv.toFixed(2)} kV DC` },
+        { label: 'Door Bypass State', value: plc.internBypass ? 'BYPASSED (UNSAFE)' : 'NORMAL (SECURED)' },
+        { label: 'Fuse Integrity', value: plc.fuseBlown ? 'ARC BLOWN' : 'INTACT' }
+      ],
+      kpis: [
+        { label: 'TON Precharge', value: `${plc.t0_acc.toFixed(2)} / ${plc.t0_preset.toFixed(1)} s` },
+        { label: 'HV Contactor (Y0)', value: plc.y0_hvContactor ? 'ENERGIZED' : 'OPEN' },
+        { label: 'Safety Chain (M0)', value: plc.m0_safetyOk ? 'OK (TRUE)' : 'TRIPPED' },
+        { label: 'Latest Event', value: (document.getElementById('plcEventLine')?.textContent || '').slice(0, 42) }
+      ],
+      images: [
+        { caption: '1. Energized 5-Rung FX5U Ladder Diagram', dataUrl: lCv.toDataURL('image/png') },
+        { caption: '2. 5 kV HV Chamber Twin Status', dataUrl: cCv.toDataURL('image/png') }
+      ],
+      table: {
+        title: 'Live FX5U PLC Device & I/O Snapshot',
+        headers: ['Device Address', 'Symbolic Tag', 'Observed State'],
+        styleLastCol: true,
+        rows: ioRows
+      },
+      notesTitle: 'Safety Architecture Summary',
+      notes: 'Models the hardware safety chain (NC E-Stop X0, Cage Door X1, Thermal X2, TON Precharge T0, Bleed Relay Y1) implemented across Kiran Shivakumar’s Tata Power and LG India 5 kV production benches.'
+    });
+    window.KsReportKit.openOrDownload(html, `fx5u_5kv_interlock_audit_${Date.now()}.html`);
+  };
 })();
 </script>
+<script src="report-kit.js"></script>
 <script src="lab-nav.js"></script>
 </body>
 </html>

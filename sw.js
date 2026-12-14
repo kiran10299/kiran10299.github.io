@@ -1,7 +1,9 @@
-const CACHE_NAME = 'ks-labs-v8';
+const CACHE_NAME = 'ks-labs-v9';
 const CORE_SHELL = [
   './',
   './index.html',
+  './portfolio-app.js',
+  './report-kit.js',
   './site.css',
   './labs.html',
   './blog.html',
@@ -29,7 +31,9 @@ const CORE_SHELL = [
   './speed-trap.html',
   './dost-ai.html',
   './resume.html',
-  './og-preview.png'
+  './og-preview.png',
+  './og-vision.png',
+  './og-labs.png'
 ];
 
 self.addEventListener('install', event => {
