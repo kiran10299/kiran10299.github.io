@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#04060e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Dost.ai // J.A.R.V.I.S. Mark-IV — Personal AI HUD & Engineering Co-Pilot</title>
+  <title>Dost.ai OS — Modular Personal AI Assistant & Multi-Plugin Hub</title>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1068,8 +1068,8 @@
       .msg-user { max-width: 90%; }
     }
 
-    /* ===== IRON MAN J.A.R.V.I.S. HOLOGRAPHIC HUD LAYER ===== */
-    body.mark85 {
+    /* ===== DOST.AI MODULAR AI OS & PLUGIN HUD LAYER ===== */
+    body.amber-hud {
       --border-glow: rgba(245, 158, 11, 0.48);
       --accent-cyan: #fbbf24;
       --accent-indigo: #ef4444;
@@ -1077,7 +1077,7 @@
       --accent-emerald: #22d3ee;
     }
 
-    body.mark85 .aurora-bg {
+    body.amber-hud .aurora-bg {
       background:
         radial-gradient(circle at 18% 12%, rgba(239, 68, 68, 0.16) 0%, transparent 45%),
         radial-gradient(circle at 84% 16%, rgba(245, 158, 11, 0.16) 0%, transparent 45%),
@@ -1108,22 +1108,16 @@
       border-style: solid;
       border-width: 0;
     }
-    body.mark85 .hud-corner { border-color: rgba(251, 191, 36, 0.55); }
+    body.amber-hud .hud-corner { border-color: rgba(251, 191, 36, 0.55); }
     .hud-corner.tl { top: 8px; left: 8px; border-top-width: 2px; border-left-width: 2px; }
     .hud-corner.tr { top: 8px; right: 8px; border-top-width: 2px; border-right-width: 2px; }
     .hud-corner.bl { bottom: 8px; left: 8px; border-bottom-width: 2px; border-left-width: 2px; }
     .hud-corner.br { bottom: 8px; right: 8px; border-bottom-width: 2px; border-right-width: 2px; }
 
-    .dost-hero .orb-stage {
-      width: 170px;
-      height: 170px;
-    }
-    .dost-hero.compact .orb-stage {
-      width: 60px;
-      height: 60px;
-    }
+    .dost-hero .orb-stage { width: 170px; height: 170px; }
+    .dost-hero.compact .orb-stage { width: 60px; height: 60px; }
 
-    .stark-hud-strip {
+    .telemetry-hud-strip {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -1132,9 +1126,9 @@
       margin: 8px 0 4px;
       width: 100%;
     }
-    .dost-hero.compact .stark-hud-strip { justify-content: flex-start; margin-top: 6px; }
+    .dost-hero.compact .telemetry-hud-strip { justify-content: flex-start; margin-top: 6px; }
 
-    .stark-chip {
+    .telemetry-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -1148,8 +1142,8 @@
       color: #cbd5e1;
       white-space: nowrap;
     }
-    body.mark85 .stark-chip { border-color: rgba(251, 191, 36, 0.34); }
-    .stark-chip b { color: var(--accent-cyan); font-weight: 700; }
+    body.amber-hud .telemetry-chip { border-color: rgba(251, 191, 36, 0.34); }
+    .telemetry-chip b { color: var(--accent-cyan); font-weight: 700; }
 
     .protocol-bar {
       display: flex;
@@ -1187,6 +1181,95 @@
       color: var(--accent-cyan);
       box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
     }
+
+    /* Modular Plugins Manager List */
+    .plugin-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .plugin-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(12, 18, 36, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .plugin-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(17, 26, 52, 0.92);
+    }
+    .plugin-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .plugin-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #f8fafc;
+    }
+    .plugin-scope-badge {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+    }
+    .plugin-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .plugin-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .plugin-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      cursor: pointer;
+    }
+    .plugin-switch input { opacity: 0; width: 0; height: 0; }
+    .plugin-slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+      transition: 0.22s;
+    }
+    .plugin-slider::before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: 0.22s;
+    }
+    .plugin-switch input:checked + .plugin-slider { background: #3b82f6; }
+    .plugin-switch input:checked + .plugin-slider::before { transform: translateX(20px); }
+    @media (max-width: 640px) {
+      .plugin-card { flex-direction: column; align-items: flex-start; }
+      .plugin-actions { width: 100%; justify-content: space-between; }
+    }
   </style>
 </head>
 <body>
@@ -1212,8 +1295,8 @@
         <a href="dost-ai.html" class="brand-logo">
           <div class="brand-orb-mini">D</div>
           <div>
-            <span class="brand-title">DOST.AI · MK IV</span>
-            <span class="brand-subtitle">J.A.R.V.I.S. Personal AI HUD</span>
+            <span class="brand-title">DOST.AI OS</span>
+            <span class="brand-subtitle">Modular Personal AI Assistant</span>
           </div>
         </a>
       </div>
@@ -1228,6 +1311,10 @@
         <span style="color:var(--accent-emerald);">● SYNCED</span>
       </div>
       <div class="sidebar-tabs-preview">
+        <div class="mini-tab-row" onclick="switchWorkspaceTab('plugins')">
+          <span>🧩 Plugins & Live APIs</span>
+          <span class="mini-badge" id="sidePluginCount" style="color:var(--accent-cyan);">10 ON</span>
+        </div>
         <div class="mini-tab-row" onclick="switchWorkspaceTab('tasks')">
           <span>📋 Active Tasks & Reminders</span>
           <span class="mini-badge" id="sideTaskCount">3</span>
@@ -1292,6 +1379,9 @@
             <button class="ws-tab active" id="tabBtn-chat" onclick="switchWorkspaceTab('chat')">
               💬 Dost Agent Stream
             </button>
+            <button class="ws-tab" id="tabBtn-plugins" onclick="switchWorkspaceTab('plugins')">
+              🧩 Plugins <span class="ws-tab-count" id="topPluginCount">10</span>
+            </button>
             <button class="ws-tab" id="tabBtn-tasks" onclick="switchWorkspaceTab('tasks')">
               📋 Active Tasks & Tabs <span class="ws-tab-count" id="topTaskCount">3</span>
             </button>
@@ -1308,8 +1398,8 @@
         </div>
 
         <div class="top-bar-actions">
-          <button class="glass-action-btn" onclick="toggleMark85Theme()" id="hudThemeBtn" title="Toggle J.A.R.V.I.S. Cyan / Mark-85 Gold-Crimson Armor HUD">
-            🦾 <span id="hudThemeLabel">J.A.R.V.I.S.</span>
+          <button class="glass-action-btn" onclick="toggleHudPalette()" id="hudThemeBtn" title="Toggle Holo Cyan / Amber Core HUD">
+            🎨 <span id="hudThemeLabel">Holo Cyan</span>
           </button>
           <button class="glass-action-btn" onclick="toggleVoiceOutput()" id="ttsToggleBtn">
             🔊 <span id="ttsStatusLabel">Voice: Off</span>
@@ -1321,33 +1411,35 @@
       </header>
 
       <!-- ==================================================================== -->
-      <!-- TAB PANEL 1: CONVERSATIONAL ANTIGRAVITY AGENT STREAM                 -->
+      <!-- TAB PANEL 1: CONVERSATIONAL MULTI-PLUGIN AI STREAM                   -->
       <!-- ==================================================================== -->
       <div class="tab-panel active" id="panel-chat">
         <div class="panel-inner">
           <section class="dost-hero" id="dostHero">
-            <div class="orb-stage" onclick="toggleVoiceRecognition()" title="Tap Arc-Reactor Orb to Speak">
+            <div class="orb-stage" onclick="toggleVoiceRecognition()" title="Tap Neural Core Orb to Speak">
               <canvas id="dostOrbCanvas" width="340" height="340"></canvas>
-              <span class="orb-state-pill" id="orbStatePill">J.A.R.V.I.S. ONLINE</span>
+              <span class="orb-state-pill" id="orbStatePill">DOST.AI OS ONLINE</span>
             </div>
             <div>
               <h1 class="hero-greeting" id="heroGreetingTitle">
-                At your service, Kiran — <span class="gradient-name">Dost.ai // J.A.R.V.I.S.</span>
+                At your service, Kiran — <span class="gradient-name">Dost.ai OS</span>
               </h1>
               <p class="hero-tagline">
-                Stark-style personal co-pilot: trigger <strong>Suit Protocols</strong>, dictate <strong>"Keep a tab on [task]"</strong>, run instant engineering math, or hold a live voice comms loop.
+                Modular personal AI assistant wired with <strong>10 Live Plugins & APIs</strong> (Weather, News, Crypto/FX, GitHub, Papers, Chemistry, Maps, Wiki, Engineering Math, Tasks & Focus).
               </p>
-              <div class="stark-hud-strip" id="starkHudStrip">
-                <span class="stark-chip">🕒 IST <b id="hudClock">--:--:--</b></span>
-                <span class="stark-chip">🔋 PWR <b id="hudPower">ARC 100%</b></span>
-                <span class="stark-chip">🧠 CORE <b id="hudCore">ZERO-KEY</b></span>
-                <span class="stark-chip">⏱ FOCUS <b id="hudFocusTimer">STANDBY</b></span>
+              <div class="telemetry-hud-strip" id="telemetryHudStrip">
+                <span class="telemetry-chip">🕒 IST <b id="hudClock">--:--:--</b></span>
+                <span class="telemetry-chip">🔋 PWR <b id="hudPower">CORE 100%</b></span>
+                <span class="telemetry-chip">🧠 CORE <b id="hudCore">ZERO-KEY</b></span>
+                <span class="telemetry-chip">🧩 PLUGINS <b id="hudPluginCount">10/10 ON</b></span>
+                <span class="telemetry-chip">⏱ FOCUS <b id="hudFocusTimer">STANDBY</b></span>
               </div>
               <div class="protocol-bar" id="protocolBar">
-                <button type="button" class="protocol-btn" onclick="runJarvisProtocol('briefing')">☀️ Morning Briefing</button>
-                <button type="button" class="protocol-btn" id="btnFocusProtocol" onclick="runJarvisProtocol('focus')">🛡️ Focus 25m</button>
-                <button type="button" class="protocol-btn" id="btnCommsLoop" onclick="toggleCommsMode()">🎙️ Comms Loop</button>
-                <button type="button" class="protocol-btn" onclick="runJarvisProtocol('diagnostics')">🔍 Diagnostics</button>
+                <button type="button" class="protocol-btn" onclick="runDostProtocol('briefing')">☀️ Daily Briefing</button>
+                <button type="button" class="protocol-btn" id="btnFocusProtocol" onclick="runDostProtocol('focus')">🛡️ Focus 25m</button>
+                <button type="button" class="protocol-btn" id="btnCommsLoop" onclick="toggleCommsMode()">🎙️ Voice Loop</button>
+                <button type="button" class="protocol-btn" onclick="runDostProtocol('diagnostics')">🔍 Diagnostics</button>
+                <button type="button" class="protocol-btn" onclick="switchWorkspaceTab('plugins')">🧩 Manage Plugins</button>
               </div>
             </div>
           </section>
@@ -1368,10 +1460,10 @@
               </div>
               <span style="color:var(--accent-emerald);font-size:1.2rem;">→</span>
             </div>
-            <div class="ticker-card" onclick="switchWorkspaceTab('memory')">
+            <div class="ticker-card" onclick="switchWorkspaceTab('plugins')">
               <div>
-                <div class="ticker-label">🧠 Persistent Memory Vault</div>
-                <div class="ticker-val" id="tickerMemVal">3 Notes Stored</div>
+                <div class="ticker-label">🧩 Active Tool Plugins</div>
+                <div class="ticker-val" id="tickerPluginVal">10 Modules Enabled</div>
               </div>
               <span style="color:var(--accent-violet);font-size:1.2rem;">→</span>
             </div>
@@ -1379,6 +1471,33 @@
 
           <!-- Dynamic Messages Stream -->
           <div id="messagesStream" style="display:flex;flex-direction:column;gap:20px;"></div>
+        </div>
+      </div>
+
+      <!-- ==================================================================== -->
+      <!-- TAB PANEL 2: MODULAR PLUGINS & LIVE API CONNECTIONS MANAGER          -->
+      <!-- ==================================================================== -->
+      <div class="tab-panel" id="panel-plugins">
+        <div class="panel-inner">
+          <div class="board-card">
+            <div class="board-header">
+              <div>
+                <div class="board-title">🧩 Modular Plugins & Live API Capabilities (<span id="pluginsHeaderCount">10</span> Enabled)</div>
+                <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:2px;">
+                  Toggle real-time web APIs, scientific lookups, engineering calculators, and personal automation tools on or off — zero extra keys required.
+                </div>
+              </div>
+              <button type="button" class="glass-action-btn" onclick="enableAllPlugins()">✅ Enable All</button>
+            </div>
+            <div class="plugin-filter-row" id="pluginFilterRow">
+              <button type="button" class="protocol-btn active" onclick="filterPlugins('all', this)">All (10)</button>
+              <button type="button" class="protocol-btn" onclick="filterPlugins('Live API', this)">🌐 Live APIs</button>
+              <button type="button" class="protocol-btn" onclick="filterPlugins('Science', this)">🧪 Science &amp; Chem</button>
+              <button type="button" class="protocol-btn" onclick="filterPlugins('Engineering', this)">⚡ Engineering</button>
+              <button type="button" class="protocol-btn" onclick="filterPlugins('Personal OS', this)">📋 Personal OS</button>
+            </div>
+            <div id="pluginsListContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
         </div>
       </div>
 
@@ -1677,13 +1796,109 @@
       setTimeout(() => t.classList.remove('show'), 4200);
     }
 
+    // Modular Plugins Registry (Toggleable & Persisted in localStorage)
+    const DOST_PLUGINS = [
+      { id: 'weather', name: 'Weather & Geo Telemetry', scope: 'Live API', cat: 'Live API', desc: 'Live temperature, humidity, wind & forecast for any city via Open-Meteo API.', demo: 'weather in Bengaluru' },
+      { id: 'news', name: 'Live Tech Headlines', scope: 'Live API', cat: 'Live API', desc: 'Real-time top engineering & hacker news stories streamed from Hacker News Firebase API.', demo: 'tech news' },
+      { id: 'finance', name: 'Currency FX & Crypto Rates', scope: 'Live API', cat: 'Live API', desc: 'Live fiat exchange rates (Frankfurter ECB API) and Bitcoin / Ethereum prices (CoinGecko API).', demo: 'convert 100 USD to INR' },
+      { id: 'github', name: 'GitHub Repo Inspector', scope: 'Live API', cat: 'Live API', desc: 'Live profile & repository search, star counts & latest pushes via GitHub REST API.', demo: 'search github labview' },
+      { id: 'research', name: 'Academic Papers Lookup', scope: 'Science', cat: 'Science', desc: 'Search peer-reviewed research papers, authors, citations & DOIs via OpenAlex Scholarly API.', demo: 'paper on yolov5 tribology wear scar' },
+      { id: 'chemistry', name: 'Chemistry & PubChem Structures', scope: 'Science', cat: 'Science', desc: 'Molecular formula, MW, IUPAC name, SMILES & 2D structure images via NIH PubChem API.', demo: 'molecule caffeine' },
+      { id: 'maps', name: 'Maps & Coordinates Resolver', scope: 'Live API', cat: 'Live API', desc: 'Resolve addresses & landmarks to GPS lat/lon coordinates and map links via OpenStreetMap Nominatim.', demo: 'where is ISRO Bengaluru' },
+      { id: 'knowledge', name: 'Wikipedia & Dictionary Engine', scope: 'Live API', cat: 'Live API', desc: 'English phonetics/definitions (Free Dictionary API) and live encyclopedia summaries (Wikipedia REST).', demo: 'define tribology' },
+      { id: 'engineering', name: 'Engineering Math & 14-Lab Launcher', scope: 'Local Tool', cat: 'Engineering', desc: 'Instant 4-20mA scaling, PT100 RTD, Modbus CRC-16, dBm/Vrms, RC cutoff, math & 1-click lab launcher.', demo: 'dbm -10' },
+      { id: 'personal_os', name: 'Personal OS, Tasks, Focus & Notes Export', scope: 'Personal OS', cat: 'Personal OS', desc: 'Conversational task tracker, Memory Vault, 25m Focus timer, system diagnostics & Markdown briefing export.', demo: 'diagnostics' }
+    ];
+    let pluginPrefs = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('dost_plugins_v1') || 'null');
+        if (saved && typeof saved === 'object') return saved;
+      } catch {}
+      const init = {};
+      DOST_PLUGINS.forEach(p => { init[p.id] = true; });
+      return init;
+    })();
+    let pluginCategoryFilter = 'all';
+
+    function isPluginOn(id) {
+      return pluginPrefs[id] !== false;
+    }
+
+    function savePluginPrefs() {
+      try { localStorage.setItem('dost_plugins_v1', JSON.stringify(pluginPrefs)); } catch {}
+      renderPluginsTab();
+      syncHudTelemetry();
+    }
+
+    window.togglePluginState = function(id, enabled) {
+      pluginPrefs[id] = !!enabled;
+      savePluginPrefs();
+      const pl = DOST_PLUGINS.find(p => p.id === id);
+      if (pl) showToast(enabled ? '🧩 PLUGIN ENABLED' : '🧩 PLUGIN PAUSED', `${pl.name} is now ${enabled ? 'active' : 'off'}.`);
+    };
+
+    window.enableAllPlugins = function() {
+      DOST_PLUGINS.forEach(p => { pluginPrefs[p.id] = true; });
+      savePluginPrefs();
+      showToast('🧩 ALL PLUGINS ACTIVE', `Enabled all ${DOST_PLUGINS.length} live APIs & local tools.`);
+    };
+
+    window.filterPlugins = function(cat, btnEl) {
+      pluginCategoryFilter = cat;
+      document.querySelectorAll('#pluginFilterRow .protocol-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderPluginsTab();
+    };
+
+    function renderPluginsTab() {
+      const enabledCount = DOST_PLUGINS.filter(p => isPluginOn(p.id)).length;
+      const badgeMap = {
+        topPluginCount: String(enabledCount),
+        sidePluginCount: `${enabledCount} ON`,
+        hudPluginCount: `${enabledCount}/${DOST_PLUGINS.length} ON`,
+        tickerPluginVal: `${enabledCount} Modules Enabled`,
+        pluginsHeaderCount: String(enabledCount)
+      };
+      Object.entries(badgeMap).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      });
+
+      const listEl = document.getElementById('pluginsListContainer');
+      if (!listEl) return;
+      const visible = DOST_PLUGINS.filter(p => pluginCategoryFilter === 'all' || p.cat === pluginCategoryFilter);
+      listEl.innerHTML = visible.map(p => {
+        const on = isPluginOn(p.id);
+        return `
+          <div class="plugin-card">
+            <div style="flex:1;min-width:0;">
+              <div class="plugin-title-row">
+                <span class="plugin-name">${p.name}</span>
+                <span class="plugin-scope-badge">${p.scope}</span>
+              </div>
+              <div class="plugin-desc">${p.desc}</div>
+            </div>
+            <div class="plugin-actions">
+              <button type="button" class="protocol-btn" onclick="triggerPrompt('${p.demo.replace(/'/g, "\\'")}')">⚡ Try</button>
+              <label class="plugin-switch" title="Toggle ${p.name}">
+                <input type="checkbox" ${on ? 'checked' : ''} onchange="togglePluginState('${p.id}', this.checked)" />
+                <span class="plugin-slider"></span>
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function switchWorkspaceTab(tabName) {
-      ['chat', 'tasks', 'radar', 'memory', 'lab'].forEach(name => {
+      ['chat', 'plugins', 'tasks', 'radar', 'memory', 'lab'].forEach(name => {
         document.getElementById(`tabBtn-${name}`)?.classList.toggle('active', name === tabName);
         document.getElementById(`panel-${name}`)?.classList.toggle('active', name === tabName);
       });
       if (tabName === 'radar') {
         refreshLiveRadar(false);
+      } else if (tabName === 'plugins') {
+        renderPluginsTab();
       }
     }
 
@@ -1691,13 +1906,15 @@
       const activeTasks = dostState.tasks.filter(t => t.status !== 'done');
       const memCount = dostState.memories.length;
 
-      // Update counters
-      document.getElementById('topTaskCount').textContent = activeTasks.length;
-      document.getElementById('sideTaskCount').textContent = activeTasks.length;
-      document.getElementById('topMemCount').textContent = memCount;
-      document.getElementById('sideMemCount').textContent = memCount;
-      document.getElementById('tickerTasksVal').textContent = `${activeTasks.length} Open Tabs`;
-      document.getElementById('tickerMemVal').textContent = `${memCount} Notes Stored`;
+      // Update counters safely
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('topTaskCount', activeTasks.length);
+      setTxt('sideTaskCount', activeTasks.length);
+      setTxt('topMemCount', memCount);
+      setTxt('sideMemCount', memCount);
+      setTxt('tickerTasksVal', `${activeTasks.length} Open Tabs`);
+      setTxt('tickerMemVal', `${memCount} Notes Stored`);
+      renderPluginsTab();
 
       // Render Tasks Tab
       const tasksContainer = document.getElementById('tasksListContainer');
@@ -2032,7 +2249,68 @@
         }
       }
 
-      // 4. Direct math expression ("calc ..." or starts with "=" or pure arithmetic)
+      // 4. RF dBm <-> mW / Vrms @ 50 Ohm ("dbm -10")
+      const dbmMatch = q.match(/^dbm\s+(-?[\d.]+)$/);
+      if (dbmMatch) {
+        const dbm = parseFloat(dbmMatch[1]);
+        const mw = Math.pow(10, dbm / 10);
+        const w = mw / 1000;
+        const vrms = Math.sqrt(w * 50);
+        const vpp = vrms * 2 * Math.SQRT2;
+        return {
+          tool: 'calc_rf_dbm',
+          summary: `Converted ${dbm} dBm @ 50 Ω → ${mw.toPrecision(4)} mW`,
+          md: `### 📡 RF Power Conversion (@ 50 Ω)\n- **Input:** \`${dbm.toFixed(2)} dBm\`\n- **Power:** **\`${mw.toPrecision(5)} mW\`** (\`${w.toPrecision(4)} W\`)\n- **RMS Voltage:** **\`${vrms.toPrecision(4)} Vrms\`** (\`${vpp.toPrecision(4)} Vpp\`)`
+        };
+      }
+
+      // 5. RC Filter Cutoff ("rc 10k 100n" or "rc 10000 1e-7")
+      const rcMatch = q.match(/^rc\s+([\d.]+)([kmunpf]?)\s+([\d.]+)([kmunpf]?)$/);
+      if (rcMatch) {
+        const scaleUnit = (u) => ({ k: 1e3, m: 1e-3, u: 1e-6, n: 1e-9, p: 1e-12 }[u] || 1);
+        const rVal = parseFloat(rcMatch[1]) * (rcMatch[2] === 'm' ? 1e6 : scaleUnit(rcMatch[2]));
+        const cVal = parseFloat(rcMatch[3]) * scaleUnit(rcMatch[4]);
+        if (rVal > 0 && cVal > 0) {
+          const fc = 1 / (2 * Math.PI * rVal * cVal);
+          const tau = rVal * cVal;
+          return {
+            tool: 'calc_rc_cutoff',
+            summary: `RC Cutoff f_c = ${fc.toFixed(2)} Hz`,
+            md: `### 🎛️ 1st-Order RC Filter Cutoff\n- **R:** \`${rVal.toPrecision(4)} Ω\` · **C:** \`${cVal.toExponential(2)} F\`\n- **Cutoff Frequency ($f_c$):** **\`${fc >= 1000 ? (fc / 1000).toFixed(3) + ' kHz' : fc.toFixed(2) + ' Hz'}\`**\n- **Time Constant ($\\tau = RC$):** \`${(tau * 1000).toFixed(4)} ms\``
+          };
+        }
+      }
+
+      // 6. 14-Lab Quick Launcher ("open vision", "open plc", "open openate", etc.)
+      const openMatch = q.match(/^(?:open|launch)\s+([a-z0-9\- ]+)$/);
+      if (openMatch) {
+        const target = openMatch[1].trim();
+        const LAB_ROUTES = [
+          { keys: ['vision', 'yolo', 'scar'], name: 'Live YOLOv5 Vision Metrology Lab', href: 'vision.html' },
+          { keys: ['plc', 'ladder', 'fx5u', '5kv'], name: 'FX5U PLC Ladder & 5 kV Cell', href: 'plc-ladder.html' },
+          { keys: ['openate', 'ate', 'sequencer'], name: 'OpenATE-Engine Sequencer', href: 'openate.html' },
+          { keys: ['edgevibe', 'fft', 'vibration'], name: 'EdgeVibe-Pro FFT & Waterfall Lab', href: 'edgevibe.html' },
+          { keys: ['omnicomm', 'modbus', 'scpi', 'usb'], name: 'OmniComm Studio Protocol & Camera Workbench', href: 'omnicomm.html' },
+          { keys: ['slam', 'lidar', 'robot'], name: '2D SLAM Lidar & Occupancy Lab', href: 'slam.html' },
+          { keys: ['posture', 'drowsy'], name: 'Ergonomic Posture & Fatigue Monitor', href: 'posture.html' },
+          { keys: ['gesture'], name: 'Hand Gesture Virtual OS Lab', href: 'gesture.html' },
+          { keys: ['speed', 'radar', 'traffic'], name: 'Radar Speed Trap Lab', href: 'speed-trap.html' },
+          { keys: ['tdms', 'scope', 'oscilloscope'], name: 'Zero-Backend TDMS & CSV Oscilloscope', href: 'tdms-plotter.html' },
+          { keys: ['hil', 'rack'], name: '3-Bay Virtual HIL Rack', href: 'hil-rack.html' },
+          { keys: ['labs', 'all', 'hub'], name: 'All 14 Interactive Engineering Labs', href: 'labs.html' },
+          { keys: ['resume', 'cv'], name: 'Kiran Shivakumar 2-Page Resume', href: 'resume.html' }
+        ];
+        const hit = LAB_ROUTES.find(l => l.keys.some(k => target.includes(k)));
+        if (hit) {
+          return {
+            tool: 'launch_engineering_lab',
+            summary: `Ready to open ${hit.name}`,
+            md: `### 🚀 Launch Ready: **${hit.name}**\n\n👉 [Click here to open **${hit.name}**](${hit.href})`
+          };
+        }
+      }
+
+      // 7. Direct math expression ("calc ..." or starts with "=" or pure arithmetic)
       const calcLead = s.match(/^(?:calc|calculate|compute|eval|=)\s*(.+)$/i);
       const exprText = calcLead ? calcLead[1].trim() : (/^[\d\s+\-*/^().pi e sqrt sin cos tan log ln abs]+$/i.test(s) && /[+\-*/^()]/.test(s) ? s : null);
       if (exprText) {
@@ -2060,11 +2338,196 @@
       return hit ? `### ${hit.title}\n\n${hit.body}` : null;
     }
 
+    async function fetchJsonWithTimeout(url, ms = 5500) {
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), ms);
+      try {
+        const resp = await fetch(url, { signal: ac.signal });
+        if (!resp.ok) return null;
+        return await resp.json();
+      } catch { return null; }
+      finally { clearTimeout(timer); }
+    }
+
+    async function runPluginOrchestrator(userMessage, localSteps) {
+      const s = userMessage.trim();
+      const q = s.toLowerCase();
+
+      // 1. Weather Plugin (Open-Meteo Geocoding + Forecast)
+      if (isPluginOn('weather') && /\b(weather|forecast|temperature|rain|humidity)\b/i.test(q)) {
+        const cityM = s.match(/(?:weather|forecast|temperature)\s+(?:in|at|for)\s+([a-zA-Z\s,.-]{2,40})/i);
+        const city = (cityM ? cityM[1].trim() : 'Bengaluru');
+        const geo = await fetchJsonWithTimeout(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+        const loc = geo?.results?.[0];
+        if (loc) {
+          const fc = await fetchJsonWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`);
+          const cur = fc?.current;
+          if (cur) {
+            const wCodes = { 0: 'Clear Sky ☀️', 1: 'Mainly Clear 🌤️', 2: 'Partly Cloudy ⛅', 3: 'Overcast ☁️', 45: 'Foggy 🌫️', 51: 'Light Drizzle 🌦️', 61: 'Rain 🌧️', 63: 'Moderate Rain 🌧️', 80: 'Rain Showers 🌦️', 95: 'Thunderstorm ⛈️' };
+            const cond = wCodes[cur.weather_code] || `WMO Code ${cur.weather_code}`;
+            const hi = fc?.daily?.temperature_2m_max?.[0], lo = fc?.daily?.temperature_2m_min?.[0];
+            localSteps.push({ icon: '🌤️', tool: 'plugin_open_meteo_weather', summary: `Fetched live telemetry for ${loc.name}, ${loc.country || ''}` });
+            return {
+              engine: 'Plugin · Open-Meteo Weather API',
+              md: `### 🌤️ Live Weather — ${loc.name}, ${loc.admin1 || loc.country || ''}\n\n| Metric | Live Reading |\n| :--- | :--- |\n| **Condition** | ${cond} |\n| **Temperature** | **\`${cur.temperature_2m} °C\`** (Feels like \`${cur.apparent_temperature} °C\`) |\n| **Today Range** | \`${lo ?? '--'} °C\` → \`${hi ?? '--'} °C\` |\n| **Humidity / Wind** | \`${cur.relative_humidity_2m}%\` · \`${cur.wind_speed_10m} km/h\` |\n| **Coordinates** | \`${loc.latitude.toFixed(3)}, ${loc.longitude.toFixed(3)}\` |`,
+              suggestions: ['weather in Tokyo', 'tech news', 'convert 100 USD to INR']
+            };
+          }
+        }
+      }
+
+      // 2. Tech & Engineering News Plugin (Hacker News Firebase API)
+      if (isPluginOn('news') && /^(?:tech\s+news|news|headlines|trending|hacker\s*news)\b/i.test(q)) {
+        const ids = await fetchJsonWithTimeout('https://hacker-news.firebaseio.com/v0/topstories.json');
+        if (Array.isArray(ids) && ids.length) {
+          const items = await Promise.all(ids.slice(0, 6).map(id => fetchJsonWithTimeout(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, 4500)));
+          const clean = items.filter(x => x && x.title);
+          if (clean.length) {
+            localSteps.push({ icon: '📰', tool: 'plugin_hackernews_live', summary: `Fetched top ${clean.length} live tech stories` });
+            return {
+              engine: 'Plugin · Hacker News Live API',
+              md: `### 📰 Live Tech & Engineering Headlines\n\n` + clean.map((it, i) => `${i + 1}. **[${it.title}](${it.url || `https://news.ycombinator.com/item?id=${it.id}`})** — \`▲ ${it.score || 0}\` · *${it.descendants || 0} comments*`).join('\n'),
+              suggestions: ['weather in Bengaluru', 'bitcoin price', 'paper on yolov5 tribology wear scar']
+            };
+          }
+        }
+      }
+
+      // 3. Currency FX & Crypto Plugin (Frankfurter ECB + CoinGecko)
+      if (isPluginOn('finance') && (/\b(convert|usd|inr|eur|gbp|jpy|fx|exchange rate)\b/i.test(q) || /\b(bitcoin|btc|ethereum|eth|crypto|solana)\b/i.test(q))) {
+        if (/\b(bitcoin|btc|ethereum|eth|crypto|solana)\b/i.test(q)) {
+          const cg = await fetchJsonWithTimeout('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd,inr&include_24hr_change=true');
+          if (cg?.bitcoin) {
+            localSteps.push({ icon: '🪙', tool: 'plugin_coingecko_crypto', summary: 'Fetched live BTC, ETH & SOL rates in USD + INR' });
+            const fmt = (c, lbl) => `| **${lbl}** | \`$${Number(c.usd).toLocaleString()}\` | \`₹${Number(c.inr).toLocaleString()}\` | \`${(c.usd_24h_change || 0).toFixed(2)}%\` |`;
+            return {
+              engine: 'Plugin · CoinGecko Market API',
+              md: `### 🪙 Live Crypto Market Rates\n\n| Asset | USD | INR | 24h Δ |\n| :--- | :--- | :--- | :--- |\n${fmt(cg.bitcoin, 'Bitcoin (BTC)')}\n${cg.ethereum ? fmt(cg.ethereum, 'Ethereum (ETH)') : ''}\n${cg.solana ? fmt(cg.solana, 'Solana (SOL)') : ''}`,
+              suggestions: ['convert 100 USD to INR', 'weather in Bengaluru', 'tech news']
+            };
+          }
+        } else {
+          const fxM = s.match(/([\d.]+)?\s*([a-zA-Z]{3})\s+(?:to|in)\s+([a-zA-Z]{3})/i);
+          const amt = fxM && fxM[1] ? parseFloat(fxM[1]) : 1;
+          const from = (fxM ? fxM[2] : 'USD').toUpperCase();
+          const to = (fxM ? fxM[3] : 'INR').toUpperCase();
+          const fx = await fetchJsonWithTimeout(`https://api.frankfurter.app/latest?amount=${amt}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+          if (fx?.rates?.[to] !== undefined) {
+            localSteps.push({ icon: '💱', tool: 'plugin_frankfurter_fx', summary: `Converted ${amt} ${from} → ${fx.rates[to]} ${to}` });
+            return {
+              engine: 'Plugin · Frankfurter ECB FX API',
+              md: `### 💱 Live Currency Conversion\n- **Amount:** \`${amt} ${from}\`\n- **Converted Value:** **\`${Number(fx.rates[to]).toLocaleString()} ${to}\`**\n- **Reference Date:** \`${fx.date}\` *(ECB Live Rate)*`,
+              suggestions: ['bitcoin price', 'convert 1000 EUR to INR', 'tech news']
+            };
+          }
+        }
+      }
+
+      // 4. GitHub Repo Inspector Plugin (GitHub REST API)
+      if (isPluginOn('github') && (/^search github\s+(.+)/i.test(s) || /^github\s+([a-zA-Z0-9-]+)$/i.test(s))) {
+        const searchM = s.match(/^search github\s+(.+)/i);
+        if (searchM) {
+          const gh = await fetchJsonWithTimeout(`https://api.github.com/search/repositories?q=${encodeURIComponent(searchM[1].trim())}&sort=stars&per_page=5`);
+          if (gh?.items?.length) {
+            localSteps.push({ icon: '🐙', tool: 'plugin_github_search', summary: `Found ${gh.items.length} GitHub repos matching "${searchM[1].trim()}"` });
+            return {
+              engine: 'Plugin · GitHub REST API',
+              md: `### 🐙 Top GitHub Repositories for \`${searchM[1].trim()}\`\n\n` + gh.items.map(r => `- **[${r.full_name}](${r.html_url})** — ★ ${r.stargazers_count.toLocaleString()} · \`${r.language || 'Code'}\`\n  *${(r.description || 'No description').slice(0, 120)}*`).join('\n'),
+              suggestions: ['github kiran10299', 'paper on yolov5 tribology wear scar']
+            };
+          }
+        } else {
+          const userM = s.match(/^github\s+([a-zA-Z0-9-]+)$/i);
+          const uname = userM ? userM[1] : 'kiran10299';
+          const repos = await fetchJsonWithTimeout(`https://api.github.com/users/${encodeURIComponent(uname)}/repos?sort=updated&per_page=6`);
+          if (Array.isArray(repos) && repos.length) {
+            localSteps.push({ icon: '🐙', tool: 'plugin_github_profile', summary: `Inspected @${uname} latest ${repos.length} repositories` });
+            return {
+              engine: 'Plugin · GitHub REST API',
+              md: `### 🐙 GitHub Repositories for \`@${uname}\`\n\n` + repos.map(r => `- **[${r.name}](${r.html_url})** — ★ ${r.stargazers_count} · \`${r.language || 'Multi'}\` · Updated \`${(r.pushed_at || '').slice(0, 10)}\``).join('\n'),
+              suggestions: ['search github openate', 'Give me a full status briefing on all my open tabs']
+            };
+          }
+        }
+      }
+
+      // 5. Academic Papers Plugin (OpenAlex API)
+      if (isPluginOn('research') && /^(?:paper|papers|research|arxiv)\s+(?:on|about|for)?\s*(.+)/i.test(s)) {
+        const topic = s.replace(/^(?:paper|papers|research|arxiv)\s+(?:on|about|for)?\s*/i, '').trim();
+        const oa = await fetchJsonWithTimeout(`https://api.openalex.org/works?search=${encodeURIComponent(topic)}&per-page=5&sort=cited_by_count:desc`);
+        if (oa?.results?.length) {
+          localSteps.push({ icon: '📚', tool: 'plugin_openalex_research', summary: `Retrieved top ${oa.results.length} cited papers on "${topic}"` });
+          return {
+            engine: 'Plugin · OpenAlex Research API',
+            md: `### 📚 Research Papers — *${topic}*\n\n` + oa.results.map((w, i) => {
+              const au = (w.authorships || []).slice(0, 2).map(a => a.author?.display_name).filter(Boolean).join(', ') || 'Research Team';
+              const link = w.doi || w.id;
+              return `${i + 1}. **[${w.title}](${link})** (${w.publication_year || 'N/A'})\n   *Authors:* ${au} · **Citations:** \`${w.cited_by_count || 0}\``;
+            }).join('\n'),
+            suggestions: ['molecule caffeine', 'tech news']
+          };
+        }
+      }
+
+      // 6. Chemistry & Molecules Plugin (PubChem PUG REST API)
+      if (isPluginOn('chemistry') && /^(?:molecule|pubchem|chemical|compound)\s+(.+)/i.test(s)) {
+        const chem = s.replace(/^(?:molecule|pubchem|chemical|compound)\s+/i, '').trim();
+        const pc = await fetchJsonWithTimeout(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(chem)}/property/MolecularFormula,MolecularWeight,IUPACName,IsomericSMILES/JSON`);
+        const prop = pc?.PropertyTable?.Properties?.[0];
+        if (prop) {
+          localSteps.push({ icon: '⚗️', tool: 'plugin_pubchem_compound', summary: `Resolved "${chem}" (CID ${prop.CID}) via NIH PubChem` });
+          const pngUrl = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${prop.CID}/PNG`;
+          return {
+            engine: 'Plugin · NIH PubChem API',
+            md: `### ⚗️ PubChem Compound — **${chem}** (CID \`${prop.CID}\`)\n\n| Property | Value |\n| :--- | :--- |\n| **Formula** | \`${prop.MolecularFormula || 'N/A'}\` |\n| **Molecular Weight** | \`${prop.MolecularWeight || 'N/A'} g/mol\` |\n| **IUPAC Name** | \`${(prop.IUPACName || 'N/A').slice(0, 90)}\` |\n| **SMILES** | \`${prop.IsomericSMILES || prop.SMILES || 'N/A'}\` |\n\n![2D Structure](${pngUrl})`,
+            suggestions: ['molecule aspirin', 'paper on tribology wear scar']
+          };
+        }
+      }
+
+      // 7. Maps & Coordinates Plugin (OpenStreetMap Nominatim API)
+      if (isPluginOn('maps') && /^(?:where is|locate|coordinates of|map of)\s+(.+)/i.test(s)) {
+        const place = s.replace(/^(?:where is|locate|coordinates of|map of)\s+/i, '').trim();
+        const nom = await fetchJsonWithTimeout(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(place)}&format=json&limit=1`);
+        const hit = Array.isArray(nom) ? nom[0] : null;
+        if (hit) {
+          localSteps.push({ icon: '🗺️', tool: 'plugin_osm_nominatim_geo', summary: `Resolved "${place}" → (${Number(hit.lat).toFixed(4)}, ${Number(hit.lon).toFixed(4)})` });
+          return {
+            engine: 'Plugin · OpenStreetMap Geo API',
+            md: `### 📍 Location Telemetry — **${place}**\n- **Matched Address:** ${hit.display_name}\n- **Coordinates:** **\`${Number(hit.lat).toFixed(5)}, ${Number(hit.lon).toFixed(5)}\`**\n- **Links:** [Open in OpenStreetMap](https://www.openstreetmap.org/?mlat=${hit.lat}&mlon=${hit.lon}#map=14/${hit.lat}/${hit.lon}) · [Open in Google Maps](https://maps.google.com/?q=${hit.lat},${hit.lon})`,
+            suggestions: [`weather in ${place.split(',')[0]}`, 'diagnostics']
+          };
+        }
+      }
+
+      // 8. Dictionary Plugin ("define <word>")
+      if (isPluginOn('knowledge') && /^define\s+([a-zA-Z-]+)$/i.test(s)) {
+        const word = s.match(/^define\s+([a-zA-Z-]+)$/i)[1];
+        const dict = await fetchJsonWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+        const entry = Array.isArray(dict) ? dict[0] : null;
+        if (entry) {
+          localSteps.push({ icon: '📖', tool: 'plugin_free_dictionary', summary: `Looked up definition for "${word}"` });
+          const meanLines = (entry.meanings || []).slice(0, 3).map(m => {
+            const def = m.definitions?.[0]?.definition || '';
+            return `- *(${m.partOfSpeech})* ${def}`;
+          }).join('\n');
+          return {
+            engine: 'Plugin · Free Dictionary API',
+            md: `### 📖 **${entry.word}** ${entry.phonetic ? `\`${entry.phonetic}\`` : ''}\n\n${meanLines}`,
+            suggestions: ['molecule caffeine', 'weather in Bengaluru']
+          };
+        }
+      }
+
+      return null;
+    }
+
     async function callDirectLlmApi(userMessage) {
       const tasksSnap = dostState.tasks.filter(t => t.status !== 'done').slice(0, 6).map(t => `- [${t.priority}] ${t.title} (${t.due})`).join('\n') || '- None pending';
       const memSnap = dostState.memories.slice(0, 6).map(m => `- ${m.topic}: ${m.content}`).join('\n') || '- Empty';
+      const activePlugins = DOST_PLUGINS.filter(p => isPluginOn(p.id)).map(p => p.name).join(', ');
       const nowStr = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true, hour: '2-digit', minute: '2-digit', weekday: 'short' });
-      const sysPrompt = `You are Dost.ai (J.A.R.V.I.S. Mark-IV HUD edition), Kiran Shivakumar's poised, razor-sharp Iron Man-style personal AI engineering co-pilot inside his portfolio mission control (https://kiran10299.github.io/).\nStyle: Address Kiran crisply and respectfully (like J.A.R.V.I.S. to Tony Stark — composed, proactive, subtly witty when appropriate, never verbose fluff). Provide concrete engineering equations, Python/LabVIEW architectures, action checklists, or executive drafts immediately.\nContext — Current Time (IST): ${nowStr} | Active Tasks:\n${tasksSnap}\nSaved Memory Vault:\n${memSnap}\nBackground: Application & Automation Engineer (NI LabVIEW QMH/DQMH, OpenATE SCPI/VISA, Mitsubishi FX5U PLC safety interlocks, Yokogawa GM10 Modbus TCP, YOLOv5 tribology vision, ROS/SLAM).`;
+      const sysPrompt = `You are Dost.ai OS, Kiran Shivakumar's poised, ultra-capable personal AI assistant and multi-plugin engineering co-pilot inside his portfolio workspace (https://kiran10299.github.io/).\nStyle: Address Kiran crisply and respectfully — composed, proactive, practical, never verbose fluff. Deliver working code, engineering equations, action plans, or concise drafts directly.\nContext — Current Time (IST): ${nowStr}\nEnabled Plugins: ${activePlugins}\nActive Tasks:\n${tasksSnap}\nSaved Memory Vault:\n${memSnap}\nBackground: Application & Automation Engineer (NI LabVIEW QMH/DQMH, OpenATE SCPI/VISA, Mitsubishi FX5U PLC safety interlocks, Yokogawa GM10 Modbus TCP, YOLOv5 tribology vision, ROS/SLAM).`;
 
       // Resolve effective provider
       let prov = savedProvider;
@@ -2190,18 +2653,30 @@
       const q = userMessage.toLowerCase().trim();
       const localSteps = [];
 
-      // 0. J.A.R.V.I.S. Suit Protocol Commands (Diagnostics, Focus Timer, Mark-85 HUD, Mute)
+      // 0. Personal OS Protocol Commands (Diagnostics, Focus Timer, Palette, Export Notes)
       if (/^(diagnostics|system check|status report|suit check|run diagnostics)\b/i.test(q)) {
         return buildDiagnosticsReport(t0, localSteps);
+      }
+      if (/^(export notes|export brief|download notes)\b/i.test(q)) {
+        exportBriefMarkdown();
+        localSteps.push({ icon: '📥', tool: 'plugin_export_markdown_brief', summary: 'Exported Tasks & Memory Vault to Markdown file' });
+        return {
+          assistant_name: 'Dost.ai OS',
+          engine_used: 'Plugin · Personal OS Exporter',
+          agent_steps: localSteps,
+          reply_markdown: `### 📥 Exported Workspace Briefing\n\nDownloaded \`dost-workspace-brief.md\` containing your **${dostState.tasks.length} tasks** and **${dostState.memories.length} memory vault entries**.`,
+          suggestions: ['diagnostics', 'Give me a full status briefing on all my open tabs'],
+          latency_ms: Math.round(performance.now() - t0)
+        };
       }
       if (/^(start focus|focus 25|pomodoro|focus mode)\b/i.test(q)) {
         startFocusTimer(true);
         localSteps.push({ icon: '🛡️', tool: 'activate_focus_protocol', summary: 'Armed 25:00 Deep Work HUD Countdown' });
         return {
-          assistant_name: 'Dost.ai · J.A.R.V.I.S.',
-          engine_used: 'J.A.R.V.I.S. Suit Protocol',
+          assistant_name: 'Dost.ai OS',
+          engine_used: 'Plugin · Focus Protocol',
           agent_steps: localSteps,
-          reply_markdown: `### 🛡️ Focus Protocol Engaged (25:00)\n\nRight away, Kiran. I have locked a **25-minute deep-work countdown** in the top Stark telemetry bar and muted distractions.\n\n- Say **"stop focus"** anytime to abort.\n- I will sound an acoustic chime upon completion.`,
+          reply_markdown: `### 🛡️ Focus Protocol Engaged (25:00)\n\nRight away, Kiran. I have locked a **25-minute deep-work countdown** in the top telemetry bar.\n\n- Say **"stop focus"** anytime to abort.\n- I will play an alert chime upon completion.`,
           suggestions: ['stop focus', 'diagnostics', 'Give me a full status briefing on all my open tabs'],
           latency_ms: Math.round(performance.now() - t0)
         };
@@ -2210,23 +2685,23 @@
         stopFocusTimer();
         localSteps.push({ icon: '🛡️', tool: 'disengage_focus_protocol', summary: 'Stopped Focus HUD Countdown' });
         return {
-          assistant_name: 'Dost.ai · J.A.R.V.I.S.',
-          engine_used: 'J.A.R.V.I.S. Suit Protocol',
+          assistant_name: 'Dost.ai OS',
+          engine_used: 'Plugin · Focus Protocol',
           agent_steps: localSteps,
           reply_markdown: `### ⏱ Focus Protocol Disengaged\n\nReturning HUD telemetry to **STANDBY**, Kiran.`,
           suggestions: ['start focus', 'diagnostics'],
           latency_ms: Math.round(performance.now() - t0)
         };
       }
-      if (q.includes('mark 85') || q.includes('mark-85') || q.includes('jarvis mode') || q.includes('gold armor')) {
-        const toMark85 = !document.body.classList.contains('mark85') || q.includes('85');
-        setMark85Theme(toMark85);
-        localSteps.push({ icon: '🦾', tool: 'switch_hud_armor', summary: `Switched HUD palette to ${toMark85 ? 'Mark-85 Gold/Crimson' : 'J.A.R.V.I.S. Cyan'}` });
+      if (q.includes('amber mode') || q.includes('amber core') || q.includes('cyan mode') || q.includes('holo cyan')) {
+        const toAmber = q.includes('amber') || (!document.body.classList.contains('amber-hud') && !q.includes('cyan'));
+        setHudPalette(toAmber);
+        localSteps.push({ icon: '🎨', tool: 'switch_hud_palette', summary: `Switched HUD palette to ${toAmber ? 'Amber Core' : 'Holo Cyan'}` });
         return {
-          assistant_name: 'Dost.ai · J.A.R.V.I.S.',
-          engine_used: 'J.A.R.V.I.S. HUD Controller',
+          assistant_name: 'Dost.ai OS',
+          engine_used: 'Dost.ai HUD Controller',
           agent_steps: localSteps,
-          reply_markdown: `### 🦾 Armor HUD Configured: **${toMark85 ? 'Mark-85 Gold & Crimson' : 'J.A.R.V.I.S. Classic Cyan'}**\n\nVisual telemetry palette updated across all panels, Sir.`,
+          reply_markdown: `### 🎨 HUD Palette Updated: **${toAmber ? 'Amber Core' : 'Holo Cyan'}**\n\nVisual telemetry theme updated cleanly across all workspace panels.`,
           suggestions: ['diagnostics', 'start focus'],
           latency_ms: Math.round(performance.now() - t0)
         };
@@ -2277,16 +2752,29 @@
         localSteps.push({ icon: '🧠', tool: 'commit_to_memory_vault', summary: `Saved to persistent Memory Vault: "${newMem.content.slice(0, 55)}"` });
       }
 
-      // 3. Deterministic Engineering Formulas & Math Evaluator (instant, works with or without API key)
-      const toolRes = evaluateLocalTooling(userMessage);
+      // 3. Deterministic Engineering Formulas & 14-Lab Launcher (if enabled)
+      const toolRes = isPluginOn('engineering') ? evaluateLocalTooling(userMessage) : null;
       if (toolRes) {
         localSteps.push({ icon: '🧮', tool: toolRes.tool, summary: toolRes.summary });
         return {
-          assistant_name: 'Dost.ai',
-          engine_used: 'Dost.ai Engineering Calculator',
+          assistant_name: 'Dost.ai OS',
+          engine_used: 'Plugin · Engineering & Lab Engine',
           agent_steps: localSteps,
           reply_markdown: toolRes.md,
-          suggestions: ['4-20mA 16mA 0 250 bar', 'pt100 138.51', 'crc 01 03 00 00 00 02', 'calc sqrt(144) + 25*4'],
+          suggestions: ['4-20mA 16mA 0 250 bar', 'dbm -10', 'rc 10k 100n', 'open vision'],
+          latency_ms: Math.round(performance.now() - t0)
+        };
+      }
+
+      // 3B. Live Public API Plugins (Weather, News, FX/Crypto, GitHub, OpenAlex, PubChem, Maps, Dictionary)
+      const pluginRes = await runPluginOrchestrator(userMessage, localSteps);
+      if (pluginRes) {
+        return {
+          assistant_name: 'Dost.ai OS',
+          engine_used: pluginRes.engine,
+          agent_steps: localSteps,
+          reply_markdown: pluginRes.md,
+          suggestions: pluginRes.suggestions || ['weather in Bengaluru', 'tech news', 'molecule caffeine'],
           latency_ms: Math.round(performance.now() - t0)
         };
       }
@@ -2376,13 +2864,13 @@
         if (kbAns) {
           reply_markdown += kbAns + memBlock;
         } else {
-          const wiki = await fetchWikipediaSummary(userMessage);
+          const wiki = isPluginOn('knowledge') ? await fetchWikipediaSummary(userMessage) : null;
           if (wiki) {
             localSteps.push({ icon: '🌐', tool: 'wikipedia_live_lookup', summary: `Fetched summary for "${wiki.title}"` });
-            engineUsed = 'Dost.ai Live Wikipedia + Local Agent';
-            reply_markdown += `### 🌐 ${wiki.title}\n\n${wiki.extract}\n\n🔗 [Read full article on Wikipedia](${wiki.url})${memBlock}\n\n> 💡 *Want full GPT/Gemini-level personal AI chat? Paste your free Google Gemini or Groq key inside **⚙️ Engine Settings** (top-right / sidebar).*`;
+            engineUsed = 'Plugin · Wikipedia + Local OS';
+            reply_markdown += `### 🌐 ${wiki.title}\n\n${wiki.extract}\n\n🔗 [Read full article on Wikipedia](${wiki.url})${memBlock}\n\n> 💡 *Connect a free Groq or Gemini key in **⚙️ Gemini / Setup** for open-ended AI synthesis across all enabled plugins.*`;
           } else {
-            reply_markdown += `### ⚡ Dost.ai Ready (Zero-Key Mode)${memBlock || ''}\n\nI checked your **${activeTasks.length} active tabs** and **${dostState.memories.length} memories**. Here is what I can do right now:\n- **🧮 Instant Engineering Math:** Try \`4-20mA 12mA 0 100 bar\`, \`pt100 138.51\`, \`crc 01 03 00 00 00 02\`, or \`calc 2*pi*50*0.01\`\n- **📌 Manage Tabs & Memory:** Say *"Keep a tab on calibrating the DAQ at 4 PM"* or *"Remember that bench IP is 192.168.1.50"*\n- **🤖 Full AI Assistant Mode:** Click **⚙️ Engine Settings** to paste your own free **Google Gemini** (AI Studio) or **Groq** API key — Dost will immediately run directly in your browser with full conversational intelligence!`;
+            reply_markdown += `### ⚡ Dost.ai OS Ready (${DOST_PLUGINS.filter(p => isPluginOn(p.id)).length} Plugins Active)${memBlock || ''}\n\nI checked your **${activeTasks.length} active tabs** and **${dostState.memories.length} memories**. Try any live plugin command directly:\n- **🌐 Live APIs:** \`weather in Bengaluru\`, \`tech news\`, \`convert 100 USD to INR\`, \`bitcoin price\`, \`github kiran10299\`\n- **🧪 Science & Maps:** \`molecule caffeine\`, \`paper on yolov5 tribology\`, \`where is ISRO Bengaluru\`, \`define tribology\`\n- **🧮 Engineering & Labs:** \`4-20mA 12mA 0 100 bar\`, \`dbm -10\`, \`rc 10k 100n\`, \`crc 01 03 00 00 00 02\`, \`open vision\``;
           }
         }
       }
@@ -2548,19 +3036,19 @@
         utter.rate = 1.03;
         utter.pitch = 0.96;
         utter.onend = () => {
-          setOrbState('IDLE', 'J.A.R.V.I.S. STANDBY');
+          setOrbState('IDLE', 'DOST.AI OS STANDBY');
           if (commsLoopEnabled) setTimeout(() => toggleVoiceRecognition(), 350);
         };
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(utter);
       } else {
         playHudSfx('reply');
-        setOrbState('IDLE', 'J.A.R.V.I.S. STANDBY');
+        setOrbState('IDLE', 'DOST.AI OS STANDBY');
       }
     }
 
     // ============================================================================
-    // 5. HOLOGRAPHIC J.A.R.V.I.S. ARC-REACTOR ORB & SUIT PROTOCOLS
+    // 5. HOLOGRAPHIC NEURAL CORE ORB & WORKSPACE PROTOCOLS
     // ============================================================================
     let hudAudioCtx = null;
     let commsLoopEnabled = false;
@@ -2590,35 +3078,35 @@
       } catch {}
     }
 
-    function setMark85Theme(on) {
-      document.body.classList.toggle('mark85', !!on);
-      try { localStorage.setItem('dost_hud_theme', on ? 'mark85' : 'jarvis'); } catch {}
+    function setHudPalette(amber) {
+      document.body.classList.toggle('amber-hud', !!amber);
+      try { localStorage.setItem('dost_hud_theme', amber ? 'amber' : 'cyan'); } catch {}
       const lbl = document.getElementById('hudThemeLabel');
-      if (lbl) lbl.textContent = on ? 'Mark 85' : 'J.A.R.V.I.S.';
+      if (lbl) lbl.textContent = amber ? 'Amber Core' : 'Holo Cyan';
     }
-    window.toggleMark85Theme = function() {
+    window.toggleHudPalette = function() {
       playHudSfx('protocol');
-      setMark85Theme(!document.body.classList.contains('mark85'));
+      setHudPalette(!document.body.classList.contains('amber-hud'));
     };
 
     function syncHudTelemetry() {
       const hasProxy = Boolean(savedBackendUrl && !savedBackendUrl.includes('onrender.com')) || Boolean(DEFAULT_PROXY_URL);
       let coreShort = 'ZERO-KEY';
-      let sideTitle = 'J.A.R.V.I.S. Zero-Key';
-      let sideSub = 'Math + Formulas + Wiki Ready';
+      let sideTitle = 'Dost.ai Zero-Key';
+      let sideSub = `${DOST_PLUGINS.filter(p => isPluginOn(p.id)).length}/${DOST_PLUGINS.length} Plugins Active`;
       if (savedGeminiKey) {
         const prov = savedGeminiKey.startsWith('gsk_') ? 'GROQ' : (savedGeminiKey.startsWith('AIza') ? 'GEMINI' : 'LLM');
         coreShort = `${prov} · ${String(savedModel || '').split('/').pop().slice(0, 14).toUpperCase()}`;
         sideTitle = `${prov} Direct Connected`;
-        sideSub = savedModel || 'Active Key';
+        sideSub = `${savedModel || 'Active'} · ${DOST_PLUGINS.filter(p => isPluginOn(p.id)).length} Plugins`;
       } else if (savedProvider === 'ollama') {
         coreShort = `OLLAMA · ${(savedModel || 'llama3.2').toUpperCase()}`;
         sideTitle = 'Local Ollama Core';
-        sideSub = savedModel || 'localhost:11434';
+        sideSub = `${savedModel || 'localhost:11434'} · ${DOST_PLUGINS.filter(p => isPluginOn(p.id)).length} Plugins`;
       } else if (hasProxy) {
         coreShort = 'EDGE WORKER';
         sideTitle = 'Cloudflare Edge Proxy';
-        sideSub = 'Zero-Key Visitor AI';
+        sideSub = `Visitor AI · ${DOST_PLUGINS.filter(p => isPluginOn(p.id)).length} Plugins`;
       }
       const hc = document.getElementById('hudCore');
       const st = document.getElementById('sidebarEngineTitle');
@@ -2676,26 +3164,45 @@
       if (lbl) lbl.textContent = 'STANDBY';
     }
 
+    function exportBriefMarkdown() {
+      const md = [
+        `# Dost.ai OS — Workspace Briefing (${new Date().toLocaleString('en-IN')})`,
+        `## Active Tasks (${dostState.tasks.filter(t => t.status !== 'done').length})`,
+        ...dostState.tasks.map(t => `- [${t.status === 'done' ? 'x' : ' '}] **[${t.priority}]** ${t.title} *(${t.due})*`),
+        `\n## Memory Vault (${dostState.memories.length})`,
+        ...dostState.memories.map(m => `- **${m.topic}:** ${m.content}`),
+        `\n## Enabled Plugins`,
+        ...DOST_PLUGINS.filter(p => isPluginOn(p.id)).map(p => `- **${p.name}** (${p.scope})`)
+      ].join('\n');
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'dost-workspace-brief.md';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     function buildDiagnosticsReport(t0, localSteps) {
       const cores = navigator.hardwareConcurrency || 'N/A';
       const memGb = navigator.deviceMemory ? `${navigator.deviceMemory} GB` : 'Browser-capped';
       const online = navigator.onLine ? 'ONLINE (NOMINAL)' : 'OFFLINE';
       const activeTasks = dostState.tasks.filter(t => t.status !== 'done').length;
       const coreTxt = document.getElementById('hudCore')?.textContent || 'ZERO-KEY';
-      const pwrTxt = document.getElementById('hudPower')?.textContent || 'ARC 100%';
-      const armorTxt = document.body.classList.contains('mark85') ? 'Mark-85 Gold & Crimson' : 'J.A.R.V.I.S. Holographic Cyan';
-      localSteps.push({ icon: '🔍', tool: 'run_suit_diagnostics', summary: 'Scanned CPU cores, viewport, network link, AI Core & tab state' });
+      const pwrTxt = document.getElementById('hudPower')?.textContent || 'CORE 100%';
+      const armorTxt = document.body.classList.contains('amber-hud') ? 'Amber Core' : 'Holo Cyan';
+      const plOn = DOST_PLUGINS.filter(p => isPluginOn(p.id)).length;
+      localSteps.push({ icon: '🔍', tool: 'run_system_diagnostics', summary: `Scanned CPU, viewport, network, AI Core & ${plOn}/${DOST_PLUGINS.length} plugins` });
       return {
-        assistant_name: 'Dost.ai · J.A.R.V.I.S.',
-        engine_used: 'J.A.R.V.I.S. Telemetry Diagnostic',
+        assistant_name: 'Dost.ai OS',
+        engine_used: 'Dost.ai Telemetry Diagnostic',
         agent_steps: localSteps,
-        reply_markdown: `### 🔍 Stark Suit & Workstation Diagnostics\n\n| Subsystem | Live Telemetry | Status |\n| :--- | :--- | :--- |\n| **AI Core** | \`${coreTxt}\` | NOMINAL |\n| **HUD Palette** | \`${armorTxt}\` | ACTIVE |\n| **CPU Threads / RAM** | \`${cores} cores\` · \`${memGb}\` | NOMINAL |\n| **Viewport / DPR** | \`${window.innerWidth}×${window.innerHeight}\` @ \`${window.devicePixelRatio || 1}×\` | LOCKED |\n| **Suit Power / Network** | \`${pwrTxt}\` · \`${online}\` | STABLE |\n| **Monitored State** | \`${activeTasks}\` open tasks · \`${dostState.memories.length}\` vault notes | SYNCED |\n\nAll systems calibrated and ready for tasking, Kiran.`,
-        suggestions: ['Give me a full status briefing on all my open tabs', 'start focus', 'mark 85', '4-20mA 12mA 0 100 bar'],
+        reply_markdown: `### 🔍 Workstation & Plugin Diagnostics\n\n| Subsystem | Live Telemetry | Status |\n| :--- | :--- | :--- |\n| **AI Core** | \`${coreTxt}\` | NOMINAL |\n| **Enabled Plugins** | \`${plOn} / ${DOST_PLUGINS.length} modules\` | READY |\n| **HUD Palette** | \`${armorTxt}\` | ACTIVE |\n| **CPU Threads / RAM** | \`${cores} cores\` · \`${memGb}\` | NOMINAL |\n| **Viewport / DPR** | \`${window.innerWidth}×${window.innerHeight}\` @ \`${window.devicePixelRatio || 1}×\` | LOCKED |\n| **Power / Network** | \`${pwrTxt}\` · \`${online}\` | STABLE |\n| **Workspace State** | \`${activeTasks}\` open tasks · \`${dostState.memories.length}\` vault notes | SYNCED |\n\nAll subsystems calibrated and ready, Kiran.`,
+        suggestions: ['weather in Bengaluru', 'tech news', 'molecule caffeine', 'export notes'],
         latency_ms: Math.round(performance.now() - t0)
       };
     }
 
-    window.runJarvisProtocol = async function(kind) {
+    window.runDostProtocol = async function(kind) {
       playHudSfx('protocol');
       if (kind === 'briefing') {
         await requestFullBriefing();
@@ -2714,11 +3221,11 @@
       if (commsLoopEnabled) {
         if (!voiceReadoutEnabled) toggleVoiceOutput();
         playHudSfx('protocol');
-        showToast('🎙️ COMMS LOOP ARMED', 'Voice readout enabled — tap orb to speak with J.A.R.V.I.S.');
+        showToast('🎙️ VOICE LOOP ARMED', 'Voice readout enabled — tap neural orb to speak with Dost.ai OS.');
         toggleVoiceRecognition();
       } else {
         if (voiceReadoutEnabled) toggleVoiceOutput();
-        showToast('🎙️ COMMS LOOP STANDBY', 'Hands-free voice loop paused.');
+        showToast('🎙️ VOICE LOOP STANDBY', 'Hands-free voice loop paused.');
       }
     };
 
@@ -2746,10 +3253,10 @@
       const w = orbCanvas.width, h = orbCanvas.height, cx = w / 2, cy = h / 2;
       orbCtx.clearRect(0, 0, w, h);
 
-      const isMark85 = document.body.classList.contains('mark85');
+      const isAmber = document.body.classList.contains('amber-hud');
       const speed = orbState === 'SEARCHING' ? 0.068 : orbState === 'SPEAKING' ? 0.045 : orbState === 'LISTENING' ? 0.036 : 0.018;
-      const hue1 = orbState === 'SEARCHING' ? 40 : orbState === 'LISTENING' ? 158 : (isMark85 ? 38 : 194);
-      const hue2 = orbState === 'SEARCHING' ? 12 : (isMark85 ? 4 : 165);
+      const hue1 = orbState === 'SEARCHING' ? 40 : orbState === 'LISTENING' ? 158 : (isAmber ? 38 : 194);
+      const hue2 = orbState === 'SEARCHING' ? 12 : (isAmber ? 4 : 165);
       orbTime += speed;
 
       const rBase = Math.min(w, h) * 0.34;
@@ -2780,7 +3287,7 @@
       }
       orbCtx.restore();
 
-      // 3. Counter-Rotating Segmented Stark HUD Arcs
+      // 3. Counter-Rotating Segmented Holographic HUD Arcs
       const segs = [
         { r: rBase * 1.08, dir: -1.1, w: 2.5, gap: 0.35, hue: hue1, a: 0.78 },
         { r: rBase * 0.94, dir: 1.45, w: 3.2, gap: 0.52, hue: hue2, a: 0.62 },
@@ -3021,12 +3528,12 @@
       rec.lang = 'en-US';
       rec.onstart = () => setOrbState('LISTENING', 'LISTENING TO KIRAN...');
       rec.onresult = (e) => submitMessage(e.results[0][0].transcript);
-      rec.onend = () => setOrbState('IDLE', 'J.A.R.V.I.S. STANDBY');
+      rec.onend = () => setOrbState('IDLE', 'DOST.AI OS STANDBY');
       rec.start();
     }
 
-    // Boot: Restore HUD Armor Theme, Render UI, Sync Clock/Telemetry, and Greet Kiran
-    if (localStorage.getItem('dost_hud_theme') === 'mark85') setMark85Theme(true);
+    // Boot: Restore HUD Palette, Render Plugins & Tabs, Sync Clock/Telemetry, and Greet Kiran
+    if (localStorage.getItem('dost_hud_theme') === 'amber') setHudPalette(true);
     syncHudTelemetry();
     updateHudClock();
     setInterval(updateHudClock, 1000);
@@ -3034,27 +3541,28 @@
     refreshLiveRadar(false);
     setInterval(() => refreshLiveRadar(false), 45000);
 
-    // Automatically post Dost.ai's J.A.R.V.I.S. Welcome Briefing on startup!
+    // Automatically post Dost.ai OS Welcome Briefing on startup!
     window.addEventListener('DOMContentLoaded', () => {
       const activeTasks = dostState.tasks.filter(t => t.status !== 'done');
       const hasLlmKey = Boolean(savedGeminiKey || savedProvider === 'ollama');
       const hr = new Date().getHours();
       const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+      const plOn = DOST_PLUGINS.filter(p => isPluginOn(p.id)).length;
       renderAssistantCard({
-        assistant_name: 'Dost.ai · J.A.R.V.I.S.',
-        engine_used: hasLlmKey ? `Direct AI Core (${savedModel})` : 'J.A.R.V.I.S. Smart HUD v4.2',
+        assistant_name: 'Dost.ai OS',
+        engine_used: hasLlmKey ? `Direct AI Core (${savedModel})` : `Dost.ai OS · ${plOn} Plugins`,
         agent_steps: [
-          { icon: '🦾', tool: 'initialize_jarvis_hud', summary: `Arc Reactor online · Loaded ${activeTasks.length} Active Tasks & ${dostState.memories.length} Vault items` },
+          { icon: '🧩', tool: 'initialize_plugin_hub', summary: `Mounted ${plOn}/${DOST_PLUGINS.length} Live APIs, Engineering Tools & Local OS` },
           { icon: '📡', tool: 'attach_live_watchers', summary: 'Subscribed to Portfolio Telemetry & @kiran10299 GitHub Radar' }
         ],
-        reply_markdown: `### ${greet}, Kiran. Systems are online. 🦾\n\n**AI Core Status:** ${hasLlmKey ? `Connected directly to **\`${savedModel}\`** ✨` : 'Running in **Zero-Key Smart Mode** (paste a Groq/Gemini key in **⚙️ Gemini / Setup** anytime)'}.\n\n#### 📋 Priority Briefing (${activeTasks.length} Open Tabs):\n` +
+        reply_markdown: `### ${greet}, Kiran. All systems are online. ⚡\n\n**AI Core Status:** ${hasLlmKey ? `Connected directly to **\`${savedModel}\`** ✨` : 'Running in **Zero-Key Smart Mode** — all **10 live plugins** work right now, or paste a Groq/Gemini key in **⚙️ Gemini / Setup** for open-ended AI synthesis.'}\n\n#### 📋 Priority Briefing (${activeTasks.length} Open Tabs):\n` +
           activeTasks.slice(0, 3).map(t => `- **[${t.priority}]** ${t.title} *(${t.due})*`).join('\n') +
-          `\n\n**Quick Stark Suit Protocols:**\n- Click **☀️ Morning Briefing**, **🛡️ Focus 25m**, **🎙️ Comms Loop**, or **🔍 Diagnostics** above — or type \`mark 85\` to toggle Gold/Crimson Armor mode.\n- **Engineering Formulas:** Try \`4-20mA 12mA 0 100 bar\`, \`pt100 138.51\`, or \`crc 01 03 00 00 00 02\`.`,
+          `\n\n**Try Your Modular Plugins Directly in Chat:**\n- 🌐 **Live Data APIs:** \`weather in Bengaluru\`, \`tech news\`, \`convert 100 USD to INR\`, \`bitcoin price\`, \`github kiran10299\`\n- 🧪 **Science & Maps:** \`molecule caffeine\`, \`paper on yolov5 tribology\`, \`where is ISRO Bengaluru\`, \`define tribology\`\n- ⚡ **Engineering & Labs:** \`4-20mA 12mA 0 100 bar\`, \`dbm -10\`, \`rc 10k 100n\`, \`crc 01 03 00 00 00 02\`, \`open vision\``,
         suggestions: [
-          'diagnostics',
-          'start focus',
-          'Give me a full status briefing on all my open tabs',
-          'mark 85'
+          'weather in Bengaluru',
+          'tech news',
+          'molecule caffeine',
+          'diagnostics'
         ]
       }, { skipScroll: true });
     });
