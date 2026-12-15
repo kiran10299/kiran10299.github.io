@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#04060e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" sizes="192x192" href="dost-icon-192.png" />
+  <link rel="apple-touch-icon" href="dost-icon-192.png" />
   <link rel="manifest" href="dost-manifest.json" />
   <title>Dost.ai OS — Modular Personal AI Assistant & Multi-Plugin Hub</title>
 
@@ -1616,6 +1618,7 @@
                 <button type="button" class="protocol-btn" onclick="runDostProtocol('diagnostics')">🔍 Diagnostics</button>
                 <button type="button" class="protocol-btn" id="btnWakeWord" onclick="toggleWakeWord()">🎙️ "Hey Dost" Wake: OFF</button>
                 <button type="button" class="protocol-btn" onclick="openHeyDostPopup(true)">⚡ Voice Popup</button>
+                <button type="button" class="protocol-btn" id="btnInstallPwa" onclick="installDostPwa()">📲 Install App</button>
                 <button type="button" class="protocol-btn" onclick="switchWorkspaceTab('plugins')">🧩 Manage Plugins</button>
               </div>
             </div>
@@ -4617,6 +4620,30 @@
         localStorage.setItem('dost_wake_word_v1', '0');
         if (btn) { btn.classList.remove('active'); btn.textContent = '🎙️ "Hey Dost" Wake: OFF'; }
       }
+    };
+
+    // PWA 1-Tap Install Prompt Handler (Android Chrome / Desktop Edge & Chrome)
+    let deferredPwaPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      const btn = document.getElementById('btnInstallPwa');
+      if (btn) {
+        btn.classList.add('active');
+        btn.textContent = '📲 Install App (Ready)';
+      }
+    });
+    window.installDostPwa = async function() {
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        const choice = await deferredPwaPrompt.userChoice;
+        deferredPwaPrompt = null;
+        if (choice?.outcome === 'accepted') {
+          showToast('✅ INSTALLED', 'Dost.ai has been added as a standalone app!');
+        }
+        return;
+      }
+      showToast('📲 INSTALL IN CHROME', 'Open this page in Chrome (not an in-app viewer), tap ⋮ → Add to Home screen / Install app.');
     };
 
     // Boot: Restore HUD Palette, Render Plugins & Tabs, Mount Knowledge Graph & Greet Kiran
