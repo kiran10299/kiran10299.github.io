@@ -11,3 +11,15 @@ Deploy [`dost-proxy-worker.js`](./dost-proxy-worker.js) on Cloudflare Workers **
 4. Copy your Worker URL (`https://dost-ai-proxy.<your-subdomain>.workers.dev`):
    - Paste it into **⚙️ Gemini / Setup → Worker Proxy URL** in `dost-ai.html`, **or**
    - Paste the URL in chat with Antigravity (or set `DEFAULT_PROXY_URL` in `dost-ai.html`) so every visitor on `kiran10299.github.io/dost-ai.html` gets full AI automatically.
+
+## Optional: Spotify Connect Across All Your Devices (`/api/spotify`)
+
+To let Dost.ai play playlists, pause, skip tracks, and switch speakers across your **phone, Windows PCs, TV, and smart speakers**, add these extra **Encrypted Secrets** inside your same Cloudflare Worker (**Settings → Variables and Secrets**):
+
+1. Create an app at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) (redirect URI `http://127.0.0.1:8888/callback`) to obtain `SPOTIFY_CLIENT_ID` & `SPOTIFY_CLIENT_SECRET`.
+2. Authorize scopes `user-read-playback-state user-modify-playback-state playlist-read-private` once to get your `SPOTIFY_REFRESH_TOKEN`.
+3. Add 3 Secrets (+ optional PIN) to Cloudflare Worker:
+   - `SPOTIFY_CLIENT_ID`
+   - `SPOTIFY_CLIENT_SECRET`
+   - `SPOTIFY_REFRESH_TOKEN`
+   - `DOST_SPOTIFY_PIN` *(recommended — e.g., your private PIN or fleet passphrase so public visitors cannot control your Spotify playback)*.

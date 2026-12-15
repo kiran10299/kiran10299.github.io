@@ -9,7 +9,7 @@
 (() => {
   'use strict';
 
-  const TOOL_SIG_RE = /\b(weather|forecast|temperature|tech news|headlines|convert\s+\d+|usd|inr|eur|gbp|bitcoin|btc|ethereum|crypto|search github|github\s+[a-z0-9-]+|paper\s+on|research\s+|molecule\s+|pubchem\s+|where is\s+|locate\s+|define\s+|web\s+search|tavily|crawl\s+https?:|4[\s\-]*20\s*ma|pt100|crc\s+[0-9a-f]+|dbm\s+-?\d+|rc\s+\d+|calc\s+|run code\s+|run python\s+|py\s+|open\s+(?:vision|plc|openate|edgevibe|omnicomm|slam|posture|gesture|speed|tdms|hil|labs|resume)|diagnostics|traces|reflect now|export notes)/i;
+  const TOOL_SIG_RE = /\b(weather|forecast|temperature|tech news|headlines|convert\s+\d+|usd|inr|eur|gbp|bitcoin|btc|ethereum|crypto|search github|github\s+[a-z0-9-]+|paper\s+on|research\s+|molecule\s+|pubchem\s+|where is\s+|locate\s+|define\s+|web\s+search|tavily|crawl\s+https?:|4[\s\-]*20\s*ma|pt100|crc\s+[0-9a-f]+|dbm\s+-?\d+|rc\s+\d+|calc\s+|run code\s+|run python\s+|py\s+|open\s+(?:vision|plc|openate|edgevibe|omnicomm|slam|posture|gesture|speed|tdms|hil|labs|resume|netflix|youtube|prime|hotstar|spotify|https?:)|play\s+.+\s+on\s+spotify|spotify\s+(?:play|pause|devices)|pause\s+spotify|next\s+track|ping\s+devices|linked\s+devices|media\s+(?:play|pause|next|prev|mute|vol)|diagnostics|traces|reflect now|export notes)/i;
 
   function extractMultiToolTasks(prompt) {
     const raw = String(prompt || '').trim();
@@ -443,6 +443,163 @@ sys.stdout = __dost_out
     }
   }
 
+  // -------------------- 6. ACCOUNT-KEYED MULTI-DEVICE FLEET BUS --------------------
+  let fleetRxSource = null;
+  let fleetRxTopic = '';
+  const fleetOnlineMap = new Map();
+  const fleetSeenIds = new Set();
+
+  async function deriveFleetTopic(email, passphrase) {
+    const normEmail = String(email || 'kiran10299@gmail.com').trim().toLowerCase();
+    const normPass = String(passphrase || '').trim();
+    const raw = `dost-fleet-v1:${normEmail}:${normPass}`;
+    const bytes = new TextEncoder().encode(raw);
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    return 'dost_fleet_' + hex.slice(0, 24);
+  }
+
+  function resolveOttCommand(rawPrompt) {
+    const raw = String(rawPrompt || '').trim();
+    const q = raw.toLowerCase();
+    if (!/^(?:open|launch|watch|stream|browse)\s+/i.test(q)) return null;
+    if (/^open\s+(?:vision|plc|openate|edgevibe|omnicomm|slam|posture|gesture|speed|tdms|hil|labs|resume)\b/i.test(q)) return null;
+
+    let browser = 'auto';
+    if (/\b(?:in|using|via|with)\s+(?:microsoft\s+)?edge\b/i.test(q)) browser = 'edge';
+    else if (/\b(?:in|using|via|with)\s+(?:google\s+)?chrome\b/i.test(q)) browser = 'chrome';
+
+    let target = 'all';
+    const tgtM = q.match(/\bon\s+(all|every\s*device|phone|mobile|android|pc|laptop|desktop|windows|mac|macos|linux|browser|[a-z0-9][a-z0-9._-]{1,24})\s*$/i);
+    if (tgtM) {
+      target = tgtM[1].toLowerCase().replace(/^every\s*device$/, 'all');
+    }
+
+    let cleaned = raw
+      .replace(/^(?:open|launch|watch|stream|browse)\s+/i, '')
+      .replace(/\s+\b(?:in|using|via|with)\s+(?:(?:google\s+)?chrome|(?:microsoft\s+)?edge)\b/gi, '')
+      .replace(/\s+\bon\s+(?:all|every\s*device|phone|mobile|android|pc|laptop|desktop|windows|mac|macos|linux|browser|[a-z0-9][a-z0-9._-]{1,24})\s*$/i, '')
+      .trim();
+
+    const urlM = cleaned.match(/^(https?:\/\/\S+)$/i);
+    if (urlM) {
+      return { app: 'web', label: urlM[1], url: urlM[1], browser, target };
+    }
+    if (/^netflix\b/i.test(cleaned)) {
+      const sub = cleaned.replace(/^netflix\s*(?:search\s+)?/i, '').trim();
+      const url = sub ? `https://www.netflix.com/search?q=${encodeURIComponent(sub)}` : 'https://www.netflix.com/browse';
+      return { app: 'netflix', label: sub ? `Netflix (${sub})` : 'Netflix', url, browser, target };
+    }
+    if (/^youtube\b|^yt\b/i.test(cleaned)) {
+      const sub = cleaned.replace(/^(?:youtube|yt)\s*(?:search\s+|for\s+|play\s+)?/i, '').trim();
+      const url = sub ? `https://www.youtube.com/results?search_query=${encodeURIComponent(sub)}` : 'https://www.youtube.com';
+      return { app: 'youtube', label: sub ? `YouTube (${sub})` : 'YouTube', url, browser, target };
+    }
+    if (/^(?:amazon\s+)?prime(?:\s*video)?\b/i.test(cleaned)) {
+      const sub = cleaned.replace(/^(?:amazon\s+)?prime(?:\s*video)?\s*/i, '').trim();
+      const url = sub ? `https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${encodeURIComponent(sub)}` : 'https://www.primevideo.com';
+      return { app: 'prime', label: sub ? `Prime Video (${sub})` : 'Prime Video', url, browser, target };
+    }
+    if (/^(?:jio\s*)?hotstar\b/i.test(cleaned)) {
+      const sub = cleaned.replace(/^(?:jio\s*)?hotstar\s*/i, '').trim();
+      const url = sub ? `https://www.hotstar.com/in/explore?search_query=${encodeURIComponent(sub)}` : 'https://www.hotstar.com';
+      return { app: 'hotstar', label: sub ? `JioHotstar (${sub})` : 'JioHotstar', url, browser, target };
+    }
+    if (/^spotify\b/i.test(cleaned)) {
+      const sub = cleaned.replace(/^spotify\s*/i, '').trim();
+      const url = sub ? `https://open.spotify.com/search/${encodeURIComponent(sub)}` : 'https://open.spotify.com';
+      return { app: 'spotify', label: sub ? `Spotify (${sub})` : 'Spotify', url, browser, target };
+    }
+    if (/^(?:chrome|google\s+chrome)\b/i.test(cleaned)) {
+      return { app: 'chrome', label: 'Google Chrome', url: 'https://www.google.com', browser: 'chrome', target };
+    }
+    if (/^(?:edge|microsoft\s+edge)\b/i.test(cleaned)) {
+      return { app: 'edge', label: 'Microsoft Edge', url: 'https://www.bing.com', browser: 'edge', target };
+    }
+    return null;
+  }
+
+  async function dispatchFleetCommand(email, passphrase, payload) {
+    if (!passphrase || !String(passphrase).trim()) {
+      return { ok: false, error: 'Missing Sync Passphrase' };
+    }
+    const topic = await deriveFleetTopic(email, passphrase);
+    try {
+      const resp = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Title': 'Dost.ai Fleet' },
+        body: JSON.stringify({ ...payload, ts: Date.now() })
+      });
+      if (!resp.ok) return { ok: false, topic, error: `ntfy HTTP ${resp.status}` };
+      return { ok: true, topic };
+    } catch (e) {
+      return { ok: false, topic, error: e?.message || 'Network error' };
+    }
+  }
+
+  function browserMatchesTarget(target, myName) {
+    const t = String(target || 'all').trim().toLowerCase();
+    if (!t || ['all', 'every', 'any', 'browser', '*'].includes(t)) return true;
+    const mn = String(myName || 'Browser-Tab').toLowerCase();
+    return mn.includes(t) || t.includes(mn);
+  }
+
+  function stopBrowserReceiver() {
+    if (fleetRxSource) {
+      try { fleetRxSource.close(); } catch {}
+      fleetRxSource = null;
+    }
+    fleetRxTopic = '';
+  }
+
+  async function startBrowserReceiver(email, passphrase, deviceName, onEvent) {
+    stopBrowserReceiver();
+    if (!passphrase || !String(passphrase).trim() || typeof EventSource !== 'function') return null;
+    const topic = await deriveFleetTopic(email, passphrase);
+    fleetRxTopic = topic;
+    const myName = deviceName || 'Browser-Tab';
+    const src = new EventSource(`https://ntfy.sh/${encodeURIComponent(topic)}/sse`);
+    fleetRxSource = src;
+
+    src.onmessage = (ev) => {
+      try {
+        const outer = JSON.parse(ev.data || '{}');
+        if (outer.event !== 'message' || !outer.message) return;
+        if (outer.id) {
+          if (fleetSeenIds.has(outer.id)) return;
+          fleetSeenIds.add(outer.id);
+          if (fleetSeenIds.size > 300) fleetSeenIds.clear();
+        }
+        const cmd = JSON.parse(outer.message);
+        if (!cmd || typeof cmd !== 'object') return;
+        if (cmd.type === 'pong_fleet' && cmd.name) {
+          fleetOnlineMap.set(cmd.name, { name: cmd.name, role: cmd.role || 'pc', os: cmd.os || 'unknown', seenAt: Date.now() });
+          if (onEvent) onEvent('pong', cmd);
+          return;
+        }
+        if (cmd.type === 'ping_fleet') {
+          dispatchFleetCommand(email, passphrase, { type: 'pong_fleet', name: myName, role: 'browser', os: 'browser' });
+          return;
+        }
+        if (cmd.type === 'open_url' && cmd.url && browserMatchesTarget(cmd.target, myName)) {
+          if (!/^https?:\/\//i.test(cmd.url)) return;
+          window.open(cmd.url, '_blank', 'noopener');
+          if (onEvent) onEvent('open_url', cmd);
+        }
+      } catch {}
+    };
+    return topic;
+  }
+
+  function isBrowserReceiverActive() {
+    return Boolean(fleetRxSource && fleetRxSource.readyState !== 2);
+  }
+
+  function getOnlineDevices() {
+    const cutoff = Date.now() - 5 * 60 * 1000;
+    return Array.from(fleetOnlineMap.values()).filter(d => d.seenAt >= cutoff);
+  }
+
   window.DostAdvanced = {
     extractMultiToolTasks,
     parseAgentToolDirective,
@@ -456,6 +613,13 @@ sys.stdout = __dost_out
     mountKnowledgeGraph,
     setKnowledgeGraphActive,
     refreshKnowledgeGraph,
-    runPythonWasm
+    runPythonWasm,
+    deriveFleetTopic,
+    resolveOttCommand,
+    dispatchFleetCommand,
+    startBrowserReceiver,
+    stopBrowserReceiver,
+    isBrowserReceiverActive,
+    getOnlineDevices
   };
 })();

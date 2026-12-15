@@ -1,0 +1,377 @@
+#!/usr/bin/env python3
+"""
+Dost.ai OS — Cross-Platform Linked Device Fleet Agent
+Runs silently on Windows, macOS, Linux, and Android (Termux) using Python 3 stdlib.
+All devices configured with the same email + passphrase deterministically join the
+same private real-time ntfy.sh command bus (zero backend database, zero keys in git).
+"""
+
+from __future__ import annotations
+
+import argparse
+import ctypes
+import hashlib
+import json
+import os
+import platform
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from typing import Optional, Tuple
+import urllib.error
+import urllib.parse
+import urllib.request
+import webbrowser
+
+
+DEFAULT_EMAIL = "kiran10299@gmail.com"
+
+
+def detect_os_and_role() -> Tuple[str, str]:
+    """Detect normalized OS name and default device role."""
+    if "TERMUX_VERSION" in os.environ or os.path.exists("/data/data/com.termux"):
+        return "android", "phone"
+    sys_name = platform.system().lower()
+    if sys_name.startswith("win"):
+        return "windows", "pc"
+    if sys_name == "darwin":
+        return "macos", "pc"
+    return "linux", "pc"
+
+
+def derive_fleet_topic(email: str, passphrase: str) -> str:
+    """Derive deterministic private ntfy.sh topic matching JS WebCrypto SHA-256."""
+    norm_email = (email or DEFAULT_EMAIL).strip().lower()
+    norm_pass = (passphrase or "").strip()
+    raw = f"dost-fleet-v1:{norm_email}:{norm_pass}".encode("utf-8")
+    return "dost_fleet_" + hashlib.sha256(raw).hexdigest()[:24]
+
+
+def matches_target(target: str, device_name: str, role: str, os_name: str) -> bool:
+    """Return True if a command target addresses this device."""
+    t = (target or "all").strip().lower()
+    if t in ("", "all", "every", "any", "everyone", "*"):
+        return True
+    dn = (device_name or "").strip().lower()
+    rl = (role or "").strip().lower()
+    osn = (os_name or "").strip().lower()
+
+    aliases = {
+        "phone": {"phone", "mobile", "android", "handset"},
+        "android": {"phone", "mobile", "android"},
+        "pc": {"pc", "desktop", "computer", "workstation", "laptop", "windows", "mac", "macos", "linux"},
+        "laptop": {"laptop", "pc", "desktop", "computer", "windows", "mac", "macos", "linux"},
+        "windows": {"windows", "win", "pc", "desktop", "laptop"},
+        "macos": {"mac", "macos", "pc", "desktop", "laptop"},
+        "linux": {"linux", "pc", "desktop", "laptop"},
+    }
+    if t in (dn, rl, osn):
+        return True
+    if dn and t in dn:
+        return True
+    for group_vals in aliases.values():
+        if t in group_vals and (rl in group_vals or osn in group_vals):
+            return True
+    return False
+
+
+def find_browser_executable(browser: str, os_name: str) -> Optional[str]:
+    """Locate Chrome or Edge binary path on desktop platforms."""
+    b = (browser or "auto").strip().lower()
+    if b in ("", "auto", "default"):
+        return None
+    if os_name == "windows":
+        if b == "chrome":
+            candidates = [
+                shutil.which("chrome"),
+                os.path.join(os.environ.get("ProgramFiles", ""), "Google", "Chrome", "Application", "chrome.exe"),
+                os.path.join(os.environ.get("ProgramFiles(x86)", ""), "Google", "Chrome", "Application", "chrome.exe"),
+                os.path.join(os.environ.get("LocalAppData", ""), "Google", "Chrome", "Application", "chrome.exe"),
+            ]
+        elif b == "edge":
+            candidates = [
+                shutil.which("msedge"),
+                os.path.join(os.environ.get("ProgramFiles(x86)", ""), "Microsoft", "Edge", "Application", "msedge.exe"),
+                os.path.join(os.environ.get("ProgramFiles", ""), "Microsoft", "Edge", "Application", "msedge.exe"),
+            ]
+        else:
+            return None
+        for path in candidates:
+            if path and os.path.exists(path):
+                return path
+        return None
+    if os_name == "linux":
+        names = ["google-chrome", "chromium", "chromium-browser"] if b == "chrome" else ["microsoft-edge", "microsoft-edge-stable"]
+        for n in names:
+            found = shutil.which(n)
+            if found:
+                return found
+    return None
+
+
+def open_url_in_browser(url: str, browser: str, os_name: str) -> bool:
+    """Open URL inside requested browser (chrome/edge/default) on Windows/macOS/Linux/Android."""
+    b = (browser or "auto").strip().lower()
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("http", "https"):
+        return False
+
+    try:
+        if os_name == "android":
+            cmd = ["am", "start", "-a", "android.intent.action.VIEW", "-d", url]
+            if b == "chrome":
+                cmd.extend(["-p", "com.android.chrome"])
+            elif b == "edge":
+                cmd.extend(["-p", "com.microsoft.emmx"])
+            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+
+        if os_name == "macos":
+            if b == "chrome":
+                subprocess.Popen(["open", "-a", "Google Chrome", url])
+                return True
+            if b == "edge":
+                subprocess.Popen(["open", "-a", "Microsoft Edge", url])
+                return True
+            subprocess.Popen(["open", url])
+            return True
+
+        exe = find_browser_executable(b, os_name)
+        if exe:
+            subprocess.Popen([exe, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+
+        if os_name == "windows" and b in ("chrome", "edge"):
+            target_cmd = "chrome" if b == "chrome" else "msedge"
+            subprocess.Popen(["cmd", "/c", "start", "", target_cmd, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+
+        return bool(webbrowser.open(url, new=2))
+    except Exception:
+        return bool(webbrowser.open(url, new=2))
+
+
+def send_media_key(action: str, os_name: str) -> bool:
+    """Trigger OS media key (play_pause, next, prev, vol_up, vol_down, mute)."""
+    act = (action or "").strip().lower()
+    if os_name == "windows":
+        vk_map = {
+            "play": 0xB3,
+            "pause": 0xB3,
+            "play_pause": 0xB3,
+            "next": 0xB0,
+            "prev": 0xB1,
+            "previous": 0xB1,
+            "vol_up": 0xAF,
+            "vol_down": 0xAE,
+            "mute": 0xAD,
+        }
+        vk = vk_map.get(act)
+        if not vk:
+            return False
+        user32 = ctypes.windll.user32
+        user32.keybd_event(vk, 0, 0, 0)
+        user32.keybd_event(vk, 0, 2, 0)
+        return True
+
+    if os_name == "android":
+        kc_map = {
+            "play": "85",
+            "pause": "85",
+            "play_pause": "85",
+            "next": "87",
+            "prev": "88",
+            "previous": "88",
+            "vol_up": "24",
+            "vol_down": "25",
+            "mute": "164",
+        }
+        kc = kc_map.get(act)
+        if not kc:
+            return False
+        subprocess.Popen(["input", "keyevent", kc], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+
+    if os_name == "macos":
+        script_map = {
+            "play_pause": 'tell application "System Events" to key code 16 using {command down}',
+            "play": 'tell application "Music" to play',
+            "pause": 'tell application "Music" to pause',
+            "mute": "set volume with output muted",
+            "vol_up": "set volume output volume ((output volume of (get volume settings)) + 10)",
+            "vol_down": "set volume output volume ((output volume of (get volume settings)) - 10)",
+        }
+        sc = script_map.get(act)
+        if sc:
+            subprocess.Popen(["osascript", "-e", sc], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+        return False
+
+    # Linux
+    p_map = {"play": "play-pause", "pause": "play-pause", "play_pause": "play-pause", "next": "next", "prev": "previous", "previous": "previous"}
+    if act in p_map and shutil.which("playerctl"):
+        subprocess.Popen(["playerctl", p_map[act]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    if act in ("mute", "vol_up", "vol_down") and shutil.which("pactl"):
+        arg = "toggle" if act == "mute" else ("+5%" if act == "vol_up" else "-5%")
+        subcmd = "set-sink-mute" if act == "mute" else "set-sink-volume"
+        subprocess.Popen(["pactl", subcmd, "@DEFAULT_SINK@", arg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    return False
+
+
+def publish_ntfy(topic: str, payload: dict) -> None:
+    """Publish presence pong back to fleet topic."""
+    req = urllib.request.Request(
+        f"https://ntfy.sh/{urllib.parse.quote(topic)}",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Title": "Dost.ai Fleet"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        resp.read()
+
+
+def load_saved_config() -> dict:
+    """Load optional local user config stored outside the git repository."""
+    cfg_paths = [
+        os.path.join(os.environ.get("APPDATA", ""), "DostAiAgent", "config.json"),
+        os.path.expanduser("~/.config/dost-ai-agent/config.json"),
+    ]
+    for p in cfg_paths:
+        if p and os.path.exists(p):
+            try:
+                with open(p, "r", encoding="utf-8") as fh:
+                    data = json.load(fh)
+                    if isinstance(data, dict):
+                        return data
+            except Exception:
+                pass
+    return {}
+
+
+def run_self_test() -> int:
+    """Verify deterministic topic derivation, target matching & browser lookup without launching apps."""
+    os_name, role = detect_os_and_role()
+    t1 = derive_fleet_topic("kiran10299@gmail.com", "my-secret-pass")
+    t2 = derive_fleet_topic("  KIRAN10299@GMAIL.COM ", "my-secret-pass")
+    assert t1 == t2 and t1.startswith("dost_fleet_") and len(t1) == 35, f"Topic error: {t1}"
+    assert matches_target("all", "Kiran-PC", "pc", "windows")
+    assert matches_target("phone", "OnePlus-12", "phone", "android")
+    assert not matches_target("phone", "Kiran-PC", "pc", "windows")
+    assert matches_target("edge-rig", "Kiran-Edge-Rig", "pc", "windows")
+    chrome_path = find_browser_executable("chrome", os_name)
+    edge_path = find_browser_executable("edge", os_name)
+    print(f"SELF_TEST_OK topic={t1} os={os_name} role={role} chrome={bool(chrome_path)} edge={bool(edge_path)}")
+    return 0
+
+
+def listen_loop(topic: str, device_name: str, role: str, os_name: str) -> None:
+    """Subscribe to ntfy SSE stream and execute targeted commands forever."""
+    sse_url = f"https://ntfy.sh/{urllib.parse.quote(topic)}/sse"
+    backoff = 2
+    seen_ids: set[str] = set()
+    print(f"[Dost.ai Fleet] Online as '{device_name}' ({role}/{os_name})")
+    print(f"[Dost.ai Fleet] Listening on https://ntfy.sh/{topic}/sse")
+
+    while True:
+        try:
+            req = urllib.request.Request(sse_url, headers={"Accept": "text/event-stream"})
+            with urllib.request.urlopen(req, timeout=90) as stream:
+                backoff = 2
+                for raw_line in stream:
+                    line = raw_line.decode("utf-8", errors="ignore").strip()
+                    if not line.startswith("data:"):
+                        continue
+                    try:
+                        outer = json.loads(line[5:].strip())
+                    except Exception:
+                        continue
+                    if outer.get("event") != "message":
+                        continue
+                    msg_id = outer.get("id")
+                    if msg_id and msg_id in seen_ids:
+                        continue
+                    if msg_id:
+                        seen_ids.add(msg_id)
+                        if len(seen_ids) > 500:
+                            seen_ids.clear()
+
+                    try:
+                        cmd = json.loads(outer.get("message", "{}"))
+                    except Exception:
+                        continue
+                    if not isinstance(cmd, dict):
+                        continue
+
+                    cmd_type = cmd.get("type")
+                    if cmd_type == "pong_fleet":
+                        continue
+                    target = cmd.get("target", "all")
+
+                    if cmd_type == "ping_fleet":
+                        try:
+                            publish_ntfy(topic, {
+                                "type": "pong_fleet",
+                                "name": device_name,
+                                "role": role,
+                                "os": os_name,
+                                "ts": int(time.time()),
+                            })
+                        except Exception:
+                            pass
+                        continue
+
+                    if not matches_target(target, device_name, role, os_name):
+                        continue
+
+                    if cmd_type == "open_url" and cmd.get("url"):
+                        ok = open_url_in_browser(str(cmd["url"]), str(cmd.get("browser", "auto")), os_name)
+                        print(f"[Dost.ai Fleet] open_url ({cmd.get('browser','auto')}): {cmd['url']} -> {ok}")
+                    elif cmd_type == "media_key" and cmd.get("key"):
+                        ok = send_media_key(str(cmd["key"]), os_name)
+                        print(f"[Dost.ai Fleet] media_key {cmd['key']} -> {ok}")
+        except KeyboardInterrupt:
+            print("\n[Dost.ai Fleet] Stopped.")
+            return
+        except Exception as exc:
+            print(f"[Dost.ai Fleet] Reconnecting in {backoff}s ({exc})...")
+            time.sleep(backoff)
+            backoff = min(30, backoff * 2)
+
+
+def main() -> int:
+    saved = load_saved_config()
+    auto_os, auto_role = detect_os_and_role()
+
+    parser = argparse.ArgumentParser(description="Dost.ai OS Linked Device Fleet Agent")
+    parser.add_argument("--email", default=os.environ.get("DOST_EMAIL", saved.get("email", DEFAULT_EMAIL)))
+    parser.add_argument("--passphrase", default=os.environ.get("DOST_PASSPHRASE", saved.get("passphrase", "")))
+    parser.add_argument("--name", default=os.environ.get("DOST_DEVICE_NAME", saved.get("name", socket.gethostname())))
+    parser.add_argument("--role", default=os.environ.get("DOST_DEVICE_ROLE", saved.get("role", auto_role)))
+    parser.add_argument("--print-topic", action="store_true", help="Print private derived topic hash and exit")
+    parser.add_argument("--self-test", action="store_true", help="Run non-interactive self-test and exit")
+    args = parser.parse_args()
+
+    if args.self_test:
+        return run_self_test()
+
+    if not args.passphrase:
+        print("Error: Provide --passphrase <SECRET> (or set DOST_PASSPHRASE).", file=sys.stderr)
+        return 2
+
+    topic = derive_fleet_topic(args.email, args.passphrase)
+    if args.print_topic:
+        print(f"TOPIC={topic}")
+        print(f"SSE_URL=https://ntfy.sh/{topic}/sse")
+        print(f"NTFY_ANDROID_TOPIC={topic}")
+        return 0
+
+    listen_loop(topic, args.name, args.role, auto_os)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

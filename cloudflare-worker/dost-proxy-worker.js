@@ -134,10 +134,136 @@ async function callGemini(env, sysPrompt, history, message) {
   return { engine: `Gemini Proxy (${model})`, tool: 'cf_worker_gemini_relay', reply: data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || '' };
 }
 
+async function getSpotifyAccessToken(env) {
+  if (!env.SPOTIFY_CLIENT_ID || !env.SPOTIFY_CLIENT_SECRET || !env.SPOTIFY_REFRESH_TOKEN) {
+    return null;
+  }
+  const basic = btoa(`${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`);
+  const body = new URLSearchParams({
+    grant_type: 'refresh_token',
+    refresh_token: env.SPOTIFY_REFRESH_TOKEN
+  });
+  const resp = await fetch('https://accounts.spotify.com/api/token', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Basic ${basic}`,
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: body.toString()
+  });
+  const data = await resp.json();
+  if (!resp.ok || !data?.access_token) {
+    throw new Error(data?.error_description || data?.error || `Spotify OAuth HTTP ${resp.status}`);
+  }
+  return data.access_token;
+}
+
+async function handleSpotifyAction(env, body) {
+  if (env.DOST_SPOTIFY_PIN && String(body?.pin || '').trim() !== String(env.DOST_SPOTIFY_PIN).trim()) {
+    return { status: 403, payload: { ok: false, error: 'Invalid or missing Dost Spotify PIN.' } };
+  }
+  const token = await getSpotifyAccessToken(env);
+  if (!token) {
+    return {
+      status: 501,
+      payload: {
+        ok: false,
+        needs_setup: true,
+        error: 'Worker missing SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, or SPOTIFY_REFRESH_TOKEN secrets.'
+      }
+    };
+  }
+  const spHeaders = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+  const action = String(body?.spotify_action || body?.action || 'devices').toLowerCase();
+  const query = String(body?.query || '').trim();
+  const deviceFilter = String(body?.device_name || '').trim().toLowerCase();
+
+  const devResp = await fetch('https://api.spotify.com/v1/me/player/devices', { headers: spHeaders });
+  const devData = devResp.ok ? await devResp.json() : { devices: [] };
+  const devices = Array.isArray(devData?.devices) ? devData.devices : [];
+
+  if (action === 'devices') {
+    return { status: 200, payload: { ok: true, action: 'devices', devices } };
+  }
+
+  let targetDev = null;
+  if (deviceFilter && deviceFilter !== 'all') {
+    targetDev = devices.find(d => String(d.name || '').toLowerCase().includes(deviceFilter) || String(d.type || '').toLowerCase().includes(deviceFilter)) || null;
+  }
+  if (!targetDev) {
+    targetDev = devices.find(d => d.is_active) || devices[0] || null;
+  }
+  const devParam = targetDev?.id ? `?device_id=${encodeURIComponent(targetDev.id)}` : '';
+
+  if (action === 'pause') {
+    const r = await fetch(`https://api.spotify.com/v1/me/player/pause${devParam}`, { method: 'PUT', headers: spHeaders });
+    if (!r.ok && r.status !== 204) throw new Error(`Spotify pause HTTP ${r.status}`);
+    return { status: 200, payload: { ok: true, action: 'pause', device: targetDev?.name || 'Active Device' } };
+  }
+  if (action === 'next' || action === 'previous') {
+    const endpoint = action === 'next' ? 'next' : 'previous';
+    const r = await fetch(`https://api.spotify.com/v1/me/player/${endpoint}${devParam}`, { method: 'POST', headers: spHeaders });
+    if (!r.ok && r.status !== 204) throw new Error(`Spotify ${endpoint} HTTP ${r.status}`);
+    return { status: 200, payload: { ok: true, action: endpoint, device: targetDev?.name || 'Active Device' } };
+  }
+
+  // action === 'play'
+  let playBody = {};
+  let matchedTitle = query || 'Current Queue';
+  if (query) {
+    // 1. Check user's own playlists first
+    const plResp = await fetch('https://api.spotify.com/v1/me/playlists?limit=50', { headers: spHeaders });
+    const plData = plResp.ok ? await plResp.json() : { items: [] };
+    const ql = query.toLowerCase();
+    const plHit = (plData?.items || []).find(p => String(p?.name || '').toLowerCase().includes(ql));
+    if (plHit?.uri) {
+      playBody = { context_uri: plHit.uri };
+      matchedTitle = plHit.name;
+    } else {
+      // 2. Fall back to Spotify Search (playlist or track)
+      const sResp = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=playlist,track&limit=3`, { headers: spHeaders });
+      const sData = sResp.ok ? await sResp.json() : {};
+      const tr = sData?.tracks?.items?.[0];
+      const pl = sData?.playlists?.items?.[0];
+      if (pl?.uri && /playlist|mix|chill|lofi|workout/i.test(query)) {
+        playBody = { context_uri: pl.uri };
+        matchedTitle = pl.name;
+      } else if (tr?.uri) {
+        playBody = { uris: [tr.uri] };
+        matchedTitle = `${tr.name} — ${tr.artists?.[0]?.name || 'Artist'}`;
+      } else if (pl?.uri) {
+        playBody = { context_uri: pl.uri };
+        matchedTitle = pl.name;
+      }
+    }
+  }
+
+  const playResp = await fetch(`https://api.spotify.com/v1/me/player/play${devParam}`, {
+    method: 'PUT',
+    headers: spHeaders,
+    body: JSON.stringify(playBody)
+  });
+  if (!playResp.ok && playResp.status !== 204) {
+    const errTxt = await playResp.text();
+    throw new Error(`Spotify play HTTP ${playResp.status}: ${errTxt.slice(0, 140)}`);
+  }
+  return {
+    status: 200,
+    payload: {
+      ok: true,
+      action: 'play',
+      title: matchedTitle,
+      device: targetDev?.name || 'Active Device',
+      devices
+    }
+  };
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
     const headers = { ...corsHeaders(origin), 'Content-Type': 'application/json' };
+    const reqUrl = new URL(request.url);
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers });
@@ -153,6 +279,11 @@ export default {
 
     try {
       const body = await request.json();
+      if (reqUrl.pathname.endsWith('/api/spotify') || body?.spotify_action) {
+        const spRes = await handleSpotifyAction(env, body);
+        return new Response(JSON.stringify(spRes.payload), { status: spRes.status, headers });
+      }
+
       const message = String(body?.message || '').trim().slice(0, 1200);
       if (!message) return new Response(JSON.stringify({ error: 'Empty message' }), { status: 400, headers });
 
