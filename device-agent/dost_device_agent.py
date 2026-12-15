@@ -14,19 +14,142 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import socket
 import subprocess
 import sys
 import time
-from typing import Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
 
+try:
+    import winreg  # type: ignore
+except ImportError:
+    winreg = None
+
 
 DEFAULT_EMAIL = "kiran10299@gmail.com"
+
+# App-First Catalog: checks installed native OS apps first across Windows, Android, macOS, Linux,
+# and falls back automatically to Chrome/Edge/default browser if not installed on that device.
+APP_CATALOG: Dict[str, Dict[str, Any]] = {
+    "netflix": {
+        "win_names": [r"\bnetflix\b"],
+        "win_protocols": ["netflix"],
+        "win_exes": [],
+        "android_pkgs": ["com.netflix.mediaclient"],
+        "mac_apps": ["Netflix"],
+        "linux_bins": [],
+    },
+    "prime": {
+        "win_names": [r"prime\s*video", r"amazon\s*prime"],
+        "win_protocols": ["primevideo"],
+        "win_exes": [],
+        "android_pkgs": ["com.amazon.avod.thirdpartyclient"],
+        "mac_apps": ["Prime Video"],
+        "linux_bins": [],
+    },
+    "youtube": {
+        "win_names": [r"^youtube$", r"youtube\s*(?:music|tv|app)?\b"],
+        "win_protocols": [],
+        "win_exes": [],
+        "android_pkgs": ["com.google.android.youtube"],
+        "mac_apps": ["YouTube"],
+        "linux_bins": [],
+    },
+    "hotstar": {
+        "win_names": [r"hotstar", r"jiohotstar", r"jiocinema"],
+        "win_protocols": [],
+        "win_exes": [],
+        "android_pkgs": ["in.startv.hotstar", "com.jio.media.ondemand"],
+        "mac_apps": ["JioHotstar", "Hotstar"],
+        "linux_bins": [],
+    },
+    "disney": {
+        "win_names": [r"disney\+", r"disney\s*plus"],
+        "win_protocols": ["disneyplus"],
+        "win_exes": [],
+        "android_pkgs": ["com.disney.disneyplus"],
+        "mac_apps": ["Disney+"],
+        "linux_bins": [],
+    },
+    "sonyliv": {
+        "win_names": [r"sonyliv"],
+        "win_protocols": [],
+        "win_exes": [],
+        "android_pkgs": ["com.sonyliv"],
+        "mac_apps": ["SonyLIV"],
+        "linux_bins": [],
+    },
+    "zee5": {
+        "win_names": [r"\bzee5\b"],
+        "win_protocols": [],
+        "win_exes": [],
+        "android_pkgs": ["com.graymatrix.did"],
+        "mac_apps": ["ZEE5"],
+        "linux_bins": [],
+    },
+    "appletv": {
+        "win_names": [r"apple\s*tv"],
+        "win_protocols": ["com.apple.tv"],
+        "win_exes": [],
+        "android_pkgs": ["com.apple.atve.androidtv.appletv"],
+        "mac_apps": ["TV", "Apple TV"],
+        "linux_bins": [],
+    },
+    "spotify": {
+        "win_names": [r"\bspotify\b"],
+        "win_protocols": ["spotify"],
+        "win_exes": [
+            r"%APPDATA%\Spotify\Spotify.exe",
+            r"%LOCALAPPDATA%\Microsoft\WindowsApps\Spotify.exe",
+        ],
+        "android_pkgs": ["com.spotify.music"],
+        "mac_apps": ["Spotify"],
+        "linux_bins": ["spotify"],
+    },
+    "whatsapp": {
+        "win_names": [r"whatsapp"],
+        "win_protocols": ["whatsapp"],
+        "win_exes": [r"%LOCALAPPDATA%\WhatsApp\WhatsApp.exe"],
+        "android_pkgs": ["com.whatsapp", "com.whatsapp.w4b"],
+        "mac_apps": ["WhatsApp"],
+        "linux_bins": [],
+    },
+    "telegram": {
+        "win_names": [r"telegram"],
+        "win_protocols": ["tg"],
+        "win_exes": [r"%APPDATA%\Telegram Desktop\Telegram.exe"],
+        "android_pkgs": ["org.telegram.messenger"],
+        "mac_apps": ["Telegram"],
+        "linux_bins": ["telegram-desktop"],
+    },
+    "discord": {
+        "win_names": [r"\bdiscord\b"],
+        "win_protocols": ["discord"],
+        "win_exes": [r"%LOCALAPPDATA%\Discord\Update.exe"],
+        "android_pkgs": ["com.discord"],
+        "mac_apps": ["Discord"],
+        "linux_bins": ["discord"],
+    },
+    "vlc": {
+        "win_names": [r"\bvlc\b"],
+        "win_protocols": ["vlc"],
+        "win_exes": [
+            r"%ProgramFiles%\VideoLAN\VLC\vlc.exe",
+            r"%ProgramFiles(x86)%\VideoLAN\VLC\vlc.exe",
+        ],
+        "android_pkgs": ["org.videolan.vlc"],
+        "mac_apps": ["VLC"],
+        "linux_bins": ["vlc"],
+    },
+}
+
+_WIN_APPS_CACHE: Optional[List[Tuple[str, str]]] = None
 
 
 def detect_os_and_role() -> Tuple[str, str]:
@@ -153,6 +276,194 @@ def open_url_in_browser(url: str, browser: str, os_name: str) -> bool:
         return bool(webbrowser.open(url, new=2))
 
 
+def _get_windows_start_apps(force_refresh: bool = False) -> List[Tuple[str, str]]:
+    """Query installed Store/UWP/Win32 apps from Windows Start Apps (cached)."""
+    global _WIN_APPS_CACHE
+    if _WIN_APPS_CACHE is not None and not force_refresh:
+        return _WIN_APPS_CACHE
+    apps: List[Tuple[str, str]] = []
+    try:
+        out = subprocess.check_output(
+            [
+                "powershell",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                "Get-StartApps | Select-Object Name,AppID | ConvertTo-Json -Compress",
+            ],
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=5,
+        ).strip()
+        if out:
+            parsed = json.loads(out)
+            if isinstance(parsed, dict):
+                parsed = [parsed]
+            if isinstance(parsed, list):
+                for item in parsed:
+                    if isinstance(item, dict) and item.get("Name") and item.get("AppID"):
+                        apps.append((str(item["Name"]), str(item["AppID"])))
+    except Exception:
+        pass
+    _WIN_APPS_CACHE = apps
+    return apps
+
+
+def _win_protocol_registered(scheme: str) -> bool:
+    """Return True only if URI scheme is genuinely registered under HKEY_CLASSES_ROOT."""
+    if winreg is None or not scheme:
+        return False
+    try:
+        with winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, scheme):
+            return True
+    except OSError:
+        return False
+
+
+def _android_pkg_installed(pkg: str) -> bool:
+    """Return True if Android package ID is installed on the device."""
+    if not pkg:
+        return False
+    for cmd in (["pm", "path", pkg], ["cmd", "package", "path", pkg]):
+        if not shutil.which(cmd[0]):
+            continue
+        try:
+            res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=3)
+            if res.returncode == 0 and "package:" in (res.stdout or ""):
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def find_native_app(app_key: str, os_name: str) -> Optional[Dict[str, str]]:
+    """Detect whether an app is actually installed natively on this OS; return None if missing."""
+    key = (app_key or "").strip().lower()
+    if not key or key in ("web", "chrome", "edge"):
+        return None
+    spec = APP_CATALOG.get(key)
+
+    if os_name == "windows":
+        # 1. Verified direct EXE paths (most reliable for desktop Win32 apps)
+        for raw_exe in (spec.get("win_exes", []) if spec else []):
+            expanded = os.path.expandvars(raw_exe)
+            if expanded and os.path.exists(expanded):
+                return {"method": "exe", "target": expanded}
+
+        # 2. Installed Start Apps (Microsoft Store UWP apps like Netflix, Prime Video, WhatsApp, etc.)
+        win_apps = _get_windows_start_apps()
+        patterns = spec.get("win_names", []) if spec else [rf"\b{re.escape(key)}\b"]
+        for pat in patterns:
+            rx = re.compile(pat, re.I)
+            for name, app_id in win_apps:
+                if rx.search(name):
+                    return {"method": "startapp", "target": app_id, "name": name}
+
+        # 3. Verified registered URI scheme
+        for proto in (spec.get("win_protocols", []) if spec else []):
+            if _win_protocol_registered(proto):
+                return {"method": "protocol", "target": proto}
+        return None
+
+    if os_name == "android":
+        pkgs = list(spec.get("android_pkgs", [])) if spec else []
+        if "." in key:
+            pkgs.insert(0, key)
+        for pkg in pkgs:
+            if _android_pkg_installed(pkg):
+                return {"method": "android_pkg", "target": pkg}
+        return None
+
+    if os_name == "macos":
+        names = list(spec.get("mac_apps", [])) if spec else [key.title()]
+        for name in names:
+            for base in ("/Applications", os.path.expanduser("~/Applications")):
+                if os.path.exists(os.path.join(base, f"{name}.app")):
+                    return {"method": "mac_app", "target": name}
+        return None
+
+    # Linux
+    bins = list(spec.get("linux_bins", [])) if spec else [key]
+    for b in bins:
+        found = shutil.which(b)
+        if found:
+            return {"method": "linux_bin", "target": found}
+    return None
+
+
+def launch_native_app(app_key: str, app_uri: str, url: str, os_name: str) -> bool:
+    """Launch installed native app if present; return False cleanly when not installed."""
+    found = find_native_app(app_key, os_name)
+    if not found:
+        return False
+
+    method = found["method"]
+    target = found["target"]
+    try:
+        if method == "startapp":
+            subprocess.Popen(
+                ["explorer.exe", f"shell:AppsFolder\\{target}"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            return True
+        if method == "exe":
+            if app_key == "discord" and target.lower().endswith("update.exe"):
+                subprocess.Popen([target, "--processStart", "Discord.exe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            else:
+                subprocess.Popen([target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+        if method == "protocol":
+            uri = app_uri if (app_uri and app_uri.startswith(f"{target}:")) else f"{target}://"
+            os.startfile(uri)  # type: ignore[attr-defined]
+            return True
+        if method == "android_pkg":
+            if url and urllib.parse.urlparse(url).scheme in ("http", "https"):
+                subprocess.Popen(
+                    ["am", "start", "-a", "android.intent.action.VIEW", "-d", url, "-p", target],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            else:
+                subprocess.Popen(
+                    ["monkey", "-p", target, "-c", "android.intent.category.LAUNCHER", "1"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            return True
+        if method == "mac_app":
+            subprocess.Popen(["open", "-a", target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+        if method == "linux_bin":
+            subprocess.Popen([target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+    except Exception:
+        return False
+    return False
+
+
+def open_app_or_url(
+    app_key: str,
+    url: str,
+    browser: str,
+    os_name: str,
+    prefer_app: bool = True,
+    app_uri: str = "",
+) -> Tuple[str, bool]:
+    """Try installed native app first when appropriate, else fall back cleanly to browser."""
+    b = (browser or "auto").strip().lower()
+    if prefer_app and b in ("", "auto", "default") and app_key and app_key.lower() not in ("web", "chrome", "edge"):
+        if launch_native_app(app_key, app_uri, url, os_name):
+            return ("app", True)
+        if url:
+            return ("browser_fallback", open_url_in_browser(url, "auto", os_name))
+        return ("not_installed", False)
+
+    if url:
+        return ("browser", open_url_in_browser(url, b, os_name))
+    return ("no_url", False)
+
+
 def send_media_key(action: str, os_name: str) -> bool:
     """Trigger OS media key (play_pause, next, prev, vol_up, vol_down, mute)."""
     act = (action or "").strip().lower()
@@ -264,7 +575,15 @@ def run_self_test() -> int:
     assert matches_target("edge-rig", "Kiran-Edge-Rig", "pc", "windows")
     chrome_path = find_browser_executable("chrome", os_name)
     edge_path = find_browser_executable("edge", os_name)
-    print(f"SELF_TEST_OK topic={t1} os={os_name} role={role} chrome={bool(chrome_path)} edge={bool(edge_path)}")
+    missing_app = find_native_app("nonexistent_xyz_app_999", os_name)
+    assert missing_app is None, f"Unexpected match: {missing_app}"
+    spotify_app = find_native_app("spotify", os_name)
+    netflix_app = find_native_app("netflix", os_name)
+    prime_app = find_native_app("prime", os_name)
+    print(
+        f"SELF_TEST_OK topic={t1} os={os_name} role={role} chrome={bool(chrome_path)} "
+        f"edge={bool(edge_path)} apps={{spotify:{bool(spotify_app)},netflix:{bool(netflix_app)},prime:{bool(prime_app)}}}"
+    )
     return 0
 
 
@@ -327,9 +646,16 @@ def listen_loop(topic: str, device_name: str, role: str, os_name: str) -> None:
                     if not matches_target(target, device_name, role, os_name):
                         continue
 
-                    if cmd_type == "open_url" and cmd.get("url"):
-                        ok = open_url_in_browser(str(cmd["url"]), str(cmd.get("browser", "auto")), os_name)
-                        print(f"[Dost.ai Fleet] open_url ({cmd.get('browser','auto')}): {cmd['url']} -> {ok}")
+                    if cmd_type in ("open_url", "open_app") and (cmd.get("url") or cmd.get("app")):
+                        mode, ok = open_app_or_url(
+                            str(cmd.get("app", "")),
+                            str(cmd.get("url", "")),
+                            str(cmd.get("browser", "auto")),
+                            os_name,
+                            bool(cmd.get("prefer_app", True)),
+                            str(cmd.get("app_uri", "")),
+                        )
+                        print(f"[Dost.ai Fleet] {cmd_type} [{mode}] ({cmd.get('app','web')} / {cmd.get('browser','auto')}): {cmd.get('url','')} -> {ok}")
                     elif cmd_type == "media_key" and cmd.get("key"):
                         ok = send_media_key(str(cmd["key"]), os_name)
                         print(f"[Dost.ai Fleet] media_key {cmd['key']} -> {ok}")

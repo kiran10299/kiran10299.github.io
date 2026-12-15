@@ -3012,15 +3012,16 @@
 
           // Fallback when Cloudflare Spotify Worker secrets aren't configured yet
           const spUrl = query ? `https://open.spotify.com/search/${encodeURIComponent(query)}` : 'https://open.spotify.com';
+          const spUri = query ? `spotify:search:${encodeURIComponent(query)}` : 'spotify:';
           if (passphrase) {
             const tx = await window.DostAdvanced.dispatchFleetCommand(email, passphrase, {
-              type: 'open_url', app: 'spotify', url: spUrl, browser: 'auto', target: devFilter || 'all'
+              type: 'open_url', app: 'spotify', url: spUrl, app_uri: spUri, prefer_app: true, browser: 'auto', target: devFilter || 'all'
             });
-            localSteps.push({ icon: '🎵', tool: 'fleet_spotify_fallback', summary: tx.ok ? `Dispatched Spotify link to ${email} fleet (${devFilter || 'all'})` : `Prepared Spotify link` });
+            localSteps.push({ icon: '🎵', tool: 'fleet_spotify_fallback', summary: tx.ok ? `Dispatched Spotify app/web to ${email} fleet (${devFilter || 'all'})` : `Prepared Spotify link` });
             return {
               engine: 'Plugin · Multi-Device Fleet (Spotify)',
-              md: `### 🎵 Spotify Command Broadcast → \`${email}\` (${devFilter || 'all'})\n- **Action:** Open [Spotify${query ? `: ${query}` : ''}](${spUrl}) across your linked devices.\n- **Want silent background play/pause across Phone + PC?** Add \`SPOTIFY_CLIENT_ID\`, \`SPOTIFY_CLIENT_SECRET\`, and \`SPOTIFY_REFRESH_TOKEN\` to your Cloudflare Worker (\`cloudflare-worker/README.md\`).`,
-              suggestions: ['open netflix in edge on all', 'ping devices']
+              md: `### 🎵 Spotify Command Broadcast → \`${email}\` (${devFilter || 'all'})\n- **Mode:** Native Spotify App First → Automatic Browser Fallback\n- **Web Fallback:** [Spotify${query ? `: ${query}` : ''}](${spUrl})\n- **Want silent background play/pause across Phone + PC?** Add \`SPOTIFY_CLIENT_ID\`, \`SPOTIFY_CLIENT_SECRET\`, and \`SPOTIFY_REFRESH_TOKEN\` to your Cloudflare Worker (\`cloudflare-worker/README.md\`).`,
+              suggestions: ['open netflix on all', 'ping devices']
             };
           }
           window.open(spUrl, '_blank', 'noopener');
@@ -3032,28 +3033,29 @@
           };
         }
 
-        // 12b. Cross-Device OTT / Browser Launcher (Netflix, YouTube, Prime, Hotstar, Chrome, Edge)
+        // 12b. Cross-Device OTT / Native App First -> Browser Fallback Launcher
         const ott = window.DostAdvanced.resolveOttCommand(s);
         if (ott) {
+          const modeLabel = ott.preferApp ? 'Native App First → Browser Fallback' : `Browser (${ott.browser})`;
           if (passphrase) {
             const tx = await window.DostAdvanced.dispatchFleetCommand(email, passphrase, {
-              type: 'open_url', app: ott.app, url: ott.url, browser: ott.browser, target: ott.target
+              type: 'open_url', app: ott.app, url: ott.url, app_uri: ott.appUri || '', prefer_app: ott.preferApp, browser: ott.browser, target: ott.target
             });
-            localSteps.push({ icon: '📺', tool: 'fleet_ott_dispatch', summary: tx.ok ? `Sent ${ott.label} (${ott.browser}) to ${ott.target}` : `Fleet dispatch failed: ${tx.error}` });
+            localSteps.push({ icon: '📺', tool: 'fleet_ott_dispatch', summary: tx.ok ? `Sent ${ott.label} (${modeLabel}) to ${ott.target}` : `Fleet dispatch failed: ${tx.error}` });
             return {
               engine: 'Plugin · Multi-Device Fleet',
               md: tx.ok
-                ? `### 🚀 Dispatched to \`${email}\` Fleet\n- **App / Site:** [${ott.label}](${ott.url})\n- **Browser:** \`${ott.browser}\`\n- **Target Devices:** \`${ott.target}\`\n- **Bus Channel:** \`${tx.topic}\` *(running Windows/Android/macOS agents + enabled Chrome/Edge tabs launch immediately)*`
+                ? `### 🚀 Dispatched to \`${email}\` Fleet\n- **App / Site:** [${ott.label}](${ott.url})\n- **Launch Mode:** \`${modeLabel}\`\n- **Target Devices:** \`${ott.target}\`\n- **Bus Channel:** \`${tx.topic}\` *(Windows/Android/macOS agents check for the installed **${ott.label}** app first and open your browser automatically only if missing)*`
                 : `> ⚠️ **Fleet Dispatch Error:** \`${tx.error}\` — click manually: [${ott.label}](${ott.url})`,
-              suggestions: ['ping devices', 'open youtube in chrome on phone', 'play lofi on spotify']
+              suggestions: ['ping devices', 'open amazon prime on phone', 'play lofi on spotify']
             };
           }
           window.open(ott.url, '_blank', 'noopener');
           localSteps.push({ icon: '📺', tool: 'ott_local_launch', summary: `Opened ${ott.label} in current browser` });
           return {
-            engine: 'Plugin · OTT & Browser Launcher',
-            md: `### 📺 Opened **${ott.label}** Locally\n- 👉 [Launch ${ott.label}](${ott.url})\n- **Control Phone + All PCs Together:** Open **🧩 Plugins → Multi-Device Fleet → ⚙️ Key/URL**, save your **Sync Passphrase** for \`${email}\`, and run \`device-agent/dost_device_agent.py\` on your other devices.`,
-            suggestions: ['open youtube hip hop in edge', 'ping devices']
+            engine: 'Plugin · OTT & App Launcher',
+            md: `### 📺 Opened **${ott.label}** in Browser\n- 👉 [Launch ${ott.label}](${ott.url})\n- **Why did it open only in browser?** For security, browsers cannot launch desktop/phone native apps directly without the local agent.\n- **To open the installed Netflix / Prime / YouTube / Hotstar / Spotify app first (and fall back to browser if missing):** Save your **Sync Passphrase** under **🧩 Plugins → Multi-Device Fleet → ⚙️ Key/URL**, and run \`device-agent/install_windows_startup.ps1\` (Windows) or Termux (Android).`,
+            suggestions: ['open prime video on all', 'ping devices']
           };
         }
 

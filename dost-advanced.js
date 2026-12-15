@@ -9,7 +9,7 @@
 (() => {
   'use strict';
 
-  const TOOL_SIG_RE = /\b(weather|forecast|temperature|tech news|headlines|convert\s+\d+|usd|inr|eur|gbp|bitcoin|btc|ethereum|crypto|search github|github\s+[a-z0-9-]+|paper\s+on|research\s+|molecule\s+|pubchem\s+|where is\s+|locate\s+|define\s+|web\s+search|tavily|crawl\s+https?:|4[\s\-]*20\s*ma|pt100|crc\s+[0-9a-f]+|dbm\s+-?\d+|rc\s+\d+|calc\s+|run code\s+|run python\s+|py\s+|open\s+(?:vision|plc|openate|edgevibe|omnicomm|slam|posture|gesture|speed|tdms|hil|labs|resume|netflix|youtube|prime|hotstar|spotify|https?:)|play\s+.+\s+on\s+spotify|spotify\s+(?:play|pause|devices)|pause\s+spotify|next\s+track|ping\s+devices|linked\s+devices|media\s+(?:play|pause|next|prev|mute|vol)|diagnostics|traces|reflect now|export notes)/i;
+  const TOOL_SIG_RE = /\b(weather|forecast|temperature|tech news|headlines|convert\s+\d+|usd|inr|eur|gbp|bitcoin|btc|ethereum|crypto|search github|github\s+[a-z0-9-]+|paper\s+on|research\s+|molecule\s+|pubchem\s+|where is\s+|locate\s+|define\s+|web\s+search|tavily|crawl\s+https?:|4[\s\-]*20\s*ma|pt100|crc\s+[0-9a-f]+|dbm\s+-?\d+|rc\s+\d+|calc\s+|run code\s+|run python\s+|py\s+|open\s+(?:vision|plc|openate|edgevibe|omnicomm|slam|posture|gesture|speed|tdms|hil|labs|resume|netflix|youtube|prime|amazon|hotstar|jiocinema|disney|sonyliv|zee5|apple\s*tv|spotify|whatsapp|telegram|discord|vlc|https?:)|play\s+.+\s+on\s+spotify|spotify\s+(?:play|pause|devices)|pause\s+spotify|next\s+track|ping\s+devices|linked\s+devices|media\s+(?:play|pause|next|prev|mute|vol)|diagnostics|traces|reflect now|export notes)/i;
 
   function extractMultiToolTasks(prompt) {
     const raw = String(prompt || '').trim();
@@ -468,6 +468,7 @@ sys.stdout = __dost_out
     let browser = 'auto';
     if (/\b(?:in|using|via|with)\s+(?:microsoft\s+)?edge\b/i.test(q)) browser = 'edge';
     else if (/\b(?:in|using|via|with)\s+(?:google\s+)?chrome\b/i.test(q)) browser = 'chrome';
+    else if (/\b(?:in|using|via|with)\s+browser\b/i.test(q)) browser = 'default';
 
     let target = 'all';
     const tgtM = q.match(/\bon\s+(all|every\s*device|phone|mobile|android|pc|laptop|desktop|windows|mac|macos|linux|browser|[a-z0-9][a-z0-9._-]{1,24})\s*$/i);
@@ -477,44 +478,77 @@ sys.stdout = __dost_out
 
     let cleaned = raw
       .replace(/^(?:open|launch|watch|stream|browse)\s+/i, '')
-      .replace(/\s+\b(?:in|using|via|with)\s+(?:(?:google\s+)?chrome|(?:microsoft\s+)?edge)\b/gi, '')
+      .replace(/\s+\b(?:in|using|via|with)\s+(?:(?:google\s+)?chrome|(?:microsoft\s+)?edge|browser)\b/gi, '')
       .replace(/\s+\bon\s+(?:all|every\s*device|phone|mobile|android|pc|laptop|desktop|windows|mac|macos|linux|browser|[a-z0-9][a-z0-9._-]{1,24})\s*$/i, '')
+      .replace(/\s+\bapp\b\s*$/i, '')
       .trim();
+
+    const preferApp = browser === 'auto';
 
     const urlM = cleaned.match(/^(https?:\/\/\S+)$/i);
     if (urlM) {
-      return { app: 'web', label: urlM[1], url: urlM[1], browser, target };
+      return { app: 'web', label: urlM[1], url: urlM[1], browser, target, preferApp: false, appUri: '' };
     }
     if (/^netflix\b/i.test(cleaned)) {
       const sub = cleaned.replace(/^netflix\s*(?:search\s+)?/i, '').trim();
       const url = sub ? `https://www.netflix.com/search?q=${encodeURIComponent(sub)}` : 'https://www.netflix.com/browse';
-      return { app: 'netflix', label: sub ? `Netflix (${sub})` : 'Netflix', url, browser, target };
+      return { app: 'netflix', label: sub ? `Netflix (${sub})` : 'Netflix', url, browser, target, preferApp, appUri: 'netflix://' };
     }
     if (/^youtube\b|^yt\b/i.test(cleaned)) {
       const sub = cleaned.replace(/^(?:youtube|yt)\s*(?:search\s+|for\s+|play\s+)?/i, '').trim();
       const url = sub ? `https://www.youtube.com/results?search_query=${encodeURIComponent(sub)}` : 'https://www.youtube.com';
-      return { app: 'youtube', label: sub ? `YouTube (${sub})` : 'YouTube', url, browser, target };
+      return { app: 'youtube', label: sub ? `YouTube (${sub})` : 'YouTube', url, browser, target, preferApp, appUri: '' };
     }
-    if (/^(?:amazon\s+)?prime(?:\s*video)?\b/i.test(cleaned)) {
-      const sub = cleaned.replace(/^(?:amazon\s+)?prime(?:\s*video)?\s*/i, '').trim();
+    if (/^(?:amazon\s+prime(?:\s*video)?|prime\s*video|amazon|prime)\b/i.test(cleaned)) {
+      const sub = cleaned.replace(/^(?:amazon\s+prime(?:\s*video)?|prime\s*video|amazon|prime)\s*/i, '').trim();
       const url = sub ? `https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${encodeURIComponent(sub)}` : 'https://www.primevideo.com';
-      return { app: 'prime', label: sub ? `Prime Video (${sub})` : 'Prime Video', url, browser, target };
+      return { app: 'prime', label: sub ? `Prime Video (${sub})` : 'Prime Video', url, browser, target, preferApp, appUri: 'primevideo://' };
     }
-    if (/^(?:jio\s*)?hotstar\b/i.test(cleaned)) {
-      const sub = cleaned.replace(/^(?:jio\s*)?hotstar\s*/i, '').trim();
+    if (/^(?:jio\s*)?hotstar\b|^jiocinema\b/i.test(cleaned)) {
+      const sub = cleaned.replace(/^(?:(?:jio\s*)?hotstar|jiocinema)\s*/i, '').trim();
       const url = sub ? `https://www.hotstar.com/in/explore?search_query=${encodeURIComponent(sub)}` : 'https://www.hotstar.com';
-      return { app: 'hotstar', label: sub ? `JioHotstar (${sub})` : 'JioHotstar', url, browser, target };
+      return { app: 'hotstar', label: sub ? `JioHotstar (${sub})` : 'JioHotstar', url, browser, target, preferApp, appUri: '' };
+    }
+    if (/^disney(?:\s*\+|\s*plus)?\b/i.test(cleaned)) {
+      const sub = cleaned.replace(/^disney(?:\s*\+|\s*plus)?\s*/i, '').trim();
+      const url = sub ? `https://www.disneyplus.com/search/${encodeURIComponent(sub)}` : 'https://www.disneyplus.com';
+      return { app: 'disney', label: sub ? `Disney+ (${sub})` : 'Disney+', url, browser, target, preferApp, appUri: 'disneyplus://' };
+    }
+    if (/^sonyliv\b/i.test(cleaned)) {
+      return { app: 'sonyliv', label: 'SonyLIV', url: 'https://www.sonyliv.com', browser, target, preferApp, appUri: '' };
+    }
+    if (/^zee5\b/i.test(cleaned)) {
+      return { app: 'zee5', label: 'ZEE5', url: 'https://www.zee5.com', browser, target, preferApp, appUri: '' };
+    }
+    if (/^apple\s*tv\b|^appletv\b/i.test(cleaned)) {
+      return { app: 'appletv', label: 'Apple TV', url: 'https://tv.apple.com', browser, target, preferApp, appUri: 'com.apple.tv://' };
     }
     if (/^spotify\b/i.test(cleaned)) {
       const sub = cleaned.replace(/^spotify\s*/i, '').trim();
       const url = sub ? `https://open.spotify.com/search/${encodeURIComponent(sub)}` : 'https://open.spotify.com';
-      return { app: 'spotify', label: sub ? `Spotify (${sub})` : 'Spotify', url, browser, target };
+      const appUri = sub ? `spotify:search:${encodeURIComponent(sub)}` : 'spotify:';
+      return { app: 'spotify', label: sub ? `Spotify (${sub})` : 'Spotify', url, browser, target, preferApp, appUri };
+    }
+    if (/^whatsapp\b/i.test(cleaned)) {
+      return { app: 'whatsapp', label: 'WhatsApp', url: 'https://web.whatsapp.com', browser, target, preferApp, appUri: 'whatsapp://' };
+    }
+    if (/^telegram\b/i.test(cleaned)) {
+      return { app: 'telegram', label: 'Telegram', url: 'https://web.telegram.org', browser, target, preferApp, appUri: 'tg://' };
+    }
+    if (/^discord\b/i.test(cleaned)) {
+      return { app: 'discord', label: 'Discord', url: 'https://discord.com/app', browser, target, preferApp, appUri: 'discord://' };
+    }
+    if (/^vlc\b/i.test(cleaned)) {
+      return { app: 'vlc', label: 'VLC Media Player', url: 'https://www.videolan.org/vlc/', browser, target, preferApp: true, appUri: 'vlc://' };
     }
     if (/^(?:chrome|google\s+chrome)\b/i.test(cleaned)) {
-      return { app: 'chrome', label: 'Google Chrome', url: 'https://www.google.com', browser: 'chrome', target };
+      return { app: 'chrome', label: 'Google Chrome', url: 'https://www.google.com', browser: 'chrome', target, preferApp: false, appUri: '' };
     }
     if (/^(?:edge|microsoft\s+edge)\b/i.test(cleaned)) {
-      return { app: 'edge', label: 'Microsoft Edge', url: 'https://www.bing.com', browser: 'edge', target };
+      return { app: 'edge', label: 'Microsoft Edge', url: 'https://www.bing.com', browser: 'edge', target, preferApp: false, appUri: '' };
+    }
+    if (/\s+app$/i.test(raw.replace(/\s+\bon\s+.+$/i, '').trim()) && /^[a-z0-9._ -]{2,30}$/i.test(cleaned)) {
+      return { app: cleaned.toLowerCase(), label: cleaned, url: `https://www.google.com/search?q=${encodeURIComponent(cleaned)}`, browser, target, preferApp: true, appUri: '' };
     }
     return null;
   }

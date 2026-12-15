@@ -1,6 +1,8 @@
 # Dost.ai OS — Multi-Device Linked Fleet Setup (`kiran10299@gmail.com`)
 
-Control **Spotify playlists**, **Netflix**, **YouTube**, **Prime Video**, **JioHotstar**, **Chrome**, and **Microsoft Edge** across **all devices signed in by Kiran (`kiran10299@gmail.com`)** — Windows PCs, Android phones, macOS/Linux machines, and open browsers.
+Control **Netflix**, **Amazon Prime Video**, **YouTube**, **JioHotstar**, **Disney+**, **SonyLIV**, **ZEE5**, **Apple TV**, **Spotify**, **WhatsApp**, **Chrome**, and **Microsoft Edge** across **all devices signed in by Kiran (`kiran10299@gmail.com`)** — Windows PCs, Android phones, macOS/Linux machines, and open browsers.
+
+**Smart App-First Mode (Default):** Every device agent checks whether the **native app** (Microsoft Store / desktop app on Windows, Android package on phone, `.app` on macOS) is actually installed first and launches the native app immediately. If that app is not installed on a device (or you explicitly say `in edge` / `in chrome`), it falls back automatically to your browser!
 
 ## How Account-Keyed Fleet Sync Works (Zero Server Database, Zero Secrets in Git)
 
