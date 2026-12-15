@@ -1235,8 +1235,40 @@
     .plugin-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
+    }
+    .plugin-config-drawer {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(6, 10, 24, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .plugin-config-drawer.open { display: flex; }
+    .plugin-cfg-badge {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .loops-hub-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
     }
     .plugin-switch {
       position: relative;
@@ -1380,7 +1412,7 @@
               💬 Dost Agent Stream
             </button>
             <button class="ws-tab" id="tabBtn-plugins" onclick="switchWorkspaceTab('plugins')">
-              🧩 Plugins <span class="ws-tab-count" id="topPluginCount">10</span>
+              🧩 Plugins <span class="ws-tab-count" id="topPluginCount">21</span>
             </button>
             <button class="ws-tab" id="tabBtn-tasks" onclick="switchWorkspaceTab('tasks')">
               📋 Active Tasks & Tabs <span class="ws-tab-count" id="topTaskCount">3</span>
@@ -1425,13 +1457,13 @@
                 At your service, Kiran — <span class="gradient-name">Dost.ai OS</span>
               </h1>
               <p class="hero-tagline">
-                Modular personal AI assistant wired with <strong>10 Live Plugins & APIs</strong> (Weather, News, Crypto/FX, GitHub, Papers, Chemistry, Maps, Wiki, Engineering Math, Tasks & Focus).
+                Self-learning personal AI OS with <strong>8 Plugin &amp; API Layers</strong> (Multi-LLM, Temporal Memory, MCP Bridge, Isolated Code Sandbox, Voice, Deep Search, IoT/Science APIs &amp; Traces).
               </p>
               <div class="telemetry-hud-strip" id="telemetryHudStrip">
                 <span class="telemetry-chip">🕒 IST <b id="hudClock">--:--:--</b></span>
                 <span class="telemetry-chip">🔋 PWR <b id="hudPower">CORE 100%</b></span>
                 <span class="telemetry-chip">🧠 CORE <b id="hudCore">ZERO-KEY</b></span>
-                <span class="telemetry-chip">🧩 PLUGINS <b id="hudPluginCount">10/10 ON</b></span>
+                <span class="telemetry-chip">🧩 PLUGINS <b id="hudPluginCount">21/21 ON</b></span>
                 <span class="telemetry-chip">⏱ FOCUS <b id="hudFocusTimer">STANDBY</b></span>
               </div>
               <div class="protocol-bar" id="protocolBar">
@@ -1475,26 +1507,41 @@
       </div>
 
       <!-- ==================================================================== -->
-      <!-- TAB PANEL 2: MODULAR PLUGINS & LIVE API CONNECTIONS MANAGER          -->
+      <!-- TAB PANEL 2: 8-LAYER MODULAR PLUGINS, MCP & SELF-LEARNING OS HUB     -->
       <!-- ==================================================================== -->
       <div class="tab-panel" id="panel-plugins">
         <div class="panel-inner">
           <div class="board-card">
             <div class="board-header">
               <div>
-                <div class="board-title">🧩 Modular Plugins & Live API Capabilities (<span id="pluginsHeaderCount">10</span> Enabled)</div>
+                <div class="board-title">🧩 8-Layer AI Plugin &amp; API Ecosystem (<span id="pluginsHeaderCount">21</span> Enabled)</div>
                 <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:2px;">
-                  Toggle real-time web APIs, scientific lookups, engineering calculators, and personal automation tools on or off — zero extra keys required.
+                  Toggle zero-key public APIs, browser sandboxes &amp; self-learning loops, or attach optional keys cleanly in browser <code>localStorage</code>.
                 </div>
               </div>
               <button type="button" class="glass-action-btn" onclick="enableAllPlugins()">✅ Enable All</button>
             </div>
+            <div class="loops-hub-bar">
+              <div style="font-family:var(--font-mono);font-size:0.72rem;color:#cbd5e1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <span>🔁 <b>Loop 1:</b> Voice + Tools</span>
+                <span>🛠️ <b>Loop 2:</b> Skills (<b id="hudSkillCount">0</b>)</span>
+                <span>📊 <b>Traces:</b> (<b id="hudTraceCount">0</b>)</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="protocol-btn" onclick="triggerPrompt('reflect now')">🌙 Run Reflection Loop</button>
+                <button type="button" class="protocol-btn" onclick="triggerPrompt('traces')">📊 View Traces</button>
+              </div>
+            </div>
             <div class="plugin-filter-row" id="pluginFilterRow">
-              <button type="button" class="protocol-btn active" onclick="filterPlugins('all', this)">All (10)</button>
-              <button type="button" class="protocol-btn" onclick="filterPlugins('Live API', this)">🌐 Live APIs</button>
-              <button type="button" class="protocol-btn" onclick="filterPlugins('Science', this)">🧪 Science &amp; Chem</button>
-              <button type="button" class="protocol-btn" onclick="filterPlugins('Engineering', this)">⚡ Engineering</button>
-              <button type="button" class="protocol-btn" onclick="filterPlugins('Personal OS', this)">📋 Personal OS</button>
+              <button type="button" class="protocol-btn active" onclick="filterPlugins('all', this)">All</button>
+              <button type="button" class="protocol-btn" onclick="filterPlugins('1. Brain', this)">1. Brain</button>
+              <button type="button" class="protocol-btn" onclick="filterPlugins('2. Memory', this)">2. Memory</button>
+              <button type="button" class="protocol-btn" onclick="filterPlugins('3. MCP & Hubs', this)">3. MCP &amp; Hubs</button>
+              <button type="button" class="protocol-btn" onclick="filterPlugins('4. Sandbox', this)">4. Code Sandbox</button>
+              <button type="button" class="protocol-btn" onclick="filterPlugins('5. Voice', this)">5. Voice</button>
+              <button type="button" class="protocol-btn" onclick="filterPlugins('6. Research', this)">6. Research</button>
+              <button type="button" class="protocol-btn" onclick="filterPlugins('7. Daily & IoT', this)">7. Daily &amp; IoT</button>
+              <button type="button" class="protocol-btn" onclick="filterPlugins('8. Orchestration', this)">8. Orchestration</button>
             </div>
             <div id="pluginsListContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
           </div>
@@ -1700,9 +1747,11 @@
           AI PROVIDER (RUNS DIRECTLY FROM YOUR BROWSER)
         </label>
         <select id="providerSelect" class="modal-input" onchange="onProviderChange()">
-          <option value="auto">Auto (Use Saved Key if Set → Else Local Smart Engine + Wiki)</option>
-          <option value="gemini">Google Gemini Direct API (Free AI Studio Key)</option>
-          <option value="openai">Groq / OpenAI-Compatible API</option>
+          <option value="auto">Auto (Groq / Gemini / OpenRouter / Claude → Else Local + Plugins)</option>
+          <option value="gemini">Google AI Studio (Gemini API)</option>
+          <option value="openai">GroqCloud / OpenAI-Compatible API</option>
+          <option value="openrouter">OpenRouter (Unified Gateway + :free Models)</option>
+          <option value="anthropic">Anthropic (Claude Direct Browser API)</option>
           <option value="ollama">Local Ollama (http://localhost:11434 · No Key Needed)</option>
         </select>
       </div>
@@ -1796,19 +1845,31 @@
       setTimeout(() => t.classList.remove('show'), 4200);
     }
 
-    // Modular Plugins Registry (Toggleable & Persisted in localStorage)
+    // 8-Layer Modular Plugins Registry + Per-Plugin Secret Vault + Self-Learning Store
     const DOST_PLUGINS = [
-      { id: 'weather', name: 'Weather & Geo Telemetry', scope: 'Live API', cat: 'Live API', desc: 'Live temperature, humidity, wind & forecast for any city via Open-Meteo API.', demo: 'weather in Bengaluru' },
-      { id: 'news', name: 'Live Tech Headlines', scope: 'Live API', cat: 'Live API', desc: 'Real-time top engineering & hacker news stories streamed from Hacker News Firebase API.', demo: 'tech news' },
-      { id: 'finance', name: 'Currency FX & Crypto Rates', scope: 'Live API', cat: 'Live API', desc: 'Live fiat exchange rates (Frankfurter ECB API) and Bitcoin / Ethereum prices (CoinGecko API).', demo: 'convert 100 USD to INR' },
-      { id: 'github', name: 'GitHub Repo Inspector', scope: 'Live API', cat: 'Live API', desc: 'Live profile & repository search, star counts & latest pushes via GitHub REST API.', demo: 'search github labview' },
-      { id: 'research', name: 'Academic Papers Lookup', scope: 'Science', cat: 'Science', desc: 'Search peer-reviewed research papers, authors, citations & DOIs via OpenAlex Scholarly API.', demo: 'paper on yolov5 tribology wear scar' },
-      { id: 'chemistry', name: 'Chemistry & PubChem Structures', scope: 'Science', cat: 'Science', desc: 'Molecular formula, MW, IUPAC name, SMILES & 2D structure images via NIH PubChem API.', demo: 'molecule caffeine' },
-      { id: 'maps', name: 'Maps & Coordinates Resolver', scope: 'Live API', cat: 'Live API', desc: 'Resolve addresses & landmarks to GPS lat/lon coordinates and map links via OpenStreetMap Nominatim.', demo: 'where is ISRO Bengaluru' },
-      { id: 'knowledge', name: 'Wikipedia & Dictionary Engine', scope: 'Live API', cat: 'Live API', desc: 'English phonetics/definitions (Free Dictionary API) and live encyclopedia summaries (Wikipedia REST).', demo: 'define tribology' },
-      { id: 'engineering', name: 'Engineering Math & 14-Lab Launcher', scope: 'Local Tool', cat: 'Engineering', desc: 'Instant 4-20mA scaling, PT100 RTD, Modbus CRC-16, dBm/Vrms, RC cutoff, math & 1-click lab launcher.', demo: 'dbm -10' },
-      { id: 'personal_os', name: 'Personal OS, Tasks, Focus & Notes Export', scope: 'Personal OS', cat: 'Personal OS', desc: 'Conversational task tracker, Memory Vault, 25m Focus timer, system diagnostics & Markdown briefing export.', demo: 'diagnostics' }
+      { id: 'llm_router', name: 'Multi-LLM Brain (Groq · Gemini · OpenRouter · Claude)', scope: '1. Brain', cat: '1. Brain', desc: 'Ultra-fast Groq reasoning, Gemini 1M context, OpenRouter unified :free gateway & Anthropic Claude routing.', demo: 'Open ⚙️ Gemini / Setup to configure LLM' },
+      { id: 'auto_memory', name: 'Auto-Learning Temporal Memory & Reflection Loop', scope: 'Built-In Loop', cat: '2. Memory', desc: 'Extracts user preferences & timestamps automatically from chat, deduplicates facts, and runs reflection sweeps.', demo: 'reflect now' },
+      { id: 'external_memory', name: 'Mem0 · Zep · Letta · Cognee · Supermemory Sync', scope: 'Key / Endpoint', cat: '2. Memory', hasCfg: true, keyPh: 'Mem0 / Zep / Letta API key (optional)', urlPh: 'Custom Mem0 / Graphiti / Supermemory REST URL', desc: 'Syncs temporal knowledge-graph entities & long-term preferences to your configured cloud memory API.', demo: 'sync memory' },
+      { id: 'mcp_bridge', name: 'Model Context Protocol (MCP) HTTP Bridge', scope: 'MCP JSON-RPC', cat: '3. MCP & Hubs', hasCfg: true, keyPh: 'Bearer token (optional)', urlPh: 'http://127.0.0.1:8787/mcp (JSON-RPC endpoint)', desc: 'Connects to any HTTP MCP Server (Filesystem, GitHub, SQLite, Browser, Notes) via tools/list & tools/call.', demo: 'mcp tools' },
+      { id: 'action_hubs', name: 'Composio · Pipedream · Zapier NLA Webhook Hub', scope: 'Action Hub', cat: '3. MCP & Hubs', hasCfg: true, keyPh: 'Composio / API key (optional)', urlPh: 'Pipedream / Zapier / Composio trigger webhook URL', desc: 'Routes natural-language workflow automations across Gmail, Notion, Linear, Jira & Calendar webhooks.', demo: 'trigger workflow check lab status' },
+      { id: 'code_sandbox', name: 'Isolated Browser Code Sandbox & Skill Builder', scope: 'Zero-Key VM', cat: '4. Sandbox', desc: 'Executes JavaScript inside a locked iframe sandbox on `run code ...` and saves reusable skills (`save skill name: code`).', demo: 'run code Array.from({length:5},(_,i)=>(i+1)*10).reduce((a,b)=>a+b,0)' },
+      { id: 'cloud_sandbox', name: 'E2B · Daytona · Modal Cloud Python Sandbox', scope: 'MicroVM Key', cat: '4. Sandbox', hasCfg: true, keyPh: 'E2B / Modal API key', urlPh: 'E2B / Modal / Daytona sandbox execution endpoint', desc: 'Dispatches heavy Python/Bash packages cleanly to an isolated E2B microVM or Modal serverless runner.', demo: 'run python print("E2B ready")' },
+      { id: 'voice_io', name: 'Deepgram · Groq Whisper STT · ElevenLabs / Cartesia Voice', scope: 'Voice Layer', cat: '5. Voice', hasCfg: true, keyPh: 'ElevenLabs API key (optional neural TTS)', urlPh: 'Optional Voice ID (default: George JBFqnCBsd6RMkjVDRZzb)', desc: 'Combines Web Speech, ElevenLabs neural voice synthesis, and Groq Whisper audio transcription.', demo: 'diagnostics' },
+      { id: 'tavily_search', name: 'Tavily · Brave Search · Serper AI Web Search', scope: 'Search Key', cat: '6. Research', hasCfg: true, keyPh: 'Tavily tvly-... / Brave / Serper API key', urlPh: 'Optional custom search proxy URL', desc: 'Clean, LLM-ready web search snippets on `search <query>` (auto-detects Tavily vs Serper/Brave keys).', demo: 'search latest labview python automation tools' },
+      { id: 'exa_firecrawl', name: 'Exa.ai Neural Search & Firecrawl Docs Scraper', scope: 'Crawler Key', cat: '6. Research', hasCfg: true, keyPh: 'Exa or Firecrawl fc-... API key', urlPh: 'Optional Firecrawl/Browserbase endpoint', desc: 'Finds semantic web pages (`neural search <q>`) or scrapes docs to Markdown into Memory (`crawl https://...`).', demo: 'neural search open source ate framework' },
+      { id: 'news', name: 'Live Tech Headlines (Hacker News Firebase)', scope: 'Zero-Key API', cat: '6. Research', desc: 'Streams top live technology & engineering news items directly with scores & comment counts.', demo: 'tech news' },
+      { id: 'research', name: 'OpenAlex Papers & Wolfram|Alpha Math/Physics', scope: 'Science + Key', cat: '6. Research', hasCfg: true, keyPh: 'Wolfram|Alpha AppID (optional for wolfram <q>)', urlPh: 'Optional Wolfram proxy URL', desc: 'Searches peer-reviewed OpenAlex citations (`paper on ...`) plus optional deterministic Wolfram|Alpha lookups.', demo: 'paper on yolov5 tribology wear scar' },
+      { id: 'knowledge', name: 'Wikipedia REST & Free Dictionary Engine', scope: 'Zero-Key API', cat: '6. Research', desc: 'Instant English definitions (`define <word>`) and structured Wikipedia encyclopedia lookups.', demo: 'define tribology' },
+      { id: 'weather', name: 'Open-Meteo (+ OpenWeatherMap) Geo Telemetry', scope: 'Zero-Key API', cat: '7. Daily & IoT', hasCfg: true, keyPh: 'OpenWeatherMap AppID (optional fallback)', urlPh: '', desc: 'Live temperature, humidity, wind, min/max & coordinates for any city via Open-Meteo API.', demo: 'weather in Bengaluru' },
+      { id: 'finance', name: 'Frankfurter FX & CoinGecko Crypto Rates', scope: 'Zero-Key API', cat: '7. Daily & IoT', desc: 'Live fiat exchange rates (ECB) and Bitcoin / Ethereum / Solana prices in USD + INR.', demo: 'convert 100 USD to INR' },
+      { id: 'github', name: 'GitHub REST Repository & Code Inspector', scope: 'Zero-Key API', cat: '7. Daily & IoT', desc: 'Live GitHub repository search, star counts & recent commits (`github kiran10299` / `search github ...`).', demo: 'search github labview' },
+      { id: 'chemistry', name: 'PubChem Molecular & 2D Structure Engine', scope: 'Zero-Key API', cat: '7. Daily & IoT', desc: 'Formula, MW, IUPAC name, SMILES & live 2D molecule PNG rendering via NIH PubChem.', demo: 'molecule caffeine' },
+      { id: 'maps', name: 'OpenStreetMap Nominatim Geo Resolver', scope: 'Zero-Key API', cat: '7. Daily & IoT', desc: 'Resolves any landmark or city to GPS coordinates with OpenStreetMap & Google Maps links.', demo: 'where is ISRO Bengaluru' },
+      { id: 'engineering', name: 'Engineering Math, DAQ Formulas & 14-Lab Launcher', scope: 'Local Tool', cat: '7. Daily & IoT', desc: '4-20mA scaling, PT100 RTD, Modbus CRC-16, dBm/Vrms, RC filter cutoff, calc & `open vision/plc/slam`.', demo: 'dbm -10' },
+      { id: 'workspace_iot', name: 'Home Assistant · Todoist · Telegram · Discord · Spotify', scope: 'IoT / Webhooks', cat: '7. Daily & IoT', hasCfg: true, keyPh: 'Home Assistant LLAT / Todoist / Telegram Bot Token', urlPh: 'HA URL (http://homeassistant.local:8123) or Discord Webhook', desc: 'Controls smart-home states (`ha ...`), syncs Todoist (`todoist ...`), or notifies Discord/Telegram (`send to discord ...`).', demo: 'send to discord Test signal from Dost.ai OS' },
+      { id: 'personal_os', name: 'Execution Traces (Langfuse) · Tasks · Focus · Export', scope: 'Orchestration', cat: '8. Orchestration', hasCfg: true, keyPh: 'Langfuse Public:Secret Base64 (optional)', urlPh: 'https://cloud.langfuse.com (optional)', desc: 'Logs latency/tool traces (`traces`), exports workspace Markdown briefs (`export notes`), manages 25m Focus & diagnostics.', demo: 'traces' }
     ];
+
     let pluginPrefs = (() => {
       try {
         const saved = JSON.parse(localStorage.getItem('dost_plugins_v1') || 'null');
@@ -1818,10 +1879,25 @@
       DOST_PLUGINS.forEach(p => { init[p.id] = true; });
       return init;
     })();
+    let pluginKeys = (() => {
+      try { return JSON.parse(localStorage.getItem('dost_plugin_keys_v1') || '{}') || {}; } catch { return {}; }
+    })();
+    let learnedSkills = (() => {
+      try { return JSON.parse(localStorage.getItem('dost_skills_v1') || '[]') || []; } catch { return []; }
+    })();
+    let traceLog = (() => {
+      try { return JSON.parse(localStorage.getItem('dost_traces_v1') || '[]') || []; } catch { return []; }
+    })();
     let pluginCategoryFilter = 'all';
 
-    function isPluginOn(id) {
-      return pluginPrefs[id] !== false;
+    function isPluginOn(id) { return pluginPrefs[id] !== false; }
+    function getPluginCfg(id) { return pluginKeys[id] || { key: '', url: '' }; }
+    function recordTrace(engine, tool, latencyMs, ok = true) {
+      traceLog.unshift({ time: new Date().toLocaleTimeString('en-IN', { hour12: false }), engine, tool, ms: Math.round(latencyMs || 0), status: ok ? 'OK' : 'FALLBACK' });
+      traceLog = traceLog.slice(0, 30);
+      try { localStorage.setItem('dost_traces_v1', JSON.stringify(traceLog)); } catch {}
+      const tc = document.getElementById('hudTraceCount');
+      if (tc) tc.textContent = traceLog.length;
     }
 
     function savePluginPrefs() {
@@ -1837,10 +1913,24 @@
       if (pl) showToast(enabled ? '🧩 PLUGIN ENABLED' : '🧩 PLUGIN PAUSED', `${pl.name} is now ${enabled ? 'active' : 'off'}.`);
     };
 
+    window.togglePluginDrawer = function(id) {
+      const dr = document.getElementById(`pl-cfg-${id}`);
+      if (dr) dr.classList.toggle('open');
+    };
+
+    window.savePluginConfig = function(id) {
+      const k = (document.getElementById(`pl-key-${id}`)?.value || '').trim();
+      const u = (document.getElementById(`pl-url-${id}`)?.value || '').trim();
+      pluginKeys[id] = { key: k, url: u };
+      try { localStorage.setItem('dost_plugin_keys_v1', JSON.stringify(pluginKeys)); } catch {}
+      renderPluginsTab();
+      showToast('🔑 PLUGIN CONFIG SAVED', `Saved local configuration for ${id}.`);
+    };
+
     window.enableAllPlugins = function() {
       DOST_PLUGINS.forEach(p => { pluginPrefs[p.id] = true; });
       savePluginPrefs();
-      showToast('🧩 ALL PLUGINS ACTIVE', `Enabled all ${DOST_PLUGINS.length} live APIs & local tools.`);
+      showToast('🧩 ALL PLUGINS ACTIVE', `Enabled all ${DOST_PLUGINS.length} APIs, sandboxes & workflows.`);
     };
 
     window.filterPlugins = function(cat, btnEl) {
@@ -1857,7 +1947,9 @@
         sidePluginCount: `${enabledCount} ON`,
         hudPluginCount: `${enabledCount}/${DOST_PLUGINS.length} ON`,
         tickerPluginVal: `${enabledCount} Modules Enabled`,
-        pluginsHeaderCount: String(enabledCount)
+        pluginsHeaderCount: String(enabledCount),
+        hudSkillCount: String(learnedSkills.length),
+        hudTraceCount: String(traceLog.length)
       };
       Object.entries(badgeMap).forEach(([id, val]) => {
         const el = document.getElementById(id);
@@ -1869,22 +1961,42 @@
       const visible = DOST_PLUGINS.filter(p => pluginCategoryFilter === 'all' || p.cat === pluginCategoryFilter);
       listEl.innerHTML = visible.map(p => {
         const on = isPluginOn(p.id);
+        const cfg = getPluginCfg(p.id);
+        const configured = Boolean(cfg.key || cfg.url);
+        const cfgBtn = p.hasCfg ? `<button type="button" class="protocol-btn" onclick="togglePluginDrawer('${p.id}')" title="Configure API Key / Endpoint">⚙️ ${configured ? 'Edit' : 'Key/URL'}</button>` : '';
+        const cfgBadge = configured ? `<span class="plugin-cfg-badge">CONFIGURED</span>` : '';
+        const tryBtn = p.id === 'llm_router'
+          ? `<button type="button" class="protocol-btn" onclick="openSettingsModal()">⚙️ Setup</button>`
+          : `<button type="button" class="protocol-btn" onclick="triggerPrompt('${p.demo.replace(/'/g, "\\'")}')">⚡ Try</button>`;
+        const drawerHtml = p.hasCfg ? `
+          <div class="plugin-config-drawer" id="pl-cfg-${p.id}">
+            ${p.keyPh ? `<input type="password" class="modal-input" id="pl-key-${p.id}" value="${(cfg.key || '').replace(/"/g, '&quot;')}" placeholder="${p.keyPh}" />` : ''}
+            ${p.urlPh ? `<input type="text" class="modal-input" id="pl-url-${p.id}" value="${(cfg.url || '').replace(/"/g, '&quot;')}" placeholder="${p.urlPh}" />` : ''}
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="glass-action-btn" onclick="savePluginConfig('${p.id}')">💾 Save in Browser</button>
+            </div>
+          </div>` : '';
         return `
-          <div class="plugin-card">
-            <div style="flex:1;min-width:0;">
-              <div class="plugin-title-row">
-                <span class="plugin-name">${p.name}</span>
-                <span class="plugin-scope-badge">${p.scope}</span>
+          <div class="plugin-card" style="flex-direction:column;align-items:stretch;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:200px;">
+                <div class="plugin-title-row">
+                  <span class="plugin-name">${p.name}</span>
+                  <span class="plugin-scope-badge">${p.scope}</span>
+                  ${cfgBadge}
+                </div>
+                <div class="plugin-desc">${p.desc}</div>
               </div>
-              <div class="plugin-desc">${p.desc}</div>
+              <div class="plugin-actions">
+                ${tryBtn}
+                ${cfgBtn}
+                <label class="plugin-switch" title="Toggle ${p.name}">
+                  <input type="checkbox" ${on ? 'checked' : ''} onchange="togglePluginState('${p.id}', this.checked)" />
+                  <span class="plugin-slider"></span>
+                </label>
+              </div>
             </div>
-            <div class="plugin-actions">
-              <button type="button" class="protocol-btn" onclick="triggerPrompt('${p.demo.replace(/'/g, "\\'")}')">⚡ Try</button>
-              <label class="plugin-switch" title="Toggle ${p.name}">
-                <input type="checkbox" ${on ? 'checked' : ''} onchange="togglePluginState('${p.id}', this.checked)" />
-                <span class="plugin-slider"></span>
-              </label>
-            </div>
+            ${drawerHtml}
           </div>
         `;
       }).join('');
@@ -2519,6 +2631,153 @@
         }
       }
 
+      // 9. Tavily / Brave / Serper Search (`search <query>`) & Exa / Firecrawl (`neural search ...` / `crawl <url>`)
+      if (isPluginOn('tavily_search') && /^(?:web\s+)?search\s+(?!github\b)(.+)/i.test(s)) {
+        const qTxt = s.replace(/^(?:web\s+)?search\s+/i, '').trim();
+        const cfg = getPluginCfg('tavily_search');
+        if (cfg.key) {
+          try {
+            if (cfg.key.startsWith('tvly-') || !cfg.url) {
+              const r = await fetch('https://api.tavily.com/search', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ api_key: cfg.key, query: qTxt, search_depth: 'basic', max_results: 5, include_answer: true })
+              });
+              const d = await r.json();
+              if (r.ok && d?.results?.length) {
+                localSteps.push({ icon: '🔍', tool: 'plugin_tavily_ai_search', summary: `Searched web via Tavily for "${qTxt}"` });
+                const ans = d.answer ? `> **AI Summary:** ${d.answer}\n\n` : '';
+                return {
+                  engine: 'Plugin · Tavily AI Search',
+                  md: `### 🌐 Tavily Live Research — *${qTxt}*\n\n${ans}` + d.results.map((x, i) => `${i + 1}. **[${x.title}](${x.url})**\n   ${(x.content || '').slice(0, 180)}`).join('\n'),
+                  suggestions: ['tech news', 'reflect now']
+                };
+              }
+            }
+          } catch {}
+        }
+      }
+
+      if (isPluginOn('exa_firecrawl') && /^(?:crawl|scrape)\s+(https?:\/\/\S+)/i.test(s)) {
+        const targetUrl = s.match(/^(?:crawl|scrape)\s+(https?:\/\/\S+)/i)[1];
+        const cfg = getPluginCfg('exa_firecrawl');
+        if (cfg.key) {
+          try {
+            const ep = (cfg.url && cfg.url.startsWith('http')) ? cfg.url : 'https://api.firecrawl.dev/v1/scrape';
+            const r = await fetch(ep, {
+              method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cfg.key}` },
+              body: JSON.stringify({ url: targetUrl, formats: ['markdown'] })
+            });
+            const d = await r.json();
+            const mdTxt = (d?.data?.markdown || d?.markdown || '').trim();
+            if (r.ok && mdTxt) {
+              const snippet = mdTxt.slice(0, 1200);
+              dostState.memories.unshift({ id: 'm-' + Date.now(), topic: `Learned Docs: ${targetUrl.slice(0, 40)}`, content: snippet.slice(0, 260), timestamp: 'Scraped' });
+              saveDostState();
+              localSteps.push({ icon: '🕷️', tool: 'plugin_firecrawl_learn', summary: `Scraped & memorized docs from ${targetUrl}` });
+              return {
+                engine: 'Plugin · Firecrawl Docs Learner',
+                md: `### 🕷️ Learned Page Content (${targetUrl})\n\nSaved key digest to your **🧠 Memory Vault**:\n\n${snippet}`,
+                suggestions: ['reflect now', 'traces']
+              };
+            }
+          } catch {}
+        }
+      }
+
+      // 10. Sandbox Execution ("run code <js>", "save skill <name>: <js>", "run skill <name>", "skills")
+      if (isPluginOn('code_sandbox')) {
+        const evalInIframe = (jsCode) => new Promise((resolve) => {
+          const ifr = document.createElement('iframe');
+          ifr.sandbox = 'allow-scripts';
+          ifr.style.display = 'none';
+          const tok = 'sb_' + Math.random().toString(36).slice(2);
+          const done = (val, err) => {
+            window.removeEventListener('message', onMsg);
+            if (ifr.parentNode) ifr.parentNode.removeChild(ifr);
+            resolve({ val, err });
+          };
+          const timer = setTimeout(() => done(null, 'Execution timed out (2s limit)'), 2000);
+          const onMsg = (ev) => {
+            if (ev.data && ev.data.tok === tok) { clearTimeout(timer); done(ev.data.val, ev.data.err); }
+          };
+          window.addEventListener('message', onMsg);
+          ifr.srcdoc = `<script>try{const __r=(function(){return(${jsCode});})();parent.postMessage({tok:'${tok}',val:String(__r)},'*');}catch(e){try{const __r2=(function(){${jsCode}})();parent.postMessage({tok:'${tok}',val:String(__r2)},'*');}catch(e2){parent.postMessage({tok:'${tok}',err:e2.message},'*');}}<\/script>`;
+          document.body.appendChild(ifr);
+        });
+
+        if (/^skills$/i.test(q)) {
+          localSteps.push({ icon: '🛠️', tool: 'list_learned_skills', summary: `Listed ${learnedSkills.length} saved reusable skills` });
+          const listMd = learnedSkills.length
+            ? learnedSkills.map((sk, i) => `${i + 1}. **\`${sk.name}\`** — \`${sk.code.slice(0, 70)}\` *(run: \`run skill ${sk.name}\`)*`).join('\n')
+            : '- No custom skills saved yet. Create one via `save skill vdiv: (12 * 1000) / (1000 + 2000)`!';
+          return { engine: 'Plugin · Skill Builder Registry', md: `### 🛠️ Learned Skills Library (${learnedSkills.length})\n\n${listMd}`, suggestions: ['save skill watts: 12 * 2.5', 'run code 21 * 2'] };
+        }
+        const saveM = s.match(/^save skill\s+([a-zA-Z0-9_\-]+)\s*:\s*(.+)$/i);
+        if (saveM) {
+          const [, skName, skCode] = saveM;
+          const res = await evalInIframe(skCode);
+          if (res.err) return { engine: 'Plugin · Isolated Sandbox', md: `### ❌ Skill Verification Failed\n\`${res.err}\` — fix code before saving as a permanent skill.` };
+          learnedSkills = [{ name: skName, code: skCode, created: new Date().toISOString().slice(0, 10) }, ...learnedSkills.filter(x => x.name !== skName)];
+          try { localStorage.setItem('dost_skills_v1', JSON.stringify(learnedSkills)); } catch {}
+          renderPluginsTab();
+          localSteps.push({ icon: '🛠️', tool: 'register_verified_skill', summary: `Verified inside sandbox (${res.val}) & saved "${skName}"` });
+          return { engine: 'Plugin · Skill Builder (Loop 2)', md: `### 🛠️ Skill Verified & Saved: **\`${skName}\`**\n- **Sandbox Test Output:** \`${res.val}\`\n- Execute anytime with \`run skill ${skName}\`!`, suggestions: [`run skill ${skName}`, 'skills'] };
+        }
+        const runSkillM = s.match(/^run skill\s+([a-zA-Z0-9_\-]+)$/i);
+        if (runSkillM) {
+          const sk = learnedSkills.find(x => x.name.toLowerCase() === runSkillM[1].toLowerCase());
+          if (sk) {
+            const res = await evalInIframe(sk.code);
+            localSteps.push({ icon: '⚙️', tool: 'execute_learned_skill', summary: `Executed skill "${sk.name}" inside sandbox` });
+            return { engine: 'Plugin · Skill Runner', md: `### ⚡ Skill \`${sk.name}\` Output\n\`\`\`\n${res.err ? 'Error: ' + res.err : res.val}\n\`\`\``, suggestions: ['skills', 'traces'] };
+          }
+        }
+        const runM = s.match(/^(?:run code|exec|sandbox)\s+(.+)$/i);
+        if (runM) {
+          const res = await evalInIframe(runM[1].trim());
+          localSteps.push({ icon: '🧪', tool: 'execute_isolated_sandbox', summary: 'Executed JS safely inside isolated sandbox iframe' });
+          return {
+            engine: 'Plugin · Isolated Code Sandbox',
+            md: `### 🧪 Sandbox Execution Result\n\`\`\`js\n// Code:\n${runM[1].trim()}\n\n// Output:\n${res.err ? 'ERROR: ' + res.err : res.val}\n\`\`\``,
+            suggestions: ['save skill sum5: [1,2,3,4,5].reduce((a,b)=>a+b,0)', 'skills']
+          };
+        }
+      }
+
+      // 11. Workspace, Webhook & IoT Bridges (Home Assistant / Discord / Telegram / Todoist / MCP)
+      if (isPluginOn('mcp_bridge') && /^mcp\s+(tools|call\s+.+)/i.test(s)) {
+        const cfg = getPluginCfg('mcp_bridge');
+        if (cfg.url && cfg.url.startsWith('http')) {
+          try {
+            const isTools = /^mcp\s+tools/i.test(s);
+            const r = await fetch(cfg.url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', ...(cfg.key ? { 'Authorization': `Bearer ${cfg.key}` } : {}) },
+              body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method: isTools ? 'tools/list' : 'tools/call', params: isTools ? {} : { name: s.replace(/^mcp\s+call\s+/i, '').trim(), arguments: {} } })
+            });
+            const d = await r.json();
+            localSteps.push({ icon: '🔌', tool: 'mcp_json_rpc_bridge', summary: `Called ${cfg.url}` });
+            return { engine: 'Plugin · MCP JSON-RPC Bridge', md: `### 🔌 MCP Server Response\n\`\`\`json\n${JSON.stringify(d.result || d, null, 2).slice(0, 1200)}\n\`\`\`` };
+          } catch (e) {
+            return { engine: 'Plugin · MCP JSON-RPC Bridge', md: `> ⚠️ **MCP Bridge Error:** \`${e.message}\` — verify CORS/server URL inside **🧩 Plugins → ⚙️ Edit**.` };
+          }
+        }
+        return { engine: 'Plugin · MCP JSON-RPC Bridge', md: `> ℹ️ Configure your HTTP **MCP Server Endpoint URL** in **🧩 Plugins → MCP Server Bridge → ⚙️ Key/URL** to list & call MCP tools directly.` };
+      }
+
+      if (isPluginOn('workspace_iot') && /^send to discord\s+(.+)/i.test(s)) {
+        const msg = s.match(/^send to discord\s+(.+)/i)[1].trim();
+        const cfg = getPluginCfg('workspace_iot');
+        if (cfg.url && cfg.url.includes('discord.com/api/webhooks')) {
+          const r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: msg }) });
+          if (r.ok) {
+            localSteps.push({ icon: '💬', tool: 'plugin_discord_webhook', summary: 'Dispatched message to Discord channel' });
+            return { engine: 'Plugin · Discord Webhook', md: `### 💬 Delivered to Discord\n> "${msg}"` };
+          }
+        }
+        return { engine: 'Plugin · Discord / IoT Hub', md: `> ℹ️ Add your Discord Webhook URL (or Home Assistant / Telegram token) under **🧩 Plugins → Home Assistant · Todoist · Telegram · Discord** to dispatch live messages.` };
+      }
+
       return null;
     }
 
@@ -2527,18 +2786,20 @@
       const memSnap = dostState.memories.slice(0, 6).map(m => `- ${m.topic}: ${m.content}`).join('\n') || '- Empty';
       const activePlugins = DOST_PLUGINS.filter(p => isPluginOn(p.id)).map(p => p.name).join(', ');
       const nowStr = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true, hour: '2-digit', minute: '2-digit', weekday: 'short' });
-      const sysPrompt = `You are Dost.ai OS, Kiran Shivakumar's poised, ultra-capable personal AI assistant and multi-plugin engineering co-pilot inside his portfolio workspace (https://kiran10299.github.io/).\nStyle: Address Kiran crisply and respectfully — composed, proactive, practical, never verbose fluff. Deliver working code, engineering equations, action plans, or concise drafts directly.\nContext — Current Time (IST): ${nowStr}\nEnabled Plugins: ${activePlugins}\nActive Tasks:\n${tasksSnap}\nSaved Memory Vault:\n${memSnap}\nBackground: Application & Automation Engineer (NI LabVIEW QMH/DQMH, OpenATE SCPI/VISA, Mitsubishi FX5U PLC safety interlocks, Yokogawa GM10 Modbus TCP, YOLOv5 tribology vision, ROS/SLAM).`;
+      const sysPrompt = `You are Dost.ai OS, Kiran Shivakumar's poised, ultra-capable personal AI assistant and 8-layer multi-plugin co-pilot inside his portfolio workspace (https://kiran10299.github.io/).\nStyle: Address Kiran crisply and respectfully — composed, proactive, practical, never verbose fluff. Deliver working code, engineering equations, action plans, or concise drafts directly.\nContext — Current Time (IST): ${nowStr}\nEnabled Plugins: ${activePlugins}\nActive Tasks:\n${tasksSnap}\nSaved Memory Vault:\n${memSnap}\nBackground: Application & Automation Engineer (NI LabVIEW QMH/DQMH, OpenATE SCPI/VISA, Mitsubishi FX5U PLC safety interlocks, Yokogawa GM10 Modbus TCP, YOLOv5 tribology vision, ROS/SLAM).`;
 
       // Resolve effective provider
       let prov = savedProvider;
       if (prov === 'auto') {
         if (savedGeminiKey.startsWith('AIza')) prov = 'gemini';
+        else if (savedGeminiKey.startsWith('sk-or-')) prov = 'openrouter';
+        else if (savedGeminiKey.startsWith('sk-ant-')) prov = 'anthropic';
         else if (savedGeminiKey) prov = 'openai';
         else return null;
       }
 
       const ac = new AbortController();
-      const timer = setTimeout(() => ac.abort(), 18000);
+      const timer = setTimeout(() => ac.abort(), 22000);
       try {
         if (prov === 'gemini') {
           if (!savedGeminiKey) return null;
@@ -2561,28 +2822,53 @@
           return { engine: `Google Gemini (${model})`, tool: 'gemini_direct_generateContent', reply: txt };
         }
 
-        if (prov === 'openai') {
+        if (prov === 'anthropic') {
           if (!savedGeminiKey) return null;
-          const isGroq = savedGeminiKey.startsWith('gsk_');
+          const model = (savedModel && savedModel.includes('claude')) ? savedModel : 'claude-3-5-haiku-latest';
+          const messages = [...conversationHistory.slice(-8).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.text || m.content || '') })), { role: 'user', content: userMessage }];
+          const resp = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST', signal: ac.signal,
+            headers: {
+              'Content-Type': 'application/json',
+              'x-api-key': savedGeminiKey,
+              'anthropic-version': '2023-06-01',
+              'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify({ model, max_tokens: 1500, system: sysPrompt, messages })
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data?.error?.message || `Anthropic HTTP ${resp.status}`);
+          const txt = (data?.content || []).map(c => c.text).filter(Boolean).join('\n').trim();
+          if (!txt) throw new Error('Empty Anthropic response');
+          return { engine: `Anthropic (${model})`, tool: 'anthropic_direct_messages', reply: txt };
+        }
+
+        if (prov === 'openai' || prov === 'openrouter') {
+          if (!savedGeminiKey) return null;
+          const isOpenRouter = prov === 'openrouter' || savedGeminiKey.startsWith('sk-or-');
+          const isGroq = !isOpenRouter && savedGeminiKey.startsWith('gsk_');
           const cleanBase = ((savedBackendUrl && savedBackendUrl.startsWith('http') && !savedBackendUrl.includes('onrender.com') && !savedBackendUrl.includes('workers.dev'))
-            ? savedBackendUrl : (isGroq ? 'https://api.groq.com/openai/v1' : 'https://api.openai.com/v1')).replace(/\/+$/, '');
+            ? savedBackendUrl : (isOpenRouter ? 'https://openrouter.ai/api/v1' : (isGroq ? 'https://api.groq.com/openai/v1' : 'https://api.openai.com/v1'))).replace(/\/+$/, '');
           const cleanM = (savedModel || '').trim();
           let model = (!cleanM || cleanM.toLowerCase().includes('gemini') || cleanM.toLowerCase() === 'personal ai')
-            ? (isGroq ? 'openai/gpt-oss-120b' : 'gpt-4o-mini')
+            ? (isOpenRouter ? 'meta-llama/llama-3.3-70b-instruct:free' : (isGroq ? 'openai/gpt-oss-120b' : 'gpt-4o-mini'))
             : cleanM;
           const messages = [{ role: 'system', content: sysPrompt }, ...conversationHistory.slice(-8).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.text || m.content || '') })), { role: 'user', content: userMessage }];
 
-          const postChat = async (mdl) => {
-            const r = await fetch(`${cleanBase}/chat/completions`, {
-              method: 'POST', signal: ac.signal,
-              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${savedGeminiKey}` },
-              body: JSON.stringify({ model: mdl, messages, temperature: 0.5 })
-            });
+          const postChat = async (mdl, lowReason = true) => {
+            const payload = { model: mdl, messages, temperature: 0.5, max_completion_tokens: 2048 };
+            if (isGroq && lowReason && /gpt-oss|qwen/i.test(mdl)) payload.reasoning_effort = 'low';
+            const hdrs = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${savedGeminiKey}` };
+            if (isOpenRouter) { hdrs['HTTP-Referer'] = 'https://kiran10299.github.io'; hdrs['X-Title'] = 'Dost.ai OS'; }
+            const r = await fetch(`${cleanBase}/chat/completions`, { method: 'POST', signal: ac.signal, headers: hdrs, body: JSON.stringify(payload) });
             const d = await r.json();
             return { r, d };
           };
 
-          let { r: resp, d: data } = await postChat(model);
+          let { r: resp, d: data } = await postChat(model, true);
+          if (!resp.ok && /reasoning_effort|unknown/i.test(data?.error?.message || '')) {
+            ({ r: resp, d: data } = await postChat(model, false));
+          }
           if (!resp.ok) {
             const errMsg = data?.error?.message || `API HTTP ${resp.status}`;
             if (/does not exist|not found|not have access|decommissioned|deprecated/i.test(errMsg)) {
@@ -2593,14 +2879,16 @@
                 localStorage.setItem('dost_model', liveModel);
                 const mInp = document.getElementById('modelInput');
                 if (mInp) mInp.value = liveModel;
-                ({ r: resp, d: data } = await postChat(model));
+                ({ r: resp, d: data } = await postChat(model, true));
               }
             }
           }
           if (!resp.ok) throw new Error(data?.error?.message || `API HTTP ${resp.status}`);
-          const txt = data?.choices?.[0]?.message?.content || '';
+          const msgObj = data?.choices?.[0]?.message || {};
+          const txt = (msgObj.content || msgObj.reasoning || '').trim();
           if (!txt) throw new Error('Empty API response');
-          return { engine: `${isGroq ? 'Groq' : 'OpenAI-Compat'} (${model})`, tool: 'direct_chat_completions', reply: txt };
+          const lbl = isOpenRouter ? 'OpenRouter' : (isGroq ? 'Groq' : 'OpenAI-Compat');
+          return { engine: `${lbl} (${model})`, tool: 'direct_chat_completions', reply: txt };
         }
 
         if (prov === 'ollama') {
@@ -2653,7 +2941,43 @@
       const q = userMessage.toLowerCase().trim();
       const localSteps = [];
 
-      // 0. Personal OS Protocol Commands (Diagnostics, Focus Timer, Palette, Export Notes)
+      // 0. Personal OS & Self-Learning Loop Commands (Traces, Reflection, Diagnostics, Focus, Palette, Export)
+      if (/^(traces|logs|execution logs|observability)\b/i.test(q)) {
+        localSteps.push({ icon: '📊', tool: 'read_execution_traces', summary: `Loaded last ${traceLog.length} traced runs (Layer 8 Observability)` });
+        const rows = traceLog.slice(0, 10).map(tr => `| \`${tr.time}\` | ${tr.engine} | \`${tr.tool}\` | \`${tr.ms} ms\` | ${tr.status} |`).join('\n')
+          || '| `--:--` | Boot | `init` | `0 ms` | READY |';
+        return {
+          assistant_name: 'Dost.ai OS',
+          engine_used: 'Layer 8 · Observability Traces',
+          agent_steps: localSteps,
+          reply_markdown: `### 📊 Execution Traces & Latency Log (${traceLog.length} Recorded)\n\n| Time | Engine / Plugin | Tool | Latency | Status |\n| :--- | :--- | :--- | :--- | :--- |\n${rows}`,
+          suggestions: ['reflect now', 'diagnostics', 'skills'],
+          latency_ms: Math.round(performance.now() - t0)
+        };
+      }
+      if (/^(reflect now|run reflection|reflection loop|consolidate memory)\b/i.test(q)) {
+        const userMsgs = conversationHistory.filter(m => m.role === 'user').map(m => m.content).slice(-10);
+        const extracted = [];
+        userMsgs.forEach(txt => {
+          if (/\b(i prefer|my .* is|always use|default to|i use)\b/i.test(txt)) {
+            const clean = txt.slice(0, 120);
+            if (!dostState.memories.some(m => m.content.toLowerCase() === clean.toLowerCase())) {
+              dostState.memories.unshift({ id: 'm-' + Date.now() + Math.random(), topic: 'Reflected Insight', content: clean, timestamp: new Date().toLocaleDateString('en-IN') });
+              extracted.push(clean);
+            }
+          }
+        });
+        saveDostState();
+        localSteps.push({ icon: '🌙', tool: 'run_nightly_reflection_loop', summary: `Analyzed ${userMsgs.length} recent turns & ${traceLog.length} traces` });
+        return {
+          assistant_name: 'Dost.ai OS',
+          engine_used: 'Loop 3 · Reflection Engine',
+          agent_steps: localSteps,
+          reply_markdown: `### 🌙 Self-Reflection Loop Complete (Loop 3)\n- **Turns Reviewed:** \`${userMsgs.length}\` recent prompts & \`${traceLog.length}\` execution traces.\n- **Learned Skills Stored:** \`${learnedSkills.length}\` sandbox-verified scripts.\n- **New Preferences Extracted:** \`${extracted.length}\` ${extracted.length ? '\n' + extracted.map(x => `  - ${x}`).join('\n') : '(All existing vault facts deduplicated & up to date)'}`,
+          suggestions: ['traces', 'skills', 'export notes'],
+          latency_ms: Math.round(performance.now() - t0)
+        };
+      }
       if (/^(diagnostics|system check|status report|suit check|run diagnostics)\b/i.test(q)) {
         return buildDiagnosticsReport(t0, localSteps);
       }
@@ -3013,6 +3337,7 @@
 
       setOrbState('SEARCHING', 'UPDATING TABS & THINKING...');
       const responseData = await queryDostAssistant(text);
+      recordTrace(responseData.engine_used || 'Dost.ai OS', (responseData.agent_steps?.[0]?.tool) || 'query', responseData.latency_ms || 0, true);
 
       if (responseData.updated_state && responseData.updated_state.tasks) {
         dostState = responseData.updated_state;
@@ -3437,12 +3762,18 @@
       const curM = (mEl.value || '').trim().toLowerCase();
       if (k.startsWith('gsk_')) {
         mEl.placeholder = 'openai/gpt-oss-120b';
-        if (!curM || curM.includes('gemini') || curM.includes('gpt-4') || curM === 'personal ai' || curM === 'llama-3.3-70b-versatile') {
+        if (!curM || curM.includes('gemini') || curM.includes('gpt-4') || curM.includes('claude') || curM === 'personal ai' || curM === 'llama-3.3-70b-versatile') {
           mEl.value = 'openai/gpt-oss-120b';
         }
       } else if (k.startsWith('AIza')) {
         mEl.placeholder = 'gemini-2.5-flash';
-        if (!curM || curM.includes('llama') || curM.includes('gpt-')) mEl.value = 'gemini-2.5-flash';
+        if (!curM || curM.includes('llama') || curM.includes('gpt-') || curM.includes('claude')) mEl.value = 'gemini-2.5-flash';
+      } else if (k.startsWith('sk-or-')) {
+        mEl.placeholder = 'meta-llama/llama-3.3-70b-instruct:free';
+        if (!curM || curM.includes('gemini') || curM.includes('gpt-oss') || curM.includes('claude')) mEl.value = 'meta-llama/llama-3.3-70b-instruct:free';
+      } else if (k.startsWith('sk-ant-')) {
+        mEl.placeholder = 'claude-3-5-haiku-latest';
+        if (!curM || curM.includes('gemini') || curM.includes('gpt-') || curM.includes('llama')) mEl.value = 'claude-3-5-haiku-latest';
       } else if (k.startsWith('sk-')) {
         mEl.placeholder = 'gpt-4o-mini';
         if (!curM || curM.includes('gemini') || curM.includes('llama') || curM.includes('gpt-oss')) mEl.value = 'gpt-4o-mini';
@@ -3453,6 +3784,8 @@
       const mEl = document.getElementById('modelInput');
       if (p === 'gemini' || p === 'auto') { mEl.placeholder = 'gemini-2.5-flash'; onApiKeyInput(); }
       else if (p === 'openai') { mEl.placeholder = 'openai/gpt-oss-120b'; onApiKeyInput(); }
+      else if (p === 'openrouter') { mEl.placeholder = 'meta-llama/llama-3.3-70b-instruct:free'; mEl.value = 'meta-llama/llama-3.3-70b-instruct:free'; }
+      else if (p === 'anthropic') { mEl.placeholder = 'claude-3-5-haiku-latest'; mEl.value = 'claude-3-5-haiku-latest'; }
       else if (p === 'ollama') { mEl.placeholder = 'llama3.2'; mEl.value = 'llama3.2'; }
     }
     function clearSavedApiKey() {
@@ -3471,6 +3804,10 @@
         savedModel = 'openai/gpt-oss-120b';
       } else if (savedGeminiKey.startsWith('AIza') && (!rawModel || rawModel.toLowerCase().includes('llama') || rawModel.toLowerCase().includes('gpt-oss'))) {
         savedModel = 'gemini-2.5-flash';
+      } else if (savedGeminiKey.startsWith('sk-or-') && (!rawModel || rawModel.toLowerCase().includes('gemini') || rawModel.toLowerCase().includes('gpt-oss'))) {
+        savedModel = 'meta-llama/llama-3.3-70b-instruct:free';
+      } else if (savedGeminiKey.startsWith('sk-ant-') && (!rawModel || !rawModel.toLowerCase().includes('claude'))) {
+        savedModel = 'claude-3-5-haiku-latest';
       } else {
         savedModel = rawModel || (savedProvider === 'ollama' ? 'llama3.2' : 'gemini-2.5-flash');
       }

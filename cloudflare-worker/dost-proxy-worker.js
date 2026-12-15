@@ -86,25 +86,32 @@ async function callGroq(env, sysPrompt, history, message) {
     ...history.map(h => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: String(h.text || h.content || '').slice(0, 600) })),
     { role: 'user', content: message }
   ];
-  const postGroq = async (mdl) => {
+  const postGroq = async (mdl, useReasoningLow = true) => {
+    const payload = { model: mdl, messages, temperature: 0.5, max_completion_tokens: 2048 };
+    if (useReasoningLow && /gpt-oss|qwen/i.test(mdl)) payload.reasoning_effort = 'low';
     const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${env.GROQ_API_KEY}` },
-      body: JSON.stringify({ model: mdl, messages, temperature: 0.5, max_tokens: 900 })
+      body: JSON.stringify(payload)
     });
     const d = await r.json();
     return { r, d };
   };
-  let { r: resp, d: data } = await postGroq(model);
+  let { r: resp, d: data } = await postGroq(model, true);
+  if (!resp.ok && /reasoning_effort|unknown/i.test(data?.error?.message || '')) {
+    ({ r: resp, d: data } = await postGroq(model, false));
+  }
   if (!resp.ok && /does not exist|not found|not have access|decommissioned|deprecated/i.test(data?.error?.message || '')) {
     const live = await discoverGroqModel(env.GROQ_API_KEY);
     if (live && live !== model) {
       model = live;
-      ({ r: resp, d: data } = await postGroq(model));
+      ({ r: resp, d: data } = await postGroq(model, true));
     }
   }
   if (!resp.ok) throw new Error(data?.error?.message || `Groq HTTP ${resp.status}`);
-  return { engine: `Groq Proxy (${model})`, tool: 'cf_worker_groq_relay', reply: data?.choices?.[0]?.message?.content || '' };
+  const msgObj = data?.choices?.[0]?.message || {};
+  const reply = (msgObj.content || msgObj.reasoning || '').trim();
+  return { engine: `Groq Proxy (${model})`, tool: 'cf_worker_groq_relay', reply };
 }
 
 async function callGemini(env, sysPrompt, history, message) {
