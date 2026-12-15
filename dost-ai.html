@@ -692,6 +692,8 @@
     .rendered-markdown ul, .rendered-markdown ol { margin: 6px 0 12px 20px; }
     .rendered-markdown li { margin-bottom: 5px; }
     .rendered-markdown strong { color: #fff; }
+    .rendered-markdown a { color: var(--accent-cyan); text-decoration: underline; text-underline-offset: 3px; }
+    .rendered-markdown a:hover { color: #bae6fd; }
     .rendered-markdown blockquote {
       margin: 10px 0;
       padding: 10px 14px;
@@ -1488,7 +1490,7 @@
     const DEFAULT_PROXY_URL = '';
     let savedProvider = localStorage.getItem('dost_provider') || 'auto';
     let savedGeminiKey = localStorage.getItem('dost_gemini_key') || '';
-    let savedModel = localStorage.getItem('dost_model') || (savedGeminiKey.startsWith('gsk_') ? 'llama-3.3-70b-versatile' : 'gemini-2.5-flash');
+    let savedModel = localStorage.getItem('dost_model') || (savedGeminiKey.startsWith('gsk_') ? 'openai/gpt-oss-120b' : 'gemini-2.5-flash');
     let savedBackendUrl = (localStorage.getItem('dost_backend_url') || '').replace(/\/+$/, '');
     let voiceReadoutEnabled = false;
     let conversationHistory = [];
@@ -1957,19 +1959,39 @@
         if (prov === 'openai') {
           if (!savedGeminiKey) return null;
           const isGroq = savedGeminiKey.startsWith('gsk_');
-          const base = (savedBackendUrl && savedBackendUrl.startsWith('http') && !savedBackendUrl.includes('onrender.com') && !savedBackendUrl.includes('workers.dev'))
-            ? savedBackendUrl : (isGroq ? 'https://api.groq.com/openai/v1' : 'https://api.openai.com/v1');
+          const cleanBase = ((savedBackendUrl && savedBackendUrl.startsWith('http') && !savedBackendUrl.includes('onrender.com') && !savedBackendUrl.includes('workers.dev'))
+            ? savedBackendUrl : (isGroq ? 'https://api.groq.com/openai/v1' : 'https://api.openai.com/v1')).replace(/\/+$/, '');
           const cleanM = (savedModel || '').trim();
-          const model = (!cleanM || cleanM.toLowerCase().includes('gemini'))
-            ? (isGroq ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini')
+          let model = (!cleanM || cleanM.toLowerCase().includes('gemini') || cleanM.toLowerCase() === 'personal ai')
+            ? (isGroq ? 'openai/gpt-oss-120b' : 'gpt-4o-mini')
             : cleanM;
           const messages = [{ role: 'system', content: sysPrompt }, ...conversationHistory.slice(-8).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.text || m.content || '') })), { role: 'user', content: userMessage }];
-          const resp = await fetch(`${base.replace(/\/+$/, '')}/chat/completions`, {
-            method: 'POST', signal: ac.signal,
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${savedGeminiKey}` },
-            body: JSON.stringify({ model, messages, temperature: 0.5 })
-          });
-          const data = await resp.json();
+
+          const postChat = async (mdl) => {
+            const r = await fetch(`${cleanBase}/chat/completions`, {
+              method: 'POST', signal: ac.signal,
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${savedGeminiKey}` },
+              body: JSON.stringify({ model: mdl, messages, temperature: 0.5 })
+            });
+            const d = await r.json();
+            return { r, d };
+          };
+
+          let { r: resp, d: data } = await postChat(model);
+          if (!resp.ok) {
+            const errMsg = data?.error?.message || `API HTTP ${resp.status}`;
+            if (/does not exist|not found|not have access|decommissioned|deprecated/i.test(errMsg)) {
+              const liveModel = await discoverLiveChatModel(cleanBase, savedGeminiKey, ac.signal);
+              if (liveModel && liveModel !== model) {
+                model = liveModel;
+                savedModel = liveModel;
+                localStorage.setItem('dost_model', liveModel);
+                const mInp = document.getElementById('modelInput');
+                if (mInp) mInp.value = liveModel;
+                ({ r: resp, d: data } = await postChat(model));
+              }
+            }
+          }
           if (!resp.ok) throw new Error(data?.error?.message || `API HTTP ${resp.status}`);
           const txt = data?.choices?.[0]?.message?.content || '';
           if (!txt) throw new Error('Empty API response');
@@ -2455,6 +2477,25 @@
     })();
 
     function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+    async function discoverLiveChatModel(baseUrl, apiKey, signal) {
+      try {
+        const r = await fetch(`${baseUrl.replace(/\/+$/, '')}/models`, {
+          method: 'GET', signal,
+          headers: { 'Authorization': `Bearer ${apiKey}` }
+        });
+        if (!r.ok) return null;
+        const j = await r.json();
+        const list = (j?.data || []).map(x => x.id).filter(id => id && !/whisper|tts|guard|embed|audio|moderation|playai|orpheus|safeguard/i.test(id));
+        if (!list.length) return null;
+        const preferred = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3', 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'gpt-4o-mini'];
+        for (const p of preferred) {
+          const match = list.find(id => id === p || id.startsWith(p));
+          if (match) return match;
+        }
+        return list[0];
+      } catch { return null; }
+    }
+
     function openSettingsModal() {
       document.getElementById('providerSelect').value = savedProvider;
       document.getElementById('geminiKeyInput').value = savedGeminiKey;
@@ -2468,21 +2509,23 @@
       const mEl = document.getElementById('modelInput');
       const curM = (mEl.value || '').trim().toLowerCase();
       if (k.startsWith('gsk_')) {
-        mEl.placeholder = 'llama-3.3-70b-versatile';
-        if (!curM || curM.includes('gemini') || curM.includes('gpt-')) mEl.value = 'llama-3.3-70b-versatile';
+        mEl.placeholder = 'openai/gpt-oss-120b';
+        if (!curM || curM.includes('gemini') || curM.includes('gpt-4') || curM === 'personal ai' || curM === 'llama-3.3-70b-versatile') {
+          mEl.value = 'openai/gpt-oss-120b';
+        }
       } else if (k.startsWith('AIza')) {
         mEl.placeholder = 'gemini-2.5-flash';
         if (!curM || curM.includes('llama') || curM.includes('gpt-')) mEl.value = 'gemini-2.5-flash';
       } else if (k.startsWith('sk-')) {
         mEl.placeholder = 'gpt-4o-mini';
-        if (!curM || curM.includes('gemini') || curM.includes('llama')) mEl.value = 'gpt-4o-mini';
+        if (!curM || curM.includes('gemini') || curM.includes('llama') || curM.includes('gpt-oss')) mEl.value = 'gpt-4o-mini';
       }
     }
     function onProviderChange() {
       const p = document.getElementById('providerSelect').value;
       const mEl = document.getElementById('modelInput');
       if (p === 'gemini' || p === 'auto') { mEl.placeholder = 'gemini-2.5-flash'; onApiKeyInput(); }
-      else if (p === 'openai') { mEl.placeholder = 'llama-3.3-70b-versatile'; onApiKeyInput(); }
+      else if (p === 'openai') { mEl.placeholder = 'openai/gpt-oss-120b'; onApiKeyInput(); }
       else if (p === 'ollama') { mEl.placeholder = 'llama3.2'; mEl.value = 'llama3.2'; }
     }
     function clearSavedApiKey() {
@@ -2496,9 +2539,9 @@
       savedProvider = document.getElementById('providerSelect').value || 'auto';
       savedGeminiKey = document.getElementById('geminiKeyInput').value.trim();
       const rawModel = document.getElementById('modelInput').value.trim();
-      if (savedGeminiKey.startsWith('gsk_') && (!rawModel || rawModel.toLowerCase().includes('gemini'))) {
-        savedModel = 'llama-3.3-70b-versatile';
-      } else if (savedGeminiKey.startsWith('AIza') && (!rawModel || rawModel.toLowerCase().includes('llama'))) {
+      if (savedGeminiKey.startsWith('gsk_') && (!rawModel || rawModel.toLowerCase().includes('gemini') || rawModel.toLowerCase() === 'personal ai')) {
+        savedModel = 'openai/gpt-oss-120b';
+      } else if (savedGeminiKey.startsWith('AIza') && (!rawModel || rawModel.toLowerCase().includes('llama') || rawModel.toLowerCase().includes('gpt-oss'))) {
         savedModel = 'gemini-2.5-flash';
       } else {
         savedModel = rawModel || (savedProvider === 'ollama' ? 'llama3.2' : 'gemini-2.5-flash');
@@ -2518,7 +2561,7 @@
       try {
         savedProvider = document.getElementById('providerSelect').value || 'auto';
         savedGeminiKey = document.getElementById('geminiKeyInput').value.trim();
-        savedModel = document.getElementById('modelInput').value.trim() || (savedGeminiKey.startsWith('gsk_') ? 'llama-3.3-70b-versatile' : 'gemini-2.5-flash');
+        savedModel = document.getElementById('modelInput').value.trim() || (savedGeminiKey.startsWith('gsk_') ? 'openai/gpt-oss-120b' : 'gemini-2.5-flash');
         savedBackendUrl = document.getElementById('backendUrlInput').value.trim().replace(/\/+$/, '');
         msgEl.style.color = '#38bdf8';
         msgEl.textContent = '⏳ Testing connection...';
@@ -2541,7 +2584,8 @@
         msgEl.style.color = '#fb7185';
         msgEl.textContent = `❌ Connection Error: ${e.message}`;
       } finally {
-        savedProvider = prev.savedProvider; savedGeminiKey = prev.savedGeminiKey; savedModel = prev.savedModel; savedBackendUrl = prev.savedBackendUrl;
+        const discovered = savedModel !== prev.savedModel ? savedModel : null;
+        savedProvider = prev.savedProvider; savedGeminiKey = prev.savedGeminiKey; savedModel = discovered || prev.savedModel; savedBackendUrl = prev.savedBackendUrl;
       }
     }
     function toggleVoiceOutput() {

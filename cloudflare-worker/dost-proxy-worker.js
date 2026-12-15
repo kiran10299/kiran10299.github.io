@@ -62,19 +62,47 @@ function buildSystemPrompt(clientState) {
   ].filter(Boolean).join('\n\n');
 }
 
+async function discoverGroqModel(apiKey) {
+  try {
+    const r = await fetch('https://api.groq.com/openai/v1/models', {
+      headers: { 'Authorization': `Bearer ${apiKey}` }
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const list = (j?.data || []).map(x => x.id).filter(id => id && !/whisper|tts|guard|embed|audio|moderation|playai|orpheus|safeguard/i.test(id));
+    const pref = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3', 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+    for (const p of pref) {
+      const m = list.find(id => id === p || id.startsWith(p));
+      if (m) return m;
+    }
+    return list[0] || null;
+  } catch { return null; }
+}
+
 async function callGroq(env, sysPrompt, history, message) {
-  const model = env.GROQ_MODEL || 'llama-3.3-70b-versatile';
+  let model = env.GROQ_MODEL || 'openai/gpt-oss-120b';
   const messages = [
     { role: 'system', content: sysPrompt },
     ...history.map(h => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: String(h.text || h.content || '').slice(0, 600) })),
     { role: 'user', content: message }
   ];
-  const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${env.GROQ_API_KEY}` },
-    body: JSON.stringify({ model, messages, temperature: 0.5, max_tokens: 900 })
-  });
-  const data = await resp.json();
+  const postGroq = async (mdl) => {
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${env.GROQ_API_KEY}` },
+      body: JSON.stringify({ model: mdl, messages, temperature: 0.5, max_tokens: 900 })
+    });
+    const d = await r.json();
+    return { r, d };
+  };
+  let { r: resp, d: data } = await postGroq(model);
+  if (!resp.ok && /does not exist|not found|not have access|decommissioned|deprecated/i.test(data?.error?.message || '')) {
+    const live = await discoverGroqModel(env.GROQ_API_KEY);
+    if (live && live !== model) {
+      model = live;
+      ({ r: resp, d: data } = await postGroq(model));
+    }
+  }
   if (!resp.ok) throw new Error(data?.error?.message || `Groq HTTP ${resp.status}`);
   return { engine: `Groq Proxy (${model})`, tool: 'cf_worker_groq_relay', reply: data?.choices?.[0]?.message?.content || '' };
 }
