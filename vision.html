@@ -1659,38 +1659,117 @@ $('specSel').addEventListener('change', e => {
   renderBatchList(); scheduleRun();
 });
 
+let camRafId = null, camInferBusy = false, liveDet = null, liveCamLastDraw = 0, liveCamLastInfer = 0;
+
 async function stopWebcam() {
   if (camTimer) { clearTimeout(camTimer); camTimer = null; }
+  if (camRafId) { cancelAnimationFrame(camRafId); camRafId = null; }
+  camInferBusy = false; liveDet = null;
   if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
   $('webcamDock').classList.remove('active');
   $('camBtn').classList.remove('on');
 }
+
+function drawLiveCamPreview(vw, vh, gain) {
+  setNativeSize(vw, vh);
+  const v = $('camVideo');
+  srcCtx.save();
+  srcCtx.filter = gain !== 1.0 ? `brightness(${gain})` : 'none';
+  srcCtx.drawImage(v, 0, 0, origW, origH);
+  srcCtx.restore();
+  if (camGrayMode) {
+    const im = srcCtx.getImageData(0, 0, origW, origH), dt = im.data;
+    for (let i = 0; i < dt.length; i += 4) { const gr = (dt[i]*0.3 + dt[i+1]*0.59 + dt[i+2]*0.11)|0; dt[i]=dt[i+1]=dt[i+2]=gr; }
+    srcCtx.putImageData(im, 0, 0);
+  }
+  if (outCv.width !== origW || outCv.height !== origH) { outCv.width = origW; outCv.height = origH; }
+  outCv.style.aspectRatio = `${origW} / ${origH}`;
+  outCtx.drawImage(srcCv, 0, 0);
+  if (liveDet) {
+    const bw = liveDet.x2 - liveDet.x1, bh = liveDet.y2 - liveDet.y1;
+    outCtx.save();
+    outCtx.strokeStyle = '#38bdf8'; outCtx.lineWidth = Math.max(2, origW / 320);
+    outCtx.strokeRect(liveDet.x1, liveDet.y1, bw, bh);
+    outCtx.beginPath();
+    outCtx.ellipse(liveDet.x1 + bw * 0.5, liveDet.y1 + bh * 0.5, bw * 0.5, bh * 0.5, 0, 0, Math.PI * 2);
+    outCtx.strokeStyle = 'rgba(250,204,21,0.85)';
+    outCtx.stroke();
+    outCtx.restore();
+  }
+}
+
 $('camBtn').addEventListener('click', async () => {
   if (camStream) { await stopWebcam(); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return alert('Webcam API unavailable here.');
   try {
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } } });
+    } catch {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: true });
+    }
     const v = $('camVideo'); v.srcObject = camStream; await v.play();
     sourceMode = 'webcam'; activeBatchIdx = -1; renderBatchList();
     $('webcamDock').classList.add('active'); $('camBtn').classList.add('on');
-    const step = async () => {
+    $('deconvPill').textContent = '1× Live Fast';
+    liveDet = null; camInferBusy = false; liveCamLastDraw = 0; liveCamLastInfer = 0;
+
+    const liveLoop = (now) => {
       if (!camStream) return;
-      const vw = v.videoWidth || 1280, vh = v.videoHeight || 720;
-      setNativeSize(vw, vh);
+      camRafId = requestAnimationFrame(liveLoop);
+      if (document.hidden || v.readyState < 2) return;
+      if (now - liveCamLastDraw < 50) return; // cap live preview at ~20 FPS so UI stays instant
+      liveCamLastDraw = now;
+      const vw = v.videoWidth || 640, vh = v.videoHeight || 480;
       const g = parseFloat($('slCamGain').value) || 1.0;
-      srcCtx.save();
-      srcCtx.filter = g !== 1.0 ? `brightness(${g})` : 'none';
-      srcCtx.drawImage(v, 0, 0, origW, origH);
-      srcCtx.restore();
-      if (camGrayMode) {
-        const im = srcCtx.getImageData(0, 0, origW, origH), dt = im.data;
-        for (let i = 0; i < dt.length; i += 4) { const gr = (dt[i]*0.3 + dt[i+1]*0.59 + dt[i+2]*0.11)|0; dt[i]=dt[i+1]=dt[i+2]=gr; }
-        srcCtx.putImageData(im, 0, 0);
+      drawLiveCamPreview(vw, vh, g);
+
+      if (!camInferBusy && (now - liveCamLastInfer >= 320)) {
+        liveCamLastInfer = now;
+        camInferBusy = true;
+        const tInfer0 = performance.now();
+        (async () => {
+          try {
+            const useYolo = $('chkUseYolo').checked;
+            const confThres = parseFloat($('slConf').value);
+            const scarGain = Math.max(0.00001, parseFloat($('gainInp').value) || 0.0004466);
+            const limitMm = parseFloat($('slLimit').value) / 1000.0;
+            let det = null;
+            if (useYolo && ortSession) {
+              det = await runYoloOnnx(srcCv, origW, origH, confThres);
+            } else {
+              const gImg = srcCtx.getImageData(0, 0, origW, origH).data;
+              const u8 = new Uint8Array(origW * origH);
+              for (let i = 0; i < u8.length; i++) u8[i] = (gImg[i*4]*77 + gImg[i*4+1]*150 + gImg[i*4+2]*29) >> 8;
+              det = detectClassicFallback(u8, origW, origH);
+            }
+            liveDet = det;
+            if (mskCv.width !== origW || mskCv.height !== origH) { mskCv.width = origW; mskCv.height = origH; }
+            mskCtx.drawImage(srcCv, 0, 0);
+            if (det) {
+              const bw = det.x2 - det.x1, bh = det.y2 - det.y1;
+              const avgMm = ((bw + bh) * 0.5) * scarGain;
+              const pass = avgMm <= limitMm;
+              mskCtx.strokeStyle = '#facc15'; mskCtx.lineWidth = Math.max(1.5, origW / 400);
+              mskCtx.strokeRect(det.x1, det.y1, bw, bh);
+              $('verdictBox').classList.toggle('fail', !pass);
+              $('verdictBadge').textContent = pass ? 'PASS' : 'FAIL';
+              $('verdictSub').textContent = `Live Preview: ${avgMm.toFixed(3)} mm (Freeze for 2× R-L + RANSAC)`;
+              $('kpiAvgMm').innerHTML = `${avgMm.toFixed(3)} mm <span style="font-size:.76rem;color:var(--muted)">(${(avgMm*1000).toFixed(0)} µm)</span>`;
+              $('kpiConf').textContent = `${(det.conf * 100).toFixed(1)}%`;
+              $('trEngine').textContent = (useYolo && ortSession) ? 'Live YOLOv5 (1× Fast)' : 'Live Otsu Preview';
+            } else {
+              $('verdictBox').classList.add('fail');
+              $('verdictBadge').textContent = 'LIVE';
+              $('verdictSub').textContent = 'Scanning live frame — aim scar inside reticle or click Freeze & Inspect';
+            }
+            $('kpiMs').textContent = `${(performance.now() - tInfer0).toFixed(1)} ms`;
+          } finally {
+            camInferBusy = false;
+          }
+        })();
       }
-      await runFullPipeline();
-      if (camStream) camTimer = setTimeout(step, 140);
     };
-    step();
+    camRafId = requestAnimationFrame(liveLoop);
   } catch (err) { alert('Camera permission denied: ' + err.message); }
 });
 $('camColorBtn').addEventListener('click', () => {

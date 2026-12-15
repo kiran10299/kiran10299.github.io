@@ -813,11 +813,11 @@
 
 <!-- Hidden 30s Mini-Arcade: Luffy vs Broken Run Arrows -->
 <div class="modal-backdrop" id="luffyArcadeModal" role="dialog" aria-modal="true" aria-label="Luffy vs Broken Run Arrows Mini-Arcade" onclick="if(event.target===this)closeLuffyArcade()">
-  <div class="modal-box" style="max-width:540px">
+  <div class="modal-box" style="max-width:600px">
     <button type="button" class="modal-close" onclick="closeLuffyArcade()" aria-label="Close"><i class="fas fa-xmark"></i></button>
     <div style="margin-bottom:.65rem;display:flex;justify-content:space-between;align-items:flex-end;gap:.5rem;flex-wrap:wrap">
       <div>
-        <div class="eyebrow" style="margin-bottom:.15rem">30-SECOND LABVIEW &amp; ATE MINI-ARCADE</div>
+        <div class="eyebrow" style="margin-bottom:.15rem">GRAND LINE LABVIEW &amp; ATE ARCADE</div>
         <h3 style="font-family:'Space Grotesk';font-size:1.25rem;margin:0">🎮 Luffy vs. Broken Run Arrows</h3>
       </div>
       <label style="font-family:'JetBrains Mono';font-size:.7rem;color:var(--muted);display:flex;align-items:center;gap:.35rem">
@@ -825,19 +825,22 @@
         <input id="arcHandleInput" type="text" value="Explorer" maxlength="16" style="width:105px;padding:.24rem .45rem;border-radius:6px;border:1px solid var(--border);background:rgba(15,23,42,.8);color:var(--text);font-family:'JetBrains Mono';font-size:.72rem" />
       </label>
     </div>
-    <div class="arc-hud">
+    <div class="arc-hud" style="grid-template-columns:repeat(auto-fit,minmax(84px,1fr))">
       <div class="arc-kpi">SCORE<b id="arcScoreVal">0</b></div>
+      <div class="arc-kpi">COMBO<b id="arcComboVal">×1 · W1</b></div>
       <div class="arc-kpi">BEST<b id="arcBestVal">0</b></div>
-      <div class="arc-kpi">TIME<b id="arcTimeVal">30s</b></div>
+      <div class="arc-kpi">TIME<b id="arcTimeVal">35s</b></div>
       <div class="arc-kpi">LIVES<b id="arcLivesVal">❤️❤️❤️</b></div>
     </div>
-    <canvas id="arcadeCanvas" width="480" height="320"></canvas>
-    <div id="arcStatus" style="font-family:'JetBrains Mono';font-size:.74rem;color:#cbd5e1;text-align:center;margin-top:.55rem">Catch 🍖(+25) &amp; 🟩(+15) · Dodge 💔 &amp; ⚡!</div>
-    <div class="arc-touch">
-      <button type="button" class="arc-btn" onpointerdown="setArcadeMove(-1)" onpointerup="setArcadeMove(0)" onpointerleave="setArcadeMove(0)" onpointercancel="setArcadeMove(0)">◀ Left</button>
-      <button type="button" class="btn btn-primary" id="arcStartBtn" onclick="startLuffyArcade()" style="padding:.46rem .95rem;font-size:.78rem">↺ Restart Round</button>
-      <button type="button" class="btn btn-ghost" onclick="copyArcadeScoreCard()" style="padding:.46rem .8rem;font-size:.75rem">📋 Copy Score</button>
-      <button type="button" class="arc-btn" onpointerdown="setArcadeMove(1)" onpointerup="setArcadeMove(0)" onpointerleave="setArcadeMove(0)" onpointercancel="setArcadeMove(0)">Right ▶</button>
+    <canvas id="arcadeCanvas" width="540" height="360" style="width:100%;max-width:540px;height:auto;border-radius:12px;border:1px solid rgba(56,189,248,.28);display:block;touch-action:none"></canvas>
+    <div id="arcStatus" style="font-family:'JetBrains Mono';font-size:.72rem;color:#cbd5e1;text-align:center;margin-top:.5rem">Move: ◀▶ / Mouse · Dash: Space/Shift · Pause: P · Catch 🍖🟩🌀🛡️☕, Dodge 💔⚡⚔️!</div>
+    <div class="arc-touch" style="flex-wrap:wrap;gap:.35rem;justify-content:center">
+      <button type="button" class="arc-btn" style="padding:.42rem .68rem;font-size:.73rem" onpointerdown="setArcadeMove(-1)" onpointerup="setArcadeMove(0)" onpointerleave="setArcadeMove(0)" onpointercancel="setArcadeMove(0)">◀ Left</button>
+      <button type="button" class="btn btn-ghost" id="arcDashBtn" onclick="triggerArcadeDash()" style="padding:.42rem .68rem;font-size:.73rem;border-color:rgba(250,204,21,.45);color:#fde047">⚡ Dash</button>
+      <button type="button" class="btn btn-ghost" id="arcPauseBtn" onclick="toggleArcadePause()" style="padding:.42rem .65rem;font-size:.73rem">⏸ Pause</button>
+      <button type="button" class="btn btn-primary" id="arcStartBtn" onclick="startLuffyArcade()" style="padding:.42rem .78rem;font-size:.74rem">↺ Restart</button>
+      <button type="button" class="btn btn-ghost" onclick="copyArcadeScoreCard()" style="padding:.42rem .65rem;font-size:.73rem">📋 Copy</button>
+      <button type="button" class="arc-btn" style="padding:.42rem .68rem;font-size:.73rem" onpointerdown="setArcadeMove(1)" onpointerup="setArcadeMove(0)" onpointerleave="setArcadeMove(0)" onpointercancel="setArcadeMove(0)">Right ▶</button>
     </div>
     <div class="lb-panel">
       <div class="lb-head"><span>LOCAL HIGH SCORES &amp; CREW BENCHMARKS</span><span>BROWSER STORAGE ONLY</span></div>

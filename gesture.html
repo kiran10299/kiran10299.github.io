@@ -790,7 +790,7 @@ scroll_top_y, scroll_bot_y = <em>0.25</em>, <em>0.75</em><br/><br/>
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error('Browser webcam API unavailable here.');
       }
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 }, facingMode: 'user' } });
       state.mediaStream = stream;
       videoEl.srcObject = stream;
       await videoEl.play();
@@ -799,14 +799,20 @@ scroll_top_y, scroll_bot_y = <em>0.25</em>, <em>0.75</em><br/><br/>
         const pkg = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
         const { HandLandmarker, FilesetResolver } = pkg;
         const resolver = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-        state.handLandmarker = await HandLandmarker.createFromOptions(resolver, {
+        const opts = {
           baseOptions: {
             modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
             delegate: 'GPU'
           },
           runningMode: 'VIDEO',
           numHands: 1
-        });
+        };
+        try {
+          state.handLandmarker = await HandLandmarker.createFromOptions(resolver, opts);
+        } catch {
+          opts.baseOptions.delegate = 'CPU';
+          state.handLandmarker = await HandLandmarker.createFromOptions(resolver, opts);
+        }
       }
 
       state.mode = 'webcam';
@@ -930,7 +936,10 @@ scroll_top_y, scroll_bot_y = <em>0.25</em>, <em>0.75</em><br/><br/>
   }
 
   let lastTs = performance.now();
+  let lastMpTs = 0, lastVideoTime = -1;
   function tick(now) {
+    requestAnimationFrame(tick);
+    if (document.hidden) return;
     const dt = Math.min(0.1, (now - lastTs) / 1000);
     lastTs = now;
     const dsp = getDsp();
@@ -940,26 +949,30 @@ scroll_top_y, scroll_bot_y = <em>0.25</em>, <em>0.75</em><br/><br/>
 
     let lm;
     if (state.mode === 'webcam' && state.handLandmarker && videoEl.readyState >= 2) {
-      try {
-        const res = state.handLandmarker.detectForVideo(videoEl, now);
-        if (res.landmarks && res.landmarks.length) {
-          const raw = res.landmarks[0].map(p => ({ x: 1 - p.x, y: p.y }));
-          lm = raw;
-          state.webcamLandmarks = raw;
-          state.handX = raw[8].x;
-          state.handY = raw[8].y;
-          state.fingers = [
-            Math.abs(raw[4].x - raw[3].x) > 0.03 ? 1 : 0.1,
-            raw[8].y < raw[6].y ? 1 : 0.1,
-            raw[12].y < raw[10].y ? 1 : 0.1,
-            raw[16].y < raw[14].y ? 1 : 0.1,
-            raw[20].y < raw[18].y ? 1 : 0.1
-          ];
-          state.pinchGap = Math.hypot(raw[4].x - raw[8].x, raw[4].y - raw[8].y);
-          state.midPinchGap = Math.hypot(raw[4].x - raw[12].x, raw[4].y - raw[12].y);
-          state.thumbDir = raw[4].y < raw[2].y ? 1 : -1;
-        }
-      } catch {}
+      if (now - lastMpTs >= 66 && videoEl.currentTime !== lastVideoTime) {
+        lastMpTs = now;
+        lastVideoTime = videoEl.currentTime;
+        try {
+          const res = state.handLandmarker.detectForVideo(videoEl, now);
+          if (res.landmarks && res.landmarks.length) {
+            const raw = res.landmarks[0].map(p => ({ x: 1 - p.x, y: p.y }));
+            lm = raw;
+            state.webcamLandmarks = raw;
+            state.handX = raw[8].x;
+            state.handY = raw[8].y;
+            state.fingers = [
+              Math.abs(raw[4].x - raw[3].x) > 0.03 ? 1 : 0.1,
+              raw[8].y < raw[6].y ? 1 : 0.1,
+              raw[12].y < raw[10].y ? 1 : 0.1,
+              raw[16].y < raw[14].y ? 1 : 0.1,
+              raw[20].y < raw[18].y ? 1 : 0.1
+            ];
+            state.pinchGap = Math.hypot(raw[4].x - raw[8].x, raw[4].y - raw[8].y);
+            state.midPinchGap = Math.hypot(raw[4].x - raw[12].x, raw[4].y - raw[12].y);
+            state.thumbDir = raw[4].y < raw[2].y ? 1 : -1;
+          }
+        } catch {}
+      }
     }
     if (!lm) lm = state.webcamLandmarks || buildSimulatedLandmarks();
 
@@ -1034,7 +1047,6 @@ scroll_top_y, scroll_bot_y = <em>0.25</em>, <em>0.75</em><br/><br/>
 
     drawHandHud(lm, tag);
     state.prevTag = tag;
-    requestAnimationFrame(tick);
   }
 
   window.addEventListener('beforeunload', stopWebcam);

@@ -1938,24 +1938,68 @@
     return false;
   };
 
-  /* -------------------- 12. MINI-ARCADE: LUFFY VS BROKEN RUN ARROWS (30s) -------------------- */
+  /* -------------------- 12. MINI-ARCADE: GRAND LINE LUFFY VS BROKEN RUN ARROWS -------------------- */
   const ARC_KEY = 'ks_arcade_best_v1';
   const arc = {
-    open: false, running: false, x: 240, moveDir: 0,
-    score: 0, best: 0, lives: 3, timeLeft: 30,
-    items: [], spawnAcc: 0, lastTs: 0
+    open: false, running: false, paused: false,
+    x: 270, vx: 0, targetX: null, moveDir: 0, facing: 1,
+    score: 0, best: 0, lives: 3, timeLeft: 35, elapsed: 0,
+    wave: 1, streak: 0, maxStreak: 0, combo: 1, catches: 0,
+    shieldUntil: 0, gear5Until: 0, espressoUntil: 0,
+    dashUntil: 0, dashCdUntil: 0, dashDir: 1, shake: 0,
+    bannerText: '', bannerUntil: 0,
+    items: [], particles: [], popups: [], afterimages: [],
+    stars: Array.from({ length: 28 }, (_, i) => ({
+      x: ((i * 97) % 540), y: ((i * 53) % 210), r: (i % 3 === 0 ? 1.8 : 1.0), p: i * 0.7
+    })),
+    spawnAcc: 0, lastTs: 0
   };
   try { arc.best = parseInt(localStorage.getItem(ARC_KEY) || '0', 10) || 0; } catch {}
 
-  window.setArcadeMove = dir => { arc.moveDir = dir; };
+  window.setArcadeMove = dir => {
+    arc.moveDir = dir;
+    if (dir !== 0) arc.targetX = null;
+  };
+
+  window.triggerArcadeDash = function() {
+    if (!arc.open || !arc.running || arc.paused) return;
+    const now = performance.now();
+    if (now < arc.dashCdUntil) return;
+    arc.dashDir = arc.moveDir !== 0 ? arc.moveDir : arc.facing;
+    arc.dashUntil = now + 220;
+    const cdMs = now < arc.espressoUntil ? 800 : 1400;
+    arc.dashCdUntil = now + cdMs;
+    arc.shake = Math.max(arc.shake, 2.5);
+    playSfx('gear5');
+    for (let i = 0; i < 10; i++) {
+      arc.particles.push({
+        x: arc.x, y: 312,
+        vx: -arc.dashDir * (90 + Math.random() * 140),
+        vy: (Math.random() - 0.5) * 90,
+        life: 0.35 + Math.random() * 0.15, maxLife: 0.5,
+        col: now < arc.gear5Until ? '#f5d0fe' : '#38bdf8', r: 3 + Math.random() * 2.5
+      });
+    }
+  };
+
+  window.toggleArcadePause = function() {
+    if (!arc.open || !arc.running) return;
+    arc.paused = !arc.paused;
+    arc.lastTs = performance.now();
+    const pBtn = document.getElementById('arcPauseBtn');
+    if (pBtn) pBtn.textContent = arc.paused ? '▶ Resume' : '⏸ Pause';
+    const st = document.getElementById('arcStatus');
+    if (st && arc.paused) st.textContent = '⏸ Game Paused — Press P or Resume to continue!';
+    else if (st && !arc.paused) st.textContent = `Wave ${arc.wave} Active — Keep the combo alive!`;
+  };
 
   const ARC_BOARD_KEY = 'ks_arcade_board_v1';
   const BENCH_BOTS = [
-    { name: 'Vegapunk-Bot (Bench)', score: 240, bot: true },
-    { name: 'Franky (Bench)', score: 185, bot: true },
-    { name: 'Sanji (Bench)', score: 140, bot: true },
-    { name: 'Luffy (Bench)', score: 110, bot: true },
-    { name: 'Zoro [Lost] (Bench)', score: 45, bot: true }
+    { name: 'Vegapunk-Bot (Bench)', score: 380, bot: true },
+    { name: 'Franky (Bench)', score: 260, bot: true },
+    { name: 'Sanji (Bench)', score: 190, bot: true },
+    { name: 'Luffy (Bench)', score: 130, bot: true },
+    { name: 'Zoro [Lost] (Bench)', score: 65, bot: true }
   ];
 
   function loadPlayerRuns() {
@@ -1994,11 +2038,11 @@
 
   window.copyArcadeScoreCard = function() {
     const rawName = (document.getElementById('arcHandleInput')?.value || 'Explorer').trim().slice(0, 16) || 'Explorer';
-    const summary = `Kiran Lab Mini-Arcade | Player: ${rawName} | Last Score: ${arc.score} pts | Personal Best: ${arc.best} pts | Badges: ${unlockedSet.size}/${ACH_DEFS.length} | https://kiran10299.github.io/labs.html`;
+    const summary = `Grand Line Lab Mini-Arcade | Player: ${rawName} | Score: ${arc.score} pts (Max Combo ×${Math.min(5, 1 + Math.floor(arc.maxStreak / 3))}) | Best: ${arc.best} pts | Badges: ${unlockedSet.size}/${ACH_DEFS.length} | https://kiran10299.github.io/labs.html`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(summary).then(() => {
         const st = document.getElementById('arcStatus');
-        if (st) st.textContent = '📋 Copied local score card to clipboard!';
+        if (st) st.textContent = '📋 Copied Grand Line score card to clipboard!';
       }).catch(() => {});
     }
   };
@@ -2018,16 +2062,47 @@
   window.closeLuffyArcade = function() {
     arc.open = false;
     arc.running = false;
+    arc.paused = false;
     document.getElementById('luffyArcadeModal')?.classList.remove('open');
   };
 
   window.startLuffyArcade = function() {
-    arc.running = true;
-    arc.x = 240; arc.score = 0; arc.lives = 3; arc.timeLeft = 30;
-    arc.items = []; arc.spawnAcc = 0; arc.lastTs = performance.now();
-    document.getElementById('arcStartBtn').textContent = '↺ Restart Round';
-    document.getElementById('arcStatus').textContent = 'Catch 🍖(+25) & 🟩(+15) · Dodge 💔 & ⚡!';
+    const cv = document.getElementById('arcadeCanvas');
+    const W = cv ? cv.width : 540;
+    const now = performance.now();
+    arc.running = true; arc.paused = false;
+    arc.x = W * 0.5; arc.vx = 0; arc.targetX = null; arc.facing = 1;
+    arc.score = 0; arc.lives = 3; arc.timeLeft = 35; arc.elapsed = 0;
+    arc.wave = 1; arc.streak = 0; arc.maxStreak = 0; arc.combo = 1; arc.catches = 0;
+    arc.shieldUntil = 0; arc.gear5Until = 0; arc.espressoUntil = 0;
+    arc.dashUntil = 0; arc.dashCdUntil = 0; arc.shake = 0;
+    arc.bannerText = '🌊 WAVE 1 · SET SAIL!'; arc.bannerUntil = now + 1800;
+    arc.items = []; arc.particles = []; arc.popups = []; arc.afterimages = [];
+    arc.spawnAcc = 0; arc.lastTs = now;
+    const pBtn = document.getElementById('arcPauseBtn');
+    if (pBtn) pBtn.textContent = '⏸ Pause';
+    document.getElementById('arcStartBtn').textContent = '↺ Restart';
+    document.getElementById('arcStatus').textContent = 'Move: ◀▶ / Mouse · Dash: Space/Shift · Catch 🍖🟩🪙🌀🛡️☕, Dodge 💔⚡⚔️!';
   };
+
+  function spawnArcParticles(x, y, col, n = 10) {
+    for (let i = 0; i < n; i++) {
+      const ang = (Math.PI * 2 * i) / n + Math.random() * 0.4;
+      const spd = 65 + Math.random() * 140;
+      arc.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 35, life: 0.45, maxLife: 0.45, col, r: 2.5 + Math.random() * 2.5 });
+    }
+  }
+
+  function addArcPopup(x, y, txt, col) {
+    arc.popups.push({ x, y, txt, col, life: 0.9, maxLife: 0.9 });
+  }
+
+  function getArcadeRank(score) {
+    if (score >= 550) return { tier: 'S+ YONKO', col: '#facc15', note: 'Gear 5 Lab Legend!' };
+    if (score >= 350) return { tier: 'A SUPERNOVA', col: '#38bdf8', note: 'Principal ATE Engineer!' };
+    if (score >= 180) return { tier: 'B GRAND LINE', col: '#34d399', note: 'Solid HIL Bench Mastery!' };
+    return { tier: 'C ROOKIE', col: '#f472b6', note: 'Watch those 5 kV arcs!' };
+  }
 
   function tickArcade(now) {
     if (!arc.open) return;
@@ -2035,40 +2110,184 @@
     if (!cv) return;
     const ctx = cv.getContext('2d');
     const W = cv.width, H = cv.height;
-    const dt = Math.min(0.05, (now - (arc.lastTs || now)) / 1000);
+    const rawDt = Math.min(0.05, (now - (arc.lastTs || now)) / 1000);
     arc.lastTs = now;
+    const dt = arc.paused ? 0 : rawDt;
 
-    if (arc.running) {
-      arc.x = Math.max(30, Math.min(W - 30, arc.x + arc.moveDir * 310 * dt));
+    const gear5On = now < arc.gear5Until;
+    const shieldOn = now < arc.shieldUntil;
+    const espressoOn = now < arc.espressoUntil;
+    const dashOn = now < arc.dashUntil;
+
+    if (arc.running && !arc.paused) {
+      arc.elapsed += dt;
       arc.timeLeft = Math.max(0, arc.timeLeft - dt);
+      const nextWave = Math.min(4, 1 + Math.floor(arc.elapsed / 9));
+      if (nextWave > arc.wave) {
+        arc.wave = nextWave;
+        arc.bannerText = nextWave === 2 ? '⚡ WAVE 2 · 5 kV SURGE!' : nextWave === 3 ? '⚔️ WAVE 3 · ZORO LOST SWORDS!' : '🔥 FINAL WAVE · BUSTER CALL!';
+        arc.bannerUntil = now + 2000;
+        playSfx('unlock');
+      }
+
+      // Smooth velocity + Dash + Pointer steering
+      const spdMul = espressoOn ? 1.45 : 1.0;
+      if (dashOn) {
+        arc.x += arc.dashDir * 780 * dt;
+        arc.afterimages.push({ x: arc.x, life: 0.18, maxLife: 0.18 });
+      } else if (arc.targetX !== null && arc.moveDir === 0) {
+        const diff = arc.targetX - arc.x;
+        if (Math.abs(diff) > 1) {
+          arc.facing = diff >= 0 ? 1 : -1;
+          arc.x += diff * Math.min(1, 18 * dt);
+        }
+      } else {
+        const targetVx = arc.moveDir * 350 * spdMul;
+        arc.vx += (targetVx - arc.vx) * Math.min(1, 16 * dt);
+        arc.x += arc.vx * dt;
+        if (arc.moveDir !== 0) arc.facing = arc.moveDir;
+      }
+      arc.x = Math.max(32, Math.min(W - 32, arc.x));
+
+      // Spawn items scaled by wave
+      const spawnCadence = Math.max(0.24, 0.44 - (arc.wave - 1) * 0.055);
       arc.spawnAcc += dt;
-      if (arc.spawnAcc >= 0.42) {
+      if (arc.spawnAcc >= spawnCadence) {
         arc.spawnAcc = 0;
         const r = Math.random();
-        const type = r < 0.30 ? 'meat' : r < 0.56 ? 'subvi' : r < 0.80 ? 'broken' : 'spark';
+        let type = 'meat';
+        if (r < 0.25) type = 'meat';
+        else if (r < 0.48) type = 'subvi';
+        else if (r < 0.56) type = 'coin';
+        else if (r < 0.60) type = 'gear5';
+        else if (r < 0.64) type = 'shield';
+        else if (r < 0.68) type = 'espresso';
+        else if (r < 0.84) type = 'broken';
+        else if (r < 0.94 || arc.wave < 2) type = 'spark';
+        else type = 'katana';
+
+        const waveSpd = 145 + (arc.wave - 1) * 32 + Math.random() * 110;
         arc.items.push({
-          x: 24 + Math.random() * (W - 48), y: -16,
-          vy: 135 + Math.random() * 115 + (30 - arc.timeLeft) * 2.5,
+          x: 26 + Math.random() * (W - 52),
+          y: -18,
+          vx: type === 'katana' ? (Math.random() < 0.5 ? -85 : 85) : (type === 'spark' ? (Math.random() - 0.5) * 45 : 0),
+          vy: waveSpd,
+          rot: Math.random() * Math.PI * 2,
           type
         });
       }
 
+      const playerY = H - 54;
       for (let i = arc.items.length - 1; i >= 0; i--) {
         const it = arc.items[i];
+        it.rot += dt * (it.type === 'katana' ? 9 : 2.2);
+
+        // Gear 5 aura gently magnetizes goodies toward Luffy
+        const isGood = ['meat', 'subvi', 'coin', 'gear5', 'shield', 'espresso'].includes(it.type);
+        if (gear5On && isGood) {
+          const dx = arc.x - it.x, dy = playerY - it.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 170 && dist > 1) {
+            it.x += (dx / dist) * 240 * dt;
+            it.y += (dy / dist) * 210 * dt;
+          }
+        }
+
+        it.x += (it.vx || 0) * dt;
         it.y += it.vy * dt;
-        if (Math.abs(it.x - arc.x) < 28 && Math.abs(it.y - (H - 42)) < 26) {
+        if (it.x < 18 || it.x > W - 18) it.vx = -(it.vx || 0);
+
+        const hitDist = Math.hypot(it.x - arc.x, it.y - playerY);
+        if (hitDist < (gear5On && isGood ? 36 : 30)) {
           arc.items.splice(i, 1);
-          if (it.type === 'meat' || it.type === 'subvi') {
-            arc.score += it.type === 'meat' ? 25 : 15;
-            playSfx('espresso');
+          if (isGood) {
+            arc.streak++;
+            arc.catches++;
+            arc.maxStreak = Math.max(arc.maxStreak, arc.streak);
+            arc.combo = Math.min(5, 1 + Math.floor(arc.streak / 3));
+            const mul = arc.combo * (gear5On ? 2 : 1);
+            if (it.type === 'meat') {
+              const pts = 25 * mul;
+              arc.score += pts;
+              addArcPopup(arc.x, playerY - 26, `+${pts}`, '#facc15');
+              spawnArcParticles(it.x, it.y, '#fb7185', 10);
+              playSfx('espresso');
+            } else if (it.type === 'subvi') {
+              const pts = 15 * mul;
+              arc.score += pts;
+              addArcPopup(arc.x, playerY - 26, `+${pts} VI`, '#34d399');
+              spawnArcParticles(it.x, it.y, '#34d399', 8);
+              playSfx('click');
+            } else if (it.type === 'coin') {
+              const pts = 45 * mul;
+              arc.score += pts;
+              addArcPopup(arc.x, playerY - 28, `+${pts} ★`, '#fde047');
+              spawnArcParticles(it.x, it.y, '#facc15', 14);
+              playSfx('unlock');
+            } else if (it.type === 'gear5') {
+              arc.gear5Until = now + 5500;
+              arc.score += 35;
+              addArcPopup(arc.x, playerY - 32, '🌀 GEAR 5! ×2 + MAGNET', '#f5d0fe');
+              spawnArcParticles(it.x, it.y, '#e879f9', 16);
+              playSfx('gear5');
+            } else if (it.type === 'shield') {
+              arc.shieldUntil = now + 6500;
+              arc.score += 20;
+              addArcPopup(arc.x, playerY - 32, '🛡️ PLC INTERLOCK SHIELD', '#38bdf8');
+              spawnArcParticles(it.x, it.y, '#38bdf8', 14);
+              playSfx('unlock');
+            } else if (it.type === 'espresso') {
+              arc.espressoUntil = now + 5000;
+              if (arc.lives < 3) arc.lives++;
+              arc.score += 20;
+              addArcPopup(arc.x, playerY - 32, '☕ +TURBO & HEART', '#fb923c');
+              spawnArcParticles(it.x, it.y, '#fb923c', 12);
+              playSfx('espresso');
+            }
             if (arc.score >= 100) window.unlockLabAchievement('arcade');
           } else {
-            arc.lives--;
-            playSfx('estop');
+            // Hazard hit (Dash gives brief i-frames + smashes hazard for style!)
+            if (dashOn) {
+              arc.score += 10;
+              addArcPopup(it.x, it.y - 10, '💥 DASH PARRY +10', '#38bdf8');
+              spawnArcParticles(it.x, it.y, '#38bdf8', 12);
+              playSfx('click');
+            } else if (shieldOn) {
+              arc.shieldUntil = 0;
+              addArcPopup(arc.x, playerY - 30, '🛡️ SHIELD BLOCKED!', '#38bdf8');
+              spawnArcParticles(arc.x, playerY, '#38bdf8', 16);
+              arc.shake = 5;
+              playSfx('unlock');
+            } else {
+              arc.lives--;
+              arc.streak = 0;
+              arc.combo = 1;
+              arc.shake = 9;
+              addArcPopup(arc.x, playerY - 28, '💔 HIT!', '#f43f5e');
+              spawnArcParticles(arc.x, playerY, '#f43f5e', 16);
+              playSfx('estop');
+            }
           }
-        } else if (it.y > H + 20) {
+        } else if (it.y > H + 24) {
           arc.items.splice(i, 1);
         }
+      }
+
+      // Particles, afterimages & popups decay
+      arc.shake = Math.max(0, arc.shake - 28 * dt);
+      for (let i = arc.particles.length - 1; i >= 0; i--) {
+        const p = arc.particles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 220 * dt; p.life -= dt;
+        if (p.life <= 0) arc.particles.splice(i, 1);
+      }
+      for (let i = arc.afterimages.length - 1; i >= 0; i--) {
+        arc.afterimages[i].life -= dt;
+        if (arc.afterimages[i].life <= 0) arc.afterimages.splice(i, 1);
+      }
+      for (let i = arc.popups.length - 1; i >= 0; i--) {
+        arc.popups[i].y -= 36 * dt;
+        arc.popups[i].life -= dt;
+        if (arc.popups[i].life <= 0) arc.popups.splice(i, 1);
       }
 
       if (arc.lives <= 0 || arc.timeLeft <= 0) {
@@ -2080,34 +2299,213 @@
           syncAchievementUi();
         }
         renderArcadeLeaderboard();
+        const rInfo = getArcadeRank(arc.score);
         document.getElementById('arcStatus').textContent = arc.lives <= 0
-          ? `💥 Magic Smoke Escaped! Score: ${arc.score} (Best ${arc.best})`
-          : `🏁 Shift Complete! Score: ${arc.score} (Best ${arc.best})`;
+          ? `💥 Magic Smoke Escaped! Rank ${rInfo.tier} · Score: ${arc.score} (Best ${arc.best})`
+          : `🏁 Shift Complete! Rank ${rInfo.tier} · Score: ${arc.score} (Best ${arc.best})`;
       }
     }
 
-    // Draw Arcade Canvas
-    ctx.fillStyle = '#070b16'; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(56,189,248,0.08)'; ctx.lineWidth = 1;
-    for (let x = 0; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-    for (let y = 0; y < H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    // ==================== DRAW GRAND LINE ARCADE CANVAS ====================
+    ctx.save();
+    if (arc.shake > 0.2) {
+      ctx.translate((Math.random() - 0.5) * arc.shake, (Math.random() - 0.5) * arc.shake);
+    }
 
-    // Falling objects
-    ctx.textAlign = 'center';
-    arc.items.forEach(it => {
-      ctx.font = '20px sans-serif';
-      const glyph = it.type === 'meat' ? '🍖' : it.type === 'subvi' ? '🟩' : it.type === 'broken' ? '💔' : '⚡';
-      ctx.fillText(glyph, it.x, it.y);
+    // 1. Sky gradient + twinkling stars
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, gear5On ? '#2e1065' : '#050b18');
+    sky.addColorStop(0.65, gear5On ? '#1e1b4b' : '#0c1c36');
+    sky.addColorStop(1, '#082f49');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    arc.stars.forEach(s => {
+      const alpha = 0.25 + 0.55 * Math.abs(Math.sin(now * 0.002 + s.p));
+      ctx.fillStyle = `rgba(226,232,240,${alpha.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
     });
 
-    // Player mini-Luffy at bottom
+    // Subtle oscilloscope HUD grid + moon halo
+    ctx.fillStyle = gear5On ? 'rgba(244,114,182,0.16)' : 'rgba(250,204,21,0.10)';
+    ctx.beginPath(); ctx.arc(W - 76, 56, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(56,189,248,0.06)'; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+
+    // 2. Rolling ocean waves behind ship deck
+    ctx.fillStyle = '#0369a1';
+    ctx.beginPath();
+    ctx.moveTo(0, H - 36);
+    for (let x = 0; x <= W; x += 18) {
+      ctx.lineTo(x, H - 46 + Math.sin(x * 0.035 + now * 0.004) * 5);
+    }
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+
+    // 3. Thousand Sunny wooden deck at bottom
+    const deckY = H - 32;
+    const deckG = ctx.createLinearGradient(0, deckY, 0, H);
+    deckG.addColorStop(0, '#92400e');
+    deckG.addColorStop(1, '#451a03');
+    ctx.fillStyle = deckG;
+    ctx.fillRect(0, deckY, W, 32);
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(0, deckY, W, 2.5);
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    for (let x = 24; x < W; x += 48) {
+      ctx.beginPath(); ctx.moveTo(x, deckY + 2); ctx.lineTo(x - 10, H); ctx.stroke();
+    }
+
+    // 4. Dash cooldown + Active Power-Up bars (top-left on canvas)
+    const dashReady = now >= arc.dashCdUntil;
+    const dashFrac = dashReady ? 1 : 1 - Math.max(0, arc.dashCdUntil - now) / (espressoOn ? 800 : 1400);
+    ctx.fillStyle = 'rgba(2,6,23,0.65)';
+    ctx.fillRect(10, 10, 118, 16);
+    ctx.fillStyle = dashReady ? '#38bdf8' : '#0284c7';
+    ctx.fillRect(12, 12, 114 * dashFrac, 12);
+    ctx.font = 'bold 9px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'left';
+    ctx.fillText(dashReady ? '⚡ DASH READY' : 'RECHARGING...', 16, 21);
+
+    let pillX = 136;
+    if (gear5On) {
+      ctx.fillStyle = 'rgba(168,85,247,0.85)'; ctx.fillRect(pillX, 10, 74, 16);
+      ctx.fillStyle = '#fff'; ctx.fillText(`🌀G5 ${((arc.gear5Until - now)/1000).toFixed(1)}s`, pillX + 4, 21);
+      pillX += 78;
+    }
+    if (shieldOn) {
+      ctx.fillStyle = 'rgba(14,165,233,0.85)'; ctx.fillRect(pillX, 10, 76, 16);
+      ctx.fillStyle = '#fff'; ctx.fillText(`🛡️ ${((arc.shieldUntil - now)/1000).toFixed(1)}s`, pillX + 5, 21);
+      pillX += 80;
+    }
+    if (espressoOn) {
+      ctx.fillStyle = 'rgba(234,88,12,0.85)'; ctx.fillRect(pillX, 10, 74, 16);
+      ctx.fillStyle = '#fff'; ctx.fillText(`☕ ${((arc.espressoUntil - now)/1000).toFixed(1)}s`, pillX + 5, 21);
+    }
+
+    // 5. Render crisp falling items & hazards
+    arc.items.forEach(it => {
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      if (it.type === 'subvi') {
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(-12, -11, 24, 22);
+        ctx.strokeStyle = '#d1fae5'; ctx.lineWidth = 1.6;
+        ctx.strokeRect(-12, -11, 24, 22);
+        ctx.fillStyle = '#022c22'; ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center'; ctx.fillText('VI', 0, 3.5);
+      } else if (it.type === 'coin') {
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(-8, -3, 16, 4);
+        ctx.fillStyle = '#78350f'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('★', 0, 8);
+      } else if (it.type === 'broken') {
+        ctx.rotate(Math.sin(it.rot) * 0.14);
+        ctx.fillStyle = 'rgba(244,63,94,0.22)'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(-10, -7); ctx.lineTo(2, 0); ctx.lineTo(-4, 4); ctx.lineTo(10, 8); ctx.stroke();
+        ctx.fillStyle = '#fecdd3'; ctx.font = 'bold 8px "JetBrains Mono"'; ctx.textAlign = 'center'; ctx.fillText('ERR', 0, -10);
+      } else if (it.type === 'spark') {
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(4, -13); ctx.lineTo(-5, -1); ctx.lineTo(4, 1); ctx.lineTo(-6, 13); ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.font = 'bold 8px "JetBrains Mono"'; ctx.textAlign = 'center'; ctx.fillText('5kV', 0, -14);
+      } else if (it.type === 'katana') {
+        ctx.rotate(it.rot);
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-2, -16, 4, 24);
+        ctx.fillStyle = '#a855f7'; ctx.fillRect(-6, 7, 12, 3);
+        ctx.fillStyle = '#475569'; ctx.fillRect(-2, 10, 4, 6);
+      } else {
+        ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
+        const glyph = it.type === 'meat' ? '🍖' : it.type === 'gear5' ? '🌀' : it.type === 'shield' ? '🛡️' : '☕';
+        ctx.fillText(glyph, 0, 7);
+      }
+      ctx.restore();
+    });
+
+    // 6. Afterimages + Player Shield / Aura + Luffy
+    arc.afterimages.forEach(a => {
+      ctx.save();
+      ctx.globalAlpha = (a.life / a.maxLife) * 0.4;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.ellipse(a.x, H - 54, 18, 28, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+
+    if (shieldOn) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56,189,248,0.85)'; ctx.lineWidth = 2.5;
+      ctx.fillStyle = 'rgba(56,189,248,0.14)';
+      ctx.beginPath(); ctx.arc(arc.x, H - 56, 36, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.save();
-    ctx.translate(arc.x - 36, H - 78);
-    const tmpCv = ctx;
-    drawAnimatedCharacter(tmpCv, 72, 76, 'luffy', { t: now / 1000, bust: true, talking: arc.running, fx: arc.score >= 100 || rig.gear5 });
+    ctx.translate(arc.x - 36, H - 94);
+    ctx.beginPath();
+    ctx.arc(36, 36, 29, 0, Math.PI * 2);
+    ctx.save();
+    ctx.clip();
+    drawAnimatedCharacter(ctx, 72, 76, 'luffy', { t: now / 1000, bust: true, talking: arc.running, fx: gear5On || arc.score >= 120 || rig.gear5 });
+    ctx.restore();
+    ctx.strokeStyle = gear5On ? '#f5d0fe' : '#facc15';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(36, 36, 29.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // 7. Particles + Floating Score Popups
+    arc.particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    ctx.textAlign = 'center';
+    arc.popups.forEach(pp => {
+      ctx.globalAlpha = Math.max(0, pp.life / pp.maxLife);
+      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      ctx.fillStyle = pp.col;
+      ctx.fillText(pp.txt, pp.x, pp.y);
+    });
+    ctx.globalAlpha = 1;
+
+    // 8. Wave Banner / Pause Overlay / End-of-Round Bounty Card
+    if (arc.running && now < arc.bannerUntil) {
+      ctx.fillStyle = 'rgba(2,6,23,0.78)';
+      ctx.fillRect(W * 0.5 - 155, 42, 310, 32);
+      ctx.strokeStyle = '#facc15'; ctx.strokeRect(W * 0.5 - 155, 42, 310, 32);
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 13px "Space Grotesk", sans-serif';
+      ctx.fillText(arc.bannerText, W * 0.5, 63);
+    }
+
+    if (arc.running && arc.paused) {
+      ctx.fillStyle = 'rgba(2,6,23,0.72)'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 26px "Space Grotesk", sans-serif';
+      ctx.fillText('⏸ PAUSED', W * 0.5, H * 0.46);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px "JetBrains Mono", monospace';
+      ctx.fillText('Press P or click Resume to keep sailing', W * 0.5, H * 0.56);
+    } else if (!arc.running) {
+      const rk = getArcadeRank(arc.score);
+      ctx.fillStyle = 'rgba(2,6,23,0.82)';
+      ctx.fillRect(W * 0.5 - 175, H * 0.5 - 88, 350, 176);
+      ctx.strokeStyle = rk.col; ctx.lineWidth = 2;
+      ctx.strokeRect(W * 0.5 - 175, H * 0.5 - 88, 350, 176);
+      ctx.fillStyle = rk.col; ctx.font = 'bold 20px "Space Grotesk", sans-serif';
+      ctx.fillText(`RANK ${rk.tier}`, W * 0.5, H * 0.5 - 48);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px "JetBrains Mono", monospace';
+      ctx.fillText(`SCORE: ${arc.score}   BEST: ${arc.best}`, W * 0.5, H * 0.5 - 16);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '12px "JetBrains Mono", monospace';
+      ctx.fillText(`Catches: ${arc.catches} · Max Combo: ×${Math.min(5, 1 + Math.floor(arc.maxStreak / 3))}`, W * 0.5, H * 0.5 + 12);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
+      ctx.fillText(`${rk.note} · Click Restart or press Enter`, W * 0.5, H * 0.5 + 48);
+    }
+
     ctx.restore();
 
     document.getElementById('arcScoreVal').textContent = arc.score;
+    const cEl = document.getElementById('arcComboVal');
+    if (cEl) cEl.textContent = `×${arc.combo} · W${arc.wave}`;
     document.getElementById('arcBestVal').textContent = arc.best;
     document.getElementById('arcTimeVal').textContent = Math.ceil(arc.timeLeft) + 's';
     document.getElementById('arcLivesVal').textContent = '❤️'.repeat(Math.max(0, arc.lives)) || '💀';
@@ -2359,9 +2757,14 @@
     const acv = document.getElementById('arcadeCanvas');
     if (acv) {
       acv.addEventListener('pointermove', e => {
-        if (!arc.open || !arc.running) return;
+        if (!arc.open || !arc.running || arc.paused) return;
         const r = acv.getBoundingClientRect();
-        arc.x = Math.max(30, Math.min(acv.width - 30, ((e.clientX - r.left) / r.width) * acv.width));
+        arc.targetX = Math.max(32, Math.min(acv.width - 32, ((e.clientX - r.left) / r.width) * acv.width));
+      });
+      acv.addEventListener('pointerdown', e => {
+        if (!arc.open || !arc.running || arc.paused) return;
+        const r = acv.getBoundingClientRect();
+        arc.targetX = Math.max(32, Math.min(acv.width - 32, ((e.clientX - r.left) / r.width) * acv.width));
       });
     }
 
@@ -2444,8 +2847,13 @@
       window.toggleQuakeCli();
       return;
     }
-    if (arc.open && (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a')) arc.moveDir = -1;
-    if (arc.open && (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd')) arc.moveDir = 1;
+    if (arc.open && !inField) {
+      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') { arc.moveDir = -1; arc.targetX = null; }
+      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') { arc.moveDir = 1; arc.targetX = null; }
+      if (e.code === 'Space' || e.key === 'Shift') { e.preventDefault(); window.triggerArcadeDash(); }
+      if (e.key.toLowerCase() === 'p') { e.preventDefault(); window.toggleArcadePause(); }
+      if (e.key === 'Enter' && !arc.running) { e.preventDefault(); window.startLuffyArcade(); }
+    }
     if (e.key === 'Escape') {
       closePassportModal();
       toggleLabHealthPopover(false);

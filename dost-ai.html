@@ -1430,24 +1430,49 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-card">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;">⚙️ Dost.ai Engine & Cloud Settings</div>
+        <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;">⚙️ Dost.ai Direct AI Engine Settings</div>
         <button class="glass-action-btn" onclick="closeSettingsModal()">✕</button>
       </div>
       <div>
         <label style="font-family:var(--font-mono);font-size:0.7rem;color:var(--accent-cyan);display:block;margin-bottom:5px;">
-          GOOGLE GEMINI API KEY (Optional — overrides server key)
+          AI PROVIDER (RUNS DIRECTLY FROM YOUR BROWSER)
         </label>
-        <input type="password" id="geminiKeyInput" class="modal-input" placeholder="AIzaSy..." />
+        <select id="providerSelect" class="modal-input" onchange="onProviderChange()">
+          <option value="auto">Auto (Use Saved Key if Set → Else Local Smart Engine + Wiki)</option>
+          <option value="gemini">Google Gemini Direct API (Free AI Studio Key)</option>
+          <option value="openai">Groq / OpenAI-Compatible API</option>
+          <option value="ollama">Local Ollama (http://localhost:11434 · No Key Needed)</option>
+        </select>
       </div>
       <div>
-        <label style="font-family:var(--font-mono);font-size:0.7rem;color:var(--accent-violet);display:block;margin-bottom:5px;">
-          RENDER PYTHON BACKEND URL
+        <label style="font-family:var(--font-mono);font-size:0.7rem;color:var(--accent-cyan);display:block;margin-bottom:5px;">
+          API KEY (STORED ONLY IN YOUR BROWSER localStorage)
         </label>
-        <input type="text" id="backendUrlInput" class="modal-input" placeholder="https://dost-ai-personal-assistant.onrender.com" />
+        <input type="password" id="geminiKeyInput" class="modal-input" placeholder="Paste Gemini (AIzaSy...) or Groq/OpenAI (gsk_/sk-) key..." />
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button class="glass-action-btn" onclick="closeSettingsModal()">Cancel</button>
-        <button class="send-btn" onclick="saveSettings()">Save</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label style="font-family:var(--font-mono);font-size:0.7rem;color:var(--accent-violet);display:block;margin-bottom:5px;">
+            MODEL ID
+          </label>
+          <input type="text" id="modelInput" class="modal-input" placeholder="gemini-2.5-flash" />
+        </div>
+        <div>
+          <label style="font-family:var(--font-mono);font-size:0.7rem;color:var(--accent-violet);display:block;margin-bottom:5px;">
+            ENDPOINT / CUSTOM BACKEND URL
+          </label>
+          <input type="text" id="backendUrlInput" class="modal-input" placeholder="Optional: Groq base URL or Render URL" />
+        </div>
+      </div>
+      <div id="settingsTestMsg" style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary);line-height:1.4;">
+        Security Note: Keys stay strictly inside this browser's <code>localStorage</code> and are sent only to your chosen provider. Without a key, Dost runs Instant Math, Engineering Formulas (4-20 mA, PT100, CRC-16, dBm, RC), Tasks/Memory, & Live Wikipedia search!
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <button class="glass-action-btn" onclick="clearSavedApiKey()" style="color:#fda4af;border-color:rgba(244,63,94,.4);">🗑 Clear Key</button>
+        <div style="display:flex;gap:10px;">
+          <button class="glass-action-btn" onclick="closeSettingsModal()">Cancel</button>
+          <button class="send-btn" onclick="saveSettings()">Save &amp; Activate</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1457,8 +1482,10 @@
     // 1. PERSISTENT STATEFUL TABS (TASKS, MEMORY VAULT, RADAR UPDATES)
     // ============================================================================
     const DEFAULT_RENDER_URL = 'https://dost-ai-personal-assistant.onrender.com';
+    let savedProvider = localStorage.getItem('dost_provider') || 'auto';
     let savedGeminiKey = localStorage.getItem('dost_gemini_key') || '';
-    let savedBackendUrl = (localStorage.getItem('dost_backend_url') || DEFAULT_RENDER_URL).replace(/\/+$/, '');
+    let savedModel = localStorage.getItem('dost_model') || 'gemini-2.5-flash';
+    let savedBackendUrl = (localStorage.getItem('dost_backend_url') || '').replace(/\/+$/, '');
     let voiceReadoutEnabled = false;
     let conversationHistory = [];
     let widgetCounter = 0;
@@ -1472,10 +1499,10 @@
       memories: [
         { id: 'm-1', topic: 'Owner Profile', content: 'Kiran Shivakumar — Application Engineer (Mechatronics, LabVIEW, QMH/DQMH, Python, ROS, Computer Vision/YOLO) in Bengaluru.', timestamp: 'Pinned' },
         { id: 'm-2', topic: 'Portfolio Telemetry & PIN', content: 'Portfolio: https://kiran10299.github.io/ | Owner Console: Ctrl+Shift+L or ?owner=kiran (PIN: 1029)', timestamp: 'Pinned' },
-        { id: 'm-3', topic: 'Flagship Deployments', content: '1) Dost.ai (dost-ai-personal-assistant.onrender.com), 2) OmniComm Studio, 3) OpenATE-Engine, 4) EdgeVibe-Pro.', timestamp: 'Pinned' }
+        { id: 'm-3', topic: 'Flagship Deployments', content: '1) Dost.ai Personal Assistant, 2) OmniComm Studio, 3) OpenATE-Engine, 4) EdgeVibe-Pro.', timestamp: 'Pinned' }
       ],
       updates: [
-        { id: 'u-1', source: 'Dost.ai Core', title: 'Antigravity Multi-Tab Agent v3.0 Active', detail: 'Keeping tabs on your Tasks, Memory Vault, GitHub Repos & Portfolio Visitors.', time: 'Just now' }
+        { id: 'u-1', source: 'Dost.ai Core', title: 'Antigravity Direct-API Agent v4.0 Active', detail: 'Direct Gemini/Groq/Ollama + Local Engineering Math & Wikipedia Knowledge Engine.', time: 'Just now' }
       ]
     };
 
@@ -1486,12 +1513,13 @@
     function saveDostState() {
       localStorage.setItem('dost_v3_state', JSON.stringify(dostState));
       renderAllTabsUI();
-      // Sync asynchronously to Render backend
-      fetch(`${savedBackendUrl}/api/state`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tasks: dostState.tasks, memories: dostState.memories })
-      }).catch(() => {});
+      if (savedBackendUrl && savedBackendUrl.startsWith('http') && !savedBackendUrl.includes('dost-ai-personal-assistant.onrender.com')) {
+        fetch(`${savedBackendUrl}/api/state`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tasks: dostState.tasks, memories: dostState.memories })
+        }).catch(() => {});
+      }
     }
 
     function showToast(title, body) {
@@ -1740,12 +1768,258 @@
     // ============================================================================
     // 3. ANTIGRAVITY CONVERSATIONAL AGENT & LIVE TAB MUTATION ENGINE
     // ============================================================================
+    // Safe recursive-descent math parser (NO eval/Function)
+    function safeEvalMath(rawExpr) {
+      let s = rawExpr.replace(/\bpi\b/gi, String(Math.PI)).replace(/\be\b/gi, String(Math.E));
+      const tokens = s.match(/(\d+(?:\.\d+)?(?:e[+-]?\d+)?|[a-z_]+|[+\-*/^(),])/gi);
+      if (!tokens || tokens.join('').replace(/\s+/g, '').length !== s.replace(/\s+/g, '').length) return null;
+      let pos = 0;
+      const peek = () => tokens[pos];
+      const next = () => tokens[pos++];
+      const FNS = { sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, log: Math.log10, ln: Math.log, abs: Math.abs, exp: Math.exp };
+      function parseExpr() {
+        let v = parseTerm();
+        while (peek() === '+' || peek() === '-') {
+          const op = next();
+          const r = parseTerm();
+          v = op === '+' ? v + r : v - r;
+        }
+        return v;
+      }
+      function parseTerm() {
+        let v = parsePow();
+        while (peek() === '*' || peek() === '/') {
+          const op = next();
+          const r = parsePow();
+          v = op === '*' ? v * r : v / r;
+        }
+        return v;
+      }
+      function parsePow() {
+        let v = parseUnary();
+        if (peek() === '^') { next(); return Math.pow(v, parsePow()); }
+        return v;
+      }
+      function parseUnary() {
+        if (peek() === '-') { next(); return -parseUnary(); }
+        if (peek() === '+') { next(); return parseUnary(); }
+        return parsePrimary();
+      }
+      function parsePrimary() {
+        const t = peek();
+        if (t === '(') {
+          next();
+          const v = parseExpr();
+          if (next() !== ')') throw new Error('paren');
+          return v;
+        }
+        if (t && FNS[t.toLowerCase()]) {
+          next();
+          if (next() !== '(') throw new Error('fn paren');
+          const v = parseExpr();
+          if (next() !== ')') throw new Error('fn end');
+          return FNS[t.toLowerCase()](v);
+        }
+        if (t && /^\d/.test(t)) { next(); return parseFloat(t); }
+        throw new Error('token');
+      }
+      const res = parseExpr();
+      if (pos !== tokens.length || !Number.isFinite(res)) return null;
+      return res;
+    }
+
+    function evaluateLocalTooling(userMessage) {
+      const s = userMessage.trim();
+      const q = s.toLowerCase();
+
+      // 1. Modbus CRC-16 ("crc 01 03 00 00 00 02")
+      const crcMatch = s.match(/^(?:crc|modbus crc)\s+([0-9a-f\s]+)$/i);
+      if (crcMatch) {
+        const bytes = crcMatch[1].trim().split(/\s+/).map(h => parseInt(h, 16)).filter(n => !Number.isNaN(n) && n >= 0 && n <= 255);
+        if (bytes.length > 0) {
+          let crc = 0xFFFF;
+          for (const b of bytes) {
+            crc ^= b;
+            for (let i = 0; i < 8; i++) crc = (crc & 1) ? ((crc >> 1) ^ 0xA001) : (crc >> 1);
+          }
+          const lo = (crc & 0xFF).toString(16).padStart(2, '0').toUpperCase();
+          const hi = ((crc >> 8) & 0xFF).toString(16).padStart(2, '0').toUpperCase();
+          return {
+            tool: 'compute_modbus_crc16',
+            summary: `Computed Modbus RTU CRC-16 over ${bytes.length} byte(s)`,
+            md: `### 🔧 Modbus RTU CRC-16 Result\n- **Input Frame:** \`${bytes.map(b => b.toString(16).padStart(2,'0').toUpperCase()).join(' ')}\`\n- **CRC-16:** \`0x${hi}${lo}\` (Wire order Little-Endian: **\`${lo} ${hi}\`**)`
+          };
+        }
+      }
+
+      // 2. 4-20 mA Loop Scaling ("4-20ma 12ma 0 100 bar")
+      const maMatch = q.match(/(?:4[\s\-]*20\s*ma|loop)\s+([\d.]+)\s*(?:ma)?(?:\s+(-?[\d.]+)\s+(-?[\d.]+)\s*([a-z%°\/]*))?/i);
+      if (maMatch) {
+        const ma = parseFloat(maMatch[1]);
+        const lo = maMatch[2] !== undefined ? parseFloat(maMatch[2]) : 0;
+        const hi = maMatch[3] !== undefined ? parseFloat(maMatch[3]) : 100;
+        const unit = maMatch[4] || '%';
+        const pct = ((ma - 4) / 16) * 100;
+        const eng = lo + (pct / 100) * (hi - lo);
+        const v250 = ma * 0.25;
+        return {
+          tool: 'scale_4_20ma_loop',
+          summary: `Scaled ${ma} mA → ${eng.toFixed(2)} ${unit}`,
+          md: `### ⚡ 4–20 mA Current Loop Scaling\n- **Input Current:** \`${ma.toFixed(3)} mA\` (${ma < 3.6 ? '⚠️ NAMUR NE43 Under-range Fault' : ma > 20.5 ? '⚠️ NAMUR NE43 Over-range' : 'Nominal Range'})\n- **Normalized Span:** **\`${pct.toFixed(2)} %\`**\n- **Engineering Value ([${lo}..${hi} ${unit}]):** **\`${eng.toFixed(3)} ${unit}\`**\n- **Drop across 250 Ω Precision Shunt:** \`${v250.toFixed(3)} V DC\``
+        };
+      }
+
+      // 3. PT100 RTD ("pt100 138.51" or "pt100 100c")
+      const ptMatch = q.match(/pt100\s+(-?[\d.]+)\s*(c|deg|°c|ohm|ω)?/i);
+      if (ptMatch) {
+        const val = parseFloat(ptMatch[1]);
+        const unit = (ptMatch[2] || '').toLowerCase();
+        const A = 3.9083e-3, B = -5.775e-7, R0 = 100.0;
+        if (unit.startsWith('c') || unit.startsWith('deg') || unit === '°c') {
+          const r = val >= 0 ? R0 * (1 + A * val + B * val * val) : R0 * (1 + A * val + B * val * val - 4.183e-12 * (val - 100) * Math.pow(val, 3));
+          return { tool: 'calc_pt100_rtd', summary: `PT100 at ${val} °C`, md: `### 🌡️ PT100 RTD Calculation (IEC 60751)\n- **Temperature:** \`${val.toFixed(2)} °C\`\n- **Resistance:** **\`${r.toFixed(3)} Ω\`**` };
+        } else {
+          const disc = A * A - 4 * B * (1 - val / R0);
+          const tempC = disc >= 0 ? (-A + Math.sqrt(disc)) / (2 * B) : ((val / R0) - 1) / A;
+          return { tool: 'calc_pt100_rtd', summary: `PT100 from ${val} Ω`, md: `### 🌡️ PT100 RTD Calculation (IEC 60751)\n- **Measured Resistance:** \`${val.toFixed(3)} Ω\`\n- **Temperature:** **\`${tempC.toFixed(2)} °C\`**` };
+        }
+      }
+
+      // 4. Direct math expression ("calc ..." or starts with "=" or pure arithmetic)
+      const calcLead = s.match(/^(?:calc|calculate|compute|eval|=)\s*(.+)$/i);
+      const exprText = calcLead ? calcLead[1].trim() : (/^[\d\s+\-*/^().pi e sqrt sin cos tan log ln abs]+$/i.test(s) && /[+\-*/^()]/.test(s) ? s : null);
+      if (exprText) {
+        const val = safeEvalMath(exprText);
+        if (val !== null) {
+          return {
+            tool: 'evaluate_math_expr',
+            summary: `Evaluated expression = ${Number(val.toPrecision(8))}`,
+            md: `### 🧮 Engineering Calculator Result\n\`\`\`\n${exprText} = ${Number(val.toPrecision(10))}\n\`\`\``
+          };
+        }
+      }
+      return null;
+    }
+
+    function matchEngineeringKnowledge(q) {
+      const kb = [
+        { keys: ['isro', 'rf', 'attenuator', 'qsm', 'gpib'], title: '🛰️ ISRO Stepped RF Calibration QSM Architecture', body: 'Kiran built a **Queued State Machine (QSM)** in LabVIEW orchestrating GPIB/VISA programmable step attenuators and Agilent/Keysight VNA/power meters with SCPI handshake checks, automated retry loops, and TDMS logging.' },
+        { keys: ['tata power', 'fx5u', '5kv', '5 kv', 'plc', 'interlock', 'hv'], title: '⚡ Tata Power 5 kV Dual-Channel Interlock Chain', body: 'Uses a hardware **Dual-Channel Safety Relay + Mitsubishi FX5U PLC** ladder sequence (`X0/X1` safety doors, `TON` precharge timer, contactor auxiliary readback `X3`) so a bypass fault or open interlock drops HV inside < 10 ms. You can test this interactively in the [PLC Ladder Lab](plc-ladder.html).' },
+        { keys: ['gacl', 'gm10', 'modbus', 'yokogawa', 'async', '19'], title: '🌐 GACL 19× Yokogawa GM10 Async Modbus TCP Pool', body: 'Kiran architected a non-blocking **Asynchronous TCP Connection Pool** polling **19 Yokogawa GM10** loggers in parallel with per-socket reconnect watchdogs and CSV/TDMS buffering so one offline logger never freezes the remaining 18 channels.' },
+        { keys: ['yolov5', 'scar', 'ransac', 'deconv', 'tribology', 'ducom', 'vision'], title: '🔬 YOLOv5 + 2× Richardson–Lucy + 96-Ray RANSAC Pipeline', body: 'Replicates Kiran\'s `scar_labview2.py` wear-scar metrology pipeline in WebAssembly ONNX Runtime: **2× Lanczos + Richardson–Lucy Deconvolution**, **96-Ray rim sampling**, and **Direct Least-Squares RANSAC Ellipse Fitting** achieving ±0.003 mm parity. Try it in the [Live YOLOv5 Vision Lab](vision.html).' },
+        { keys: ['resume', 'cv', 'contact', 'hire', 'linkedin', 'email', 'kiran'], title: '👤 Kiran Shivakumar — Application & Automation Engineer', body: '- **Location:** Bengaluru, India (`kiranshivakumars@gmail.com`)\n- **Domains:** NI LabVIEW (QMH/DQMH), OpenATE / TestStand-style Sequencers, PLC Ladder (FX5U/Modbus), YOLOv5 Machine Vision, ROS/SLAM\n- **Portfolio:** [Main Portfolio](index.html) · [14 Interactive Browser Labs](labs.html) · [2-Page Resume](resume.html) · [GitHub @kiran10299](https://github.com/kiran10299)' }
+      ];
+      const hit = kb.find(item => item.keys.some(k => q.includes(k)));
+      return hit ? `### ${hit.title}\n\n${hit.body}` : null;
+    }
+
+    async function callDirectLlmApi(userMessage) {
+      const tasksSnap = dostState.tasks.filter(t => t.status !== 'done').slice(0, 6).map(t => `- [${t.priority}] ${t.title} (${t.due})`).join('\n') || '- None pending';
+      const memSnap = dostState.memories.slice(0, 6).map(m => `- ${m.topic}: ${m.content}`).join('\n') || '- Empty';
+      const sysPrompt = `You are Dost.ai, Kiran Shivakumar's intelligent personal AI engineering & productivity assistant inside his interactive portfolio lab (https://kiran10299.github.io/). You know LabVIEW QMH/DQMH, NI DAQ/SCPI/Modbus/PLC, Python, YOLOv5 vision, ROS/SLAM, and software architecture deeply, and you speak crisply and helpfully like Antigravity.\n\nCurrent Active Tasks:\n${tasksSnap}\n\nSaved Memory Vault:\n${memSnap}\n\nBe direct, practical, and accurate. Include code blocks or math formulas when helpful.`;
+
+      // Resolve effective provider
+      let prov = savedProvider;
+      if (prov === 'auto') {
+        if (savedGeminiKey.startsWith('AIza')) prov = 'gemini';
+        else if (savedGeminiKey) prov = 'openai';
+        else return null;
+      }
+
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 18000);
+      try {
+        if (prov === 'gemini') {
+          if (!savedGeminiKey) return null;
+          const model = (savedModel && savedModel.includes('gemini')) ? savedModel : 'gemini-2.5-flash';
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(savedGeminiKey)}`;
+          const contents = conversationHistory.slice(-8).map(m => ({
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: String(m.text || m.content || '') }]
+          }));
+          contents.push({ role: 'user', parts: [{ text: userMessage }] });
+          const resp = await fetch(url, {
+            method: 'POST', signal: ac.signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: sysPrompt }] }, contents })
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data?.error?.message || `Gemini HTTP ${resp.status}`);
+          const txt = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || '';
+          if (!txt) throw new Error('Empty Gemini response');
+          return { engine: `Google Gemini (${model})`, tool: 'gemini_direct_generateContent', reply: txt };
+        }
+
+        if (prov === 'openai') {
+          if (!savedGeminiKey) return null;
+          const isGroq = savedGeminiKey.startsWith('gsk_');
+          const base = (savedBackendUrl && savedBackendUrl.startsWith('http') && !savedBackendUrl.includes('onrender.com'))
+            ? savedBackendUrl : (isGroq ? 'https://api.groq.com/openai/v1' : 'https://api.openai.com/v1');
+          const model = savedModel || (isGroq ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini');
+          const messages = [{ role: 'system', content: sysPrompt }, ...conversationHistory.slice(-8).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.text || m.content || '') })), { role: 'user', content: userMessage }];
+          const resp = await fetch(`${base.replace(/\/+$/, '')}/chat/completions`, {
+            method: 'POST', signal: ac.signal,
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${savedGeminiKey}` },
+            body: JSON.stringify({ model, messages, temperature: 0.5 })
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data?.error?.message || `API HTTP ${resp.status}`);
+          const txt = data?.choices?.[0]?.message?.content || '';
+          if (!txt) throw new Error('Empty API response');
+          return { engine: `${isGroq ? 'Groq' : 'OpenAI-Compat'} (${model})`, tool: 'direct_chat_completions', reply: txt };
+        }
+
+        if (prov === 'ollama') {
+          const base = (savedBackendUrl && savedBackendUrl.startsWith('http')) ? savedBackendUrl : 'http://localhost:11434';
+          const model = savedModel || 'llama3.2';
+          const messages = [{ role: 'system', content: sysPrompt }, ...conversationHistory.slice(-6).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.text || m.content || '') })), { role: 'user', content: userMessage }];
+          const resp = await fetch(`${base.replace(/\/+$/, '')}/api/chat`, {
+            method: 'POST', signal: ac.signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model, messages, stream: false })
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data?.error || `Ollama HTTP ${resp.status}`);
+          return { engine: `Local Ollama (${model})`, tool: 'ollama_local_inference', reply: data?.message?.content || '' };
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+      return null;
+    }
+
+    async function fetchWikipediaSummary(userMessage) {
+      const cleaned = userMessage.replace(/^(what is|who is|explain|tell me about|define|how does|what are|why is)\s+/i, '').replace(/[?!.]+$/, '').trim();
+      if (cleaned.length < 2) return null;
+      const ac = new AbortController();
+      const t = setTimeout(() => ac.abort(), 3500);
+      try {
+        const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleaned)}&srlimit=1&format=json&origin=*`;
+        const sr = await fetch(searchUrl, { signal: ac.signal });
+        if (!sr.ok) return null;
+        const sj = await sr.json();
+        const title = sj?.query?.search?.[0]?.title;
+        if (!title) return null;
+        const sumUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+        const sm = await fetch(sumUrl, { signal: ac.signal });
+        if (!sm.ok) return null;
+        const data = await sm.json();
+        if (!data?.extract) return null;
+        return {
+          title: data.title,
+          extract: data.extract,
+          url: data.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`
+        };
+      } catch { return null; }
+      finally { clearTimeout(t); }
+    }
+
     async function queryDostAssistant(userMessage) {
       const t0 = performance.now();
       const q = userMessage.toLowerCase().trim();
       const localSteps = [];
 
-      // 1. Check if user is asking to add a task / keep a tab on something
+      // 1. Add / Complete Tasks conversationally
       if (['keep a tab on', 'keep tab on', 'add task', 'new task', 'remind me to', 'remind me about', 'track this', 'add to my tabs', 'add todo'].some(p => q.includes(p))) {
         const cleanTitle = userMessage.replace(/^(hey dost|dost|please|can you|keep a tab on|keep tab on|add task|new task|remind me to|remind me about|track this|add to my tabs|add todo)\s*[:,\-]?\s*/i, '').trim() || userMessage;
         const newTask = {
@@ -1758,23 +2032,29 @@
         };
         dostState.tasks.unshift(newTask);
         dostState.updates.unshift({
-          id: 'u-' + Date.now(),
-          source: 'Dost Agent',
-          title: `Added Tab: ${newTask.title}`,
+          id: 'u-' + Date.now(), source: 'Dost Agent', title: `Added Tab: ${newTask.title}`,
           detail: 'Added conversationally via Dost Agent Stream',
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         });
         saveDostState();
         showToast('📌 ADDED TO ACTIVE TABS', newTask.title);
         localSteps.push({ icon: '📌', tool: 'update_active_tabs', summary: `Added task to Active Tabs: "${newTask.title}"` });
+      } else if (/^(?:mark\s+)?(?:done|complete|finish)\s+(.+)/i.test(userMessage)) {
+        const kw = userMessage.replace(/^(?:mark\s+)?(?:done|complete|finish)\s+/i, '').trim().toLowerCase();
+        const found = dostState.tasks.find(t => t.status !== 'done' && t.title.toLowerCase().includes(kw));
+        if (found) {
+          found.status = 'done';
+          saveDostState();
+          showToast('✅ TAB COMPLETED', found.title);
+          localSteps.push({ icon: '✅', tool: 'complete_active_tab', summary: `Marked done: "${found.title}"` });
+        }
       }
 
-      // 2. Check if user is asking Dost to remember / save a note
+      // 2. Save to Memory Vault conversationally
       if (['remember that', 'remember this', 'save note', 'add note', 'keep in mind', 'memorize', 'note down'].some(p => q.includes(p))) {
         const cleanMem = userMessage.replace(/^(hey dost|dost|please|can you|remember that|remember this|save note|add note|keep in mind|memorize|note down)\s*[:,\-]?\s*/i, '').trim() || userMessage;
         const newMem = {
-          id: 'm-' + Date.now(),
-          topic: 'Agent Memory',
+          id: 'm-' + Date.now(), topic: 'Agent Memory',
           content: cleanMem.charAt(0).toUpperCase() + cleanMem.slice(1),
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
@@ -1784,85 +2064,117 @@
         localSteps.push({ icon: '🧠', tool: 'commit_to_memory_vault', summary: `Saved to persistent Memory Vault: "${newMem.content.slice(0, 55)}"` });
       }
 
-      // 3. Try calling Render Backend (/api/chat)
-      const candidateEndpoints = [];
-      if (savedBackendUrl) candidateEndpoints.push(`${savedBackendUrl}/api/chat`);
-      if (location.protocol.startsWith('http') && !location.hostname.includes('github.io')) {
-        candidateEndpoints.push('/api/chat');
+      // 3. Deterministic Engineering Formulas & Math Evaluator (instant, works with or without API key)
+      const toolRes = evaluateLocalTooling(userMessage);
+      if (toolRes) {
+        localSteps.push({ icon: '🧮', tool: toolRes.tool, summary: toolRes.summary });
+        return {
+          assistant_name: 'Dost.ai',
+          engine_used: 'Dost.ai Engineering Calculator',
+          agent_steps: localSteps,
+          reply_markdown: toolRes.md,
+          suggestions: ['4-20mA 16mA 0 250 bar', 'pt100 138.51', 'crc 01 03 00 00 00 02', 'calc sqrt(144) + 25*4'],
+          latency_ms: Math.round(performance.now() - t0)
+        };
       }
 
-      for (const endpoint of candidateEndpoints) {
+      // 4. Direct Browser LLM Call (Gemini / Groq / OpenAI-Compatible / Local Ollama)
+      let apiErrorNote = '';
+      if (savedGeminiKey || savedProvider === 'ollama') {
         try {
-          const resp = await fetch(endpoint, {
-            method: 'POST',
+          const llmRes = await callDirectLlmApi(userMessage);
+          if (llmRes && llmRes.reply) {
+            localSteps.push({ icon: '✨', tool: llmRes.tool, summary: `Reasoned directly via ${llmRes.engine}` });
+            return {
+              assistant_name: 'Dost.ai',
+              engine_used: llmRes.engine,
+              agent_steps: localSteps,
+              reply_markdown: llmRes.reply,
+              suggestions: ['Give me a full status briefing on all my open tabs', 'Draft a concise status update for my engineering team', 'Explain LabVIEW QMH vs DQMH architecture'],
+              latency_ms: Math.round(performance.now() - t0)
+            };
+          }
+        } catch (err) {
+          apiErrorNote = `> ⚠️ **Direct API Notice:** \`${err.message || 'Request failed'}\` — check your API key/model in **⚙️ Engine Settings**.\n\n`;
+        }
+      }
+
+      // 5. Optional Custom User Backend (/api/chat) if explicitly set (never blocks on dead default Render URL)
+      if (savedBackendUrl && !savedBackendUrl.includes('dost-ai-personal-assistant.onrender.com')) {
+        try {
+          const ac = new AbortController();
+          setTimeout(() => ac.abort(), 5000);
+          const resp = await fetch(`${savedBackendUrl}/api/chat`, {
+            method: 'POST', signal: ac.signal,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              message: userMessage,
-              history: conversationHistory.slice(-8),
-              gemini_key: savedGeminiKey || null,
-              client_state: { tasks: dostState.tasks, memories: dostState.memories }
-            })
+            body: JSON.stringify({ message: userMessage, history: conversationHistory.slice(-8), gemini_key: savedGeminiKey || null, client_state: { tasks: dostState.tasks, memories: dostState.memories } })
           });
           if (resp.ok) {
             const data = await resp.json();
-            if (data.engine_used !== 'Dost.ai Hybrid Synthesis Engine') {
-              if (localSteps.length && (!data.agent_steps || data.agent_steps.length === 0)) {
-                data.agent_steps = localSteps;
-              }
-              return data;
-            }
+            if (localSteps.length && (!data.agent_steps || data.agent_steps.length === 0)) data.agent_steps = localSteps;
+            return data;
           }
-        } catch (e) {}
+        } catch {}
       }
 
-      // 4. Client-Side Antigravity Stateful Agent Synthesis (instant fallback)
+      // 6. Client-Side Smart Agent + Portfolio Knowledge + Wikipedia Lookup
       const activeTasks = dostState.tasks.filter(t => t.status !== 'done');
       localSteps.push({
-        icon: '⚡',
-        tool: 'scan_live_tabs_and_memory',
-        summary: `Checked ${activeTasks.length} active tabs, ${dostState.memories.length} memories & live telemetry`
+        icon: '⚡', tool: 'scan_tabs_memory_and_kb',
+        summary: `Checked ${activeTasks.length} active tabs, ${dostState.memories.length} memories & engineering KB`
       });
 
-      let reply_markdown = '';
+      let reply_markdown = apiErrorNote;
+      let engineUsed = 'Dost.ai Zero-Key Smart Engine';
+
       if (localSteps.some(s => s.tool === 'update_active_tabs')) {
         const added = dostState.tasks[0];
-        reply_markdown = `### 📌 Got it! I'm keeping a tab on: **${added.title}**\n\nI've added this to your **📋 Active Tasks & Tabs** board (\`Priority: ${added.priority}\`).\n\nHere are the **${activeTasks.length} active tabs** I am currently tracking for you:\n` +
-          activeTasks.slice(0, 5).map(t => `- **[${t.priority}]** ${t.title} *(${t.due})*`).join('\n') +
-          `\n\nClick the **📋 Active Tasks & Tabs** button at the top anytime to check it off, or ask me *"Brief me on my tabs"*!`;
+        reply_markdown += `### 📌 Got it! Tracking: **${added.title}**\n\nAdded to **📋 Active Tasks & Tabs** (\`Priority: ${added.priority}\`). Open tasks (${activeTasks.length}):\n` +
+          activeTasks.slice(0, 5).map(t => `- **[${t.priority}]** ${t.title} *(${t.due})*`).join('\n');
+      } else if (localSteps.some(s => s.tool === 'complete_active_tab')) {
+        reply_markdown += `### ✅ Checked Off Your Tab!\n\nYou now have **${activeTasks.length} active tasks** remaining.`;
       } else if (localSteps.some(s => s.tool === 'commit_to_memory_vault')) {
         const mem = dostState.memories[0];
-        reply_markdown = `### 🧠 Locked into Your Dost Memory Vault!\n\n> **"${mem.content}"**\n\nI've stored this in your **🧠 Memory Vault** (${dostState.memories.length} notes saved). Whenever you ask me about it, I'll pull it up immediately!`;
+        reply_markdown += `### 🧠 Locked into Your Memory Vault!\n\n> **"${mem.content}"**\n\nStored in **🧠 Memory Vault** (${dostState.memories.length} notes saved).`;
       } else if (['brief', 'update me', 'status', 'tabs', 'pending', 'visitor', 'portfolio', 'github'].some(k => q.includes(k))) {
         await refreshLiveRadar(false);
         const tasksMd = activeTasks.map(t => `- **[${t.priority}] ${t.title}** — *${t.due}*`).join('\n') || '- 🎉 All tasks completed!';
         const visMd = liveVisitorsCache.slice(0, 3).map(v => `- **${v.timeStr || 'Recent'}** · **${v.location || 'Global'}** (\`${v.org || 'ISP'}\`) → *${v.action || 'Viewed Portfolio'}*`).join('\n') || '- Monitoring live `ntfy.sh` stream.';
         const ghMd = liveGithubCache.slice(0, 4).map(r => `- **[${r.name}](${r.html_url})** — ★ ${r.stargazers_count || 0} · Updated \`${(r.pushed_at || '').slice(0, 10)}\``).join('\n') || '- Synced with `@kiran10299`.';
         const memMd = dostState.memories.slice(0, 4).map(m => `- **${m.topic}:** ${m.content}`).join('\n');
-
-        reply_markdown = `### ⚡ Dost.ai Executive Briefing & Open Tabs Status\n\nHere is everything happening across your tabs right now, Kiran:\n\n#### 📋 1. Active Tasks & Open Tabs (${activeTasks.length} Pending)\n${tasksMd}\n\n#### 👁️ 2. Recent Portfolio Visitors\n${visMd}\n\n#### 🐙 3. GitHub Repositories (\`@kiran10299\`)\n${ghMd}\n\n#### 🧠 4. Pinned in Memory Vault\n${memMd}`;
+        reply_markdown += `### ⚡ Executive Briefing & Open Tabs\n\n#### 📋 1. Active Tasks (${activeTasks.length} Pending)\n${tasksMd}\n\n#### 👁️ 2. Recent Portfolio Visitors\n${visMd}\n\n#### 🐙 3. GitHub Repositories (\`@kiran10299\`)\n${ghMd}\n\n#### 🧠 4. Memory Vault\n${memMd}`;
       } else {
-        // Check if query matches anything in Memory Vault
+        const kbAns = matchEngineeringKnowledge(q);
         const words = q.split(/\W+/).filter(w => w.length >= 3);
         const matchedMems = dostState.memories.filter(m => words.some(w => (m.topic + ' ' + m.content).toLowerCase().includes(w)));
-        const memContext = matchedMems.length
-          ? `\n\n#### 🧠 Recalled from Your Memory Vault\n` + matchedMems.map(m => `- **${m.topic}:** ${m.content}`).join('\n')
-          : '';
+        const memBlock = matchedMems.length ? `\n\n#### 🧠 From Your Memory Vault\n` + matchedMems.map(m => `- **${m.topic}:** ${m.content}`).join('\n') : '';
 
-        reply_markdown = `Hey Kiran! 👋 I'm right here with you.\n\n**Live Tab Pulse:** You currently have **${activeTasks.length} active tasks** open (Top priority: *"${activeTasks[0]?.title || 'None'}"*) and **${dostState.memories.length} notes** in your Memory Vault.${memContext}\n\nHow would you like to proceed with **"${userMessage}"**?\n- Say **"Keep a tab on ${userMessage.slice(0, 35)}"** to track it on your Active Tasks board.\n- Say **"Remember that ${userMessage.slice(0, 35)}"** to store it in your Memory Vault.\n- Or tell me if you want me to write code, draft an email, or break it into steps!`;
+        if (kbAns) {
+          reply_markdown += kbAns + memBlock;
+        } else {
+          const wiki = await fetchWikipediaSummary(userMessage);
+          if (wiki) {
+            localSteps.push({ icon: '🌐', tool: 'wikipedia_live_lookup', summary: `Fetched summary for "${wiki.title}"` });
+            engineUsed = 'Dost.ai Live Wikipedia + Local Agent';
+            reply_markdown += `### 🌐 ${wiki.title}\n\n${wiki.extract}\n\n🔗 [Read full article on Wikipedia](${wiki.url})${memBlock}\n\n> 💡 *Want full GPT/Gemini-level personal AI chat? Paste your free Google Gemini or Groq key inside **⚙️ Engine Settings** (top-right / sidebar).*`;
+          } else {
+            reply_markdown += `### ⚡ Dost.ai Ready (Zero-Key Mode)${memBlock || ''}\n\nI checked your **${activeTasks.length} active tabs** and **${dostState.memories.length} memories**. Here is what I can do right now:\n- **🧮 Instant Engineering Math:** Try \`4-20mA 12mA 0 100 bar\`, \`pt100 138.51\`, \`crc 01 03 00 00 00 02\`, or \`calc 2*pi*50*0.01\`\n- **📌 Manage Tabs & Memory:** Say *"Keep a tab on calibrating the DAQ at 4 PM"* or *"Remember that bench IP is 192.168.1.50"*\n- **🤖 Full AI Assistant Mode:** Click **⚙️ Engine Settings** to paste your own free **Google Gemini** (AI Studio) or **Groq** API key — Dost will immediately run directly in your browser with full conversational intelligence!`;
+          }
+        }
       }
 
       return {
         assistant_name: 'Dost.ai',
-        engine_used: 'Dost.ai Antigravity Agent v3.0',
+        engine_used: engineUsed,
         agent_steps: localSteps,
         reply_markdown,
         sources: [],
         visual_widget: null,
         suggestions: [
           'Give me a full status briefing on all my open tabs',
-          'Keep a tab on testing the new firmware tonight at 8 PM',
-          'Who visited my portfolio recently?',
-          'Remember that my lab oscilloscope IP is 192.168.1.88'
+          '4-20mA 12mA 0 100 bar',
+          'Explain YOLOv5 scar metrology pipeline',
+          'Keep a tab on testing FX5U PLC safety interlocks'
         ],
         latency_ms: Math.round(performance.now() - t0)
       };
@@ -2126,18 +2438,38 @@
 
     function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
     function openSettingsModal() {
+      document.getElementById('providerSelect').value = savedProvider;
       document.getElementById('geminiKeyInput').value = savedGeminiKey;
+      document.getElementById('modelInput').value = savedModel;
       document.getElementById('backendUrlInput').value = savedBackendUrl;
       document.getElementById('settingsModal').classList.add('open');
     }
+    function onProviderChange() {
+      const p = document.getElementById('providerSelect').value;
+      const mEl = document.getElementById('modelInput');
+      if (p === 'gemini' || p === 'auto') mEl.placeholder = 'gemini-2.5-flash';
+      else if (p === 'openai') mEl.placeholder = 'llama-3.3-70b-versatile or gpt-4o-mini';
+      else if (p === 'ollama') mEl.placeholder = 'llama3.2';
+    }
+    function clearSavedApiKey() {
+      savedGeminiKey = '';
+      localStorage.removeItem('dost_gemini_key');
+      document.getElementById('geminiKeyInput').value = '';
+      showToast('🗑 KEY REMOVED', 'Cleared API key from browser localStorage.');
+    }
     function closeSettingsModal() { document.getElementById('settingsModal').classList.remove('open'); }
     function saveSettings() {
+      savedProvider = document.getElementById('providerSelect').value || 'auto';
       savedGeminiKey = document.getElementById('geminiKeyInput').value.trim();
-      savedBackendUrl = (document.getElementById('backendUrlInput').value.trim() || DEFAULT_RENDER_URL).replace(/\/+$/, '');
+      savedModel = document.getElementById('modelInput').value.trim() || (savedProvider === 'ollama' ? 'llama3.2' : 'gemini-2.5-flash');
+      savedBackendUrl = document.getElementById('backendUrlInput').value.trim().replace(/\/+$/, '');
+      localStorage.setItem('dost_provider', savedProvider);
       localStorage.setItem('dost_gemini_key', savedGeminiKey);
+      localStorage.setItem('dost_model', savedModel);
       localStorage.setItem('dost_backend_url', savedBackendUrl);
       closeSettingsModal();
-      showToast('⚙️ SAVED', 'Engine settings updated.');
+      const modeLbl = savedGeminiKey ? `Direct ${savedProvider.toUpperCase()} (${savedModel})` : (savedProvider === 'ollama' ? `Local Ollama (${savedModel})` : 'Zero-Key Smart Engine');
+      showToast('⚙️ ENGINE UPDATED', `Active Mode: ${modeLbl}`);
     }
     function toggleVoiceOutput() {
       voiceReadoutEnabled = !voiceReadoutEnabled;
@@ -2162,21 +2494,22 @@
     // Automatically post Dost.ai's Proactive Antigravity Welcome Briefing on startup!
     window.addEventListener('DOMContentLoaded', () => {
       const activeTasks = dostState.tasks.filter(t => t.status !== 'done');
+      const hasLlmKey = Boolean(savedGeminiKey || savedProvider === 'ollama');
       renderAssistantCard({
         assistant_name: 'Dost.ai',
-        engine_used: 'Dost.ai Antigravity Agent v3.0',
+        engine_used: hasLlmKey ? `Direct AI Ready (${savedProvider === 'auto' ? 'Auto' : savedProvider})` : 'Dost.ai Smart Engine v4.0 (Zero-Key)',
         agent_steps: [
           { icon: '⚡', tool: 'initialize_workspace_tabs', summary: `Loaded ${activeTasks.length} Active Tasks & ${dostState.memories.length} Memory Vault items` },
           { icon: '📡', tool: 'attach_live_watchers', summary: 'Subscribed to Portfolio Visitor Telemetry & @kiran10299 GitHub Radar' }
         ],
-        reply_markdown: `Hey Kiran! 👋 **Dost.ai v3.0 (Antigravity Agent Mode)** is online and keeping tabs on everything for you.\n\n### 📋 Live Snapshot of Your Open Tabs:\n` +
+        reply_markdown: `Hey Kiran! 👋 **Dost.ai v4.0 (Antigravity Direct Agent)** is online (${hasLlmKey ? 'Direct LLM Key Connected ✨' : 'Zero-Key Smart Mode — add a free Gemini/Groq key in **⚙️ Settings** anytime for full AI chat!'}).\n\n### 📋 Live Snapshot of Your Open Tabs:\n` +
           activeTasks.slice(0, 3).map(t => `- **[${t.priority}]** ${t.title} *(${t.due})*`).join('\n') +
-          `\n\n**How to use your Personal Agent:**\n- 💬 **Tell me to track anything:** Say *"Keep a tab on calling the client at 4 PM"* and I'll automatically add it to your **📋 Active Tasks & Tabs** board.\n- 🧠 **Tell me to remember anything:** Say *"Remember that my bench IP is 192.168.1.50"* and I'll lock it into your **🧠 Memory Vault**.\n- 📡 **Ask for a live update anytime:** Click **"⚡ Brief Me on All Tabs"** (or ask *"Who visited my portfolio?"*) for a real-time report!`,
+          `\n\n**What I can do immediately:**\n- 🤖 **Personal AI Brain:** Connect **Google Gemini / Groq / OpenAI / Local Ollama** directly in the browser via **⚙️ Engine Settings**.\n- 🧮 **Engineering Math & Fieldbus Formulas:** Try \`4-20mA 12mA 0 100 bar\`, \`pt100 138.51\`, \`crc 01 03 00 00 00 02\`, or \`calc 2*pi*50*0.01\`.\n- 💬 **Tabs & Memory:** Say *"Keep a tab on calling the client at 4 PM"* or *"Remember that my bench IP is 192.168.1.50"*.`,
         suggestions: [
           'Give me a full status briefing on all my open tabs',
-          'Keep a tab on reviewing the PCB schematic at 5 PM',
-          'Remember that my test server port is 8080',
-          'Who visited my portfolio recently?'
+          '4-20mA 12mA 0 100 bar',
+          'Explain YOLOv5 scar metrology pipeline',
+          'Keep a tab on reviewing the PCB schematic at 5 PM'
         ]
       });
     });

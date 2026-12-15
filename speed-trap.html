@@ -320,7 +320,7 @@ footer{
     }
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Webcam unavailable');
-      const s = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+      const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 } } });
       state.stream = s;
       srcVid.srcObject = s;
       await srcVid.play();
@@ -720,8 +720,10 @@ footer{
   });
   window.addEventListener('beforeunload', stopStream);
 
-  let lastTs = performance.now();
+  let lastTs = performance.now(), lastBlobTs = 0, lastBlobVidTime = -1, lastBlobs = [];
   function tick(now) {
+    requestAnimationFrame(tick);
+    if (document.hidden) return;
     const dt = Math.min(0.08, (now - lastTs) / 1000);
     lastTs = now;
     const c = cfg();
@@ -743,7 +745,12 @@ footer{
         state.vehicles = state.vehicles.filter(v => v.y > -90 && v.y < H + 90);
         detections = state.vehicles;
       } else {
-        detections = detectMotionBlobs();
+        if (now - lastBlobTs >= 66 && srcVid.currentTime !== lastBlobVidTime) {
+          lastBlobTs = now;
+          lastBlobVidTime = srcVid.currentTime;
+          lastBlobs = detectMotionBlobs();
+        }
+        detections = lastBlobs;
       }
       updateTracker(detections, c, now / 1000);
     }
@@ -770,7 +777,6 @@ footer{
 
     renderRoad(c);
     renderHistogram(c);
-    requestAnimationFrame(tick);
   }
 
   syncControls();

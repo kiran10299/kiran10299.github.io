@@ -520,7 +520,7 @@ footer{
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error('Browser webcam API unavailable on this context.');
       }
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 }, facingMode: 'user' } });
       state.mediaStream = stream;
       videoEl.srcObject = stream;
       await videoEl.play();
@@ -529,7 +529,7 @@ footer{
         const visionPkg = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
         const { FaceLandmarker, FilesetResolver } = visionPkg;
         const filesetResolver = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-        state.faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, {
+        const opts = {
           baseOptions: {
             modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
             delegate: 'GPU'
@@ -537,7 +537,13 @@ footer{
           outputFacialTransformationMatrixes: true,
           runningMode: 'VIDEO',
           numFaces: 1
-        });
+        };
+        try {
+          state.faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, opts);
+        } catch {
+          opts.baseOptions.delegate = 'CPU';
+          state.faceLandmarker = await FaceLandmarker.createFromOptions(filesetResolver, opts);
+        }
       }
 
       state.mode = 'webcam';
@@ -928,15 +934,20 @@ footer{
     wCtx.stroke();
   }
 
-  let lastTs = performance.now();
+  let lastTs = performance.now(), lastMpTs = 0, lastVideoTime = -1;
   function tick(now) {
+    requestAnimationFrame(tick);
+    if (document.hidden) return;
     const dt = Math.min(0.1, (now - lastTs) / 1000);
     lastTs = now;
 
     // 1. Acquire frame/kinematics
     if (state.mode === 'webcam' && state.faceLandmarker && videoEl.readyState >= 2) {
-      try {
-        const res = state.faceLandmarker.detectForVideo(videoEl, now);
+      if (now - lastMpTs >= 66 && videoEl.currentTime !== lastVideoTime) {
+        lastMpTs = now;
+        lastVideoTime = videoEl.currentTime;
+        try {
+          const res = state.faceLandmarker.detectForVideo(videoEl, now);
         if (res.faceLandmarks && res.faceLandmarks.length) {
           const lm = res.faceLandmarks[0];
           state.lastLandmarks = lm;
@@ -953,7 +964,8 @@ footer{
             state.rawRoll = Math.atan2(lm[263].y - lm[33].y, lm[263].x - lm[33].x) * 180 / Math.PI;
           }
         }
-      } catch {}
+        } catch {}
+      }
     } else {
       // Natural auto-blink simulation
       if (document.getElementById('chkAutoBlink').checked && state.targetEar > 0.2) {
@@ -1058,8 +1070,6 @@ footer{
     else drawSimulatorFace(faceCanvas.width, faceCanvas.height);
     drawSpineProfile(relPitch);
     drawWave();
-
-    requestAnimationFrame(tick);
   }
 
   window.addEventListener('keydown', e => {

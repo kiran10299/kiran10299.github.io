@@ -1247,8 +1247,8 @@ body.embed .console-wrap{max-height:190px}
       const primaryConstraints = {
         audio: false,
         video: deviceId
-          ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60, min: 30 } }
-          : { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60, min: 30 } }
+          ? { deviceId: { exact: deviceId }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30, max: 30 } }
+          : { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30, max: 30 } }
       };
       try {
         stream = await navigator.mediaDevices.getUserMedia(primaryConstraints);
@@ -1362,6 +1362,8 @@ body.embed .console-wrap{max-height:190px}
   });
 
   function renderCameraLoop(t) {
+    requestAnimationFrame(renderCameraLoop);
+    if (document.hidden) return;
     // When using real USB webcam, native GPU <video> element renders directly at full hardware FPS!
     // No per-frame canvas copy is needed, eliminating all latency.
     if (!usingRealWebcam && currentProto === 'CAMERA') {
@@ -1407,7 +1409,6 @@ body.embed .console-wrap{max-height:190px}
         camCtx.stroke();
       }
     }
-    requestAnimationFrame(renderCameraLoop);
   }
 
   // Initialize workbench
