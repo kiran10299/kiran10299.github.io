@@ -1448,7 +1448,7 @@
         <label style="font-family:var(--font-mono);font-size:0.7rem;color:var(--accent-cyan);display:block;margin-bottom:5px;">
           API KEY (STORED ONLY IN YOUR BROWSER localStorage)
         </label>
-        <input type="password" id="geminiKeyInput" class="modal-input" placeholder="Paste Gemini (AIzaSy...) or Groq/OpenAI (gsk_/sk-) key..." />
+        <input type="password" id="geminiKeyInput" class="modal-input" oninput="onApiKeyInput()" placeholder="Paste Gemini (AIzaSy...) or Groq/OpenAI (gsk_/sk-) key..." />
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
         <div>
@@ -1459,16 +1459,19 @@
         </div>
         <div>
           <label style="font-family:var(--font-mono);font-size:0.7rem;color:var(--accent-violet);display:block;margin-bottom:5px;">
-            ENDPOINT / CUSTOM BACKEND URL
+            WORKER PROXY / CUSTOM ENDPOINT URL
           </label>
-          <input type="text" id="backendUrlInput" class="modal-input" placeholder="Optional: Groq base URL or Render URL" />
+          <input type="text" id="backendUrlInput" class="modal-input" placeholder="https://dost-ai-proxy.your-name.workers.dev" />
         </div>
       </div>
       <div id="settingsTestMsg" style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary);line-height:1.4;">
         Security Note: Keys stay strictly inside this browser's <code>localStorage</code> and are sent only to your chosen provider. Without a key, Dost runs Instant Math, Engineering Formulas (4-20 mA, PT100, CRC-16, dBm, RC), Tasks/Memory, & Live Wikipedia search!
       </div>
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-        <button class="glass-action-btn" onclick="clearSavedApiKey()" style="color:#fda4af;border-color:rgba(244,63,94,.4);">🗑 Clear Key</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="glass-action-btn" onclick="clearSavedApiKey()" style="color:#fda4af;border-color:rgba(244,63,94,.4);">🗑 Clear Key</button>
+          <button class="glass-action-btn" onclick="testEngineConnection()" style="color:#6ee7b7;border-color:rgba(16,185,129,.45);">🧪 Test Connection</button>
+        </div>
         <div style="display:flex;gap:10px;">
           <button class="glass-action-btn" onclick="closeSettingsModal()">Cancel</button>
           <button class="send-btn" onclick="saveSettings()">Save &amp; Activate</button>
@@ -1482,9 +1485,10 @@
     // 1. PERSISTENT STATEFUL TABS (TASKS, MEMORY VAULT, RADAR UPDATES)
     // ============================================================================
     const DEFAULT_RENDER_URL = 'https://dost-ai-personal-assistant.onrender.com';
+    const DEFAULT_PROXY_URL = '';
     let savedProvider = localStorage.getItem('dost_provider') || 'auto';
     let savedGeminiKey = localStorage.getItem('dost_gemini_key') || '';
-    let savedModel = localStorage.getItem('dost_model') || 'gemini-2.5-flash';
+    let savedModel = localStorage.getItem('dost_model') || (savedGeminiKey.startsWith('gsk_') ? 'llama-3.3-70b-versatile' : 'gemini-2.5-flash');
     let savedBackendUrl = (localStorage.getItem('dost_backend_url') || '').replace(/\/+$/, '');
     let voiceReadoutEnabled = false;
     let conversationHistory = [];
@@ -1953,9 +1957,12 @@
         if (prov === 'openai') {
           if (!savedGeminiKey) return null;
           const isGroq = savedGeminiKey.startsWith('gsk_');
-          const base = (savedBackendUrl && savedBackendUrl.startsWith('http') && !savedBackendUrl.includes('onrender.com'))
+          const base = (savedBackendUrl && savedBackendUrl.startsWith('http') && !savedBackendUrl.includes('onrender.com') && !savedBackendUrl.includes('workers.dev'))
             ? savedBackendUrl : (isGroq ? 'https://api.groq.com/openai/v1' : 'https://api.openai.com/v1');
-          const model = savedModel || (isGroq ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini');
+          const cleanM = (savedModel || '').trim();
+          const model = (!cleanM || cleanM.toLowerCase().includes('gemini'))
+            ? (isGroq ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini')
+            : cleanM;
           const messages = [{ role: 'system', content: sysPrompt }, ...conversationHistory.slice(-8).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.text || m.content || '') })), { role: 'user', content: userMessage }];
           const resp = await fetch(`${base.replace(/\/+$/, '')}/chat/completions`, {
             method: 'POST', signal: ac.signal,
@@ -2099,20 +2106,31 @@
         }
       }
 
-      // 5. Optional Custom User Backend (/api/chat) if explicitly set (never blocks on dead default Render URL)
-      if (savedBackendUrl && !savedBackendUrl.includes('dost-ai-personal-assistant.onrender.com')) {
+      // 5. Optional Cloudflare Worker Proxy or Custom Backend (/api/chat) for key-free Visitor Mode
+      const proxyBase = (savedBackendUrl && !savedBackendUrl.includes('dost-ai-personal-assistant.onrender.com'))
+        ? savedBackendUrl
+        : DEFAULT_PROXY_URL;
+      if (proxyBase && proxyBase.startsWith('http')) {
         try {
           const ac = new AbortController();
-          setTimeout(() => ac.abort(), 5000);
-          const resp = await fetch(`${savedBackendUrl}/api/chat`, {
+          const tOut = setTimeout(() => ac.abort(), 15000);
+          const chatUrl = proxyBase.includes('workers.dev') ? proxyBase.replace(/\/+$/, '') : `${proxyBase.replace(/\/+$/, '')}/api/chat`;
+          const resp = await fetch(chatUrl, {
             method: 'POST', signal: ac.signal,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: userMessage, history: conversationHistory.slice(-8), gemini_key: savedGeminiKey || null, client_state: { tasks: dostState.tasks, memories: dostState.memories } })
+            body: JSON.stringify({
+              message: userMessage,
+              history: conversationHistory.slice(-8),
+              client_state: { tasks: dostState.tasks, memories: dostState.memories }
+            })
           });
+          clearTimeout(tOut);
           if (resp.ok) {
             const data = await resp.json();
-            if (localSteps.length && (!data.agent_steps || data.agent_steps.length === 0)) data.agent_steps = localSteps;
-            return data;
+            if (data && data.reply_markdown) {
+              if (localSteps.length && (!data.agent_steps || data.agent_steps.length === 0)) data.agent_steps = localSteps;
+              return data;
+            }
           }
         } catch {}
       }
@@ -2442,14 +2460,30 @@
       document.getElementById('geminiKeyInput').value = savedGeminiKey;
       document.getElementById('modelInput').value = savedModel;
       document.getElementById('backendUrlInput').value = savedBackendUrl;
+      onApiKeyInput();
       document.getElementById('settingsModal').classList.add('open');
+    }
+    function onApiKeyInput() {
+      const k = (document.getElementById('geminiKeyInput').value || '').trim();
+      const mEl = document.getElementById('modelInput');
+      const curM = (mEl.value || '').trim().toLowerCase();
+      if (k.startsWith('gsk_')) {
+        mEl.placeholder = 'llama-3.3-70b-versatile';
+        if (!curM || curM.includes('gemini') || curM.includes('gpt-')) mEl.value = 'llama-3.3-70b-versatile';
+      } else if (k.startsWith('AIza')) {
+        mEl.placeholder = 'gemini-2.5-flash';
+        if (!curM || curM.includes('llama') || curM.includes('gpt-')) mEl.value = 'gemini-2.5-flash';
+      } else if (k.startsWith('sk-')) {
+        mEl.placeholder = 'gpt-4o-mini';
+        if (!curM || curM.includes('gemini') || curM.includes('llama')) mEl.value = 'gpt-4o-mini';
+      }
     }
     function onProviderChange() {
       const p = document.getElementById('providerSelect').value;
       const mEl = document.getElementById('modelInput');
-      if (p === 'gemini' || p === 'auto') mEl.placeholder = 'gemini-2.5-flash';
-      else if (p === 'openai') mEl.placeholder = 'llama-3.3-70b-versatile or gpt-4o-mini';
-      else if (p === 'ollama') mEl.placeholder = 'llama3.2';
+      if (p === 'gemini' || p === 'auto') { mEl.placeholder = 'gemini-2.5-flash'; onApiKeyInput(); }
+      else if (p === 'openai') { mEl.placeholder = 'llama-3.3-70b-versatile'; onApiKeyInput(); }
+      else if (p === 'ollama') { mEl.placeholder = 'llama3.2'; mEl.value = 'llama3.2'; }
     }
     function clearSavedApiKey() {
       savedGeminiKey = '';
@@ -2461,15 +2495,54 @@
     function saveSettings() {
       savedProvider = document.getElementById('providerSelect').value || 'auto';
       savedGeminiKey = document.getElementById('geminiKeyInput').value.trim();
-      savedModel = document.getElementById('modelInput').value.trim() || (savedProvider === 'ollama' ? 'llama3.2' : 'gemini-2.5-flash');
+      const rawModel = document.getElementById('modelInput').value.trim();
+      if (savedGeminiKey.startsWith('gsk_') && (!rawModel || rawModel.toLowerCase().includes('gemini'))) {
+        savedModel = 'llama-3.3-70b-versatile';
+      } else if (savedGeminiKey.startsWith('AIza') && (!rawModel || rawModel.toLowerCase().includes('llama'))) {
+        savedModel = 'gemini-2.5-flash';
+      } else {
+        savedModel = rawModel || (savedProvider === 'ollama' ? 'llama3.2' : 'gemini-2.5-flash');
+      }
       savedBackendUrl = document.getElementById('backendUrlInput').value.trim().replace(/\/+$/, '');
       localStorage.setItem('dost_provider', savedProvider);
       localStorage.setItem('dost_gemini_key', savedGeminiKey);
       localStorage.setItem('dost_model', savedModel);
       localStorage.setItem('dost_backend_url', savedBackendUrl);
       closeSettingsModal();
-      const modeLbl = savedGeminiKey ? `Direct ${savedProvider.toUpperCase()} (${savedModel})` : (savedProvider === 'ollama' ? `Local Ollama (${savedModel})` : 'Zero-Key Smart Engine');
+      const modeLbl = savedGeminiKey ? `Direct (${savedModel})` : (savedBackendUrl ? `Proxy (${savedBackendUrl})` : (savedProvider === 'ollama' ? `Ollama (${savedModel})` : 'Zero-Key Smart Engine'));
       showToast('⚙️ ENGINE UPDATED', `Active Mode: ${modeLbl}`);
+    }
+    async function testEngineConnection() {
+      const msgEl = document.getElementById('settingsTestMsg');
+      const prev = { savedProvider, savedGeminiKey, savedModel, savedBackendUrl };
+      try {
+        savedProvider = document.getElementById('providerSelect').value || 'auto';
+        savedGeminiKey = document.getElementById('geminiKeyInput').value.trim();
+        savedModel = document.getElementById('modelInput').value.trim() || (savedGeminiKey.startsWith('gsk_') ? 'llama-3.3-70b-versatile' : 'gemini-2.5-flash');
+        savedBackendUrl = document.getElementById('backendUrlInput').value.trim().replace(/\/+$/, '');
+        msgEl.style.color = '#38bdf8';
+        msgEl.textContent = '⏳ Testing connection...';
+        if (savedGeminiKey || savedProvider === 'ollama') {
+          const r = await callDirectLlmApi("Say 'Dost.ai online!' in 3 words.");
+          msgEl.style.color = '#34d399';
+          msgEl.textContent = `✅ Connected: ${r.engine} → "${r.reply.slice(0, 70).trim()}"`;
+        } else if (savedBackendUrl) {
+          const chatUrl = savedBackendUrl.includes('workers.dev') ? savedBackendUrl : `${savedBackendUrl}/api/chat`;
+          const resp = await fetch(chatUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: "Say 'Dost.ai online!' in 3 words." }) });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data?.error || `HTTP ${resp.status}`);
+          msgEl.style.color = '#34d399';
+          msgEl.textContent = `✅ Proxy Connected (${data.engine_used || 'Worker'}): "${(data.reply_markdown || '').slice(0, 70).trim()}"`;
+        } else {
+          msgEl.style.color = '#facc15';
+          msgEl.textContent = '⚠️ Paste your API Key (gsk_... or AIza...) or Cloudflare Worker URL first, then test again.';
+        }
+      } catch (e) {
+        msgEl.style.color = '#fb7185';
+        msgEl.textContent = `❌ Connection Error: ${e.message}`;
+      } finally {
+        savedProvider = prev.savedProvider; savedGeminiKey = prev.savedGeminiKey; savedModel = prev.savedModel; savedBackendUrl = prev.savedBackendUrl;
+      }
     }
     function toggleVoiceOutput() {
       voiceReadoutEnabled = !voiceReadoutEnabled;
