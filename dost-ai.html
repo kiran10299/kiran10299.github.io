@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#04060e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="dost-manifest.json" />
   <title>Dost.ai OS — Modular Personal AI Assistant & Multi-Plugin Hub</title>
 
   <!-- Google Fonts -->
@@ -4629,6 +4630,9 @@
 
     // Automatically post Dost.ai OS Welcome Briefing on startup!
     window.addEventListener('DOMContentLoaded', () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
       if (window.DostAdvanced) {
         window.DostAdvanced.mountKnowledgeGraph('knowledgeGraphCanvas', 'kgInspector', () => ({
           tasks: dostState.tasks,

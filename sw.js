@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ks-labs-v19';
+const CACHE_NAME = 'ks-labs-v20';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -31,6 +31,7 @@ const CORE_SHELL = [
   './gesture.html',
   './speed-trap.html',
   './dost-ai.html',
+  './dost-manifest.json',
   './resume.html',
   './og-preview.png',
   './og-vision.png',
