@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#04060e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Dost.ai v3.0 — Antigravity Personal AI Assistant & Live Tab Tracker</title>
+  <title>Dost.ai // J.A.R.V.I.S. Mark-IV — Personal AI HUD & Engineering Co-Pilot</title>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -694,6 +694,9 @@
     .rendered-markdown strong { color: #fff; }
     .rendered-markdown a { color: var(--accent-cyan); text-decoration: underline; text-underline-offset: 3px; }
     .rendered-markdown a:hover { color: #bae6fd; }
+    .rendered-markdown table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.84rem; display: block; overflow-x: auto; }
+    .rendered-markdown th, .rendered-markdown td { padding: 8px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: left; white-space: nowrap; }
+    .rendered-markdown th { color: var(--accent-cyan); font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.05em; text-transform: uppercase; background: rgba(56, 189, 248, 0.06); }
     .rendered-markdown blockquote {
       margin: 10px 0;
       padding: 10px 14px;
@@ -1064,11 +1067,134 @@
       .mobile-menu-btn { display: inline-flex; }
       .msg-user { max-width: 90%; }
     }
+
+    /* ===== IRON MAN J.A.R.V.I.S. HOLOGRAPHIC HUD LAYER ===== */
+    body.mark85 {
+      --border-glow: rgba(245, 158, 11, 0.48);
+      --accent-cyan: #fbbf24;
+      --accent-indigo: #ef4444;
+      --accent-violet: #f97316;
+      --accent-emerald: #22d3ee;
+    }
+
+    body.mark85 .aurora-bg {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(239, 68, 68, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 84% 16%, rgba(245, 158, 11, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(34, 211, 238, 0.08) 0%, transparent 50%);
+    }
+
+    .hud-scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.045;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(56, 189, 248, 0.35) 3px
+      );
+    }
+
+    .hud-corner {
+      position: fixed;
+      width: 18px;
+      height: 18px;
+      z-index: 25;
+      pointer-events: none;
+      border-color: rgba(56, 189, 248, 0.45);
+      border-style: solid;
+      border-width: 0;
+    }
+    body.mark85 .hud-corner { border-color: rgba(251, 191, 36, 0.55); }
+    .hud-corner.tl { top: 8px; left: 8px; border-top-width: 2px; border-left-width: 2px; }
+    .hud-corner.tr { top: 8px; right: 8px; border-top-width: 2px; border-right-width: 2px; }
+    .hud-corner.bl { bottom: 8px; left: 8px; border-bottom-width: 2px; border-left-width: 2px; }
+    .hud-corner.br { bottom: 8px; right: 8px; border-bottom-width: 2px; border-right-width: 2px; }
+
+    .dost-hero .orb-stage {
+      width: 170px;
+      height: 170px;
+    }
+    .dost-hero.compact .orb-stage {
+      width: 60px;
+      height: 60px;
+    }
+
+    .stark-hud-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 8px 0 4px;
+      width: 100%;
+    }
+    .dost-hero.compact .stark-hud-strip { justify-content: flex-start; margin-top: 6px; }
+
+    .stark-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(8, 14, 30, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    body.mark85 .stark-chip { border-color: rgba(251, 191, 36, 0.34); }
+    .stark-chip b { color: var(--accent-cyan); font-weight: 700; }
+
+    .protocol-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 6px 0 10px;
+      width: 100%;
+    }
+    .protocol-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(15, 23, 42, 0.78);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+    .protocol-btn:hover {
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.24);
+    }
+    .protocol-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+    }
   </style>
 </head>
 <body>
   <div class="aurora-bg"></div>
   <div class="aurora-grid"></div>
+  <div class="hud-scanlines"></div>
+  <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
+  <div class="hud-corner bl"></div><div class="hud-corner br"></div>
 
   <!-- Live Proactive Update Toast -->
   <div class="toast-notification" id="liveToast">
@@ -1086,8 +1212,8 @@
         <a href="dost-ai.html" class="brand-logo">
           <div class="brand-orb-mini">D</div>
           <div>
-            <span class="brand-title">Dost.ai</span>
-            <span class="brand-subtitle">Antigravity Personal Agent</span>
+            <span class="brand-title">DOST.AI · MK IV</span>
+            <span class="brand-subtitle">J.A.R.V.I.S. Personal AI HUD</span>
           </div>
         </a>
       </div>
@@ -1182,6 +1308,9 @@
         </div>
 
         <div class="top-bar-actions">
+          <button class="glass-action-btn" onclick="toggleMark85Theme()" id="hudThemeBtn" title="Toggle J.A.R.V.I.S. Cyan / Mark-85 Gold-Crimson Armor HUD">
+            🦾 <span id="hudThemeLabel">J.A.R.V.I.S.</span>
+          </button>
           <button class="glass-action-btn" onclick="toggleVoiceOutput()" id="ttsToggleBtn">
             🔊 <span id="ttsStatusLabel">Voice: Off</span>
           </button>
@@ -1197,17 +1326,29 @@
       <div class="tab-panel active" id="panel-chat">
         <div class="panel-inner">
           <section class="dost-hero" id="dostHero">
-            <div class="orb-stage" onclick="toggleVoiceRecognition()" title="Tap Orb to Speak">
-              <canvas id="dostOrbCanvas" width="300" height="300"></canvas>
-              <span class="orb-state-pill" id="orbStatePill">AGENT WATCHING TABS</span>
+            <div class="orb-stage" onclick="toggleVoiceRecognition()" title="Tap Arc-Reactor Orb to Speak">
+              <canvas id="dostOrbCanvas" width="340" height="340"></canvas>
+              <span class="orb-state-pill" id="orbStatePill">J.A.R.V.I.S. ONLINE</span>
             </div>
             <div>
-              <h1 class="hero-greeting">
-                Hey Kiran, <span class="gradient-name">Dost.ai</span> is keeping tabs on everything.
+              <h1 class="hero-greeting" id="heroGreetingTitle">
+                At your service, Kiran — <span class="gradient-name">Dost.ai // J.A.R.V.I.S.</span>
               </h1>
               <p class="hero-tagline">
-                Talk to me naturally like Antigravity — tell me to <strong>"Keep a tab on [task]"</strong>, <strong>"Remember that [fact]"</strong>, <strong>"Brief me on my updates"</strong>, or ask me anything.
+                Stark-style personal co-pilot: trigger <strong>Suit Protocols</strong>, dictate <strong>"Keep a tab on [task]"</strong>, run instant engineering math, or hold a live voice comms loop.
               </p>
+              <div class="stark-hud-strip" id="starkHudStrip">
+                <span class="stark-chip">🕒 IST <b id="hudClock">--:--:--</b></span>
+                <span class="stark-chip">🔋 PWR <b id="hudPower">ARC 100%</b></span>
+                <span class="stark-chip">🧠 CORE <b id="hudCore">ZERO-KEY</b></span>
+                <span class="stark-chip">⏱ FOCUS <b id="hudFocusTimer">STANDBY</b></span>
+              </div>
+              <div class="protocol-bar" id="protocolBar">
+                <button type="button" class="protocol-btn" onclick="runJarvisProtocol('briefing')">☀️ Morning Briefing</button>
+                <button type="button" class="protocol-btn" id="btnFocusProtocol" onclick="runJarvisProtocol('focus')">🛡️ Focus 25m</button>
+                <button type="button" class="protocol-btn" id="btnCommsLoop" onclick="toggleCommsMode()">🎙️ Comms Loop</button>
+                <button type="button" class="protocol-btn" onclick="runJarvisProtocol('diagnostics')">🔍 Diagnostics</button>
+              </div>
             </div>
           </section>
 
@@ -1922,7 +2063,8 @@
     async function callDirectLlmApi(userMessage) {
       const tasksSnap = dostState.tasks.filter(t => t.status !== 'done').slice(0, 6).map(t => `- [${t.priority}] ${t.title} (${t.due})`).join('\n') || '- None pending';
       const memSnap = dostState.memories.slice(0, 6).map(m => `- ${m.topic}: ${m.content}`).join('\n') || '- Empty';
-      const sysPrompt = `You are Dost.ai, Kiran Shivakumar's intelligent personal AI engineering & productivity assistant inside his interactive portfolio lab (https://kiran10299.github.io/). You know LabVIEW QMH/DQMH, NI DAQ/SCPI/Modbus/PLC, Python, YOLOv5 vision, ROS/SLAM, and software architecture deeply, and you speak crisply and helpfully like Antigravity.\n\nCurrent Active Tasks:\n${tasksSnap}\n\nSaved Memory Vault:\n${memSnap}\n\nBe direct, practical, and accurate. Include code blocks or math formulas when helpful.`;
+      const nowStr = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true, hour: '2-digit', minute: '2-digit', weekday: 'short' });
+      const sysPrompt = `You are Dost.ai (J.A.R.V.I.S. Mark-IV HUD edition), Kiran Shivakumar's poised, razor-sharp Iron Man-style personal AI engineering co-pilot inside his portfolio mission control (https://kiran10299.github.io/).\nStyle: Address Kiran crisply and respectfully (like J.A.R.V.I.S. to Tony Stark — composed, proactive, subtly witty when appropriate, never verbose fluff). Provide concrete engineering equations, Python/LabVIEW architectures, action checklists, or executive drafts immediately.\nContext — Current Time (IST): ${nowStr} | Active Tasks:\n${tasksSnap}\nSaved Memory Vault:\n${memSnap}\nBackground: Application & Automation Engineer (NI LabVIEW QMH/DQMH, OpenATE SCPI/VISA, Mitsubishi FX5U PLC safety interlocks, Yokogawa GM10 Modbus TCP, YOLOv5 tribology vision, ROS/SLAM).`;
 
       // Resolve effective provider
       let prov = savedProvider;
@@ -2047,6 +2189,48 @@
       const t0 = performance.now();
       const q = userMessage.toLowerCase().trim();
       const localSteps = [];
+
+      // 0. J.A.R.V.I.S. Suit Protocol Commands (Diagnostics, Focus Timer, Mark-85 HUD, Mute)
+      if (/^(diagnostics|system check|status report|suit check|run diagnostics)\b/i.test(q)) {
+        return buildDiagnosticsReport(t0, localSteps);
+      }
+      if (/^(start focus|focus 25|pomodoro|focus mode)\b/i.test(q)) {
+        startFocusTimer(true);
+        localSteps.push({ icon: '🛡️', tool: 'activate_focus_protocol', summary: 'Armed 25:00 Deep Work HUD Countdown' });
+        return {
+          assistant_name: 'Dost.ai · J.A.R.V.I.S.',
+          engine_used: 'J.A.R.V.I.S. Suit Protocol',
+          agent_steps: localSteps,
+          reply_markdown: `### 🛡️ Focus Protocol Engaged (25:00)\n\nRight away, Kiran. I have locked a **25-minute deep-work countdown** in the top Stark telemetry bar and muted distractions.\n\n- Say **"stop focus"** anytime to abort.\n- I will sound an acoustic chime upon completion.`,
+          suggestions: ['stop focus', 'diagnostics', 'Give me a full status briefing on all my open tabs'],
+          latency_ms: Math.round(performance.now() - t0)
+        };
+      }
+      if (/^(stop focus|cancel focus|abort focus)\b/i.test(q)) {
+        stopFocusTimer();
+        localSteps.push({ icon: '🛡️', tool: 'disengage_focus_protocol', summary: 'Stopped Focus HUD Countdown' });
+        return {
+          assistant_name: 'Dost.ai · J.A.R.V.I.S.',
+          engine_used: 'J.A.R.V.I.S. Suit Protocol',
+          agent_steps: localSteps,
+          reply_markdown: `### ⏱ Focus Protocol Disengaged\n\nReturning HUD telemetry to **STANDBY**, Kiran.`,
+          suggestions: ['start focus', 'diagnostics'],
+          latency_ms: Math.round(performance.now() - t0)
+        };
+      }
+      if (q.includes('mark 85') || q.includes('mark-85') || q.includes('jarvis mode') || q.includes('gold armor')) {
+        const toMark85 = !document.body.classList.contains('mark85') || q.includes('85');
+        setMark85Theme(toMark85);
+        localSteps.push({ icon: '🦾', tool: 'switch_hud_armor', summary: `Switched HUD palette to ${toMark85 ? 'Mark-85 Gold/Crimson' : 'J.A.R.V.I.S. Cyan'}` });
+        return {
+          assistant_name: 'Dost.ai · J.A.R.V.I.S.',
+          engine_used: 'J.A.R.V.I.S. HUD Controller',
+          agent_steps: localSteps,
+          reply_markdown: `### 🦾 Armor HUD Configured: **${toMark85 ? 'Mark-85 Gold & Crimson' : 'J.A.R.V.I.S. Classic Cyan'}**\n\nVisual telemetry palette updated across all panels, Sir.`,
+          suggestions: ['diagnostics', 'start focus'],
+          latency_ms: Math.round(performance.now() - t0)
+        };
+      }
 
       // 1. Add / Complete Tasks conversationally
       if (['keep a tab on', 'keep tab on', 'add task', 'new task', 'remind me to', 'remind me about', 'track this', 'add to my tabs', 'add todo'].some(p => q.includes(p))) {
@@ -2223,7 +2407,7 @@
     // ============================================================================
     // 4. RENDER ASSISTANT CARD WITH ANTIGRAVITY STEP PILLS
     // ============================================================================
-    function renderAssistantCard(data) {
+    function renderAssistantCard(data, opts = {}) {
       const stream = document.getElementById('messagesStream');
       const card = document.createElement('div');
       card.className = 'msg-assistant-card msg-row';
@@ -2288,7 +2472,11 @@
       }
 
       const panel = document.getElementById('panel-chat');
-      panel.scrollTo({ top: panel.scrollHeight, behavior: 'smooth' });
+      if (opts.skipScroll) {
+        panel.scrollTop = 0;
+      } else {
+        panel.scrollTo({ top: panel.scrollHeight, behavior: 'smooth' });
+      }
     }
 
     function copyCodeBlock(btn) {
@@ -2350,30 +2538,200 @@
       renderAssistantCard(responseData);
 
       if (voiceReadoutEnabled && 'speechSynthesis' in window) {
-        setOrbState('SPEAKING', 'SPEAKING...');
-        const cleanSpeech = (responseData.reply_markdown || '').replace(/[#*`_>-]/g, ' ').slice(0, 360);
+        setOrbState('SPEAKING', 'VOICE TELEMETRY...');
+        const cleanSpeech = (responseData.reply_markdown || '').replace(/```[\s\S]*?```/g, ' code block shown on HUD. ').replace(/[#*`_>\[\]\(\)]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 380);
         const utter = new SpeechSynthesisUtterance(cleanSpeech);
-        utter.onend = () => setOrbState('IDLE', 'AGENT WATCHING TABS');
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const prefVoice = voices.find(v => /en-GB|British|Daniel|Google UK English Male|Arthur|Ryan/i.test(v.name + ' ' + v.lang))
+          || voices.find(v => v.lang && v.lang.startsWith('en'));
+        if (prefVoice) utter.voice = prefVoice;
+        utter.rate = 1.03;
+        utter.pitch = 0.96;
+        utter.onend = () => {
+          setOrbState('IDLE', 'J.A.R.V.I.S. STANDBY');
+          if (commsLoopEnabled) setTimeout(() => toggleVoiceRecognition(), 350);
+        };
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(utter);
       } else {
-        setOrbState('IDLE', 'AGENT WATCHING TABS');
+        playHudSfx('reply');
+        setOrbState('IDLE', 'J.A.R.V.I.S. STANDBY');
       }
     }
 
     // ============================================================================
-    // 5. 3D NEURAL ORB & VISUAL ENGINEERING LAB
+    // 5. HOLOGRAPHIC J.A.R.V.I.S. ARC-REACTOR ORB & SUIT PROTOCOLS
     // ============================================================================
+    let hudAudioCtx = null;
+    let commsLoopEnabled = false;
+    let focusSecondsLeft = 0;
+    let focusIntervalId = null;
+
+    function playHudSfx(kind = 'protocol') {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!hudAudioCtx) hudAudioCtx = new AC();
+        if (hudAudioCtx.state === 'suspended') hudAudioCtx.resume();
+        const now = hudAudioCtx.currentTime;
+        const osc = hudAudioCtx.createOscillator();
+        const gain = hudAudioCtx.createGain();
+        osc.type = kind === 'alert' ? 'triangle' : 'sine';
+        const f0 = kind === 'send' ? 520 : kind === 'reply' ? 760 : kind === 'alert' ? 880 : 620;
+        const f1 = kind === 'send' ? 780 : kind === 'reply' ? 980 : kind === 'alert' ? 660 : 920;
+        osc.frequency.setValueAtTime(f0, now);
+        osc.frequency.exponentialRampToValueAtTime(f1, now + 0.085);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.11);
+        osc.connect(gain);
+        gain.connect(hudAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } catch {}
+    }
+
+    function setMark85Theme(on) {
+      document.body.classList.toggle('mark85', !!on);
+      try { localStorage.setItem('dost_hud_theme', on ? 'mark85' : 'jarvis'); } catch {}
+      const lbl = document.getElementById('hudThemeLabel');
+      if (lbl) lbl.textContent = on ? 'Mark 85' : 'J.A.R.V.I.S.';
+    }
+    window.toggleMark85Theme = function() {
+      playHudSfx('protocol');
+      setMark85Theme(!document.body.classList.contains('mark85'));
+    };
+
+    function syncHudTelemetry() {
+      const hasProxy = Boolean(savedBackendUrl && !savedBackendUrl.includes('onrender.com')) || Boolean(DEFAULT_PROXY_URL);
+      let coreShort = 'ZERO-KEY';
+      let sideTitle = 'J.A.R.V.I.S. Zero-Key';
+      let sideSub = 'Math + Formulas + Wiki Ready';
+      if (savedGeminiKey) {
+        const prov = savedGeminiKey.startsWith('gsk_') ? 'GROQ' : (savedGeminiKey.startsWith('AIza') ? 'GEMINI' : 'LLM');
+        coreShort = `${prov} · ${String(savedModel || '').split('/').pop().slice(0, 14).toUpperCase()}`;
+        sideTitle = `${prov} Direct Connected`;
+        sideSub = savedModel || 'Active Key';
+      } else if (savedProvider === 'ollama') {
+        coreShort = `OLLAMA · ${(savedModel || 'llama3.2').toUpperCase()}`;
+        sideTitle = 'Local Ollama Core';
+        sideSub = savedModel || 'localhost:11434';
+      } else if (hasProxy) {
+        coreShort = 'EDGE WORKER';
+        sideTitle = 'Cloudflare Edge Proxy';
+        sideSub = 'Zero-Key Visitor AI';
+      }
+      const hc = document.getElementById('hudCore');
+      const st = document.getElementById('sidebarEngineTitle');
+      const ss = document.getElementById('sidebarEngineSub');
+      if (hc) hc.textContent = coreShort;
+      if (st) st.textContent = sideTitle;
+      if (ss) ss.textContent = sideSub;
+    }
+
+    function updateHudClock() {
+      const cl = document.getElementById('hudClock');
+      if (cl) cl.textContent = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    if (navigator.getBattery) {
+      navigator.getBattery().then(b => {
+        const paint = () => {
+          const el = document.getElementById('hudPower');
+          if (el) el.textContent = `${Math.round(b.level * 100)}%${b.charging ? ' ⚡' : ''}`;
+        };
+        paint();
+        b.addEventListener('levelchange', paint);
+        b.addEventListener('chargingchange', paint);
+      }).catch(() => {});
+    }
+
+    function startFocusTimer(announce = false) {
+      if (focusIntervalId) clearInterval(focusIntervalId);
+      focusSecondsLeft = 25 * 60;
+      const btn = document.getElementById('btnFocusProtocol');
+      const lbl = document.getElementById('hudFocusTimer');
+      if (btn) btn.classList.add('active');
+      const tickFocus = () => {
+        const m = String(Math.floor(focusSecondsLeft / 60)).padStart(2, '0');
+        const s = String(focusSecondsLeft % 60).padStart(2, '0');
+        if (lbl) lbl.textContent = `${m}:${s}`;
+        if (focusSecondsLeft <= 0) {
+          stopFocusTimer();
+          playHudSfx('alert');
+          showToast('🛡️ FOCUS COMPLETE', '25-minute deep work block completed, Kiran!');
+        } else {
+          focusSecondsLeft--;
+        }
+      };
+      tickFocus();
+      focusIntervalId = setInterval(tickFocus, 1000);
+      if (announce) playHudSfx('protocol');
+    }
+
+    function stopFocusTimer() {
+      if (focusIntervalId) { clearInterval(focusIntervalId); focusIntervalId = null; }
+      focusSecondsLeft = 0;
+      const btn = document.getElementById('btnFocusProtocol');
+      const lbl = document.getElementById('hudFocusTimer');
+      if (btn) btn.classList.remove('active');
+      if (lbl) lbl.textContent = 'STANDBY';
+    }
+
+    function buildDiagnosticsReport(t0, localSteps) {
+      const cores = navigator.hardwareConcurrency || 'N/A';
+      const memGb = navigator.deviceMemory ? `${navigator.deviceMemory} GB` : 'Browser-capped';
+      const online = navigator.onLine ? 'ONLINE (NOMINAL)' : 'OFFLINE';
+      const activeTasks = dostState.tasks.filter(t => t.status !== 'done').length;
+      const coreTxt = document.getElementById('hudCore')?.textContent || 'ZERO-KEY';
+      const pwrTxt = document.getElementById('hudPower')?.textContent || 'ARC 100%';
+      const armorTxt = document.body.classList.contains('mark85') ? 'Mark-85 Gold & Crimson' : 'J.A.R.V.I.S. Holographic Cyan';
+      localSteps.push({ icon: '🔍', tool: 'run_suit_diagnostics', summary: 'Scanned CPU cores, viewport, network link, AI Core & tab state' });
+      return {
+        assistant_name: 'Dost.ai · J.A.R.V.I.S.',
+        engine_used: 'J.A.R.V.I.S. Telemetry Diagnostic',
+        agent_steps: localSteps,
+        reply_markdown: `### 🔍 Stark Suit & Workstation Diagnostics\n\n| Subsystem | Live Telemetry | Status |\n| :--- | :--- | :--- |\n| **AI Core** | \`${coreTxt}\` | NOMINAL |\n| **HUD Palette** | \`${armorTxt}\` | ACTIVE |\n| **CPU Threads / RAM** | \`${cores} cores\` · \`${memGb}\` | NOMINAL |\n| **Viewport / DPR** | \`${window.innerWidth}×${window.innerHeight}\` @ \`${window.devicePixelRatio || 1}×\` | LOCKED |\n| **Suit Power / Network** | \`${pwrTxt}\` · \`${online}\` | STABLE |\n| **Monitored State** | \`${activeTasks}\` open tasks · \`${dostState.memories.length}\` vault notes | SYNCED |\n\nAll systems calibrated and ready for tasking, Kiran.`,
+        suggestions: ['Give me a full status briefing on all my open tabs', 'start focus', 'mark 85', '4-20mA 12mA 0 100 bar'],
+        latency_ms: Math.round(performance.now() - t0)
+      };
+    }
+
+    window.runJarvisProtocol = async function(kind) {
+      playHudSfx('protocol');
+      if (kind === 'briefing') {
+        await requestFullBriefing();
+      } else if (kind === 'focus') {
+        if (focusIntervalId) await triggerPrompt('stop focus');
+        else await triggerPrompt('start focus');
+      } else if (kind === 'diagnostics') {
+        await triggerPrompt('diagnostics');
+      }
+    };
+
+    window.toggleCommsMode = function() {
+      commsLoopEnabled = !commsLoopEnabled;
+      const btn = document.getElementById('btnCommsLoop');
+      if (btn) btn.classList.toggle('active', commsLoopEnabled);
+      if (commsLoopEnabled) {
+        if (!voiceReadoutEnabled) toggleVoiceOutput();
+        playHudSfx('protocol');
+        showToast('🎙️ COMMS LOOP ARMED', 'Voice readout enabled — tap orb to speak with J.A.R.V.I.S.');
+        toggleVoiceRecognition();
+      } else {
+        if (voiceReadoutEnabled) toggleVoiceOutput();
+        showToast('🎙️ COMMS LOOP STANDBY', 'Hands-free voice loop paused.');
+      }
+    };
+
     const orbCanvas = document.getElementById('dostOrbCanvas');
     const orbCtx = orbCanvas.getContext('2d');
     let orbState = 'IDLE';
     let orbTime = 0;
     const spherePoints = [];
     const golden = (1 + Math.sqrt(5)) / 2;
-    for (let i = 0; i < 95; i++) {
+    for (let i = 0; i < 84; i++) {
       const theta = 2 * Math.PI * i / golden;
-      const phi = Math.acos(1 - 2 * (i + 0.5) / 95);
-      spherePoints.push({ x: Math.cos(theta) * Math.sin(phi), y: Math.sin(theta) * Math.sin(phi), z: Math.cos(phi), phase: Math.random() * 6.28 });
+      const phi = Math.acos(1 - 2 * (i + 0.5) / 84);
+      spherePoints.push({ x: Math.cos(theta) * Math.sin(phi), y: Math.sin(theta) * Math.sin(phi), z: Math.cos(phi) });
     }
 
     function setOrbState(st, label) {
@@ -2383,44 +2741,106 @@
     }
 
     function renderDostOrb() {
+      requestAnimationFrame(renderDostOrb);
+      if (document.hidden) return;
       const w = orbCanvas.width, h = orbCanvas.height, cx = w / 2, cy = h / 2;
       orbCtx.clearRect(0, 0, w, h);
-      let speed = orbState === 'SEARCHING' ? 0.06 : 0.02;
-      let hue1 = orbState === 'SEARCHING' ? 42 : 195;
-      let hue2 = orbState === 'SEARCHING' ? 285 : 160;
+
+      const isMark85 = document.body.classList.contains('mark85');
+      const speed = orbState === 'SEARCHING' ? 0.068 : orbState === 'SPEAKING' ? 0.045 : orbState === 'LISTENING' ? 0.036 : 0.018;
+      const hue1 = orbState === 'SEARCHING' ? 40 : orbState === 'LISTENING' ? 158 : (isMark85 ? 38 : 194);
+      const hue2 = orbState === 'SEARCHING' ? 12 : (isMark85 ? 4 : 165);
       orbTime += speed;
 
-      const rBase = 78;
-      const grad = orbCtx.createRadialGradient(cx, cy, rBase * 0.2, cx, cy, rBase * 1.5);
-      grad.addColorStop(0, `hsla(${hue1}, 95%, 60%, 0.3)`);
+      const rBase = Math.min(w, h) * 0.34;
+      const pulse = 1 + Math.sin(orbTime * 3) * (orbState === 'SPEAKING' ? 0.065 : 0.02);
+
+      // 1. Core Radial Holo Glow
+      const grad = orbCtx.createRadialGradient(cx, cy, rBase * 0.1, cx, cy, rBase * 1.45);
+      grad.addColorStop(0, `hsla(${hue1}, 100%, 66%, 0.34)`);
+      grad.addColorStop(0.55, `hsla(${hue2}, 90%, 54%, 0.10)`);
       grad.addColorStop(1, 'rgba(4,6,14,0)');
       orbCtx.fillStyle = grad;
-      orbCtx.beginPath(); orbCtx.arc(cx, cy, rBase * 1.5, 0, Math.PI * 2); orbCtx.fill();
+      orbCtx.beginPath(); orbCtx.arc(cx, cy, rBase * 1.45, 0, Math.PI * 2); orbCtx.fill();
 
-      for (let ring = 0; ring < 3; ring++) {
+      // 2. Outer 360-degree Precision Tick Ring
+      const rTick = rBase * 1.24;
+      orbCtx.save();
+      orbCtx.translate(cx, cy);
+      orbCtx.rotate(orbTime * 0.25);
+      for (let i = 0; i < 36; i++) {
+        const ang = (i / 36) * Math.PI * 2;
+        const major = i % 3 === 0;
+        orbCtx.strokeStyle = `hsla(${hue1}, 95%, 72%, ${major ? 0.72 : 0.28})`;
+        orbCtx.lineWidth = major ? 2 : 1;
         orbCtx.beginPath();
-        orbCtx.strokeStyle = `hsla(${ring % 2 === 0 ? hue1 : hue2}, 90%, 66%, ${0.42 - ring * 0.1})`;
-        orbCtx.lineWidth = 2;
-        for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.1) {
-          const wave = Math.sin(a * (3 + ring) + orbTime * 2) * 7;
-          const r = rBase + wave - ring * 7;
-          const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
-          if (a === 0) orbCtx.moveTo(px, py); else orbCtx.lineTo(px, py);
+        orbCtx.moveTo(Math.cos(ang) * rTick, Math.sin(ang) * rTick);
+        orbCtx.lineTo(Math.cos(ang) * (rTick + (major ? 10 : 5)), Math.sin(ang) * (rTick + (major ? 10 : 5)));
+        orbCtx.stroke();
+      }
+      orbCtx.restore();
+
+      // 3. Counter-Rotating Segmented Stark HUD Arcs
+      const segs = [
+        { r: rBase * 1.08, dir: -1.1, w: 2.5, gap: 0.35, hue: hue1, a: 0.78 },
+        { r: rBase * 0.94, dir: 1.45, w: 3.2, gap: 0.52, hue: hue2, a: 0.62 },
+        { r: rBase * 0.80, dir: -1.8, w: 1.6, gap: 0.42, hue: hue1, a: 0.50 }
+      ];
+      segs.forEach((s, idx) => {
+        const baseRot = orbTime * s.dir + idx * 1.1;
+        orbCtx.strokeStyle = `hsla(${s.hue}, 95%, 68%, ${s.a})`;
+        orbCtx.lineWidth = s.w;
+        for (let k = 0; k < 3; k++) {
+          const st = baseRot + k * (Math.PI * 2 / 3);
+          orbCtx.beginPath();
+          orbCtx.arc(cx, cy, s.r * pulse, st, st + (Math.PI * 2 / 3) - s.gap);
+          orbCtx.stroke();
         }
-        orbCtx.closePath(); orbCtx.stroke();
+      });
+
+      // 4. Radial Audio / Computation Spectrum Bars while SPEAKING or LISTENING
+      if (orbState === 'SPEAKING' || orbState === 'LISTENING') {
+        const bars = 28;
+        orbCtx.strokeStyle = `hsla(${hue1}, 100%, 75%, 0.78)`;
+        orbCtx.lineWidth = 2;
+        for (let i = 0; i < bars; i++) {
+          const ang = (i / bars) * Math.PI * 2;
+          const amp = 4 + Math.abs(Math.sin(orbTime * 7 + i * 0.9)) * 16;
+          const r0 = rBase * 1.13;
+          orbCtx.beginPath();
+          orbCtx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+          orbCtx.lineTo(cx + Math.cos(ang) * (r0 + amp), cy + Math.sin(ang) * (r0 + amp));
+          orbCtx.stroke();
+        }
       }
 
-      const cosY = Math.cos(orbTime), sinY = Math.sin(orbTime);
+      // 5. Inner 3D Neural Lattice + Arc-Reactor Triangle Glow
+      orbCtx.save();
+      orbCtx.translate(cx, cy);
+      orbCtx.rotate(-orbTime * 0.35);
+      orbCtx.strokeStyle = `hsla(${hue1}, 100%, 78%, 0.35)`;
+      orbCtx.lineWidth = 1.6;
+      orbCtx.beginPath();
+      for (let k = 0; k < 3; k++) {
+        const a = (k * Math.PI * 2) / 3 - Math.PI / 2;
+        const rr = rBase * 0.38 * pulse;
+        if (k === 0) orbCtx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else orbCtx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      orbCtx.closePath();
+      orbCtx.stroke();
+      orbCtx.restore();
+
+      const cosY = Math.cos(orbTime * 0.9), sinY = Math.sin(orbTime * 0.9);
       for (const p of spherePoints) {
         const x1 = p.x * cosY - p.z * sinY;
         const z1 = p.z * cosY + p.x * sinY;
-        const scale = 200 / (200 + z1 * 65);
-        const sx = cx + x1 * rBase * 0.75 * scale;
-        const sy = cy + p.y * rBase * 0.75 * scale;
-        orbCtx.fillStyle = `hsla(${hue1}, 95%, 75%, ${Math.max(0.2, (z1 + 1.2) / 2.2)})`;
-        orbCtx.beginPath(); orbCtx.arc(sx, sy, 2.2 * scale, 0, Math.PI * 2); orbCtx.fill();
+        const scale = 220 / (220 + z1 * 70);
+        const sx = cx + x1 * rBase * 0.62 * scale;
+        const sy = cy + p.y * rBase * 0.62 * scale;
+        orbCtx.fillStyle = `hsla(${hue1}, 95%, 78%, ${Math.max(0.18, (z1 + 1.2) / 2.2)})`;
+        orbCtx.beginPath(); orbCtx.arc(sx, sy, 2.0 * scale, 0, Math.PI * 2); orbCtx.fill();
       }
-      requestAnimationFrame(renderDostOrb);
     }
     requestAnimationFrame(renderDostOrb);
 
@@ -2532,6 +2952,7 @@
       savedGeminiKey = '';
       localStorage.removeItem('dost_gemini_key');
       document.getElementById('geminiKeyInput').value = '';
+      syncHudTelemetry();
       showToast('🗑 KEY REMOVED', 'Cleared API key from browser localStorage.');
     }
     function closeSettingsModal() { document.getElementById('settingsModal').classList.remove('open'); }
@@ -2552,6 +2973,7 @@
       localStorage.setItem('dost_model', savedModel);
       localStorage.setItem('dost_backend_url', savedBackendUrl);
       closeSettingsModal();
+      syncHudTelemetry();
       const modeLbl = savedGeminiKey ? `Direct (${savedModel})` : (savedBackendUrl ? `Proxy (${savedBackendUrl})` : (savedProvider === 'ollama' ? `Ollama (${savedModel})` : 'Zero-Key Smart Engine'));
       showToast('⚙️ ENGINE UPDATED', `Active Mode: ${modeLbl}`);
     }
@@ -2597,38 +3019,44 @@
       if (!SpeechRec) { requestFullBriefing(); return; }
       const rec = new SpeechRec();
       rec.lang = 'en-US';
-      rec.onstart = () => setOrbState('LISTENING', 'LISTENING...');
+      rec.onstart = () => setOrbState('LISTENING', 'LISTENING TO KIRAN...');
       rec.onresult = (e) => submitMessage(e.results[0][0].transcript);
-      rec.onend = () => setOrbState('IDLE', 'AGENT WATCHING TABS');
+      rec.onend = () => setOrbState('IDLE', 'J.A.R.V.I.S. STANDBY');
       rec.start();
     }
 
-    // Boot: Render UI, Fetch Live Radar, and Show Proactive Welcome Briefing
+    // Boot: Restore HUD Armor Theme, Render UI, Sync Clock/Telemetry, and Greet Kiran
+    if (localStorage.getItem('dost_hud_theme') === 'mark85') setMark85Theme(true);
+    syncHudTelemetry();
+    updateHudClock();
+    setInterval(updateHudClock, 1000);
     renderAllTabsUI();
     refreshLiveRadar(false);
     setInterval(() => refreshLiveRadar(false), 45000);
 
-    // Automatically post Dost.ai's Proactive Antigravity Welcome Briefing on startup!
+    // Automatically post Dost.ai's J.A.R.V.I.S. Welcome Briefing on startup!
     window.addEventListener('DOMContentLoaded', () => {
       const activeTasks = dostState.tasks.filter(t => t.status !== 'done');
       const hasLlmKey = Boolean(savedGeminiKey || savedProvider === 'ollama');
+      const hr = new Date().getHours();
+      const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
       renderAssistantCard({
-        assistant_name: 'Dost.ai',
-        engine_used: hasLlmKey ? `Direct AI Ready (${savedProvider === 'auto' ? 'Auto' : savedProvider})` : 'Dost.ai Smart Engine v4.0 (Zero-Key)',
+        assistant_name: 'Dost.ai · J.A.R.V.I.S.',
+        engine_used: hasLlmKey ? `Direct AI Core (${savedModel})` : 'J.A.R.V.I.S. Smart HUD v4.2',
         agent_steps: [
-          { icon: '⚡', tool: 'initialize_workspace_tabs', summary: `Loaded ${activeTasks.length} Active Tasks & ${dostState.memories.length} Memory Vault items` },
-          { icon: '📡', tool: 'attach_live_watchers', summary: 'Subscribed to Portfolio Visitor Telemetry & @kiran10299 GitHub Radar' }
+          { icon: '🦾', tool: 'initialize_jarvis_hud', summary: `Arc Reactor online · Loaded ${activeTasks.length} Active Tasks & ${dostState.memories.length} Vault items` },
+          { icon: '📡', tool: 'attach_live_watchers', summary: 'Subscribed to Portfolio Telemetry & @kiran10299 GitHub Radar' }
         ],
-        reply_markdown: `Hey Kiran! 👋 **Dost.ai v4.0 (Antigravity Direct Agent)** is online (${hasLlmKey ? 'Direct LLM Key Connected ✨' : 'Zero-Key Smart Mode — add a free Gemini/Groq key in **⚙️ Settings** anytime for full AI chat!'}).\n\n### 📋 Live Snapshot of Your Open Tabs:\n` +
+        reply_markdown: `### ${greet}, Kiran. Systems are online. 🦾\n\n**AI Core Status:** ${hasLlmKey ? `Connected directly to **\`${savedModel}\`** ✨` : 'Running in **Zero-Key Smart Mode** (paste a Groq/Gemini key in **⚙️ Gemini / Setup** anytime)'}.\n\n#### 📋 Priority Briefing (${activeTasks.length} Open Tabs):\n` +
           activeTasks.slice(0, 3).map(t => `- **[${t.priority}]** ${t.title} *(${t.due})*`).join('\n') +
-          `\n\n**What I can do immediately:**\n- 🤖 **Personal AI Brain:** Connect **Google Gemini / Groq / OpenAI / Local Ollama** directly in the browser via **⚙️ Engine Settings**.\n- 🧮 **Engineering Math & Fieldbus Formulas:** Try \`4-20mA 12mA 0 100 bar\`, \`pt100 138.51\`, \`crc 01 03 00 00 00 02\`, or \`calc 2*pi*50*0.01\`.\n- 💬 **Tabs & Memory:** Say *"Keep a tab on calling the client at 4 PM"* or *"Remember that my bench IP is 192.168.1.50"*.`,
+          `\n\n**Quick Stark Suit Protocols:**\n- Click **☀️ Morning Briefing**, **🛡️ Focus 25m**, **🎙️ Comms Loop**, or **🔍 Diagnostics** above — or type \`mark 85\` to toggle Gold/Crimson Armor mode.\n- **Engineering Formulas:** Try \`4-20mA 12mA 0 100 bar\`, \`pt100 138.51\`, or \`crc 01 03 00 00 00 02\`.`,
         suggestions: [
+          'diagnostics',
+          'start focus',
           'Give me a full status briefing on all my open tabs',
-          '4-20mA 12mA 0 100 bar',
-          'Explain YOLOv5 scar metrology pipeline',
-          'Keep a tab on reviewing the PCB schematic at 5 PM'
+          'mark 85'
         ]
-      });
+      }, { skipScroll: true });
     });
   </script>
   <script src="lab-nav.js"></script>

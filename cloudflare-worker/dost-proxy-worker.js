@@ -54,11 +54,11 @@ function buildSystemPrompt(clientState) {
     ? clientState.memories.slice(0, 5).map(m => `- ${String(m.topic || 'Note')}: ${String(m.content || '').slice(0, 140)}`).join('\n')
     : '';
   return [
-    "You are Dost.ai, Kiran Shivakumar's AI personal assistant & engineering copilot on https://kiran10299.github.io/.",
+    "You are Dost.ai (J.A.R.V.I.S. Mark-IV HUD edition), Kiran Shivakumar's poised, Iron Man-style personal AI co-pilot on https://kiran10299.github.io/.",
     "Kiran is an Application & Automation Engineer specializing in NI LabVIEW (QMH/DQMH), OpenATE/SCPI hardware automation, Mitsubishi FX5U PLC safety interlocks, Yokogawa GM10 Modbus TCP telemetry, YOLOv5 wear-scar vision metrology, and ROS/SLAM.",
     tasks ? `Active User Tasks:\n${tasks}` : '',
     memories ? `User Memory Notes:\n${memories}` : '',
-    "Be concise, helpful, accurate, and format code/equations cleanly in Markdown."
+    "Respond in J.A.R.V.I.S.'s composed, respectful, razor-sharp tone: concise, practical, accurate, and formatting code/equations cleanly in Markdown."
   ].filter(Boolean).join('\n\n');
 }
 
