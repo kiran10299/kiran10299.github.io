@@ -77,11 +77,25 @@ immediately controls active playback across every device signed into your Spotif
 
 ---
 
+## 6. "Hey Dost" Hands-Free Voice Wakeup & Floating Popup
+- **Android / Any Browser:** Turn on **🎙️ "Hey Dost" Wake: ON** inside Dost.ai (Chrome/Edge), or bookmark **`https://kiran10299.github.io/dost-ai.html?wake=1`** onto your Android home screen (or bind it to Power/Double-Tap in MacroDroid) so Dost pops up listening immediately and opens native apps via Android `intent://` deep links!
+- **Windows Always-On Desktop Popup:** Run `python dost_voice_wakeup.py` (uses built-in Windows SAPI Speech Recognition with zero extra pip installs). Say **"Hey Dost"** from anywhere on your PC and it pops up a floating HUD window!
+
+## 7. Google Antigravity Python SDK (Stateful Agent Loop)
+Give Dost.ai a pre-built, stateful plan-execute-verify loop, filesystem access, shell tools, and multi-turn memory:
+```bash
+pip install google-antigravity
+python dost_antigravity_server.py
+```
+Then select **Google Antigravity SDK** inside Dost.ai **⚙️ Gemini / Setup → Provider** (or prefix any chat message with `agent <task>`).
+
+---
+
 ## Voice & Chat Command Examples
+- `"Hey Dost, open netflix and play india got latent"`
+- `"play india got latent on youtube"`
+- `"open amazon prime on phone"`
 - `"open netflix in edge on all"`
-- `"open youtube robotics lofi in chrome on phone"`
-- `"open prime video on pc"`
-- `"play liked songs on spotify"`
-- `"pause spotify"`
-- `"ping devices"`
-- `"media play_pause on pc"`
+- `"play liked songs on spotify"` / `"pause spotify"`
+- `"agent inspect logs in this folder and summarize errors"`
+- `"ping devices"` / `"media play_pause on pc"`

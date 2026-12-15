@@ -1368,6 +1368,77 @@
       background: #070c1a;
       padding: 8px;
     }
+    .hey-dost-popup {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 7, 18, 0.76);
+      backdrop-filter: blur(14px);
+    }
+    .hey-dost-popup.open { display: flex; }
+    .hey-dost-card {
+      width: min(460px, 100%);
+      border-radius: 22px;
+      padding: 24px;
+      background: linear-gradient(155deg, rgba(13, 21, 42, 0.96), rgba(8, 12, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 40px rgba(56, 189, 248, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+    .hey-dost-ring {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.9), rgba(37, 99, 235, 0.25));
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.6);
+      animation: heyPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes heyPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(56, 189, 248, 0.5); }
+      50% { transform: scale(1.09); box-shadow: 0 0 44px rgba(52, 211, 153, 0.75); }
+    }
+    .launch-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 4px;
+    }
+    .launch-app-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(56, 189, 248, 0.25));
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #ecfdf5;
+    }
+    .launch-browser-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-decoration: none;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+    }
     @media (max-width: 640px) {
       .plugin-card { flex-direction: column; align-items: flex-start; }
       .plugin-actions { width: 100%; justify-content: space-between; }
@@ -1482,7 +1553,7 @@
               💬 Dost Agent Stream
             </button>
             <button class="ws-tab" id="tabBtn-plugins" onclick="switchWorkspaceTab('plugins')">
-              🧩 Plugins <span class="ws-tab-count" id="topPluginCount">22</span>
+              🧩 Plugins <span class="ws-tab-count" id="topPluginCount">23</span>
             </button>
             <button class="ws-tab" id="tabBtn-tasks" onclick="switchWorkspaceTab('tasks')">
               📋 Active Tasks & Tabs <span class="ws-tab-count" id="topTaskCount">3</span>
@@ -1534,7 +1605,7 @@
                 <span class="telemetry-chip">🕒 IST <b id="hudClock">--:--:--</b></span>
                 <span class="telemetry-chip">🔋 PWR <b id="hudPower">CORE 100%</b></span>
                 <span class="telemetry-chip">🧠 CORE <b id="hudCore">ZERO-KEY</b></span>
-                <span class="telemetry-chip">🧩 PLUGINS <b id="hudPluginCount">22/22 ON</b></span>
+                <span class="telemetry-chip">🧩 PLUGINS <b id="hudPluginCount">23/23 ON</b></span>
                 <span class="telemetry-chip">⏱ FOCUS <b id="hudFocusTimer">STANDBY</b></span>
               </div>
               <div class="protocol-bar" id="protocolBar">
@@ -1542,6 +1613,8 @@
                 <button type="button" class="protocol-btn" id="btnFocusProtocol" onclick="runDostProtocol('focus')">🛡️ Focus 25m</button>
                 <button type="button" class="protocol-btn" id="btnCommsLoop" onclick="toggleCommsMode()">🎙️ Voice Loop</button>
                 <button type="button" class="protocol-btn" onclick="runDostProtocol('diagnostics')">🔍 Diagnostics</button>
+                <button type="button" class="protocol-btn" id="btnWakeWord" onclick="toggleWakeWord()">🎙️ "Hey Dost" Wake: OFF</button>
+                <button type="button" class="protocol-btn" onclick="openHeyDostPopup(true)">⚡ Voice Popup</button>
                 <button type="button" class="protocol-btn" onclick="switchWorkspaceTab('plugins')">🧩 Manage Plugins</button>
               </div>
             </div>
@@ -1585,7 +1658,7 @@
           <div class="board-card">
             <div class="board-header">
               <div>
-                <div class="board-title">🧩 8-Layer AI Plugin &amp; API Ecosystem (<span id="pluginsHeaderCount">22</span> Enabled)</div>
+                <div class="board-title">🧩 8-Layer AI Plugin &amp; API Ecosystem (<span id="pluginsHeaderCount">23</span> Enabled)</div>
                 <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:2px;">
                   Toggle zero-key public APIs, browser sandboxes &amp; self-learning loops, or attach optional keys cleanly in browser <code>localStorage</code>.
                 </div>
@@ -1822,6 +1895,21 @@
     </main>
   </div>
 
+  <!-- Floating "Hey Dost" Voice Wakeup HUD Popup -->
+  <div class="hey-dost-popup" id="heyDostPopup" role="dialog" aria-modal="true" aria-label="Hey Dost Voice Assistant">
+    <div class="hey-dost-card">
+      <div class="hey-dost-ring" aria-hidden="true"></div>
+      <div style="font-family:var(--font-mono);font-size:0.74rem;letter-spacing:0.12em;color:var(--accent-cyan);font-weight:700;" id="heyDostStatusLabel">⚡ HEY DOST — LISTENING</div>
+      <div style="font-family:var(--font-display);font-size:1.15rem;font-weight:700;color:#f8fafc;">Speak your command for PC, Phone or TV</div>
+      <input type="text" id="heyDostTranscript" class="modal-input" style="text-align:center;font-size:0.92rem;" placeholder='Try: "open netflix and play india got latent"' onkeydown="if(event.key==='Enter'){runHeyDostCommand();}" />
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="glass-action-btn" onclick="closeHeyDostPopup()">✕ Dismiss</button>
+        <button type="button" class="glass-action-btn" onclick="openHeyDostPopup(true)" style="border-color:rgba(56,189,248,0.45);color:#7dd3fc;">🎙️ Listen Again</button>
+        <button type="button" class="send-btn" onclick="runHeyDostCommand()">Run Now ↗</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-card">
@@ -1839,6 +1927,7 @@
           <option value="openai">GroqCloud / OpenAI-Compatible API</option>
           <option value="openrouter">OpenRouter (Unified Gateway + :free Models)</option>
           <option value="anthropic">Anthropic (Claude Direct Browser API)</option>
+          <option value="antigravity">Google Antigravity SDK (Local Stateful Agent · 127.0.0.1:8765)</option>
           <option value="ollama">Local Ollama (http://localhost:11434 · No Key Needed)</option>
         </select>
       </div>
@@ -1935,6 +2024,7 @@
     // 8-Layer Modular Plugins Registry + Per-Plugin Secret Vault + Self-Learning Store
     const DOST_PLUGINS = [
       { id: 'llm_router', name: 'Multi-LLM Brain (Groq · Gemini · OpenRouter · Claude)', scope: '1. Brain', cat: '1. Brain', desc: 'Ultra-fast Groq reasoning, Gemini 1M context, OpenRouter unified :free gateway & Anthropic Claude routing.', demo: 'Open ⚙️ Gemini / Setup to configure LLM' },
+      { id: 'antigravity_sdk', name: 'Google Antigravity Python SDK (Stateful Agent Loop)', scope: 'Stateful SDK', cat: '1. Brain', hasCfg: true, keyPh: 'Optional bearer token (leave blank for local)', urlPh: 'http://127.0.0.1:8765 (dost_antigravity_server.py)', desc: 'Pre-built stateful plan-execute-verify loop, filesystem access, shell execution & multi-turn memory via google-antigravity SDK.', demo: 'antigravity status' },
       { id: 'auto_memory', name: 'Auto-Learning Temporal Memory & Reflection Loop', scope: 'Built-In Loop', cat: '2. Memory', desc: 'Extracts user preferences & timestamps automatically from chat, deduplicates facts, and runs reflection sweeps.', demo: 'reflect now' },
       { id: 'external_memory', name: 'Mem0 · Zep · Letta · Cognee · Supermemory Sync', scope: 'Key / Endpoint', cat: '2. Memory', hasCfg: true, keyPh: 'Mem0 / Zep / Letta API key (optional)', urlPh: 'Custom Mem0 / Graphiti / Supermemory REST URL', desc: 'Syncs temporal knowledge-graph entities & long-term preferences to your configured cloud memory API.', demo: 'sync memory' },
       { id: 'mcp_bridge', name: 'Model Context Protocol (MCP) HTTP Bridge', scope: 'MCP JSON-RPC', cat: '3. MCP & Hubs', hasCfg: true, keyPh: 'Bearer token (optional)', urlPh: 'http://127.0.0.1:8787/mcp (JSON-RPC endpoint)', desc: 'Connects to any HTTP MCP Server (Filesystem, GitHub, SQLite, Browser, Notes) via tools/list & tools/call.', demo: 'mcp tools' },
@@ -2560,7 +2650,7 @@
 
       // 6. 14-Lab Quick Launcher ("open vision", "open plc", "open openate", etc.)
       const openMatch = q.match(/^(?:open|launch)\s+([a-z0-9\- ]+)$/);
-      if (openMatch) {
+      if (openMatch && !(window.DostAdvanced && window.DostAdvanced.resolveOttCommand(s))) {
         const target = openMatch[1].trim();
         const LAB_ROUTES = [
           { keys: ['vision', 'yolo', 'scar'], name: 'Live YOLOv5 Vision Metrology Lab', href: 'vision.html' },
@@ -2574,10 +2664,10 @@
           { keys: ['speed', 'radar', 'traffic'], name: 'Radar Speed Trap Lab', href: 'speed-trap.html' },
           { keys: ['tdms', 'scope', 'oscilloscope'], name: 'Zero-Backend TDMS & CSV Oscilloscope', href: 'tdms-plotter.html' },
           { keys: ['hil', 'rack'], name: '3-Bay Virtual HIL Rack', href: 'hil-rack.html' },
-          { keys: ['labs', 'all', 'hub'], name: 'All 14 Interactive Engineering Labs', href: 'labs.html' },
+          { keys: ['labs', 'all labs', 'hub'], name: 'All 14 Interactive Engineering Labs', href: 'labs.html' },
           { keys: ['resume', 'cv'], name: 'Kiran Shivakumar 2-Page Resume', href: 'resume.html' }
         ];
-        const hit = LAB_ROUTES.find(l => l.keys.some(k => target.includes(k)));
+        const hit = LAB_ROUTES.find(l => l.keys.some(k => new RegExp('\\b' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(target)));
         if (hit) {
           return {
             tool: 'launch_engineering_lab',
@@ -3013,23 +3103,29 @@
           // Fallback when Cloudflare Spotify Worker secrets aren't configured yet
           const spUrl = query ? `https://open.spotify.com/search/${encodeURIComponent(query)}` : 'https://open.spotify.com';
           const spUri = query ? `spotify:search:${encodeURIComponent(query)}` : 'spotify:';
+          const spOnPhone = window.DostAdvanced.isAndroidBrowser() && (!devFilter || ['all', 'phone', 'mobile', 'android'].includes(devFilter.toLowerCase()));
+          let spLocal = null;
+          if (spOnPhone || !passphrase) {
+            spLocal = window.DostAdvanced.launchAppOrUrlLocally({ url: spUrl, androidPkg: 'com.spotify.music', preferApp: true, browser: 'auto' });
+          }
           if (passphrase) {
             const tx = await window.DostAdvanced.dispatchFleetCommand(email, passphrase, {
-              type: 'open_url', app: 'spotify', url: spUrl, app_uri: spUri, prefer_app: true, browser: 'auto', target: devFilter || 'all'
+              type: 'open_url', app: 'spotify', action: query ? 'play' : 'open', query, url: spUrl, app_uri: spUri, android_pkg: 'com.spotify.music', prefer_app: true, browser: 'auto', target: devFilter || 'all'
             });
             localSteps.push({ icon: '🎵', tool: 'fleet_spotify_fallback', summary: tx.ok ? `Dispatched Spotify app/web to ${email} fleet (${devFilter || 'all'})` : `Prepared Spotify link` });
             return {
               engine: 'Plugin · Multi-Device Fleet (Spotify)',
-              md: `### 🎵 Spotify Command Broadcast → \`${email}\` (${devFilter || 'all'})\n- **Mode:** Native Spotify App First → Automatic Browser Fallback\n- **Web Fallback:** [Spotify${query ? `: ${query}` : ''}](${spUrl})\n- **Want silent background play/pause across Phone + PC?** Add \`SPOTIFY_CLIENT_ID\`, \`SPOTIFY_CLIENT_SECRET\`, and \`SPOTIFY_REFRESH_TOKEN\` to your Cloudflare Worker (\`cloudflare-worker/README.md\`).`,
-              suggestions: ['open netflix on all', 'ping devices']
+              launch_action: { label: 'Open Spotify App', appHref: window.DostAdvanced.isAndroidBrowser() ? window.DostAdvanced.buildAndroidIntentUrl(spUrl, 'com.spotify.music') : spUrl, webHref: spUrl },
+              md: `### 🎵 Spotify Command Broadcast → \`${email}\` (${devFilter || 'all'})\n- **Mode:** Native Spotify App First → Automatic Browser Fallback${spLocal?.mode === 'android_intent' ? ' *(Android App triggered)*' : ''}\n- **Search/Playlist:** \`${query || 'Home'}\``,
+              suggestions: ['open netflix and play india got latent', 'ping devices']
             };
           }
-          window.open(spUrl, '_blank', 'noopener');
-          localSteps.push({ icon: '🎵', tool: 'spotify_local_launch', summary: `Opened Spotify${query ? ` search for "${query}"` : ''}` });
+          localSteps.push({ icon: '🎵', tool: 'spotify_local_launch', summary: `Launched Spotify (${spLocal?.mode || 'browser'})` });
           return {
             engine: 'Plugin · Spotify Launcher',
-            md: `### 🎵 Opened Spotify Locally\n- 👉 [Open Spotify${query ? `: ${query}` : ''}](${spUrl})\n- **To control ALL devices linked to \`${email}\`:** Enter a **Sync Passphrase** under **🧩 Plugins → Multi-Device Fleet → ⚙️ Key/URL**, and see \`device-agent/README.md\` + \`cloudflare-worker/README.md\`.`,
-            suggestions: ['open youtube lofi in chrome', 'ping devices']
+            launch_action: { label: 'Open Spotify App', appHref: window.DostAdvanced.isAndroidBrowser() ? window.DostAdvanced.buildAndroidIntentUrl(spUrl, 'com.spotify.music') : spUrl, webHref: spUrl },
+            md: `### 🎵 Launched Spotify${query ? `: **${query}**` : ''}\n- **Launch Mode:** \`${spLocal?.mode === 'android_intent' ? 'Android Native App (intent://)' : 'Browser'}\``,
+            suggestions: ['open youtube and play india got latent', 'ping devices']
           };
         }
 
@@ -3037,25 +3133,34 @@
         const ott = window.DostAdvanced.resolveOttCommand(s);
         if (ott) {
           const modeLabel = ott.preferApp ? 'Native App First → Browser Fallback' : `Browser (${ott.browser})`;
+          const targetsPhone = window.DostAdvanced.isAndroidBrowser() && ['all', 'phone', 'mobile', 'android', 'browser'].includes(ott.target);
+          let localLaunch = null;
+          if (targetsPhone || !passphrase) {
+            localLaunch = window.DostAdvanced.launchAppOrUrlLocally(ott);
+          }
+          const appHref = (window.DostAdvanced.isAndroidBrowser() && ott.androidPkg)
+            ? window.DostAdvanced.buildAndroidIntentUrl(ott.url, ott.androidPkg)
+            : ott.url;
           if (passphrase) {
             const tx = await window.DostAdvanced.dispatchFleetCommand(email, passphrase, {
-              type: 'open_url', app: ott.app, url: ott.url, app_uri: ott.appUri || '', prefer_app: ott.preferApp, browser: ott.browser, target: ott.target
+              type: 'open_url', app: ott.app, action: ott.action || 'open', query: ott.query || '', url: ott.url, app_uri: ott.appUri || '', android_pkg: ott.androidPkg || '', prefer_app: ott.preferApp, browser: ott.browser, target: ott.target
             });
             localSteps.push({ icon: '📺', tool: 'fleet_ott_dispatch', summary: tx.ok ? `Sent ${ott.label} (${modeLabel}) to ${ott.target}` : `Fleet dispatch failed: ${tx.error}` });
             return {
               engine: 'Plugin · Multi-Device Fleet',
+              launch_action: { label: `Open ${ott.label} App`, appHref, webHref: ott.url },
               md: tx.ok
-                ? `### 🚀 Dispatched to \`${email}\` Fleet\n- **App / Site:** [${ott.label}](${ott.url})\n- **Launch Mode:** \`${modeLabel}\`\n- **Target Devices:** \`${ott.target}\`\n- **Bus Channel:** \`${tx.topic}\` *(Windows/Android/macOS agents check for the installed **${ott.label}** app first and open your browser automatically only if missing)*`
-                : `> ⚠️ **Fleet Dispatch Error:** \`${tx.error}\` — click manually: [${ott.label}](${ott.url})`,
-              suggestions: ['ping devices', 'open amazon prime on phone', 'play lofi on spotify']
+                ? `### 🚀 Dispatched **${ott.label}** → \`${email}\` Fleet\n- **Intent:** \`${ott.action || 'open'}\`${ott.query ? ` (\`${ott.query}\`)` : ''}\n- **Launch Mode:** \`${modeLabel}\`${localLaunch?.mode === 'android_intent' ? ' · *(Android App triggered)*' : ''}\n- **Target Devices:** \`${ott.target}\`\n- **Bus Channel:** \`${tx.topic}\``
+                : `> ⚠️ **Fleet Dispatch Error:** \`${tx.error}\``,
+              suggestions: ['open netflix and play india got latent', 'play india got latent on youtube', 'ping devices']
             };
           }
-          window.open(ott.url, '_blank', 'noopener');
-          localSteps.push({ icon: '📺', tool: 'ott_local_launch', summary: `Opened ${ott.label} in current browser` });
+          localSteps.push({ icon: '📺', tool: 'ott_local_launch', summary: `Launched ${ott.label} (${localLaunch?.mode || 'browser'})` });
           return {
             engine: 'Plugin · OTT & App Launcher',
-            md: `### 📺 Opened **${ott.label}** in Browser\n- 👉 [Launch ${ott.label}](${ott.url})\n- **Why did it open only in browser?** For security, browsers cannot launch desktop/phone native apps directly without the local agent.\n- **To open the installed Netflix / Prime / YouTube / Hotstar / Spotify app first (and fall back to browser if missing):** Save your **Sync Passphrase** under **🧩 Plugins → Multi-Device Fleet → ⚙️ Key/URL**, and run \`device-agent/install_windows_startup.ps1\` (Windows) or Termux (Android).`,
-            suggestions: ['open prime video on all', 'ping devices']
+            launch_action: { label: `Open ${ott.label} App`, appHref, webHref: ott.url },
+            md: `### 📺 Launched **${ott.label}**\n- **Launch Mode:** \`${localLaunch?.mode === 'android_intent' ? 'Android Native App First → Browser Fallback' : 'Browser'}\`${ott.query ? `\n- **Query / Search:** \`${ott.query}\`` : ''}\n- *Tap **Open ${ott.label} App** above if your phone asks confirmation.*`,
+            suggestions: ['open netflix and play india got latent', 'open amazon prime on phone', 'ping devices']
           };
         }
 
@@ -3096,6 +3201,44 @@
             md: `### ⏯️ Sent Media Key \`${mKey}\` → \`${mTgt}\` (${tx.ok ? 'Delivered' : tx.error})`,
             suggestions: ['ping devices', 'open netflix in edge on all']
           };
+        }
+      }
+
+      // 13. Google Antigravity SDK Stateful Agent Bridge
+      if (isPluginOn('antigravity_sdk') && (/^(?:antigravity status|sdk status)$/i.test(s) || /^(?:agent|ag)\s+(.+)/i.test(s))) {
+        const cfg = getPluginCfg('antigravity_sdk');
+        const agUrl = (cfg.url && cfg.url.startsWith('http')) ? cfg.url.replace(/\/+$/, '') : 'http://127.0.0.1:8765';
+        if (/^(?:antigravity status|sdk status)$/i.test(s)) {
+          try {
+            const r = await fetch(`${agUrl}/health`);
+            const d = await r.json();
+            localSteps.push({ icon: '🤖', tool: 'antigravity_sdk_health', summary: `Checked ${agUrl} (SDK installed: ${d.sdk_installed})` });
+            return {
+              engine: 'Plugin · Google Antigravity SDK',
+              md: `### 🤖 Google Antigravity SDK Bridge\n- **Endpoint:** \`${agUrl}\`\n- **SDK Installed:** \`${d.sdk_installed}\` (\`pip install google-antigravity\`)\n- **Capabilities:** Stateful plan-execute-verify loop, shell execution, filesystem access & multi-turn memory.\n- **Start Server:** \`python device-agent/dost_antigravity_server.py\``
+            };
+          } catch {
+            return {
+              engine: 'Plugin · Google Antigravity SDK',
+              md: `> ℹ️ Start your stateful agent bridge locally:\n\`\`\`bash\npip install google-antigravity\npython device-agent/dost_antigravity_server.py\n\`\`\`\nThen set **⚙️ Gemini / Setup → Provider = Google Antigravity SDK** or prefix any prompt with \`agent <task>\`!`
+            };
+          }
+        }
+        const taskTxt = s.replace(/^(?:agent|ag)\s+/i, '').trim();
+        try {
+          const r = await fetch(`${agUrl}/api/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...(cfg.key ? { 'Authorization': `Bearer ${cfg.key}` } : {}) },
+            body: JSON.stringify({ message: taskTxt })
+          });
+          const d = await r.json();
+          if (r.ok && d?.reply_markdown) {
+            (d.agent_steps || []).forEach(st => localSteps.push(st));
+            return { engine: d.engine_used || 'Google Antigravity SDK', md: d.reply_markdown };
+          }
+          return { engine: 'Plugin · Google Antigravity SDK', md: `> ⚠️ **Antigravity SDK Error:** \`${d?.error || 'HTTP ' + r.status}\`` };
+        } catch (e) {
+          return { engine: 'Plugin · Google Antigravity SDK', md: `> ⚠️ Could not reach \`${agUrl}\` (\`${e.message}\`). Run \`python device-agent/dost_antigravity_server.py\`.` };
         }
       }
 
@@ -3225,6 +3368,19 @@
           if (!txt) throw new Error('Empty API response');
           const lbl = isOpenRouter ? 'OpenRouter' : (isGroq ? 'Groq' : 'OpenAI-Compat');
           return { engine: `${lbl} (${model})`, tool: 'direct_chat_completions', reply: txt };
+        }
+
+        if (prov === 'antigravity') {
+          const cfg = getPluginCfg('antigravity_sdk');
+          const agUrl = (cfg.url && cfg.url.startsWith('http')) ? cfg.url : ((savedBackendUrl && savedBackendUrl.startsWith('http')) ? savedBackendUrl : 'http://127.0.0.1:8765');
+          const resp = await fetch(`${agUrl.replace(/\/+$/, '')}/api/chat`, {
+            method: 'POST', signal: ac.signal,
+            headers: { 'Content-Type': 'application/json', ...(cfg.key ? { 'Authorization': `Bearer ${cfg.key}` } : {}) },
+            body: JSON.stringify({ message: userMessage })
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data?.error || `Antigravity SDK HTTP ${resp.status}`);
+          return { engine: data.engine_used || 'Google Antigravity SDK', tool: 'antigravity_sdk_stateful_loop', reply: data.reply_markdown || '', extraSteps: data.agent_steps || [] };
         }
 
         if (prov === 'ollama') {
@@ -3481,6 +3637,7 @@
           assistant_name: 'Dost.ai OS',
           engine_used: pluginRes.engine,
           agent_steps: localSteps,
+          launch_action: pluginRes.launch_action || null,
           reply_markdown: pluginRes.md,
           suggestions: pluginRes.suggestions || ['weather in Bengaluru', 'tech news', 'molecule caffeine'],
           latency_ms: Math.round(performance.now() - t0)
@@ -3493,6 +3650,7 @@
         try {
           const llmRes = await callDirectLlmApi(userMessage, { image: activeAttachment?.kind === 'image' ? activeAttachment : null });
           if (llmRes && llmRes.reply) {
+            if (Array.isArray(llmRes.extraSteps)) llmRes.extraSteps.forEach(st => localSteps.push(st));
             localSteps.push({ icon: '✨', tool: llmRes.tool, summary: `Reasoned directly via ${llmRes.engine}` });
             const toolCmd = window.DostAdvanced ? window.DostAdvanced.parseAgentToolDirective(llmRes.reply) : null;
             if (toolCmd) {
@@ -3655,6 +3813,13 @@
         ? `<div class="inline-chart-box"><canvas id="${chartId}" width="720" height="220"></canvas></div>`
         : '';
 
+      const launchHtml = data.launch_action
+        ? `<div class="launch-action-row">
+             <a class="launch-app-btn" href="${data.launch_action.appHref}">📱 ${data.launch_action.label || 'Open Native App'}</a>
+             <a class="launch-browser-btn" href="${data.launch_action.webHref}" target="_blank" rel="noopener">🌐 Open in Browser</a>
+           </div>`
+        : '';
+
       card.innerHTML = `
         <div class="assistant-meta-bar">
           <div class="assistant-identity">
@@ -3667,6 +3832,7 @@
           <span class="engine-pill">${data.engine_used || 'Dost.ai Agent'}</span>
         </div>
         ${stepsHtml}
+        ${launchHtml}
         ${chartHtml}
         <div class="rendered-markdown" id="${mdId}">${rawHtml}</div>
         <div class="suggestions-row">${chipsHtml}</div>
@@ -4376,6 +4542,82 @@
       }
     });
 
+    // Floating "Hey Dost" Voice Wakeup HUD + Continuous Wake Word Loop
+    window.openHeyDostPopup = function(startListeningNow = false) {
+      const pop = document.getElementById('heyDostPopup');
+      const inp = document.getElementById('heyDostTranscript');
+      const st = document.getElementById('heyDostStatusLabel');
+      if (pop) pop.classList.add('open');
+      if (st) st.textContent = '⚡ HEY DOST — LISTENING...';
+      if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 60); }
+      if (startListeningNow) {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRec) {
+          const rec = new SpeechRec();
+          rec.lang = 'en-IN';
+          rec.interimResults = true;
+          rec.onresult = (e) => {
+            const tr = Array.from(e.results).map(r => r[0].transcript).join(' ').trim();
+            if (inp) inp.value = tr;
+            if (e.results[e.results.length - 1].isFinal && tr) {
+              closeHeyDostPopup();
+              submitMessage(tr);
+            }
+          };
+          rec.onerror = () => { if (st) st.textContent = '⚡ TYPE OR TAP LISTEN AGAIN'; };
+          try { rec.start(); } catch {}
+        }
+      }
+    };
+    window.closeHeyDostPopup = function() {
+      document.getElementById('heyDostPopup')?.classList.remove('open');
+    };
+    window.runHeyDostCommand = function() {
+      const val = (document.getElementById('heyDostTranscript')?.value || '').trim();
+      if (!val) return;
+      closeHeyDostPopup();
+      submitMessage(val);
+    };
+    window.toggleWakeWord = function(forceOn) {
+      if (!window.DostAdvanced) return;
+      const btn = document.getElementById('btnWakeWord');
+      const next = typeof forceOn === 'boolean' ? forceOn : !window.DostAdvanced.isWakeWordActive();
+      if (next) {
+        const ok = window.DostAdvanced.startWakeWordLoop({
+          onWake: (trailing) => {
+            openHeyDostPopup(false);
+            const st = document.getElementById('heyDostStatusLabel');
+            if (st) st.textContent = '⚡ HEY DOST HEARD YOU — SPEAK NOW';
+            const inp = document.getElementById('heyDostTranscript');
+            if (inp && trailing) inp.value = trailing;
+          },
+          onTranscript: (txt) => {
+            const inp = document.getElementById('heyDostTranscript');
+            if (inp) inp.value = txt;
+          },
+          onCommand: (cmd) => {
+            closeHeyDostPopup();
+            submitMessage(cmd);
+          },
+          onTimeout: () => {
+            const st = document.getElementById('heyDostStatusLabel');
+            if (st) st.textContent = '⏱ WAITING FOR COMMAND — TYPE OR DISMISS';
+          }
+        });
+        if (!ok) {
+          showToast('⚠️ MIC UNAVAILABLE', 'Allow Microphone access or use Edge/Chrome for "Hey Dost" wake-up.');
+          return;
+        }
+        localStorage.setItem('dost_wake_word_v1', '1');
+        if (btn) { btn.classList.add('active'); btn.textContent = '🎙️ "Hey Dost" Wake: ON'; }
+        showToast('🎙️ HEY DOST ACTIVE', 'Say "Hey Dost, open netflix and play india got latent" anytime!');
+      } else {
+        window.DostAdvanced.stopWakeWordLoop();
+        localStorage.setItem('dost_wake_word_v1', '0');
+        if (btn) { btn.classList.remove('active'); btn.textContent = '🎙️ "Hey Dost" Wake: OFF'; }
+      }
+    };
+
     // Boot: Restore HUD Palette, Render Plugins & Tabs, Mount Knowledge Graph & Greet Kiran
     if (localStorage.getItem('dost_hud_theme') === 'amber') setHudPalette(true);
     syncHudTelemetry();
@@ -4397,6 +4639,12 @@
         if (localStorage.getItem('dost_fleet_rx_v1') === '1') {
           const fc = getFleetCreds();
           if (fc.passphrase) window.DostAdvanced.startBrowserReceiver(fc.email, fc.passphrase, 'Chrome-Edge-Tab', onFleetRxEvent);
+        }
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('wake') === '1') {
+          setTimeout(() => openHeyDostPopup(true), 250);
+        } else if (localStorage.getItem('dost_wake_word_v1') === '1') {
+          toggleWakeWord(true);
         }
       }
       const activeTasks = dostState.tasks.filter(t => t.status !== 'done');

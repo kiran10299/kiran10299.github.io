@@ -369,9 +369,12 @@ def find_native_app(app_key: str, os_name: str) -> Optional[Dict[str, str]]:
         pkgs = list(spec.get("android_pkgs", [])) if spec else []
         if "." in key:
             pkgs.insert(0, key)
+        # Try explicit package visibility if permitted, else return first candidate so am start tries directly (Android 11+ compatibility)
         for pkg in pkgs:
             if _android_pkg_installed(pkg):
-                return {"method": "android_pkg", "target": pkg}
+                return {"method": "android_pkg", "target": pkg, "candidates": pkgs}
+        if pkgs:
+            return {"method": "android_pkg", "target": pkgs[0], "candidates": pkgs}
         return None
 
     if os_name == "macos":
@@ -391,7 +394,57 @@ def find_native_app(app_key: str, os_name: str) -> Optional[Dict[str, str]]:
     return None
 
 
-def launch_native_app(app_key: str, app_uri: str, url: str, os_name: str) -> bool:
+def resolve_playable_url(app_key: str, query: str, url: str, action: str = "open") -> str:
+    """Resolve top watch?v=<id> directly when asked to play on YouTube."""
+    ak = (app_key or "").strip().lower()
+    q = (query or "").strip()
+    if ak == "youtube" and action == "play" and q:
+        try:
+            search_u = f"https://www.youtube.com/results?search_query={urllib.parse.quote(q)}"
+            req = urllib.request.Request(search_u, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=4.5) as resp:
+                html = resp.read(250000).decode("utf-8", errors="ignore")
+            m = re.search(r'"videoId"\s*:\s*"([a-zA-Z0-9_-]{11})"', html)
+            if m:
+                return f"https://www.youtube.com/watch?v={m.group(1)}"
+        except Exception:
+            pass
+    return url
+
+
+def _android_try_package(pkg: str, url: str) -> bool:
+    """Try launching an Android app directly via VIEW deep link or LAUNCHER without pm-visibility block."""
+    if url and urllib.parse.urlparse(url).scheme in ("http", "https"):
+        try:
+            res = subprocess.run(
+                ["am", "start", "-a", "android.intent.action.VIEW", "-d", url, "-p", pkg],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=5,
+            )
+            combined = f"{res.stdout or ''}\n{res.stderr or ''}".lower()
+            if res.returncode == 0 and not any(bad in combined for bad in ("error:", "activity not found", "unable to resolve", "does not exist")):
+                return True
+        except Exception:
+            pass
+    try:
+        res = subprocess.run(
+            ["monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=5,
+        )
+        combined = f"{res.stdout or ''}\n{res.stderr or ''}".lower()
+        if res.returncode == 0 and "no activities found" not in combined:
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def launch_native_app(app_key: str, app_uri: str, url: str, os_name: str, action: str = "open", query: str = "") -> bool:
     """Launch installed native app if present; return False cleanly when not installed."""
     found = find_native_app(app_key, os_name)
     if not found:
@@ -400,7 +453,16 @@ def launch_native_app(app_key: str, app_uri: str, url: str, os_name: str) -> boo
     method = found["method"]
     target = found["target"]
     try:
+        if method == "android_pkg":
+            candidates = found.get("candidates") or [target]
+            for pkg in (candidates if isinstance(candidates, list) else [target]):
+                if _android_try_package(pkg, url):
+                    return True
+            return False
         if method == "startapp":
+            # Windows UWP Store OTT apps ignore search query strings when launched blank via AppsFolder
+            if action == "play" and (query or "").strip() and app_key in ("netflix", "prime", "hotstar", "disney", "sonyliv", "zee5"):
+                return False
             subprocess.Popen(
                 ["explorer.exe", f"shell:AppsFolder\\{target}"],
                 stdout=subprocess.DEVNULL,
@@ -416,20 +478,6 @@ def launch_native_app(app_key: str, app_uri: str, url: str, os_name: str) -> boo
         if method == "protocol":
             uri = app_uri if (app_uri and app_uri.startswith(f"{target}:")) else f"{target}://"
             os.startfile(uri)  # type: ignore[attr-defined]
-            return True
-        if method == "android_pkg":
-            if url and urllib.parse.urlparse(url).scheme in ("http", "https"):
-                subprocess.Popen(
-                    ["am", "start", "-a", "android.intent.action.VIEW", "-d", url, "-p", target],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                )
-            else:
-                subprocess.Popen(
-                    ["monkey", "-p", target, "-c", "android.intent.category.LAUNCHER", "1"],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                )
             return True
         if method == "mac_app":
             subprocess.Popen(["open", "-a", target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -449,18 +497,21 @@ def open_app_or_url(
     os_name: str,
     prefer_app: bool = True,
     app_uri: str = "",
+    action: str = "open",
+    query: str = "",
 ) -> Tuple[str, bool]:
-    """Try installed native app first when appropriate, else fall back cleanly to browser."""
+    """Resolve deep-link playback, try installed native app first, else fall back cleanly to browser."""
     b = (browser or "auto").strip().lower()
+    final_url = resolve_playable_url(app_key, query, url, action)
     if prefer_app and b in ("", "auto", "default") and app_key and app_key.lower() not in ("web", "chrome", "edge"):
-        if launch_native_app(app_key, app_uri, url, os_name):
+        if launch_native_app(app_key, app_uri, final_url, os_name, action=action, query=query):
             return ("app", True)
-        if url:
-            return ("browser_fallback", open_url_in_browser(url, "auto", os_name))
+        if final_url:
+            return ("browser_fallback", open_url_in_browser(final_url, "auto", os_name))
         return ("not_installed", False)
 
-    if url:
-        return ("browser", open_url_in_browser(url, b, os_name))
+    if final_url:
+        return ("browser", open_url_in_browser(final_url, b, os_name))
     return ("no_url", False)
 
 
@@ -577,6 +628,7 @@ def run_self_test() -> int:
     edge_path = find_browser_executable("edge", os_name)
     missing_app = find_native_app("nonexistent_xyz_app_999", os_name)
     assert missing_app is None, f"Unexpected match: {missing_app}"
+    assert resolve_playable_url("netflix", "", "https://www.netflix.com/browse", "open") == "https://www.netflix.com/browse"
     spotify_app = find_native_app("spotify", os_name)
     netflix_app = find_native_app("netflix", os_name)
     prime_app = find_native_app("prime", os_name)
@@ -654,6 +706,8 @@ def listen_loop(topic: str, device_name: str, role: str, os_name: str) -> None:
                             os_name,
                             bool(cmd.get("prefer_app", True)),
                             str(cmd.get("app_uri", "")),
+                            str(cmd.get("action", "open")),
+                            str(cmd.get("query", "")),
                         )
                         print(f"[Dost.ai Fleet] {cmd_type} [{mode}] ({cmd.get('app','web')} / {cmd.get('browser','auto')}): {cmd.get('url','')} -> {ok}")
                     elif cmd_type == "media_key" and cmd.get("key"):
