@@ -1265,28 +1265,28 @@ addEventListener('keydown', (e) => {
 
 /* Interactive Straw-Hat Crew Cinema v2 Controller */
 const CREW_BRANCHES = {
-  full: { label: 'Full Crew Tour · 4 Guides Active', segments: [[0.0, 121.1]] },
-  recruiter: { label: 'Recruiter Fast-Track', segments: [[0.0, 23.8], [22.5, 71.1], [102.9, 121.1]] },
-  engineer: { label: 'Engineer Deep-Dive', segments: [[18.5, 71.1], [79.2, 102.3]] },
-  fun: { label: 'Just Here for Fun', segments: [[0.0, 18.4], [46.9, 53.5], [93.8, 102.8], [110.2, 121.1]] }
+  full: { label: 'Full Crew Tour · 4 Guides Active', segments: [[0.0, 156.4]] },
+  recruiter: { label: 'Recruiter Fast-Track', segments: [[0.0, 29.7], [33.8, 96.4], [134.1, 156.4]] },
+  engineer: { label: 'Engineer Deep-Dive', segments: [[29.8, 96.4], [100.1, 129.0]] },
+  fun: { label: 'Just Here for Fun', segments: [[0.0, 29.7], [63.4, 71.1], [120.5, 134.0], [142.4, 156.4]] }
 };
 const CREW_TURN_SPEAKERS = [
   { start: 0.0, crew: 'luffy' },
-  { start: 18.5, crew: 'zoro' },
-  { start: 53.6, crew: 'nami' },
-  { start: 75.7, crew: 'franky' },
-  { start: 102.9, crew: 'nami' },
-  { start: 110.2, crew: 'luffy' }
+  { start: 29.8, crew: 'zoro' },
+  { start: 71.2, crew: 'nami' },
+  { start: 96.6, crew: 'franky' },
+  { start: 134.1, crew: 'nami' },
+  { start: 142.4, crew: 'luffy' }
 ];
 const CREW_HOTSPOTS = [
-  { start: 0.0, end: 18.4, label: 'Play Grand Line Quest →', href: 'labs.html#quest', accent: '#facc15' },
-  { start: 18.5, end: 43.6, label: 'Inspect 9 Client Systems →', href: '#projects', accent: '#10b981' },
-  { start: 43.7, end: 53.4, label: 'Test FX5U 5 kV Interlock →', href: 'plc-ladder.html', accent: '#10b981' },
-  { start: 53.6, end: 75.5, label: 'Run Live YOLOv5s AI →', href: 'vision.html', accent: '#fb923c' },
-  { start: 75.7, end: 85.2, label: 'Wire LabVIEW IDE & HIL →', href: 'hil-rack.html', accent: '#38bdf8' },
-  { start: 85.3, end: 93.7, label: 'Drive 2D LiDAR SLAM →', href: 'slam.html', accent: '#a78bfa' },
-  { start: 93.8, end: 102.8, label: 'Launch Dost.ai OS →', href: 'dost-ai.html', accent: '#22d3ee' },
-  { start: 102.9, end: 121.1, label: 'Match Your JD (?fit=1) →', js: "openCmdPalette('jd')", accent: '#facc15' }
+  { start: 0.0, end: 29.7, label: 'Play Grand Line Quest →', href: 'labs.html#quest', accent: '#facc15' },
+  { start: 29.8, end: 59.7, label: 'Inspect 9 Client Systems →', href: '#projects', accent: '#10b981' },
+  { start: 59.8, end: 71.0, label: 'Test FX5U 5 kV Interlock →', href: 'plc-ladder.html', accent: '#10b981' },
+  { start: 71.2, end: 96.4, label: 'Run Live YOLOv5s AI →', href: 'vision.html', accent: '#fb923c' },
+  { start: 96.6, end: 108.7, label: 'Wire LabVIEW IDE & HIL →', href: 'hil-rack.html', accent: '#38bdf8' },
+  { start: 108.8, end: 120.4, label: 'Drive 2D LiDAR SLAM →', href: 'slam.html', accent: '#a78bfa' },
+  { start: 120.5, end: 134.0, label: 'Launch Dost.ai OS →', href: 'dost-ai.html', accent: '#22d3ee' },
+  { start: 134.1, end: 156.4, label: 'Match Your JD (?fit=1) →', js: "openCmdPalette('jd')", accent: '#facc15' }
 ];
 let activeVideoBranch = 'full';
 let activeBranchSegIdx = 0;
@@ -1370,7 +1370,7 @@ window.playPortfolioTour = function (sec, keepBranch) {
 };
 
 window.jumpToCrewMember = function (crewId) {
-  const map = { luffy: 0.0, zoro: 18.5, nami: 53.6, franky: 75.7 };
+  const map = { luffy: 0.0, zoro: 29.8, nami: 71.2, franky: 96.6 };
   window.playPortfolioTour(map[crewId] ?? 0, false);
 };
 
@@ -1396,10 +1396,10 @@ window.triggerCrewReaction = function (kind) {
   const layer = document.getElementById('videoBurstLayer');
   const cntEl = document.getElementById('videoReactionCount');
   const quips = {
-    coffee: ['☕ Filter Coffee Boost!', '☕ Zero Blocking Loops!'],
-    zoro: ['⚔️ Zoro Found the HAL!', '⚔️ Not Lost Today!'],
-    berries: ['💰 85% Faster Metrology!', '🧭 ±0.003 mm Parity!'],
-    suuper: ['⭐ SUUUUPER 14 LABS!', '🤖 5 kV Shield Armed!']
+    coffee: ['☕ Filter Kaapi Boost!', '☕ Silk Board Blocks, Kiran Never!'],
+    zoro: ['⚔️ Ayyo, Not Lost Near Indiranagar!', '⚔️ Proper HAL Macha!'],
+    berries: ['💰 Full Paisa Vasool · 85% Faster!', '🧭 ±0.003 mm · Next Level!'],
+    suuper: ['⭐ SUUUUPER Macha · 14 Labs!', '🤖 5 kV Shield Armed, Boss!']
   };
   const arr = quips[kind] || quips.suuper;
   const text = arr[crewReactionTotal % arr.length];

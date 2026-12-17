@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ks-labs-v28';
+const CACHE_NAME = 'ks-labs-v29';
 const CORE_SHELL = [
   './',
   './index.html',
