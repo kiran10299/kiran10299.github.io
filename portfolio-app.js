@@ -1262,3 +1262,60 @@ addEventListener('keydown', (e) => {
     closeOwnerConsole();
   }
 });
+
+/* Portfolio Video Tour Controller */
+window.playPortfolioTour = function (sec) {
+  const secEl = document.getElementById('portfolioVideoTour');
+  const vid = document.getElementById('portfolioTourVideo');
+  const wrap = document.getElementById('videoTourChapters');
+  if (secEl) secEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const target = Number(sec) || 0;
+  if (wrap) {
+    const btns = Array.from(wrap.querySelectorAll('.video-chap-btn'));
+    let activeBtn = btns[0];
+    for (const b of btns) {
+      if (target >= (parseFloat(b.dataset.start || '0') - 0.1)) activeBtn = b;
+    }
+    btns.forEach(b => b.classList.toggle('active', b === activeBtn));
+  }
+  if (!vid) return;
+  const applySeek = () => {
+    try {
+      if (Math.abs((vid.currentTime || 0) - target) > 0.6) vid.currentTime = target;
+    } catch {}
+  };
+  try {
+    if (vid.readyState >= 1) {
+      applySeek();
+    } else {
+      vid.addEventListener('loadedmetadata', function onMeta() {
+        vid.removeEventListener('loadedmetadata', onMeta);
+        applySeek();
+      });
+    }
+    const p = vid.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch {}
+  try {
+    if (typeof trackPortfolioEvent === 'function') {
+      trackPortfolioEvent('Portfolio Video Tour', `Chapter @ ${target}s`, 'play');
+    }
+  } catch {}
+};
+
+(function initVideoTourSync() {
+  const vid = document.getElementById('portfolioTourVideo');
+  const wrap = document.getElementById('videoTourChapters');
+  if (!vid || !wrap) return;
+  const btns = Array.from(wrap.querySelectorAll('.video-chap-btn'));
+  function syncActive() {
+    const t = vid.currentTime || 0;
+    let activeBtn = btns[0];
+    for (const b of btns) {
+      if (t >= (parseFloat(b.dataset.start || '0') - 0.1)) activeBtn = b;
+    }
+    btns.forEach(b => b.classList.toggle('active', b === activeBtn));
+  }
+  vid.addEventListener('timeupdate', syncActive);
+  vid.addEventListener('seeked', syncActive);
+})();

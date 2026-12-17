@@ -1090,3 +1090,55 @@ html[data-theme=light] .ai-pipe-node.hi,html[data-theme=gear5] .ai-pipe-node.hi{
 html[data-theme=light] .ai-badge-live,html[data-theme=gear5] .ai-badge-live{
   background:rgba(16,185,129,.16)!important;color:#047857!important;border-color:rgba(4,120,87,.38)!important;
 }
+
+/* Cinema Video Tour */
+.btn-video-tour{
+  background:linear-gradient(135deg,rgba(250,204,21,.22),rgba(56,189,248,.18));
+  color:#fde047;border:1px solid rgba(250,204,21,.55);
+  box-shadow:0 8px 24px -10px rgba(250,204,21,.4);
+}
+.btn-video-tour:hover{transform:translateY(-2px);border-color:#facc15;color:#fef08a}
+.video-tour-card{
+  padding:1.15rem;border-radius:20px;border:1px solid rgba(56,189,248,.36);
+  background:linear-gradient(145deg,rgba(9,17,34,.92),rgba(15,23,42,.88));
+  box-shadow:0 22px 54px -24px rgba(56,189,248,.35);
+}
+.video-tour-frame{
+  position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;
+  background:#050b16;border:1px solid rgba(148,163,184,.25);
+}
+.video-tour-frame video{
+  width:100%;height:100%;display:block;object-fit:contain;background:#050b16;
+}
+.video-chapters{
+  display:flex;flex-wrap:wrap;gap:.48rem;margin-top:.95rem;
+}
+.video-chap-btn{
+  display:inline-flex;align-items:center;gap:.4rem;padding:.44rem .74rem;border-radius:999px;
+  background:rgba(15,23,42,.78);border:1px solid rgba(148,163,184,.26);color:#cbd5e1;
+  font-family:'JetBrains Mono',monospace;font-size:.73rem;font-weight:600;cursor:pointer;
+  transition:all .16s ease;max-width:100%;
+}
+.video-chap-btn span{opacity:.68;font-size:.69rem}
+.video-chap-btn:hover{border-color:rgba(56,189,248,.6);color:#f8fafc}
+.video-chap-btn.active{
+  background:linear-gradient(135deg,rgba(250,204,21,.22),rgba(56,189,248,.18));
+  border-color:#facc15;color:#fde047;
+}
+.video-tour-actions{
+  display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.95rem;padding-top:.85rem;
+  border-top:1px solid rgba(148,163,184,.16);
+}
+html[data-theme=light] .btn-video-tour,html[data-theme=gear5] .btn-video-tour{
+  background:linear-gradient(135deg,rgba(217,119,6,.18),rgba(2,132,199,.16));
+  color:#92400e;border-color:rgba(217,119,6,.5);
+}
+html[data-theme=light] .video-tour-card,html[data-theme=gear5] .video-tour-card{
+  background:rgba(255,255,255,.94);border-color:rgba(2,132,199,.28);
+}
+html[data-theme=light] .video-chap-btn,html[data-theme=gear5] .video-chap-btn{
+  background:#f1f5f9;color:#334155;border-color:#cbd5e1;
+}
+html[data-theme=light] .video-chap-btn.active,html[data-theme=gear5] .video-chap-btn.active{
+  background:#fef3c7;border-color:#d97706;color:#92400e;
+}

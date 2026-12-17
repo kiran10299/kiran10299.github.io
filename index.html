@@ -91,6 +91,7 @@
         <button type="button" class="mode-opt active" style="padding:.15rem .5rem" onclick="setAudienceMode('engineer')">Back to Serious Mode</button>
       </div>
       <div class="cta">
+        <button type="button" class="btn btn-video-tour" id="heroCtaTour" onclick="playPortfolioTour(0)"><i class="fas fa-circle-play"></i> Watch Full Tour</button>
         <a href="vision.html" class="btn btn-ai-live" id="heroCtaAi"><span class="live-dot"></span> Live YOLOv5 AI Detector</a>
         <a href="#projects" class="btn btn-primary" id="heroCtaWork"><i class="fas fa-rocket"></i> View My Work</a>
         <a href="labs.html" class="btn btn-ghost" id="heroCtaLabs" style="border-color:rgba(56,189,248,.42);color:var(--c1)"><i class="fas fa-flask"></i> 14 Live Labs &rarr;</a>
@@ -202,6 +203,48 @@
     <a href="vision.html" class="bench-pill"><i class="fas fa-microchip"></i> <b>13.8 MB</b> <span>Client-Side YOLOv5s</span></a>
     <a href="labs.html" class="bench-pill"><i class="fas fa-shield-halved"></i> <b>0 Trackers</b> <span>100% Browser RAM</span></a>
     <a href="https://github.com/kiran10299/kiran10299.github.io" target="_blank" rel="noopener noreferrer" class="bench-pill"><i class="fas fa-check-double"></i> <b>38 / 38</b> <span>Headless CI Checks</span></a>
+  </div>
+</section>
+
+<!-- CINEMA FULL-PORTFOLIO VIDEO TOUR -->
+<section id="portfolioVideoTour" aria-label="Full Portfolio Guided Video Tour">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow reveal">// skip the scrolling &middot; guided full-portfolio video tour</div>
+        <h2 class="title reveal" style="margin-bottom:0">Watch the Whole Portfolio in 90 Seconds</h2>
+      </div>
+      <div class="reveal" style="color:var(--muted);font-size:0.84rem;font-family:'JetBrains Mono'">
+        <i class="fas fa-film" style="color:#facc15"></i> Click any chapter below to jump straight to that demo
+      </div>
+    </div>
+
+    <div class="video-tour-card glass reveal">
+      <div class="video-tour-frame">
+        <video id="portfolioTourVideo" controls preload="metadata" playsinline poster="og-video-tour.png">
+          <source src="portfolio-tour.mp4" type="video/mp4">
+          Your browser does not support embedded HTML5 video.
+        </video>
+      </div>
+
+      <div class="video-chapters" id="videoTourChapters" role="group" aria-label="Video tour chapters">
+        <button type="button" class="video-chap-btn active" data-start="0" onclick="playPortfolioTour(0)">01 &middot; Bengaluru Intro <span>0:00</span></button>
+        <button type="button" class="video-chap-btn" data-start="15.9" onclick="playPortfolioTour(15.9)">02 &middot; 7+ Client ATE <span>0:16</span></button>
+        <button type="button" class="video-chap-btn" data-start="36.5" onclick="playPortfolioTour(36.5)">03 &middot; Live YOLOv5 AI <span>0:36</span></button>
+        <button type="button" class="video-chap-btn" data-start="48.1" onclick="playPortfolioTour(48.1)">04 &middot; 14 Labs &amp; HIL <span>0:48</span></button>
+        <button type="button" class="video-chap-btn" data-start="57.6" onclick="playPortfolioTour(57.6)">05 &middot; FX5U, SCPI &amp; SLAM <span>0:58</span></button>
+        <button type="button" class="video-chap-btn" data-start="65.4" onclick="playPortfolioTour(65.4)">06 &middot; Dost.ai OS <span>1:05</span></button>
+        <button type="button" class="video-chap-btn" data-start="74.6" onclick="playPortfolioTour(74.6)">07 &middot; Blogs &amp; JD Fit <span>1:15</span></button>
+      </div>
+
+      <div class="video-tour-actions">
+        <a href="labs.html" class="btn btn-primary"><i class="fas fa-flask"></i> Explore All 14 Labs</a>
+        <a href="vision.html" class="btn btn-ai-live"><span class="live-dot"></span> Live YOLOv5 AI</a>
+        <a href="dost-ai.html" class="btn btn-ghost"><i class="fas fa-terminal"></i> Launch Dost.ai OS</a>
+        <button type="button" class="btn btn-ghost" onclick="openCmdPalette('jd')" style="border-color:rgba(168,85,247,.45);color:#d8b4fe"><i class="fas fa-bullseye"></i> Match Your JD</button>
+        <a href="KIRAN_SHIVAKUMAR_RESUME.pdf" class="btn btn-ghost" download="KIRAN SHIVAKUMAR RESUME.pdf"><i class="fas fa-file-arrow-down"></i> Resume PDF</a>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -442,7 +485,7 @@
       </div>
       <div class="lab-actions" style="margin-top:.2rem">
         <a href="dost-ai.html" class="btn btn-primary"><i class="fas fa-terminal"></i> Launch Web Dost.ai OS</a>
-        <a href="https://github.com/kiran10299/Dost-AI-Android/releases/latest/download/DostAI-Assistant.apk" target="_blank" rel="noopener" class="btn btn-ghost" style="border-color:rgba(16,185,129,.45);color:#6ee7b7"><i class="fab fa-android"></i> Download Android APK (v1.7 Auto-OTA)</a>
+        <a href="https://github.com/kiran10299/Dost-AI-Android/releases/latest/download/DostAI-Assistant.apk" target="_blank" rel="noopener" class="btn btn-ghost" style="border-color:rgba(16,185,129,.45);color:#6ee7b7"><i class="fab fa-android"></i> Download Android APK (v1.8 Signed Release)</a>
         <a href="https://github.com/kiran10299/Dost-AI-Android" target="_blank" rel="noopener" class="btn btn-ghost"><i class="fab fa-github"></i> Android Source (Kotlin)</a>
       </div>
     </div>
