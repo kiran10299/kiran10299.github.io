@@ -1779,6 +1779,7 @@
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="protocol-btn active" id="btnMemList" onclick="switchMemoryView('list')">📋 List View</button>
                 <button type="button" class="protocol-btn" id="btnMemGraph" onclick="switchMemoryView('graph')">🕸️ Knowledge Graph</button>
+                <button type="button" class="protocol-btn" id="btnCloudSync" onclick="syncCloudVault('merge')" style="border-color:rgba(16,185,129,.45);color:#6ee7b7;">☁️ Sync Phone ↔ Web</button>
               </div>
             </div>
 
@@ -2426,6 +2427,68 @@
       }
     }
 
+    window.syncCloudVault = async function(mode = 'merge', silent = false) {
+      const base = (savedBackendUrl || localStorage.getItem('dost_backend_url') || '').trim().replace(/\/+$/, '');
+      const cfg = window.DostAdvanced?.getFleetConfig ? window.DostAdvanced.getFleetConfig() : {};
+      const email = (cfg.email || 'kiran10299@gmail.com').trim();
+      const pass = (cfg.passphrase || '').trim();
+      if (!base.startsWith('http')) {
+        if (!silent) showToast('⚙️ WORKER URL NEEDED', 'Paste your Cloudflare Worker URL in ⚙️ Engine Settings first.');
+        return { ok: false, error: 'Missing Cloudflare Worker URL in Engine Settings.' };
+      }
+      if (!pass) {
+        if (!silent) showToast('🔐 PASSPHRASE NEEDED', 'Set your Fleet Sync Passphrase in 🧩 Plugins → Multi-Device Fleet first.');
+        return { ok: false, error: 'Missing Fleet Sync Passphrase in Plugins.' };
+      }
+      const btn = document.getElementById('btnCloudSync');
+      if (btn) btn.textContent = '⏳ Syncing...';
+      try {
+        const topic = await window.DostAdvanced.deriveFleetTopic(email, pass);
+        let localShortcuts = {};
+        try { localShortcuts = JSON.parse(localStorage.getItem('dost_learned_shortcuts') || '{}') || {}; } catch {}
+        const syncUrl = base.includes('/api/') ? base : `${base}/api/sync`;
+        const resp = await fetch(syncUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sync_action: mode,
+            topic,
+            pin: pass,
+            memories: dostState.memories || [],
+            tasks: dostState.tasks || [],
+            shortcuts: localShortcuts
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data?.ok) {
+          throw new Error(data?.error || `HTTP ${resp.status}`);
+        }
+        if (Array.isArray(data.memories)) dostState.memories = data.memories;
+        if (Array.isArray(data.tasks)) dostState.tasks = data.tasks;
+        if (data.shortcuts && typeof data.shortcuts === 'object') {
+          localStorage.setItem('dost_learned_shortcuts', JSON.stringify(data.shortcuts));
+        }
+        saveDostState();
+        renderAllTabsUI();
+        const storageLbl = data.storage === 'cloudflare_kv' ? 'Cloudflare KV' : 'Edge Cache';
+        if (!silent) {
+          showToast('☁️ CLOUD VAULT SYNCED', `${dostState.memories.length} memories · ${dostState.tasks.length} tasks (${storageLbl})`);
+        }
+        return {
+          ok: true,
+          storage: storageLbl,
+          memoriesCount: dostState.memories.length,
+          tasksCount: dostState.tasks.length,
+          shortcutsCount: Object.keys(data.shortcuts || {}).length
+        };
+      } catch (e) {
+        if (!silent) showToast('❌ SYNC FAILED', e.message || 'Check Worker deployment');
+        return { ok: false, error: e.message || 'Sync error' };
+      } finally {
+        if (btn) btn.textContent = '☁️ Sync Phone ↔ Web';
+      }
+    };
+
     // ============================================================================
     // 2. LIVE RADAR WATCHER (PORTFOLIO VISITORS + GITHUB REPOS)
     // ============================================================================
@@ -2723,6 +2786,24 @@
     async function runPluginOrchestrator(userMessage, localSteps) {
       const s = userMessage.trim();
       const q = s.toLowerCase();
+
+      // 0. Cloud Vault Sync Command (Phone <-> Web)
+      if (/^(?:sync|cloud\s*sync)\s+(?:memory|memories|tasks|vault|cloud|devices?)$/i.test(q)) {
+        const res = await window.syncCloudVault('merge', true);
+        localSteps.push({ icon: '☁️', tool: 'cloudflare_vault_sync', summary: res.ok ? `Synced via ${res.storage}` : `Sync check: ${res.error}` });
+        if (res.ok) {
+          return {
+            engine: `Plugin · Cloud Vault (${res.storage})`,
+            md: `### ☁️ Cross-Device Cloud Vault Synced\n\n- **Memories Synced:** \`${res.memoriesCount}\`\n- **Active Tasks:** \`${res.tasksCount}\`\n- **Learned Shortcuts:** \`${res.shortcutsCount}\`\n- **Backing Store:** \`${res.storage}\``,
+            suggestions: ['show my memories', 'Give me a full status briefing on all my open tabs']
+          };
+        }
+        return {
+          engine: 'Plugin · Cloud Vault Setup',
+          md: `### ☁️ Cloud Vault Sync Setup\n\n${res.error}\n\n1. Deploy the updated \`cloudflare-worker/dost-proxy-worker.js\` (with \`DOST_SYNC_KV\` bound).\n2. Paste your Worker URL in **⚙️ Engine Settings** & set your Passphrase in **🧩 Plugins**.`,
+          suggestions: ['Open plugins tab', 'Open memory tab']
+        };
+      }
 
       // 1. Weather Plugin (Open-Meteo Geocoding + Forecast)
       if (isPluginOn('weather') && /\b(weather|forecast|temperature|rain|humidity)\b/i.test(q)) {
@@ -4473,12 +4554,25 @@
           msgEl.style.color = '#34d399';
           msgEl.textContent = `✅ Connected: ${r.engine} → "${r.reply.slice(0, 70).trim()}"`;
         } else if (savedBackendUrl) {
+          let healthBadges = '';
+          try {
+            const hUrl = `${savedBackendUrl.replace(/\/+$/, '')}/health`;
+            const hResp = await fetch(hUrl);
+            if (hResp.ok) {
+              const hData = await hResp.json();
+              const caps = hData?.capabilities || {};
+              const activeMods = ['groq', 'gemini', 'spotify'].filter(k => caps[k]).map(k => k.toUpperCase());
+              if (caps.sync_kv) activeMods.push('KV-SYNC');
+              else if (caps.sync_ephemeral) activeMods.push('EDGE-SYNC');
+              if (activeMods.length) healthBadges = ` [${activeMods.join(' · ')}]`;
+            }
+          } catch {}
           const chatUrl = savedBackendUrl.includes('workers.dev') ? savedBackendUrl : `${savedBackendUrl}/api/chat`;
           const resp = await fetch(chatUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: "Say 'Dost.ai online!' in 3 words." }) });
           const data = await resp.json();
           if (!resp.ok) throw new Error(data?.error || `HTTP ${resp.status}`);
           msgEl.style.color = '#34d399';
-          msgEl.textContent = `✅ Proxy Connected (${data.engine_used || 'Worker'}): "${(data.reply_markdown || '').slice(0, 70).trim()}"`;
+          msgEl.textContent = `✅ Proxy Connected (${data.engine_used || 'Worker'})${healthBadges}: "${(data.reply_markdown || '').slice(0, 60).trim()}"`;
         } else {
           msgEl.style.color = '#facc15';
           msgEl.textContent = '⚠️ Paste your API Key (gsk_... or AIza...) or Cloudflare Worker URL first, then test again.';

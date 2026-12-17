@@ -21,13 +21,15 @@ const ipBuckets = new Map();
 const MAX_REQ_PER_HOUR = 25;
 const WINDOW_MS = 60 * 60 * 1000;
 
+const memorySyncFallback = new Map();
+
 function corsHeaders(origin) {
   const allow = ALLOWED_ORIGINS.has(origin) || /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin || '')
     ? origin
     : 'https://kiran10299.github.io';
   return {
     'Access-Control-Allow-Origin': allow,
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Vary': 'Origin'
   };
@@ -259,6 +261,139 @@ async function handleSpotifyAction(env, body) {
   };
 }
 
+async function handleSyncAction(env, body) {
+  const expectedPin = String(env.DOST_SYNC_PIN || env.DOST_SPOTIFY_PIN || '').trim();
+  if (expectedPin && String(body?.pin || '').trim() !== expectedPin) {
+    return { status: 403, payload: { ok: false, error: 'Invalid or missing Dost Sync PIN / Passphrase.' } };
+  }
+  const topic = String(body?.topic || '').trim();
+  if (!/^dost_fleet_[a-f0-9]{16,32}$/i.test(topic)) {
+    return { status: 400, payload: { ok: false, error: 'Invalid or missing dost_fleet_<hex> topic.' } };
+  }
+  const action = String(body?.sync_action || 'merge').toLowerCase();
+  const key = `vault:${topic.toLowerCase()}`;
+  const kvAvailable = Boolean(env.DOST_SYNC_KV && typeof env.DOST_SYNC_KV.get === 'function');
+
+  let remote = { memories: [], tasks: [], shortcuts: {}, updated_at: 0 };
+  if (kvAvailable) {
+    const stored = await env.DOST_SYNC_KV.get(key, 'json');
+    if (stored && typeof stored === 'object') remote = stored;
+  } else if (memorySyncFallback.has(key)) {
+    remote = memorySyncFallback.get(key);
+  }
+
+  const normMem = (arr) => (Array.isArray(arr) ? arr : [])
+    .filter(m => m && typeof m === 'object' && String(m.content || '').trim().length > 0)
+    .map(m => ({
+      id: String(m.id || `m-${Date.now()}`),
+      topic: String(m.topic || 'Note').slice(0, 60),
+      content: String(m.content || '').trim().slice(0, 400),
+      timestamp: String(m.timestamp || ''),
+      ts: Number(m.ts) || Date.now()
+    }));
+
+  const normTask = (arr) => (Array.isArray(arr) ? arr : [])
+    .filter(t => t && typeof t === 'object' && String(t.title || '').trim().length > 0)
+    .map(t => ({
+      id: String(t.id || `t-${Date.now()}`),
+      title: String(t.title || '').trim().slice(0, 200),
+      category: String(t.category || 'Active Tab').slice(0, 60),
+      priority: String(t.priority || 'MEDIUM').toUpperCase(),
+      status: t.status === 'done' ? 'done' : 'active',
+      due: String(t.due || 'Tracked by Dost.ai').slice(0, 80),
+      updatedAt: Number(t.updatedAt || t.ts) || Date.now()
+    }));
+
+  const normShortcuts = (obj) => {
+    const out = {};
+    if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+      for (const [k, v] of Object.entries(obj)) {
+        const kk = String(k || '').trim().toLowerCase().slice(0, 80);
+        const vv = String(v || '').trim().slice(0, 180);
+        if (kk && vv) out[kk] = vv;
+      }
+    }
+    return out;
+  };
+
+  if (action === 'pull') {
+    return {
+      status: 200,
+      payload: {
+        ok: true,
+        action: 'pull',
+        storage: kvAvailable ? 'cloudflare_kv' : 'ephemeral_memory',
+        topic,
+        updated_at: remote.updated_at || 0,
+        memories: normMem(remote.memories).slice(0, 60),
+        tasks: normTask(remote.tasks).slice(0, 60),
+        shortcuts: normShortcuts(remote.shortcuts)
+      }
+    };
+  }
+
+  const inMem = normMem(body?.memories);
+  const inTasks = normTask(body?.tasks);
+  const inShortcuts = normShortcuts(body?.shortcuts);
+
+  let mergedMem = [];
+  let mergedTasks = [];
+  let mergedShortcuts = {};
+
+  if (action === 'push') {
+    mergedMem = inMem.slice(0, 60);
+    mergedTasks = inTasks.slice(0, 60);
+    mergedShortcuts = inShortcuts;
+  } else {
+    const memMap = new Map();
+    for (const item of [...normMem(remote.memories), ...inMem]) {
+      const sig = item.content.toLowerCase();
+      const prev = memMap.get(sig);
+      if (!prev || item.ts >= prev.ts) memMap.set(sig, item);
+    }
+    mergedMem = Array.from(memMap.values()).sort((a, b) => b.ts - a.ts).slice(0, 60);
+
+    const taskMap = new Map();
+    for (const item of [...normTask(remote.tasks), ...inTasks]) {
+      const sig = (item.id || item.title.toLowerCase());
+      const byTitle = Array.from(taskMap.values()).find(x => x.title.toLowerCase() === item.title.toLowerCase());
+      const keySig = byTitle ? byTitle.id : sig;
+      const prev = taskMap.get(keySig);
+      if (!prev || item.updatedAt >= prev.updatedAt) taskMap.set(keySig, item);
+    }
+    mergedTasks = Array.from(taskMap.values()).slice(0, 60);
+
+    mergedShortcuts = { ...normShortcuts(remote.shortcuts), ...inShortcuts };
+    const scKeys = Object.keys(mergedShortcuts).slice(0, 50);
+    const cappedSc = {};
+    for (const k of scKeys) cappedSc[k] = mergedShortcuts[k];
+    mergedShortcuts = cappedSc;
+  }
+
+  const updated_at = Date.now();
+  const nextVault = { memories: mergedMem, tasks: mergedTasks, shortcuts: mergedShortcuts, updated_at };
+  if (kvAvailable) {
+    await env.DOST_SYNC_KV.put(key, JSON.stringify(nextVault));
+  } else {
+    memorySyncFallback.set(key, nextVault);
+    if (memorySyncFallback.size > 500) memorySyncFallback.clear();
+  }
+
+  return {
+    status: 200,
+    payload: {
+      ok: true,
+      action,
+      storage: kvAvailable ? 'cloudflare_kv' : 'ephemeral_memory',
+      topic,
+      updated_at,
+      memories: mergedMem,
+      tasks: mergedTasks,
+      shortcuts: mergedShortcuts
+    }
+  };
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -268,8 +403,22 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers });
     }
+    if (request.method === 'GET') {
+      return new Response(JSON.stringify({
+        ok: true,
+        service: 'Dost.ai Cloudflare Proxy',
+        version: '2.0',
+        capabilities: {
+          groq: Boolean(env.GROQ_API_KEY),
+          gemini: Boolean(env.GEMINI_API_KEY),
+          spotify: Boolean(env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET && env.SPOTIFY_REFRESH_TOKEN),
+          sync_kv: Boolean(env.DOST_SYNC_KV && typeof env.DOST_SYNC_KV.get === 'function'),
+          sync_ephemeral: true
+        }
+      }), { status: 200, headers });
+    }
     if (request.method !== 'POST') {
-      return new Response(JSON.stringify({ ok: true, service: 'Dost.ai Cloudflare Proxy' }), { status: 200, headers });
+      return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers });
     }
 
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -282,6 +431,10 @@ export default {
       if (reqUrl.pathname.endsWith('/api/spotify') || body?.spotify_action) {
         const spRes = await handleSpotifyAction(env, body);
         return new Response(JSON.stringify(spRes.payload), { status: spRes.status, headers });
+      }
+      if (reqUrl.pathname.endsWith('/api/sync') || body?.sync_action) {
+        const syncRes = await handleSyncAction(env, body);
+        return new Response(JSON.stringify(syncRes.payload), { status: syncRes.status, headers });
       }
 
       const message = String(body?.message || '').trim().slice(0, 1200);
