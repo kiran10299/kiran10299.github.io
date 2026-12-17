@@ -1195,6 +1195,183 @@
 
     list.appendChild(wrap);
     list.scrollTop = list.scrollHeight;
+    return wrap;
+  }
+
+  /* -------------------- 5b. DOST.AI SYNC BRIDGE (SHARED VAULT + WORKER AI + SPOTIFY) -------------------- */
+  const dostCrewBc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dost_crew_sync') : null;
+  const DOST_DEFAULT_SEED = {
+    tasks: [
+      { id: 't-1', title: 'Review Ducom Aerospace Tribology DAQ & Vision pipeline telemetry', category: 'Engineering', priority: 'HIGH', status: 'active', due: 'Today · 17:00' },
+      { id: 't-2', title: 'Verify OmniComm Studio USB camera & Modbus RTU fieldbus packets', category: 'Hardware Lab', priority: 'MEDIUM', status: 'active', due: 'Today · 19:30' },
+      { id: 't-3', title: 'Check portfolio visitor logs & recruiter outreach messages', category: 'Portfolio', priority: 'HIGH', status: 'active', due: 'Daily · 20:00' }
+    ],
+    memories: [
+      { id: 'm-1', topic: 'Owner Profile', content: 'Kiran Shivakumar — Application Engineer (Mechatronics, LabVIEW, QMH/DQMH, Python, ROS, Computer Vision/YOLO) in Bengaluru.', timestamp: 'Pinned' },
+      { id: 'm-2', topic: 'Portfolio Telemetry & PIN', content: 'Portfolio: https://kiran10299.github.io/ | Owner Console: Ctrl+Shift+L or ?owner=kiran (PIN: 1029)', timestamp: 'Pinned' },
+      { id: 'm-3', topic: 'Flagship Deployments', content: '1) Dost.ai Personal Assistant, 2) OmniComm Studio, 3) OpenATE-Engine, 4) EdgeVibe-Pro.', timestamp: 'Pinned' }
+    ],
+    updates: []
+  };
+
+  function readSharedDostState() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('dost_v3_state') || 'null');
+      if (parsed && Array.isArray(parsed.tasks) && Array.isArray(parsed.memories)) return parsed;
+    } catch {}
+    return JSON.parse(JSON.stringify(DOST_DEFAULT_SEED));
+  }
+
+  function writeSharedDostState(nextState) {
+    try { localStorage.setItem('dost_v3_state', JSON.stringify(nextState)); } catch {}
+    if (dostCrewBc) {
+      try { dostCrewBc.postMessage({ type: 'dost_state_updated', source: 'luffy', ts: Date.now() }); } catch {}
+    }
+    updateLuffyDostBadge();
+  }
+
+  function readDostCreds() {
+    const workerUrl = (localStorage.getItem('dost_backend_url') || '').trim().replace(/\/+$/, '');
+    const apiKey = (localStorage.getItem('dost_gemini_key') || '').trim();
+    const model = (localStorage.getItem('dost_model') || '').trim();
+    let email = 'kiran10299@gmail.com';
+    let passphrase = '';
+    try {
+      const pk = JSON.parse(localStorage.getItem('dost_plugin_keys_v1') || '{}') || {};
+      const fl = pk.device_fleet || {};
+      if (fl.url) email = String(fl.url).trim();
+      if (fl.key) passphrase = String(fl.key).trim();
+    } catch {}
+    return { workerUrl, apiKey, model, email, passphrase };
+  }
+
+  function updateLuffyDostBadge() {
+    const el = document.getElementById('luffyDostStatus');
+    if (!el) return;
+    const st = readSharedDostState();
+    const openCnt = (st.tasks || []).filter(t => t.status !== 'done').length;
+    const memCnt = (st.memories || []).length;
+    const creds = readDostCreds();
+    const live = creds.workerUrl.startsWith('http') || Boolean(creds.apiKey);
+    el.textContent = `${live ? '⚡ Dost.ai Live' : '🔗 Dost.ai Synced'} · ${openCnt} Tabs · ${memCnt} Notes`;
+  }
+
+  if (dostCrewBc) {
+    dostCrewBc.onmessage = (ev) => {
+      if (ev?.data?.type === 'dost_state_updated') updateLuffyDostBadge();
+    };
+  }
+  window.addEventListener('storage', (ev) => {
+    if (ev.key === 'dost_v3_state' || ev.key === 'dost_backend_url' || ev.key === 'dost_gemini_key') {
+      updateLuffyDostBadge();
+    }
+  });
+
+  async function deriveFleetTopicLuffy(email, passphrase) {
+    const raw = new TextEncoder().encode(`dost-fleet-v1:${(email || 'kiran10299@gmail.com').trim().toLowerCase()}:${(passphrase || '').trim()}`);
+    const digest = await crypto.subtle.digest('SHA-256', raw);
+    const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    return 'dost_fleet_' + hex.slice(0, 24);
+  }
+
+  async function syncWithDostCloudWorker(mode = 'merge') {
+    const creds = readDostCreds();
+    if (!creds.workerUrl.startsWith('http')) {
+      return { ok: false, error: 'Set your Cloudflare Worker URL inside Dost.ai -> Engine Settings first.' };
+    }
+    if (!creds.passphrase) {
+      return { ok: false, error: 'Set your Fleet Sync Passphrase inside Dost.ai -> Plugins -> Multi-Device Fleet first.' };
+    }
+    try {
+      const topic = await deriveFleetTopicLuffy(creds.email, creds.passphrase);
+      const st = readSharedDostState();
+      let shortcuts = {};
+      try { shortcuts = JSON.parse(localStorage.getItem('dost_learned_shortcuts') || '{}') || {}; } catch {}
+      const resp = await fetch(`${creds.workerUrl}/api/sync`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sync_action: mode, topic, pin: creds.passphrase, memories: st.memories, tasks: st.tasks, shortcuts })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data?.ok) throw new Error(data?.error || `HTTP ${resp.status}`);
+      if (Array.isArray(data.memories)) st.memories = data.memories;
+      if (Array.isArray(data.tasks)) st.tasks = data.tasks;
+      if (data.shortcuts && typeof data.shortcuts === 'object') {
+        try { localStorage.setItem('dost_learned_shortcuts', JSON.stringify(data.shortcuts)); } catch {}
+      }
+      writeSharedDostState(st);
+      const storage = data.storage === 'cloudflare_kv' ? 'Cloudflare KV' : 'Edge Cache';
+      return { ok: true, memCnt: st.memories.length, taskCnt: st.tasks.length, storage };
+    } catch (e) {
+      return { ok: false, error: e.message || 'Cloud sync failed' };
+    }
+  }
+
+  async function callSpotifyViaDostWorker(action, query, deviceName) {
+    const creds = readDostCreds();
+    if (!creds.workerUrl.startsWith('http') || !creds.passphrase) return null;
+    try {
+      const resp = await fetch(`${creds.workerUrl}/api/spotify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ spotify_action: action, query: query || '', device_name: deviceName || '', pin: creds.passphrase })
+      });
+      const data = await resp.json();
+      if (resp.ok && data?.ok) return data;
+      return { ok: false, error: data?.error || `HTTP ${resp.status}` };
+    } catch (e) {
+      return { ok: false, error: e.message || 'Network error' };
+    }
+  }
+
+  async function askDostAiFromLuffy(userPrompt) {
+    const creds = readDostCreds();
+    const st = readSharedDostState();
+    const sysPrompt = `You are Captain Monkey D. Luffy co-piloting Dost.ai OS for Kiran Shivakumar (Application Engineer: LabVIEW, ATE, YOLOv5 ONNX, ROS SLAM). Keep replies punchy, helpful, enthusiastic, and under 4 short sentences.`;
+    try {
+      if (creds.workerUrl.startsWith('http')) {
+        const resp = await fetch(creds.workerUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: `[Reply concisely in Captain Luffy's voice (under 4 sentences) about Kiran's portfolio or engineering]: ${userPrompt}`,
+            history: [],
+            client_state: { tasks: st.tasks || [], memories: st.memories || [] }
+          })
+        });
+        const data = await resp.json();
+        if (resp.ok && data?.reply_markdown) {
+          return { engine: data.engine_used || 'Dost.ai Cloudflare Worker', reply: data.reply_markdown };
+        }
+      }
+      if (creds.apiKey.startsWith('gsk_')) {
+        const mdl = creds.model || 'openai/gpt-oss-120b';
+        const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${creds.apiKey}` },
+          body: JSON.stringify({
+            model: mdl,
+            messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: userPrompt }],
+            max_completion_tokens: 450
+          })
+        });
+        const data = await resp.json();
+        const txt = data?.choices?.[0]?.message?.content || data?.choices?.[0]?.message?.reasoning || '';
+        if (resp.ok && txt.trim()) return { engine: `Groq (${mdl})`, reply: txt.trim() };
+      }
+      if (creds.apiKey.startsWith('AIza')) {
+        const mdl = creds.model || 'gemini-2.5-flash';
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(creds.apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: sysPrompt }] }, contents: [{ role: 'user', parts: [{ text: userPrompt }] }] })
+        });
+        const data = await resp.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (resp.ok && txt.trim()) return { engine: `Gemini (${mdl})`, reply: txt.trim() };
+      }
+    } catch {}
+    return null;
   }
 
   window.triggerLostZoro = function(msg) {
@@ -1208,10 +1385,124 @@
     playSfx('relay');
   };
 
-  function respondAsCrew(rawQuery) {
-    const q = (rawQuery || '').toLowerCase().trim();
+  async function respondAsCrew(rawQuery) {
+    const raw = (rawQuery || '').trim();
+    const q = raw.toLowerCase();
     rig.talkUntil = performance.now() + 1800;
     playSfx('chat');
+
+    // Synced Dost.ai Intents: Remember Fact, Add Task, Briefing, Cloud Sync, Spotify, Dost.ai Showcase
+    const remMatch = raw.match(/^(?:remember(?:\s+that)?|save\s+note|note\s+that|save\s+memory)\s+(.+)$/i);
+    if (remMatch && remMatch[1].trim().length >= 2) {
+      const fact = remMatch[1].trim();
+      const st = readSharedDostState();
+      st.memories.unshift({
+        id: 'm-' + Date.now(),
+        topic: 'Luffy Synced Note',
+        content: fact,
+        timestamp: new Date().toLocaleDateString(),
+        ts: Date.now()
+      });
+      writeSharedDostState(st);
+      setBotSpeaker('luffy');
+      const msg = `Shishishi! Memorized inside Dost.ai Vault: "${fact}" — shared across Luffy, Web Dost.ai, and Cloud KV!`;
+      appendBotMessage('bot', 'luffy', msg, [
+        { label: '🧠 Open Dost.ai Vault', href: 'dost-ai.html' },
+        { label: '☁️ Sync Cloud Now', fn: () => window.sendBotPrompt('sync memory') }
+      ]);
+      speakText(msg);
+      if (readDostCreds().workerUrl && readDostCreds().passphrase) syncWithDostCloudWorker('merge');
+      return;
+    }
+
+    const taskMatch = raw.match(/^(?:add\s+task|keep\s+a\s+tab\s+on|remind\s+me\s+to|new\s+task)\s+(.+)$/i);
+    if (taskMatch && taskMatch[1].trim().length >= 2) {
+      const title = taskMatch[1].trim();
+      const st = readSharedDostState();
+      st.tasks.unshift({
+        id: 't-' + Date.now(),
+        title,
+        category: 'Luffy Synced',
+        priority: 'HIGH',
+        status: 'active',
+        due: 'Synced via Luffy'
+      });
+      writeSharedDostState(st);
+      setBotSpeaker('luffy');
+      const msg = `Roger that! Added "${title}" straight to your shared Dost.ai Tasks list!`;
+      appendBotMessage('bot', 'luffy', msg, [
+        { label: '📋 View in Dost.ai OS', href: 'dost-ai.html' },
+        { label: '⚡ Dost Briefing', fn: () => window.sendBotPrompt('dost briefing') }
+      ]);
+      speakText(msg);
+      if (readDostCreds().workerUrl && readDostCreds().passphrase) syncWithDostCloudWorker('merge');
+      return;
+    }
+
+    if (/^(?:dost\s*(?:briefing|status)|my\s+(?:tasks|memories)|show\s+(?:tasks|memories))$/i.test(q)) {
+      const st = readSharedDostState();
+      const active = (st.tasks || []).filter(t => t.status !== 'done').slice(0, 3);
+      const mems = (st.memories || []).slice(0, 3);
+      setBotSpeaker('luffy');
+      const tLine = active.length ? active.map((t, i) => `${i + 1}) [${t.priority || 'MED'}] ${t.title}`).join(' | ') : 'None open';
+      const mLine = mems.length ? mems.map(m => `• ${m.content}`).join(' ') : 'No memories yet';
+      const msg = `Synced Dost.ai Vault — Open Tabs (${(st.tasks || []).filter(t => t.status !== 'done').length}): ${tLine}. Latest Notes (${(st.memories || []).length}): ${mLine}`;
+      appendBotMessage('bot', 'luffy', msg, [
+        { label: '⚡ Launch Dost.ai OS', href: 'dost-ai.html' },
+        { label: '☁️ Sync with Phone', fn: () => window.sendBotPrompt('sync memory') }
+      ]);
+      speakText('Here is your synced Dost dot A I briefing!');
+      return;
+    }
+
+    if (/^(?:sync|cloud\s*sync)\s+(?:dost|memory|memories|tasks|vault|cloud|devices?)$/i.test(q)) {
+      setBotSpeaker('luffy');
+      const pending = appendBotMessage('bot', 'luffy', '☁️ Syncing memories & tasks across Luffy, Web Dost.ai, and Cloudflare Edge...', []);
+      const res = await syncWithDostCloudWorker('merge');
+      const pEl = pending?.querySelector('p');
+      if (res.ok) {
+        const msg = `YOSH! Synced ${res.memCnt} memories & ${res.taskCnt} tasks via ${res.storage} — Phone, PC, Web & Luffy are aligned!`;
+        if (pEl) pEl.textContent = msg;
+        speakText(msg);
+      } else {
+        const msg = `Cloud Sync note: ${res.error} Local cross-tab sync between Luffy and Dost.ai is already active!`;
+        if (pEl) pEl.textContent = msg;
+      }
+      return;
+    }
+
+    const spPlayM = raw.match(/^(?:play|stream)\s+(.+?)\s+on\s+spotify(?:\s+on\s+(.+))?$/i);
+    if (spPlayM || /^(?:pause|stop|next|skip|previous)\s+(?:song\s+on\s+|track\s+on\s+)?spotify$/i.test(q)) {
+      const creds = readDostCreds();
+      setBotSpeaker('luffy');
+      if (creds.workerUrl && creds.passphrase) {
+        const act = /^pause|^stop/.test(q) ? 'pause' : (/^next|^skip/.test(q) ? 'next' : (/^previous/.test(q) ? 'previous' : 'play'));
+        const pending = appendBotMessage('bot', 'luffy', `🎵 Sending Spotify ${act} via Cloudflare Worker...`, []);
+        const sp = await callSpotifyViaDostWorker(act, spPlayM ? spPlayM[1] : '', spPlayM?.[2] || '');
+        const pEl = pending?.querySelector('p');
+        const msg = sp?.ok
+          ? `🎵 Brook approved! Spotify ${sp.action}: ${sp.title || 'Playback'} on ${sp.device || 'your device'}!`
+          : `Spotify Worker reply: ${sp?.error || 'Open Spotify on one device first or launch Dost.ai OS!'}`;
+        if (pEl) pEl.textContent = msg;
+      } else {
+        appendBotMessage('bot', 'luffy', 'To trigger cross-device Spotify right from here, save your Cloudflare Worker URL & Passphrase inside Dost.ai OS!', [
+          { label: '⚡ Open Dost.ai Spotify Setup', href: 'dost-ai.html' }
+        ]);
+      }
+      return;
+    }
+
+    if (/\b(?:dost(?:\.ai)?|android\s*apk|kotlin\s*app|multi[\s-]*device|cloudflare)\b/.test(q)) {
+      setBotSpeaker('luffy');
+      const msg = 'Dost.ai Multi-Device OS syncs this Luffy chat, Web Dost.ai, your Windows PC daemon, and a Native Kotlin Android Assistant APK over a SHA-256 Fleet Bus + Cloudflare KV!';
+      appendBotMessage('bot', 'luffy', msg, [
+        { label: '⚡ Launch Dost.ai OS', href: 'dost-ai.html' },
+        { label: '📖 Read Dost.ai Blog', href: 'blog-dost-ai-multi-device-os.html' },
+        { label: '📱 Download APK v1.5', href: 'https://github.com/kiran10299/Dost-AI-Android/releases/latest/download/DostAI-Assistant.apk', blank: true }
+      ]);
+      speakText(msg);
+      return;
+    }
 
     if (q.includes('zoro vs sanji') || q.includes('sanji vs zoro') || q.includes('who is stronger') || q.includes('debate') || q.includes('argue') || q.includes('rivalry')) {
       setBotSpeaker('zoro');
@@ -1515,14 +1806,42 @@
       return;
     }
 
-    // Default clever fallback
+    // Live AI Fallback via Synced Dost.ai Engine (Cloudflare Worker / Groq / Gemini)
+    const creds = readDostCreds();
+    if (creds.workerUrl.startsWith('http') || creds.apiKey) {
+      setBotSpeaker('luffy');
+      const thinkingEl = appendBotMessage('bot', 'luffy', '⚡ Asking synced Dost.ai AI Engine...', []);
+      const aiRes = await askDostAiFromLuffy(raw);
+      if (aiRes && aiRes.reply) {
+        const cleanReply = aiRes.reply.replace(/[*`_#]/g, '').slice(0, 520);
+        if (thinkingEl) {
+          const whoEl = thinkingEl.querySelector('.bot-msg-who');
+          if (whoEl) whoEl.textContent = `⚡ LUFFY × DOST.AI (${aiRes.engine})`;
+          const pEl = thinkingEl.querySelector('p');
+          if (pEl) pEl.textContent = cleanReply;
+          const bar = document.createElement('div');
+          bar.className = 'bot-actions';
+          const a = document.createElement('a');
+          a.href = `dost-ai.html?ask=${encodeURIComponent(raw)}`;
+          a.className = 'bot-act-btn';
+          a.textContent = '⚡ Continue in Dost.ai OS';
+          bar.appendChild(a);
+          thinkingEl.appendChild(bar);
+        }
+        speakText(cleanReply);
+        return;
+      }
+      if (thinkingEl) thinkingEl.remove();
+    }
+
+    // Default clever local fallback when offline / no Worker URL set
     setBotSpeaker('luffy');
-    const defMsg = `Hmm, "${rawQuery}" sounds technical — try asking me for a 30s Tour, LabVIEW Jokes, ISRO/Tata Power builds, SLAM (Zoro!), PID/Vision (Sanji!), TDMS/Budget (Nami!), PLC/Rack (Franky!), Posture/About (Chopper!), or "What is my bounty?"`;
+    const defMsg = `Hmm, "${rawQuery}" sounds interesting! Try asking for "dost briefing", "remember that ...", "30s Tour", LabVIEW Jokes, SLAM (Zoro!), Vision (Sanji!), TDMS (Nami!), PLC (Franky!), or open Dost.ai OS for full AI!`;
     appendBotMessage('bot', 'luffy', defMsg, [
+      { label: '⚡ Open in Dost.ai OS', href: `dost-ai.html?ask=${encodeURIComponent(raw)}` },
       { label: '🗺️ 30s Tour', fn: () => window.sendBotPrompt('Give me a 30s tour') },
       { label: '🍊 Ask Nami (TDMS/ROI)', fn: () => window.sendBotPrompt('Ask Nami about TDMS') },
-      { label: '🔧 Ask Franky (PLC/Rack)', fn: () => window.sendBotPrompt('Ask Franky about wiring') },
-      { label: '🩺 Ask Chopper (Health/Debug)', fn: () => window.sendBotPrompt('Ask Chopper about ergonomics') }
+      { label: '🔧 Ask Franky (PLC/Rack)', fn: () => window.sendBotPrompt('Ask Franky about wiring') }
     ]);
     speakText(defMsg);
   }
@@ -2747,6 +3066,7 @@
   function init() {
     wrapExistingHooks();
     loadAchievements();
+    updateLuffyDostBadge();
     syncBenchUi();
     syncMagicSmokeTelemetry();
     updateHakiMeter();

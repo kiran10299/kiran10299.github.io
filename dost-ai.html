@@ -2006,9 +2006,38 @@
     let liveVisitorsCache = [];
     let liveGithubCache = [];
 
+    const dostCrewChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dost_crew_sync') : null;
+    function reloadSharedDostState(showNotice) {
+      try {
+        const latest = JSON.parse(localStorage.getItem('dost_v3_state') || 'null');
+        if (latest && Array.isArray(latest.tasks) && Array.isArray(latest.memories)) {
+          dostState = latest;
+          renderAllTabsUI();
+          if (showNotice) {
+            showToast('👒 LUFFY SYNCED', `Shared vault updated (${dostState.tasks.length} tasks · ${dostState.memories.length} memories).`);
+          }
+        }
+      } catch {}
+    }
+    if (dostCrewChannel) {
+      dostCrewChannel.onmessage = (ev) => {
+        if (ev?.data?.type === 'dost_state_updated' && ev?.data?.source !== 'dost-ai') {
+          reloadSharedDostState(true);
+        }
+      };
+    }
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'dost_v3_state' && ev.newValue) {
+        reloadSharedDostState(false);
+      }
+    });
+
     function saveDostState() {
       localStorage.setItem('dost_v3_state', JSON.stringify(dostState));
       renderAllTabsUI();
+      if (dostCrewChannel) {
+        try { dostCrewChannel.postMessage({ type: 'dost_state_updated', source: 'dost-ai', ts: Date.now() }); } catch {}
+      }
       if (savedBackendUrl && savedBackendUrl.startsWith('http') && !savedBackendUrl.includes('dost-ai-personal-assistant.onrender.com')) {
         fetch(`${savedBackendUrl}/api/state`, {
           method: 'POST',
@@ -2429,7 +2458,9 @@
 
     window.syncCloudVault = async function(mode = 'merge', silent = false) {
       const base = (savedBackendUrl || localStorage.getItem('dost_backend_url') || '').trim().replace(/\/+$/, '');
-      const cfg = window.DostAdvanced?.getFleetConfig ? window.DostAdvanced.getFleetConfig() : {};
+      const cfg = typeof getFleetCreds === 'function'
+        ? getFleetCreds()
+        : (window.DostAdvanced?.getFleetConfig ? window.DostAdvanced.getFleetConfig() : {});
       const email = (cfg.email || 'kiran10299@gmail.com').trim();
       const pass = (cfg.passphrase || '').trim();
       if (!base.startsWith('http')) {
@@ -4766,25 +4797,30 @@
           if (fc.passphrase) window.DostAdvanced.startBrowserReceiver(fc.email, fc.passphrase, 'Chrome-Edge-Tab', onFleetRxEvent);
         }
         const urlParams = new URLSearchParams(window.location.search);
+        const askParam = (urlParams.get('ask') || '').trim();
         if (urlParams.get('wake') === '1') {
           setTimeout(() => openHeyDostPopup(true), 250);
         } else if (localStorage.getItem('dost_wake_word_v1') === '1') {
           toggleWakeWord(true);
         }
+        if (askParam) {
+          setTimeout(() => submitMessage(askParam), 350);
+        }
       }
       const activeTasks = dostState.tasks.filter(t => t.status !== 'done');
-      const hasLlmKey = Boolean(savedGeminiKey || savedProvider === 'ollama');
+      const hasLlmKey = Boolean(savedGeminiKey || savedBackendUrl || savedProvider === 'ollama');
+      const engineBadgeLabel = savedGeminiKey ? `Direct AI Core (${savedModel})` : (savedBackendUrl ? 'Cloudflare Edge Proxy' : (savedProvider === 'ollama' ? `Ollama (${savedModel})` : `Dost.ai OS · ${DOST_PLUGINS.filter(p => isPluginOn(p.id)).length} Plugins`));
       const hr = new Date().getHours();
       const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
       const plOn = DOST_PLUGINS.filter(p => isPluginOn(p.id)).length;
       renderAssistantCard({
         assistant_name: 'Dost.ai OS',
-        engine_used: hasLlmKey ? `Direct AI Core (${savedModel})` : `Dost.ai OS · ${plOn} Plugins`,
+        engine_used: engineBadgeLabel,
         agent_steps: [
           { icon: '🧩', tool: 'initialize_plugin_hub', summary: `Mounted ${plOn}/${DOST_PLUGINS.length} Live APIs, Python WASM, Knowledge Graph & Agent Loops` },
           { icon: '📡', tool: 'attach_live_watchers', summary: 'Subscribed to Portfolio Telemetry & @kiran10299 GitHub Radar' }
         ],
-        reply_markdown: `### ${greet}, Kiran. All systems are online. ⚡\n\n**AI Core Status:** ${hasLlmKey ? `Connected directly to **\`${savedModel}\`** ✨` : 'Running in **Zero-Key Smart Mode** — all modular plugins work right now, or paste a Groq/Gemini/OpenRouter/Claude key in **⚙️ Gemini / Setup**.'}\n\n#### 📋 Priority Briefing (${activeTasks.length} Open Tabs):\n` +
+        reply_markdown: `### ${greet}, Kiran. All systems are online. ⚡\n\n**AI Core Status:** ${savedGeminiKey ? `Connected directly to **\`${savedModel}\`** ✨` : (savedBackendUrl ? 'Connected to **Cloudflare Edge Worker** (`Groq / Gemini / KV Sync`) ☁️' : 'Running in **Zero-Key Smart Mode** — all modular plugins work right now, or paste a Groq/Gemini/Worker URL in **⚙️ Gemini / Setup**.')}\n\n#### 📋 Priority Briefing (${activeTasks.length} Open Tabs):\n` +
           activeTasks.slice(0, 3).map(t => `- **[${t.priority}]** ${t.title} *(${t.due})*`).join('\n') +
           `\n\n**Try New Capabilities:**\n- 🤖 **Multi-Step Prompts:** \`dbm -10 and rc 10k 100n and crc 01 03 00 00 00 02\`\n- 🌐 **Multi-Device Fleet:** \`open netflix in edge on all\`, \`play lofi on spotify\`, \`ping devices\`\n- 🐍 **Real Python WASM:** \`run python import math; print(round(math.sqrt(144)*3.5, 2))\`\n- 📎 **Telemetry & Vision:** Click **📎** or drop any CSV, JSON, or image directly into chat!\n- 🕸️ **Knowledge Graph:** Open **🧠 Memory Vault → Knowledge Graph** to explore live links.`,
         suggestions: [

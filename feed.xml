@@ -7,6 +7,13 @@
     <language>en-us</language>
     <atom:link href="https://kiran10299.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Architecting Dost.ai OS: Web, Kotlin Android &amp; Cloudflare Edge</title>
+      <link>https://kiran10299.github.io/blog-dost-ai-multi-device-os.html</link>
+      <guid>https://kiran10299.github.io/blog-dost-ai-multi-device-os.html</guid>
+      <pubDate>Thu, 17 Dec 2026 11:55:00 +0530</pubDate>
+      <description>End-to-end architecture case study of Dost.ai Multi-Device OS across Chrome Web OS, Native Kotlin Android APK, Windows Python daemons, Cloudflare Edge Workers, Spotify Connect, and two-way KV memory sync.</description>
+    </item>
+    <item>
       <title>Live YOLOv5s Wear-Scar ONNX AI Lab &amp; Executive A4 Report Suite</title>
       <link>https://kiran10299.github.io/vision.html</link>
       <guid>https://kiran10299.github.io/vision.html</guid>

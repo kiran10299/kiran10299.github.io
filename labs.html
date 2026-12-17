@@ -767,8 +767,15 @@
     <div id="luffyHakiBar"><div id="luffyHakiFill"></div></div>
     <span id="luffyHakiPct">33% Meat</span>
   </div>
+  <div class="bot-dost-bar" id="luffyDostBar">
+    <span id="luffyDostStatus">🔗 Dost.ai Vault Synced</span>
+    <a href="dost-ai.html" class="bot-dost-link">Open Dost.ai ↗</a>
+  </div>
   <div class="bot-msgs" id="botMessages"></div>
   <div class="bot-chips">
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('dost briefing')">⚡ Dost Briefing</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('sync memory')">☁️ Sync Dost</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('dost blog')">📖 Dost Blog</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('Give me a 30s tour')">🗺️ 30s Tour</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('Ask Nami about TDMS & ROI')">🍊 Nami (TDMS)</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('Ask Franky about PLC & Rack')">🔧 Franky (PLC)</button>

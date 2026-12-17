@@ -480,6 +480,16 @@
     </div>
 
     <div class="blog-compact-grid">
+      <article class="blog-compact-card glass reveal" style="border-color:rgba(56,189,248,.35)">
+        <div class="blog-compact-top">
+          <span class="blog-badge" style="margin:0;background:rgba(16,185,129,.14);color:#6ee7b7;border-color:rgba(16,185,129,.3)"><i class="fas fa-satellite-dish"></i> Edge &amp; Android AI</span>
+          <span style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--muted)">12 min read</span>
+        </div>
+        <h3><a href="blog-dost-ai-multi-device-os.html">Architecting Dost.ai OS: Web, Kotlin Android &amp; Cloudflare Edge</a></h3>
+        <p>Deterministic SHA-256 Fleet Bus, Native Kotlin Assistant APK, Cloudflare Worker secrets, Spotify Connect &amp; KV memory sync.</p>
+        <a href="blog-dost-ai-multi-device-os.html" class="blog-compact-link">Read Case Study &rarr;</a>
+      </article>
+
       <article class="blog-compact-card glass reveal">
         <div class="blog-compact-top">
           <span class="blog-badge" style="margin:0"><i class="fas fa-microscope"></i> Tribology &amp; AI</span>
@@ -810,8 +820,15 @@
     <div id="luffyHakiBar"><div id="luffyHakiFill"></div></div>
     <span id="luffyHakiPct">33% Meat</span>
   </div>
+  <div class="bot-dost-bar" id="luffyDostBar">
+    <span id="luffyDostStatus">🔗 Dost.ai Vault Synced</span>
+    <a href="dost-ai.html" class="bot-dost-link">Open Dost.ai ↗</a>
+  </div>
   <div class="bot-msgs" id="botMessages"></div>
   <div class="bot-chips">
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('dost briefing')">⚡ Dost Briefing</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('sync memory')">☁️ Sync Dost</button>
+    <button type="button" class="bot-chip" onclick="sendBotPrompt('dost blog')">📖 Dost Blog</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('Give me a 30s tour')">🗺️ 30s Tour</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('quest status')">🏴‍☠️ Quest</button>
     <button type="button" class="bot-chip" onclick="sendBotPrompt('ask nami about tdms data')">🍊 Ask Nami</button>

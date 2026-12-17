@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ks-labs-v22';
+const CACHE_NAME = 'ks-labs-v23';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const CORE_SHELL = [
   './about.html',
   './tools.html',
   './feed.xml',
+  './blog-dost-ai-multi-device-os.html',
   './blog-wear-scar-yolo-labview.html',
   './blog-hal-mixed-vendor-ate.html',
   './blog-labview-dataflow-browser.html',
