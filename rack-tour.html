@@ -93,6 +93,27 @@ header{
   background:#040711;border:1px solid var(--border);border-radius:10px;padding:.6rem .72rem;
   font-family:'JetBrains Mono';font-size:.71rem;color:#bae6fd;min-height:110px;max-height:175px;overflow-y:auto;line-height:1.45;
 }
+.rack-stage-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.25rem}
+.rack-3d-tools{display:flex;align-items:center;gap:.38rem;flex-wrap:wrap}
+.rack-3d-wrap{
+  position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(56,189,248,.24);
+  background:radial-gradient(circle at 50% 32%, #0c1730 0%, #050914 80%);
+  cursor:grab;touch-action:none;user-select:none;
+}
+.rack-3d-wrap:active{cursor:grabbing}
+#rack3dCanvas{width:100%;height:auto;display:block;aspect-ratio:4/3}
+.rack-3d-hint{
+  position:absolute;left:10px;bottom:10px;padding:4px 9px;border-radius:8px;
+  background:rgba(4,8,18,.82);border:1px solid rgba(148,163,184,.25);
+  font-family:'JetBrains Mono';font-size:.64rem;color:#94a3b8;pointer-events:none;
+}
+@media(max-width:600px){.rack-3d-hint{position:static;margin:6px 8px 8px;text-align:center}}
+.rack-bus-legend{
+  display:flex;gap:.75rem;flex-wrap:wrap;font-family:'JetBrains Mono';font-size:.65rem;color:#cbd5e1;
+  padding:.42rem .65rem;border-radius:9px;background:rgba(7,12,24,.7);border:1px solid var(--border);
+}
+.rack-bus-legend span{display:inline-flex;align-items:center;gap:5px}
+.bus-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 footer{
   display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;padding:.38rem 1rem;
   border-top:1px solid var(--border);background:rgba(10,16,32,.94);font-family:'JetBrains Mono';font-size:.67rem;color:var(--muted);
@@ -110,7 +131,8 @@ footer{
       </div>
     </div>
     <div class="tb">
-      <button id="btnBoot" class="btn primary" onclick="bootSequence()"><i class="fas fa-power-off"></i> Power-Up Sequence</button>
+      <button id="btnViewMode" class="btn primary" onclick="toggleRackViewMode()"><i class="fas fa-cube"></i> 2D Rack View</button>
+      <button id="btnBoot" class="btn" onclick="bootSequence()"><i class="fas fa-power-off"></i> Power-Up Sequence</button>
       <button id="btnZoroCable" class="btn warn" onclick="toggleCableTrip()"><i class="fas fa-plug-circle-exclamation"></i> Zoro Tripped on GPIB Cable</button>
       <div class="spacer"></div>
       <a href="labs.html" class="btn"><i class="fas fa-arrow-left"></i> All Labs</a>
@@ -119,11 +141,29 @@ footer{
 
   <div class="workspace">
     <section class="rack-cabinet" aria-label="19-Inch Equipment Rack">
-      <div class="rack-hdr">
-        <span>EIA-310-D · 42U LAB RACK BAY A</span>
-        <span id="rackBusBadge" style="color:#34d399">GPIB / LAN / MODBUS: ONLINE</span>
+      <div class="rack-stage-head">
+        <div class="rack-hdr" style="flex:1;gap:.6rem;flex-wrap:wrap">
+          <span>EIA-310-D · 42U LAB RACK BAY A</span>
+          <span id="rackBusBadge" style="color:#34d399">GPIB / LAN / MODBUS: ONLINE</span>
+        </div>
+        <div class="rack-3d-tools" id="rack3dToolbar">
+          <button type="button" class="btn" id="btnAutoOrbit" onclick="toggleAutoOrbit()">🔄 Auto-Orbit: ON</button>
+          <button type="button" class="btn" id="btnExplodeUnit" onclick="toggleExplodeUnit()">🔓 Explode Bay</button>
+          <button type="button" class="btn" onclick="resetRackCamera()">🎯 Reset</button>
+        </div>
       </div>
-      <div id="rackUnitsWrap" style="display:flex;flex-direction:column;gap:10px"></div>
+
+      <div class="rack-3d-wrap" id="rack3dContainer">
+        <canvas id="rack3dCanvas" width="840" height="630"></canvas>
+        <div class="rack-3d-hint">Drag to Orbit · Scroll to Zoom · Click Any 2U Chassis (U1–U6)</div>
+      </div>
+      <div class="rack-bus-legend" id="rackBusLegend">
+        <span><i class="bus-dot" style="background:#38bdf8;box-shadow:0 0 6px #38bdf8"></i>GPIB0 / HiSLIP (U1↔U2)</span>
+        <span><i class="bus-dot" style="background:#f59e0b;box-shadow:0 0 6px #f59e0b"></i>5 kV Safety + Modbus TCP (U3↔U4)</span>
+        <span><i class="bus-dot" style="background:#a78bfa;box-shadow:0 0 6px #a78bfa"></i>USB3 Vision + HIL Bus (U5↔U6)</span>
+      </div>
+
+      <div id="rackUnitsWrap" style="display:none;flex-direction:column;gap:10px"></div>
     </section>
 
     <aside class="inspector">
@@ -251,6 +291,40 @@ footer{
   let selected = 0;
   let cableTripped = false;
   let hvTripped = false;
+  let viewMode = '3d';
+  let hilChan = null;
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      hilChan = new BroadcastChannel('ks_hil_bus_v1');
+      hilChan.onmessage = (ev) => {
+        const m = ev.data || {};
+        if (!m || m.src === 'rack' || m.type !== 'scpi' || !m.cmd) return;
+        const raw = String(m.cmd).trim();
+        const up = raw.toUpperCase();
+        if (!up.startsWith('RACK:')) return;
+        let reply = '';
+        if (up === 'RACK:BOOT') {
+          window.bootSequence();
+          reply = 'OK RACK:BOOT STARTED (U6->U1)';
+        } else if (up === 'RACK:TRIP_GPIB') {
+          window.toggleCableTrip();
+          reply = `OK GPIB_${cableTripped ? 'TRIPPED' : 'ONLINE'}`;
+        } else if (up === 'RACK:TOGGLE_HV') {
+          window.toggleHvSwitch();
+          reply = `OK HV_${hvTripped ? 'TRIPPED' : 'ARMED'}`;
+        } else if (/^RACK:SELECT\s+U([1-6])$/.test(up)) {
+          const idx = parseInt(up.match(/U([1-6])/)[1], 10) - 1;
+          window.selectUnit(idx);
+          reply = `OK SELECTED ${UNITS[idx].id}`;
+        } else if (up === 'RACK:STATUS?') {
+          reply = `SELECTED=${UNITS[selected].id},GPIB=${cableTripped ? 'FAULT' : 'ONLINE'},HV=${hvTripped ? 'TRIPPED' : 'ARMED'}`;
+        } else {
+          reply = `ERR UNKNOWN ${raw}`;
+        }
+        hilChan.postMessage({ ts: Date.now(), src: 'rack', type: 'scpi_resp', cmd: raw, data: reply });
+      };
+    }
+  } catch {}
 
   function logRack(txt, err = false) {
     const c = document.getElementById('rackConsole');
@@ -307,6 +381,7 @@ footer{
     selected = idx;
     renderRack();
     renderInspector();
+    if (viewMode === '3d') render3dRack(performance.now());
     logRack(`[FOCUS] Selected ${UNITS[idx].id}: ${UNITS[idx].title}`);
   };
 
@@ -324,6 +399,9 @@ footer{
       return;
     }
     logRack(`RX [${u.id}] << ${p.resp}`);
+    if (hilChan) {
+      try { hilChan.postMessage({ ts: Date.now(), src: 'rack', type: 'scpi_resp', cmd: p.cmd, data: `${u.id}: ${p.resp}` }); } catch {}
+    }
   };
 
   window.toggleCableTrip = function() {
@@ -375,8 +453,343 @@ footer{
     stepBoot();
   };
 
+  // -------------------- INTERACTIVE 3D RACK ORBIT ENGINE --------------------
+  const rCv = document.getElementById('rack3dCanvas');
+  const rCtx = rCv ? rCv.getContext('2d') : null;
+  let yaw = -0.34, pitch = 0.16, camDist = 6.3, autoOrbit = true, explodeSelected = false;
+  let targetYaw = -0.34, targetPitch = 0.16, dragActive = false, dragMoved = false, lastPx = 0, lastPy = 0;
+  let explodeAnim = new Array(UNITS.length).fill(0);
+  let unitHitPolys = [];
+
+  window.toggleRackViewMode = function() {
+    viewMode = viewMode === '3d' ? '2d' : '3d';
+    const is3d = viewMode === '3d';
+    document.getElementById('rack3dContainer').style.display = is3d ? 'block' : 'none';
+    document.getElementById('rackBusLegend').style.display = is3d ? 'flex' : 'none';
+    document.getElementById('rack3dToolbar').style.display = is3d ? 'flex' : 'none';
+    document.getElementById('rackUnitsWrap').style.display = is3d ? 'none' : 'flex';
+    const btn = document.getElementById('btnViewMode');
+    if (btn) btn.innerHTML = is3d ? '<i class="fas fa-list"></i> 2D Rack View' : '<i class="fas fa-cube"></i> 3D Orbit View';
+    if (is3d) render3dRack(performance.now());
+  };
+  window.toggleAutoOrbit = function() {
+    autoOrbit = !autoOrbit;
+    const btn = document.getElementById('btnAutoOrbit');
+    if (btn) {
+      btn.classList.toggle('primary', autoOrbit);
+      btn.textContent = autoOrbit ? '🔄 Auto-Orbit: ON' : '🔄 Auto-Orbit: OFF';
+    }
+  };
+  window.toggleExplodeUnit = function() {
+    explodeSelected = !explodeSelected;
+    const btn = document.getElementById('btnExplodeUnit');
+    if (btn) {
+      btn.classList.toggle('primary', explodeSelected);
+      btn.textContent = explodeSelected ? '📥 Dock Bay' : '🔓 Explode Bay';
+    }
+  };
+  window.resetRackCamera = function() {
+    targetYaw = -0.34; targetPitch = 0.16; camDist = 6.3;
+    explodeSelected = false;
+    const btn = document.getElementById('btnExplodeUnit');
+    if (btn) { btn.classList.remove('primary'); btn.textContent = '🔓 Explode Bay'; }
+  };
+
+  function projPoint(x, y, z, W, H, cyCos, cySin, pxCos, pxSin) {
+    // Standard right-handed view: +X right, +Y down, +Z toward viewer
+    const x1 = x * cyCos - z * cySin;
+    const z1 = z * cyCos + x * cySin;
+    const y2 = y * pxCos + z1 * pxSin;
+    const z2 = z1 * pxCos - y * pxSin;
+    const fov = W * 0.92;
+    const depth = camDist - z2;
+    const s = fov / Math.max(0.6, depth);
+    return { sx: W * 0.5 + x1 * s, sy: H * 0.51 + y2 * s, z: depth };
+  }
+
+  function pointInPoly(pt, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i].sx, yi = poly[i].sy, xj = poly[j].sx, yj = poly[j].sy;
+      const intersect = ((yi > pt.y) !== (yj > pt.y)) && (pt.x < (xj - xi) * (pt.y - yi) / ((yj - yi) || 1e-6) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function drawQuad(ctx, pts, fill, stroke, lw = 1) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].sx, pts[0].sy);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  }
+
+  function mapFrontUV(tl, tr, br, bl, u, v) {
+    const topX = tl.sx + (tr.sx - tl.sx) * u;
+    const topY = tl.sy + (tr.sy - tl.sy) * u;
+    const botX = bl.sx + (br.sx - bl.sx) * u;
+    const botY = bl.sy + (br.sy - bl.sy) * u;
+    return { sx: topX + (botX - topX) * v, sy: topY + (botY - topY) * v };
+  }
+
+  function drawUnitTelemetryOnFace(ctx, unitIdx, tl, tr, br, bl, tNow, isFault) {
+    const accent = isFault ? '#f43f5e' : (unitIdx === selected ? '#38bdf8' : '#34d399');
+    // LED + ID tag on left ear
+    const ledP = mapFrontUV(tl, tr, br, bl, 0.045, 0.35);
+    ctx.fillStyle = isFault ? '#f43f5e' : '#10b981';
+    ctx.beginPath(); ctx.arc(ledP.sx, ledP.sy, 3.6, 0, Math.PI * 2); ctx.fill();
+
+    // Mini screen region on right half [u: 0.62..0.94, v: 0.18..0.82]
+    const scrPts = [
+      mapFrontUV(tl, tr, br, bl, 0.62, 0.16),
+      mapFrontUV(tl, tr, br, bl, 0.94, 0.16),
+      mapFrontUV(tl, tr, br, bl, 0.94, 0.84),
+      mapFrontUV(tl, tr, br, bl, 0.62, 0.84)
+    ];
+    drawQuad(ctx, scrPts, 'rgba(2, 6, 18, 0.9)', isFault ? 'rgba(244,63,94,0.85)' : 'rgba(56,189,248,0.45)', 1);
+
+    // Draw live miniature waveform / radar inside scrPts
+    if (unitIdx === 0) {
+      // PNA-X RF S21 trace
+      ctx.strokeStyle = isFault ? '#f43f5e' : '#38bdf8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let k = 0; k <= 12; k++) {
+        const u = 0.64 + (k / 12) * 0.28;
+        const v = 0.55 - Math.exp(-Math.pow(k - 6, 2) / 5) * 0.26 + Math.sin(tNow * 3 + k) * 0.03;
+        const p = mapFrontUV(tl, tr, br, bl, u, v);
+        k === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.stroke();
+    } else if (unitIdx === 1 || unitIdx === 3) {
+      // Multi-channel PSU or EdgeVibe FFT bars
+      for (let b = 0; b < 7; b++) {
+        const u0 = 0.645 + b * 0.04;
+        const h = 0.16 + 0.38 * (0.5 + 0.5 * Math.sin(tNow * (3.5 + b * 0.7) + unitIdx));
+        const barPts = [
+          mapFrontUV(tl, tr, br, bl, u0, 0.78 - h),
+          mapFrontUV(tl, tr, br, bl, u0 + 0.025, 0.78 - h),
+          mapFrontUV(tl, tr, br, bl, u0 + 0.025, 0.78),
+          mapFrontUV(tl, tr, br, bl, u0, 0.78)
+        ];
+        drawQuad(ctx, barPts, b === 3 && unitIdx === 3 ? '#fbbf24' : accent, null, 0);
+      }
+    } else if (unitIdx === 2) {
+      // 5 kV FX5U Interlock Chamber status bar
+      const p1 = mapFrontUV(tl, tr, br, bl, 0.66, 0.32);
+      const p2 = mapFrontUV(tl, tr, br, bl, 0.90, 0.68);
+      drawQuad(ctx, [
+        mapFrontUV(tl, tr, br, bl, 0.66, 0.28),
+        mapFrontUV(tl, tr, br, bl, 0.90, 0.28),
+        mapFrontUV(tl, tr, br, bl, 0.90, 0.72),
+        mapFrontUV(tl, tr, br, bl, 0.66, 0.72)
+      ], isFault ? 'rgba(244,63,94,0.4)' : 'rgba(16,185,129,0.28)', accent, 1);
+      ctx.strokeStyle = accent; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+    } else if (unitIdx === 4) {
+      // Ducom Vision Wear-Scar Reticle
+      const c = mapFrontUV(tl, tr, br, bl, 0.78, 0.5);
+      const rEdge = mapFrontUV(tl, tr, br, bl, 0.87, 0.5);
+      const rad = Math.max(4, Math.hypot(rEdge.sx - c.sx, rEdge.sy - c.sy) * 0.75);
+      ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(c.sx, c.sy, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(c.sx, c.sy, rad * 0.48, 0, Math.PI * 2); ctx.stroke();
+    } else {
+      // SLAM 360 rotating sweep
+      const c = mapFrontUV(tl, tr, br, bl, 0.78, 0.5);
+      const rEdge = mapFrontUV(tl, tr, br, bl, 0.87, 0.5);
+      const rad = Math.max(4, Math.hypot(rEdge.sx - c.sx, rEdge.sy - c.sy) * 0.8);
+      ctx.strokeStyle = 'rgba(52,211,153,0.5)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(c.sx, c.sy, rad, 0, Math.PI * 2); ctx.stroke();
+      const ang = tNow * 2.4;
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(c.sx, c.sy); ctx.lineTo(c.sx + Math.cos(ang) * rad, c.sy + Math.sin(ang) * rad); ctx.stroke();
+    }
+
+    // Crisp Unit Label on left panel [u: 0.08..0.58]
+    const lblP = mapFrontUV(tl, tr, br, bl, 0.09, 0.44);
+    const subP = mapFrontUV(tl, tr, br, bl, 0.09, 0.75);
+    const tilt = Math.atan2(tr.sy - tl.sy, tr.sx - tl.sx);
+    ctx.save();
+    ctx.translate(lblP.sx, lblP.sy);
+    ctx.rotate(tilt);
+    ctx.fillStyle = unitIdx === selected ? '#ffffff' : '#e2e8f0';
+    ctx.font = '700 12px "Space Grotesk", sans-serif';
+    ctx.fillText(`${UNITS[unitIdx].id} · ${UNITS[unitIdx].title.split(' ')[0]} ${UNITS[unitIdx].title.split(' ')[1] || ''}`, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(subP.sx, subP.sy);
+    ctx.rotate(tilt);
+    ctx.fillStyle = isFault ? '#fda4af' : '#6ee7b7';
+    ctx.font = '600 10px "JetBrains Mono", monospace';
+    ctx.fillText(isFault ? (cableTripped && unitIdx < 2 ? 'ERR: GPIB LOOSE' : '5kV BLEED') : UNITS[unitIdx].oled.slice(0, 22), 0, 0);
+    ctx.restore();
+  }
+
+  function render3dRack(ts, forceDraw = false) {
+    if (viewMode === '3d' && (!document.hidden || forceDraw) && rCv && rCtx) {
+      const tNow = ts / 1000;
+      if (autoOrbit && !dragActive) {
+        targetYaw = -0.28 + Math.sin(tNow * 0.42) * 0.34;
+        targetPitch = 0.14 + Math.cos(tNow * 0.3) * 0.05;
+      }
+      yaw += (targetYaw - yaw) * 0.12;
+      pitch += (targetPitch - pitch) * 0.12;
+
+      const W = rCv.width, H = rCv.height;
+      rCtx.clearRect(0, 0, W, H);
+      const cyCos = Math.cos(yaw), cySin = Math.sin(yaw);
+      const pxCos = Math.cos(pitch), pxSin = Math.sin(pitch);
+      const P = (x, y, z) => projPoint(x, y, z, W, H, cyCos, cySin, pxCos, pxSin);
+
+      // Subtle floor grid beneath cabinet
+      rCtx.strokeStyle = 'rgba(56,189,248,0.10)';
+      rCtx.lineWidth = 1;
+      for (let gx = -2.4; gx <= 2.41; gx += 0.6) {
+        const a = P(gx, 1.98, -2.0), b = P(gx, 1.98, 2.0);
+        rCtx.beginPath(); rCtx.moveTo(a.sx, a.sy); rCtx.lineTo(b.sx, b.sy); rCtx.stroke();
+      }
+      for (let gz = -2.0; gz <= 2.01; gz += 0.6) {
+        const a = P(-2.4, 1.98, gz), b = P(2.4, 1.98, gz);
+        rCtx.beginPath(); rCtx.moveTo(a.sx, a.sy); rCtx.lineTo(b.sx, b.sy); rCtx.stroke();
+      }
+
+      // Outer steel rack wireframe posts
+      const rw = 1.42, rh = 1.88, rz0 = -0.95, rz1 = 0.92;
+      const frameEdges = [
+        [[-rw,-rh,rz0],[rw,-rh,rz0]], [[rw,-rh,rz0],[rw,rh,rz0]], [[rw,rh,rz0],[-rw,rh,rz0]], [[-rw,rh,rz0],[-rw,-rh,rz0]],
+        [[-rw,-rh,rz1],[rw,-rh,rz1]], [[rw,-rh,rz1],[rw,rh,rz1]], [[rw,rh,rz1],[-rw,rh,rz1]], [[-rw,rh,rz1],[-rw,-rh,rz1]],
+        [[-rw,-rh,rz0],[-rw,-rh,rz1]], [[rw,-rh,rz0],[rw,-rh,rz1]], [[rw,rh,rz0],[rw,rh,rz1]], [[-rw,rh,rz0],[-rw,rh,rz1]]
+      ];
+      rCtx.strokeStyle = 'rgba(148,163,184,0.34)';
+      rCtx.lineWidth = 1.8;
+      frameEdges.forEach(([a, b]) => {
+        const pa = P(a[0], a[1], a[2]), pb = P(b[0], b[1], b[2]);
+        rCtx.beginPath(); rCtx.moveTo(pa.sx, pa.sy); rCtx.lineTo(pb.sx, pb.sy); rCtx.stroke();
+      });
+
+      // Top rack header bar inside 3D scene
+      const hdrL = P(-rw, -rh - 0.14, 0), hdrR = P(rw, -rh - 0.14, 0);
+      rCtx.fillStyle = '#7dd3fc';
+      rCtx.font = '700 11px "JetBrains Mono", monospace';
+      rCtx.fillText('EIA-310-D · KIRAN ATE CHASSIS', Math.min(hdrL.sx, hdrR.sx), Math.min(hdrL.sy, hdrR.sy));
+
+      // Draw all 6 2U chassis drawers sorted by center depth
+      const unitDraws = [];
+      for (let idx = 0; idx < UNITS.length; idx++) {
+        const targetEx = (explodeSelected && idx === selected) ? 0.88 : (idx === selected ? 0.16 : 0.0);
+        explodeAnim[idx] += (targetEx - explodeAnim[idx]) * 0.16;
+        const zExt = explodeAnim[idx];
+        const y0 = -1.66 + idx * 0.56, y1 = y0 + 0.48;
+        const x0 = -1.30, x1 = 1.30, zBack = -0.82 + zExt, zFront = 0.86 + zExt;
+
+        const cPts = {
+          ftl: P(x0, y0, zFront), ftr: P(x1, y0, zFront), fbr: P(x1, y1, zFront), fbl: P(x0, y1, zFront),
+          btl: P(x0, y0, zBack),  btr: P(x1, y0, zBack),  bbr: P(x1, y1, zBack),  bbl: P(x0, y1, zBack)
+        };
+        const centerZ = P(0, (y0 + y1) * 0.5, (zBack + zFront) * 0.5).z;
+        unitDraws.push({ idx, cPts, centerZ, yMid: (y0 + y1) * 0.5, zFront });
+      }
+      unitDraws.sort((a, b) => b.centerZ - a.centerZ);
+
+      unitHitPolys = [];
+      for (const u of unitDraws) {
+        const { idx, cPts } = u;
+        const isFault = (cableTripped && (idx === 0 || idx === 1)) || (hvTripped && idx === 2);
+        const isSel = idx === selected;
+        const edgeCol = isFault ? '#f43f5e' : (isSel ? '#38bdf8' : 'rgba(100,116,139,0.65)');
+
+        const faces = [
+          { pts: [cPts.btl, cPts.btr, cPts.ftr, cPts.ftl], fill: isSel ? '#1e293b' : '#111827' }, // top
+          { pts: [cPts.ftl, cPts.fbl, cPts.bbl, cPts.btl], fill: isSel ? '#162238' : '#0b1120' }, // left side
+          { pts: [cPts.ftr, cPts.fbr, cPts.bbr, cPts.btr], fill: isSel ? '#162238' : '#0b1120' }, // right side
+          { pts: [cPts.fbl, cPts.fbr, cPts.bbr, cPts.bbl], fill: '#080d1a' } // bottom
+        ];
+        faces.forEach(fc => {
+          fc.z = fc.pts.reduce((s, p) => s + p.z, 0) / 4;
+        });
+        faces.sort((a, b) => b.z - a.z);
+        faces.forEach(fc => drawQuad(rCtx, fc.pts, fc.fill, edgeCol, isSel ? 1.5 : 1));
+
+        // Front faceplate (always drawn last for this chassis)
+        const fQuad = [cPts.ftl, cPts.ftr, cPts.fbr, cPts.fbl];
+        drawQuad(rCtx, fQuad, isSel ? '#17253d' : '#0f172a', edgeCol, isSel ? 2.2 : 1.2);
+        drawUnitTelemetryOnFace(rCtx, idx, cPts.ftl, cPts.ftr, cPts.fbr, cPts.fbl, tNow, isFault);
+        unitHitPolys.push({ idx, poly: fQuad });
+      }
+
+      // Draw animated 3D signal buses along side rails
+      const drawBusPulse = (pStart, pEnd, col, faulted, phaseOff) => {
+        const a = P(pStart[0], pStart[1], pStart[2]), b = P(pEnd[0], pEnd[1], pEnd[2]);
+        rCtx.save();
+        if (faulted) rCtx.setLineDash([6, 6]);
+        rCtx.strokeStyle = faulted ? '#f43f5e' : col;
+        rCtx.lineWidth = faulted ? 2.6 : 2.2;
+        rCtx.beginPath(); rCtx.moveTo(a.sx, a.sy); rCtx.lineTo(b.sx, b.sy); rCtx.stroke();
+        rCtx.restore();
+        if (!faulted) {
+          const prog = (tNow * 0.85 + phaseOff) % 1.0;
+          const px = a.sx + (b.sx - a.sx) * prog;
+          const py = a.sy + (b.sy - a.sy) * prog;
+          rCtx.fillStyle = '#ffffff';
+          rCtx.beginPath(); rCtx.arc(px, py, 3.6, 0, Math.PI * 2); rCtx.fill();
+        }
+      };
+      // GPIB U1 <-> U2 right flank
+      drawBusPulse([1.39, -1.42, 0.45], [1.39, -0.86, 0.45], '#38bdf8', cableTripped, 0.1);
+      // 5kV + Modbus U3 <-> U4 right flank
+      drawBusPulse([1.39, -0.30, 0.45], [1.39, 0.26, 0.45], '#f59e0b', hvTripped, 0.45);
+      // Vision + HIL U5 <-> U6 left flank
+      drawBusPulse([-1.39, 0.82, 0.45], [-1.39, 1.38, 0.45], '#a78bfa', false, 0.72);
+    }
+    requestAnimationFrame(render3dRack);
+  }
+
+  if (rCv) {
+    rCv.addEventListener('pointerdown', (e) => {
+      dragActive = true; dragMoved = false; lastPx = e.clientX; lastPy = e.clientY;
+      try { rCv.setPointerCapture(e.pointerId); } catch {}
+    });
+    rCv.addEventListener('pointermove', (e) => {
+      if (!dragActive) return;
+      const dx = e.clientX - lastPx, dy = e.clientY - lastPy;
+      if (Math.hypot(dx, dy) > 4) dragMoved = true;
+      lastPx = e.clientX; lastPy = e.clientY;
+      autoOrbit = false;
+      const btn = document.getElementById('btnAutoOrbit');
+      if (btn) { btn.classList.remove('primary'); btn.textContent = '🔄 Auto-Orbit: OFF'; }
+      targetYaw += dx * 0.008;
+      targetPitch = Math.max(-0.48, Math.min(0.62, targetPitch + dy * 0.006));
+    });
+    rCv.addEventListener('pointerup', (e) => {
+      dragActive = false;
+      if (!dragMoved) {
+        const rect = rCv.getBoundingClientRect();
+        const pt = {
+          x: ((e.clientX - rect.left) / rect.width) * rCv.width,
+          y: ((e.clientY - rect.top) / rect.height) * rCv.height
+        };
+        for (let i = unitHitPolys.length - 1; i >= 0; i--) {
+          if (pointInPoly(pt, unitHitPolys[i].poly)) {
+            window.selectUnit(unitHitPolys[i].idx);
+            break;
+          }
+        }
+      }
+    });
+    rCv.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      camDist = Math.max(4.4, Math.min(9.0, camDist + e.deltaY * 0.004));
+    }, { passive: false });
+  }
+
   renderRack();
   renderInspector();
+  render3dRack(performance.now(), true);
+  requestAnimationFrame(render3dRack);
 })();
 </script>
 <script src="lab-nav.js"></script>

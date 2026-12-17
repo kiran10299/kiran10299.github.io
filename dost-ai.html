@@ -1442,9 +1442,86 @@
       border: 1px solid rgba(148, 163, 184, 0.35);
       color: #cbd5e1;
     }
+    .vision-video-wrap {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      min-height: 190px;
+      max-height: 290px;
+      display: grid;
+      place-items: center;
+    }
+    .vision-video-wrap video {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+    .attach-thumb {
+      width: 36px;
+      height: 28px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: none;
+    }
+    .msg-user-thumb {
+      display: block;
+      max-width: 220px;
+      max-height: 145px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .routine-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: 12px;
+    }
+    .routine-card {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(12, 18, 36, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .routine-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #cbd5e1;
+    }
+    .hil-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .hil-exec-console {
+      background: #040711;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #bae6fd;
+      min-height: 92px;
+      max-height: 165px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
     @media (max-width: 640px) {
       .plugin-card { flex-direction: column; align-items: flex-start; }
       .plugin-actions { width: 100%; justify-content: space-between; }
+      .command-box { gap: 5px; padding: 8px 10px; }
+      .voice-mic-btn { width: 32px; height: 32px; font-size: 0.88rem; flex-shrink: 0; }
+      .command-input { min-width: 0; font-size: 0.84rem; }
+      .send-btn { padding: 8px 11px; font-size: 0.78rem; flex-shrink: 0; }
     }
   </style>
 </head>
@@ -1503,8 +1580,12 @@
           <span>🧠 Dost Memory Vault</span>
           <span class="mini-badge" id="sideMemCount">3</span>
         </div>
+        <div class="mini-tab-row" onclick="switchWorkspaceTab('routines')">
+          <span>⚡ Smart Routines</span>
+          <span class="mini-badge" id="sideRoutineCount">4</span>
+        </div>
         <div class="mini-tab-row" onclick="switchWorkspaceTab('lab')">
-          <span>⚡ Hardware & Signal Lab</span>
+          <span>⚡ Hardware & HIL Lab</span>
           <span class="mini-badge">60 FPS</span>
         </div>
       </div>
@@ -1567,8 +1648,11 @@
             <button class="ws-tab" id="tabBtn-memory" onclick="switchWorkspaceTab('memory')">
               🧠 Memory Vault <span class="ws-tab-count" id="topMemCount">3</span>
             </button>
+            <button class="ws-tab" id="tabBtn-routines" onclick="switchWorkspaceTab('routines')">
+              ⚡ Routines <span class="ws-tab-count" id="topRoutineCount">4</span>
+            </button>
             <button class="ws-tab" id="tabBtn-lab" onclick="switchWorkspaceTab('lab')">
-              ⚡ Visual EngiLab
+              ⚡ HIL &amp; Lab
             </button>
           </div>
         </div>
@@ -1618,6 +1702,8 @@
                 <button type="button" class="protocol-btn" onclick="runDostProtocol('diagnostics')">🔍 Diagnostics</button>
                 <button type="button" class="protocol-btn" id="btnWakeWord" onclick="toggleWakeWord()">🎙️ "Hey Dost" Wake: OFF</button>
                 <button type="button" class="protocol-btn" onclick="openHeyDostPopup(true)">⚡ Voice Popup</button>
+                <button type="button" class="protocol-btn" onclick="openVisionCaptureModal('camera')">📷 Vision Cam</button>
+                <button type="button" class="protocol-btn" onclick="runSmartRoutine('rt-bench')">⚡ Lab Mode</button>
                 <button type="button" class="protocol-btn" id="btnInstallPwa" onclick="installDostPwa()">📲 Install App</button>
                 <button type="button" class="protocol-btn" onclick="switchWorkspaceTab('plugins')">🧩 Manage Plugins</button>
               </div>
@@ -1799,10 +1885,69 @@
       </div>
 
       <!-- ==================================================================== -->
-      <!-- TAB PANEL 5: VISUAL ENGINEERING LAB (OSCILLOSCOPE & 4-20mA)          -->
+      <!-- TAB PANEL 4B: CROSS-DEVICE SMART ROUTINES ENGINE                     -->
+      <!-- ==================================================================== -->
+      <div class="tab-panel" id="panel-routines">
+        <div class="panel-inner">
+          <div class="board-card">
+            <div class="board-header">
+              <div>
+                <div class="board-title">⚡ Cross-Device Smart Routines Engine (<span id="routinesCountLbl">4</span>)</div>
+                <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:2px;">
+                  Chain weather, portfolio radar, HIL lab commands, focus lock &amp; Spotify playlists in 1 tap or voice trigger.
+                </div>
+              </div>
+              <button type="button" class="glass-action-btn" onclick="syncCloudVault('merge')" style="border-color:rgba(16,185,129,.45);color:#6ee7b7;">☁️ Sync Routines KV</button>
+            </div>
+            <div class="routine-grid" id="routinesGrid"></div>
+          </div>
+
+          <div class="board-card">
+            <div class="board-header">
+              <div class="board-title">➕ Build Custom Multi-Step Routine</div>
+            </div>
+            <form onsubmit="createRoutineFromUI(event)" style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="text" id="newRoutineIcon" class="modal-input" style="width:68px;text-align:center;" value="🚀" maxlength="4" aria-label="Routine icon" />
+                <input type="text" id="newRoutineName" class="modal-input" style="flex:1;min-width:170px;" placeholder="Routine Name (e.g. Gate QA Check)" required />
+                <input type="text" id="newRoutineTrigger" class="modal-input" style="flex:1;min-width:170px;" placeholder="Voice Trigger (e.g. start gate check)" required />
+              </div>
+              <textarea id="newRoutineCommands" class="modal-input" rows="3" placeholder="One Dost command per line, e.g.:&#10;weather in Bengaluru&#10;trip the 5 kv door interlock&#10;inject bearing fault in edgevibe" required></textarea>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="send-btn">+ Save Custom Routine</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================================================================== -->
+      <!-- TAB PANEL 5: VISUAL ENGINEERING LAB & HIL EXECUTIVE BRIDGE           -->
       <!-- ==================================================================== -->
       <div class="tab-panel" id="panel-lab">
         <div class="panel-inner">
+          <div class="board-card">
+            <div class="board-header">
+              <div>
+                <div class="board-title" style="color:var(--accent-emerald);">🎛️ Voice-to-Labs Virtual ATE Executive (<code>ks_hil_bus_v1</code>)</div>
+                <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:2px;">
+                  Command open lab tabs live by voice/chat or 1-click buttons across FX5U PLC, EdgeVibe FFT, Dataflow PID, 2D SLAM &amp; 3D Rack.
+                </div>
+              </div>
+              <a href="hil-rack.html" class="glass-action-btn" style="border-color:rgba(56,189,248,.45);color:#7dd3fc;">🎛️ Open 3-Bay HIL Rack ↗</a>
+            </div>
+            <div class="hil-quick-grid">
+              <button type="button" class="protocol-btn" onclick="hilExecCmd('PLC:TRIP_DOOR', 'plc-ladder.html')">⚡ Trip 5 kV Door</button>
+              <button type="button" class="protocol-btn" onclick="hilExecCmd('PLC:RESET', 'plc-ladder.html')">🔑 Reset FX5U PLC</button>
+              <button type="button" class="protocol-btn" onclick="hilExecCmd('VIBE:FAULT bpfo', 'edgevibe.html')">💥 Inject BPFO Fault</button>
+              <button type="button" class="protocol-btn" onclick="hilExecCmd('VIBE:FAULT healthy', 'edgevibe.html')">✅ Healthy Bearing</button>
+              <button type="button" class="protocol-btn" onclick="hilExecCmd('PID:SP 85', 'dataflow.html?preset=pid_loop&view=fp')">🌡️ PID Setpoint 85°C</button>
+              <button type="button" class="protocol-btn" onclick="hilExecCmd('SLM:PAUSE', 'slam.html')">🤖 Pause SLAM Rover</button>
+              <button type="button" class="protocol-btn" onclick="hilExecCmd('RACK:BOOT', 'rack-tour.html')">🧊 Boot 3D ATE Rack</button>
+              <button type="button" class="protocol-btn" onclick="triggerPrompt('ping all labs')">📡 Ping All Open Labs</button>
+            </div>
+            <div class="hil-exec-console" id="hilExecLogBox">[HIL] Listening on BroadcastChannel("ks_hil_bus_v1") — try opening FX5U PLC or EdgeVibe in another tab and click any command!</div>
+          </div>
           <div class="visual-lab-widget">
             <div class="board-header">
               <div class="board-title" style="color:var(--accent-cyan);">⚡ Interactive 4–20mA Current Loop & 12-Bit ADC Simulator</div>
@@ -1873,6 +2018,7 @@
       <!-- Bottom Floating Command Bar (Always accessible across tabs) -->
       <div class="command-dock" id="commandDock">
         <div class="attach-preview-bar" id="attachmentPreviewBar">
+          <img id="attachmentThumb" class="attach-thumb" alt="Captured preview" />
           <span id="attachmentPreviewLabel">📎 Attached file</span>
           <button type="button" class="glass-action-btn" onclick="clearPendingAttachment()" style="padding:3px 8px;font-size:0.7rem;">✕ Remove</button>
         </div>
@@ -1880,6 +2026,12 @@
           <input type="file" id="chatFileInput" accept="image/*,.csv,.json,.txt,.md,.py" style="display:none" onchange="onChatFileSelected(event)" />
           <button type="button" class="voice-mic-btn" id="micBtn" onclick="toggleVoiceRecognition()" title="Voice Input (with Live Audio FFT)">
             🎙️
+          </button>
+          <button type="button" class="voice-mic-btn" id="cameraSnapBtn" onclick="openVisionCaptureModal('camera')" title="Live Camera Vision Inspector (PCB / Oscilloscope / VI)">
+            📷
+          </button>
+          <button type="button" class="voice-mic-btn" id="screenSnapBtn" onclick="openVisionCaptureModal('screen')" title="Capture Screen / Window Frame for AI Diagnosis">
+            🖥️
           </button>
           <button type="button" class="voice-mic-btn" id="attachFileBtn" onclick="document.getElementById('chatFileInput').click()" title="Attach Image / Screenshot / CSV / JSON Telemetry">
             📎
@@ -1911,6 +2063,35 @@
         <button type="button" class="glass-action-btn" onclick="closeHeyDostPopup()">✕ Dismiss</button>
         <button type="button" class="glass-action-btn" onclick="openHeyDostPopup(true)" style="border-color:rgba(56,189,248,0.45);color:#7dd3fc;">🎙️ Listen Again</button>
         <button type="button" class="send-btn" onclick="runHeyDostCommand()">Run Now ↗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Camera & Screen Vision Inspector Modal -->
+  <div class="modal-backdrop" id="visionCaptureModal">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="font-family:var(--font-display);font-size:1.05rem;font-weight:700;" id="visionModalTitle">📷 Live Camera Vision Inspector</div>
+        <button type="button" class="glass-action-btn" onclick="closeVisionCaptureModal()">✕</button>
+      </div>
+      <div class="vision-video-wrap">
+        <video id="visionLiveVideo" autoplay playsinline muted></video>
+      </div>
+      <div id="visionCaptureStatus" style="font-family:var(--font-mono);font-size:0.73rem;color:var(--text-secondary);">Point camera at a PCB, oscilloscope, multimeter, or error screen — or use Screen Capture.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="glass-action-btn" id="btnSwitchCamFacing" onclick="switchVisionCameraFacing()">🔄 Flip Cam</button>
+          <button type="button" class="glass-action-btn" onclick="openVisionCaptureModal('screen')">🖥️ Screen Capture</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="glass-action-btn" onclick="closeVisionCaptureModal()">Cancel</button>
+          <button type="button" class="send-btn" id="btnSnapVisionFrame" onclick="snapVisionFrame()">📸 Snap &amp; Attach</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="suggestion-chip" onclick="presetVisionPrompt('Identify all components or signals in this image and diagnose any fault.')">🔬 Diagnose PCB / Scope</button>
+        <button type="button" class="suggestion-chip" onclick="presetVisionPrompt('Read the waveform/numbers visible in this frame and summarize telemetry.')">📈 Read Display Values</button>
+        <button type="button" class="suggestion-chip" onclick="presetVisionPrompt('Explain what this LabVIEW/code error dialog means and give the exact fix.')">🛠️ Debug Error Dialog</button>
       </div>
     </div>
   </div>
@@ -2288,7 +2469,7 @@
     };
 
     function switchWorkspaceTab(tabName) {
-      ['chat', 'plugins', 'tasks', 'radar', 'memory', 'lab'].forEach(name => {
+      ['chat', 'plugins', 'tasks', 'radar', 'memory', 'routines', 'lab'].forEach(name => {
         document.getElementById(`tabBtn-${name}`)?.classList.toggle('active', name === tabName);
         document.getElementById(`panel-${name}`)?.classList.toggle('active', name === tabName);
       });
@@ -2296,6 +2477,8 @@
         refreshLiveRadar(false);
       } else if (tabName === 'plugins') {
         renderPluginsTab();
+      } else if (tabName === 'routines' && typeof renderRoutinesTab === 'function') {
+        renderRoutinesTab();
       }
       if (window.DostAdvanced) {
         window.DostAdvanced.setKnowledgeGraphActive(tabName === 'memory' && memoryViewMode === 'graph');
@@ -2305,6 +2488,7 @@
     function renderAllTabsUI() {
       const activeTasks = dostState.tasks.filter(t => t.status !== 'done');
       const memCount = dostState.memories.length;
+      const rtCount = typeof getAllRoutines === 'function' ? getAllRoutines().length : 4;
 
       // Update counters safely
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -2312,9 +2496,13 @@
       setTxt('sideTaskCount', activeTasks.length);
       setTxt('topMemCount', memCount);
       setTxt('sideMemCount', memCount);
+      setTxt('topRoutineCount', rtCount);
+      setTxt('sideRoutineCount', rtCount);
+      setTxt('routinesCountLbl', rtCount);
       setTxt('tickerTasksVal', `${activeTasks.length} Open Tabs`);
       setTxt('tickerMemVal', `${memCount} Notes Stored`);
       renderPluginsTab();
+      if (typeof renderRoutinesTab === 'function') renderRoutinesTab();
       if (window.DostAdvanced) window.DostAdvanced.refreshKnowledgeGraph();
 
       // Render Tasks Tab
@@ -2487,7 +2675,8 @@
             pin: pass,
             memories: dostState.memories || [],
             tasks: dostState.tasks || [],
-            shortcuts: localShortcuts
+            shortcuts: localShortcuts,
+            routines: typeof getCustomRoutines === 'function' ? getCustomRoutines() : []
           })
         });
         const data = await resp.json();
@@ -2498,6 +2687,9 @@
         if (Array.isArray(data.tasks)) dostState.tasks = data.tasks;
         if (data.shortcuts && typeof data.shortcuts === 'object') {
           localStorage.setItem('dost_learned_shortcuts', JSON.stringify(data.shortcuts));
+        }
+        if (Array.isArray(data.routines)) {
+          localStorage.setItem('dost_routines_v1', JSON.stringify(data.routines.filter(r => !r.builtin)));
         }
         saveDostState();
         renderAllTabsUI();
@@ -3703,6 +3895,52 @@
         return { assistant_name: 'Dost.ai OS', engine_used: 'Local CSV / JSON Telemetry Plotter', agent_steps: localSteps, reply_markdown: `### 📊 Interactive Telemetry Analysis — \`${tl.filename}\`\n\n| Channel | Samples | Min | Max | Mean | RMS |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n${rowsMd}`, visual_telemetry: tl, suggestions: ['diagnostics', 'export notes'], latency_ms: Math.round(performance.now() - t0) };
       }
 
+      // 2B-2. Voice-to-Labs Virtual ATE Executive (BroadcastChannel ks_hil_bus_v1)
+      const hilCmd = (!activeAttachment && window.DostAdvanced?.parseHilVoiceCommand)
+        ? window.DostAdvanced.parseHilVoiceCommand(userMessage)
+        : null;
+      if (hilCmd && typeof sendHilBatch === 'function') {
+        const resList = await sendHilBatch(hilCmd.cmds);
+        const liveCnt = resList.filter(r => r.liveAck).length;
+        resList.forEach(r => {
+          localSteps.push({
+            icon: '🎛️',
+            tool: 'hil_bus_scpi',
+            summary: `${r.cmd} → ${r.liveAck ? r.reply : 'Broadcast sent (open lab tab to inspect visually)'}`
+          });
+        });
+        const tbl = resList.map(r => `| \`${r.cmd}\` | ${r.liveAck ? '✅ Live ACK' : '📡 Broadcast'} | \`${r.reply}\` |`).join('\n');
+        return {
+          assistant_name: 'Dost.ai OS',
+          engine_used: `HIL Virtual ATE Executive (${liveCnt}/${resList.length} Live ACKs)`,
+          agent_steps: localSteps,
+          launch_action: { labHref: hilCmd.targetUrl, labLabel: `Open ${hilCmd.targetLab}` },
+          reply_markdown: `### 🎛️ Virtual ATE Command Executed — **${hilCmd.targetLab}**\n\n| SCPI / HIL Command | Bus Status | Response |\n| :--- | :--- | :--- |\n${tbl}\n\n${liveCnt ? '*Executed directly inside your open portfolio lab tab over `BroadcastChannel("ks_hil_bus_v1")`.*' : `*No \`${hilCmd.targetLab}\` tab was open yet — click **Open ${hilCmd.targetLab}** above and run again for live hardware telemetry ACK!*`}`,
+          suggestions: ['ping all labs', 'trip the 5 kv door interlock', 'inject bearing fault in edgevibe', 'boot ate rack'],
+          latency_ms: Math.round(performance.now() - t0)
+        };
+      }
+
+      // 2B-3. Cross-Device Smart Routines Engine Triggers
+      const matchedRoutine = (!activeAttachment && typeof matchSmartRoutineQuery === 'function')
+        ? matchSmartRoutineQuery(q)
+        : null;
+      if (matchedRoutine && typeof executeRoutineSteps === 'function') {
+        return await executeRoutineSteps(matchedRoutine, t0, localSteps);
+      }
+      if (/^(list routines|show routines|my routines)\b/i.test(q) && typeof getAllRoutines === 'function') {
+        const listMd = getAllRoutines().map(r => `- ${r.icon} **${r.name}** — say *"${r.trigger}"* (${r.steps.length} steps)`).join('\n');
+        localSteps.push({ icon: '⚡', tool: 'list_smart_routines', summary: `Loaded ${getAllRoutines().length} routines` });
+        return {
+          assistant_name: 'Dost.ai OS',
+          engine_used: 'Smart Routines Engine',
+          agent_steps: localSteps,
+          reply_markdown: `### ⚡ Available Smart Routines\n\n${listMd}`,
+          suggestions: ['morning mode', 'lab bench mode', 'focus routine', 'end of day wrap'],
+          latency_ms: Math.round(performance.now() - t0)
+        };
+      }
+
       // 2C. Autonomous Multi-Step Planner for Compound Queries ("weather in Bengaluru and dbm -10 and crc 01 03")
       const subTasks = (!activeAttachment && window.DostAdvanced) ? window.DostAdvanced.extractMultiToolTasks(userMessage) : null;
       if (subTasks) {
@@ -3780,10 +4018,14 @@
                 }
               }
             }
+            const imgMetaAction = activeAttachment?.kind === 'image'
+              ? { saveText: `[Vision ${activeAttachment.name || 'Frame'}] ${llmRes.reply.replace(/[#*`]/g, '').slice(0, 220)}` }
+              : null;
             return {
               assistant_name: 'Dost.ai OS',
-              engine_used: llmRes.engine,
+              engine_used: activeAttachment?.kind === 'image' ? `${llmRes.engine} (Vision)` : llmRes.engine,
               agent_steps: localSteps,
+              launch_action: imgMetaAction,
               reply_markdown: llmRes.reply,
               suggestions: ['Give me a full status briefing on all my open tabs', 'weather in Bengaluru and dbm -10', 'Explain LabVIEW QMH vs DQMH architecture'],
               latency_ms: Math.round(performance.now() - t0)
@@ -3792,43 +4034,63 @@
         } catch (err) {
           apiErrorNote = `> ⚠️ **Direct API Notice:** \`${err.message || 'Request failed'}\` — check your API key/model in **⚙️ Gemini / Setup**.\n\n`;
         }
-      } else if (activeAttachment?.kind === 'image') {
-        return {
-          assistant_name: 'Dost.ai OS',
-          engine_used: 'Local Image Inspector',
-          agent_steps: localSteps,
-          reply_markdown: `### 🖼️ Image Attached: \`${activeAttachment.name}\`\n- **Original Dimensions:** \`${activeAttachment.width} × ${activeAttachment.height} px\` (scaled to \`${activeAttachment.scaledW} × ${activeAttachment.scaledH} px\`)\n\n> 💡 *Add a Gemini, Groq Vision, OpenRouter, or Claude key in **⚙️ Gemini / Setup** so Dost can analyze screenshots & circuit diagrams directly!*`,
-          latency_ms: Math.round(performance.now() - t0)
-        };
       }
 
-      // 5. Optional Cloudflare Worker Proxy or Custom Backend (/api/chat) for key-free Visitor Mode
+      // 5. Optional Cloudflare Worker Proxy or Custom Backend (/api/chat) for key-free Visitor & Vision Mode
       const proxyBase = (savedBackendUrl && !savedBackendUrl.includes('dost-ai-personal-assistant.onrender.com'))
         ? savedBackendUrl
         : DEFAULT_PROXY_URL;
       if (proxyBase && proxyBase.startsWith('http')) {
         try {
           const ac = new AbortController();
-          const tOut = setTimeout(() => ac.abort(), 15000);
+          const tOut = setTimeout(() => ac.abort(), 20000);
           const chatUrl = proxyBase.includes('workers.dev') ? proxyBase.replace(/\/+$/, '') : `${proxyBase.replace(/\/+$/, '')}/api/chat`;
+          const payload = {
+            message: userMessage,
+            history: conversationHistory.slice(-8),
+            client_state: { tasks: dostState.tasks, memories: dostState.memories }
+          };
+          if (activeAttachment?.kind === 'image' && activeAttachment.dataUrl) {
+            payload.image = {
+              name: activeAttachment.name || 'capture.jpg',
+              mimeType: activeAttachment.mimeType || 'image/jpeg',
+              dataUrl: activeAttachment.dataUrl
+            };
+            localSteps.push({ icon: '👁️', tool: 'vision_edge_relay', summary: `Sent ${activeAttachment.scaledW}×${activeAttachment.scaledH} image to Vision proxy` });
+          }
           const resp = await fetch(chatUrl, {
             method: 'POST', signal: ac.signal,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              message: userMessage,
-              history: conversationHistory.slice(-8),
-              client_state: { tasks: dostState.tasks, memories: dostState.memories }
-            })
+            body: JSON.stringify(payload)
           });
           clearTimeout(tOut);
           if (resp.ok) {
             const data = await resp.json();
             if (data && data.reply_markdown) {
               if (localSteps.length && (!data.agent_steps || data.agent_steps.length === 0)) data.agent_steps = localSteps;
+              if (activeAttachment?.kind === 'image') {
+                data.launch_action = { saveText: `[Vision ${activeAttachment.name || 'Frame'}] ${data.reply_markdown.replace(/[#*`]/g, '').slice(0, 220)}` };
+              }
               return data;
             }
           }
         } catch {}
+      }
+
+      if (activeAttachment?.kind === 'image') {
+        const stats = window.DostAdvanced?.analyzeImageLocally
+          ? await window.DostAdvanced.analyzeImageLocally(activeAttachment.dataUrl)
+          : { width: activeAttachment.width, height: activeAttachment.height, meanLuma: 0, contrastPct: 0, edgeDensityPct: 0, aspectLabel: 'Image', hint: 'Captured cleanly.' };
+        localSteps.push({ icon: '📷', tool: 'local_vision_diagnostics', summary: `Analyzed ${stats.width}×${stats.height} frame offline (edge density ${stats.edgeDensityPct}%)` });
+        const summaryNote = `[Vision ${activeAttachment.name}] ${stats.width}x${stats.height} (${stats.aspectLabel}), luma=${stats.meanLuma}/255, contrast=${stats.contrastPct}%, edgeDensity=${stats.edgeDensityPct}% — ${userMessage.slice(0, 120)}`;
+        return {
+          assistant_name: 'Dost.ai OS',
+          engine_used: 'Local Vision Diagnostics (Offline Fallback)',
+          agent_steps: localSteps,
+          launch_action: { saveText: summaryNote },
+          reply_markdown: `### 📷 Visual Frame Diagnostics — \`${activeAttachment.name}\`\n\n| Metric | Measured Value |\n| :--- | :--- |\n| **Resolution** | \`${stats.width} × ${stats.height} px\` (${stats.aspectLabel}) |\n| **Mean Luminance** | \`${stats.meanLuma} / 255\` |\n| **Dynamic Contrast** | \`${stats.contrastPct}%\` |\n| **Edge Structure Density** | \`${stats.edgeDensityPct}%\` |\n\n**Scene Insight:** ${stats.hint}\n\n> 💡 *For full circuit/VI/error reasoning on live images, add a Gemini/Groq key in **⚙️ Gemini / Setup** or deploy the updated Cloudflare Worker with Gemini/Groq secrets.*`,
+          latency_ms: Math.round(performance.now() - t0)
+        };
       }
 
       // 6. Client-Side Smart Agent + Portfolio Knowledge + Wikipedia Lookup
@@ -3929,12 +4191,18 @@
         ? `<div class="inline-chart-box"><canvas id="${chartId}" width="720" height="220"></canvas></div>`
         : '';
 
-      const launchHtml = data.launch_action
-        ? `<div class="launch-action-row">
-             <a class="launch-app-btn" href="${data.launch_action.appHref}">📱 ${data.launch_action.label || 'Open Native App'}</a>
-             <a class="launch-browser-btn" href="${data.launch_action.webHref}" target="_blank" rel="noopener">🌐 Open in Browser</a>
-           </div>`
-        : '';
+      let launchHtml = '';
+      if (data.launch_action) {
+        const parts = [];
+        if (data.launch_action.appHref) parts.push(`<a class="launch-app-btn" href="${data.launch_action.appHref}">📱 ${data.launch_action.label || 'Open Native App'}</a>`);
+        if (data.launch_action.webHref) parts.push(`<a class="launch-browser-btn" href="${data.launch_action.webHref}" target="_blank" rel="noopener">🌐 Open in Browser</a>`);
+        if (data.launch_action.labHref) parts.push(`<a class="launch-app-btn" href="${data.launch_action.labHref}" target="_blank" rel="noopener">🚀 ${data.launch_action.labLabel || 'Open Live Lab'} ↗</a>`);
+        if (data.launch_action.saveText) {
+          const safeSave = String(data.launch_action.saveText).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+          parts.push(`<button type="button" class="launch-app-btn" data-savemem="${safeSave}" onclick="saveVisionNoteFromBtn(this)">💾 Save Finding to Memory Vault</button>`);
+        }
+        if (parts.length) launchHtml = `<div class="launch-action-row">${parts.join('')}</div>`;
+      }
 
       card.innerHTML = `
         <div class="assistant-meta-bar">
@@ -4022,8 +4290,22 @@
     window.clearPendingAttachment = function() {
       pendingAttachment = null;
       document.getElementById('attachmentPreviewBar')?.classList.remove('show');
+      const thumb = document.getElementById('attachmentThumb');
+      if (thumb) { thumb.style.display = 'none'; thumb.removeAttribute('src'); }
       const fi = document.getElementById('chatFileInput');
       if (fi) fi.value = '';
+    };
+    window.setImageAttachment = function(imgInfo) {
+      pendingAttachment = { kind: 'image', ...imgInfo };
+      const bar = document.getElementById('attachmentPreviewBar');
+      const lbl = document.getElementById('attachmentPreviewLabel');
+      const thumb = document.getElementById('attachmentThumb');
+      if (lbl) lbl.textContent = `🖼️ Image ready: ${imgInfo.name} (${imgInfo.scaledW}×${imgInfo.scaledH})`;
+      if (thumb && imgInfo.dataUrl) {
+        thumb.src = imgInfo.dataUrl;
+        thumb.style.display = 'block';
+      }
+      bar?.classList.add('show');
     };
     window.handleIncomingAttachment = async function(file) {
       if (!file || !window.DostAdvanced) return;
@@ -4032,10 +4314,8 @@
       if (file.type.startsWith('image/')) {
         try {
           const imgInfo = await window.DostAdvanced.resizeImageFileToDataUrl(file);
-          pendingAttachment = { kind: 'image', ...imgInfo };
-          if (lbl) lbl.textContent = `🖼️ Image ready: ${imgInfo.name} (${imgInfo.scaledW}×${imgInfo.scaledH})`;
-          bar?.classList.add('show');
-          showToast('🖼️ IMAGE ATTACHED', 'Send a message (e.g. "Analyze this screenshot")!');
+          window.setImageAttachment(imgInfo);
+          showToast('🖼️ IMAGE ATTACHED', 'Ask Dost to inspect PCB, scope, or error dialog!');
         } catch (e) { showToast('⚠️ IMAGE ERROR', e.message); }
       } else {
         const text = await file.text();
@@ -4064,7 +4344,16 @@
 
       const userBubble = document.createElement('div');
       userBubble.className = 'msg-user msg-row';
-      userBubble.textContent = pendingAttachment ? `${text} [📎 ${pendingAttachment.name || pendingAttachment.telemetry?.filename || 'file'}]` : text;
+      if (pendingAttachment?.kind === 'image' && pendingAttachment.dataUrl) {
+        const imgEl = document.createElement('img');
+        imgEl.className = 'msg-user-thumb';
+        imgEl.src = pendingAttachment.dataUrl;
+        imgEl.alt = pendingAttachment.name || 'Captured Frame';
+        userBubble.appendChild(imgEl);
+      }
+      const txtSpan = document.createElement('span');
+      txtSpan.textContent = pendingAttachment ? `${text} [📎 ${pendingAttachment.name || pendingAttachment.telemetry?.filename || 'file'}]` : text;
+      userBubble.appendChild(txtSpan);
       stream.appendChild(userBubble);
 
       const panel = document.getElementById('panel-chat');
@@ -4773,6 +5062,323 @@
       showToast('📲 INSTALL IN CHROME', 'Open this page in Chrome (not an in-app viewer), tap ⋮ → Add to Home screen / Install app.');
     };
 
+    // ============================================================================
+    // 6. VISION CAM/SCREEN INSPECTOR, SMART ROUTINES & HIL LAB EXECUTIVE BRIDGE
+    // ============================================================================
+    let visionMediaStream = null;
+    let visionCamFacing = 'environment';
+
+    window.saveVisionNoteFromBtn = function(btn) {
+      const txt = btn?.dataset?.savemem || '';
+      if (!txt) return;
+      dostState.memories.unshift({
+        id: 'm-vis-' + Date.now(),
+        topic: 'Vision Inspection',
+        content: txt,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      saveDostState();
+      btn.textContent = '✅ Saved to Memory Vault';
+      btn.disabled = true;
+      showToast('🧠 VISION FINDING SAVED', txt.slice(0, 60));
+    };
+
+    function stopVisionStream() {
+      if (visionMediaStream) {
+        visionMediaStream.getTracks().forEach(t => { try { t.stop(); } catch {} });
+        visionMediaStream = null;
+      }
+      const vid = document.getElementById('visionLiveVideo');
+      if (vid) vid.srcObject = null;
+    }
+
+    window.closeVisionCaptureModal = function() {
+      stopVisionStream();
+      document.getElementById('visionCaptureModal')?.classList.remove('open');
+    };
+
+    window.openVisionCaptureModal = async function(mode = 'camera') {
+      const modal = document.getElementById('visionCaptureModal');
+      const titleEl = document.getElementById('visionModalTitle');
+      const statusEl = document.getElementById('visionCaptureStatus');
+      const vid = document.getElementById('visionLiveVideo');
+      const flipBtn = document.getElementById('btnSwitchCamFacing');
+      if (modal) modal.classList.add('open');
+      stopVisionStream();
+      if (titleEl) titleEl.textContent = mode === 'screen' ? '🖥️ Screen / Window Vision Capture' : '📷 Live Camera Vision Inspector';
+      if (flipBtn) flipBtn.style.display = mode === 'camera' ? 'inline-flex' : 'none';
+      if (statusEl) statusEl.textContent = mode === 'screen' ? 'Requesting screen/window capture permission...' : 'Starting camera stream...';
+      try {
+        if (!navigator.mediaDevices) throw new Error('MediaDevices API unavailable in this context');
+        visionMediaStream = mode === 'screen'
+          ? await navigator.mediaDevices.getDisplayMedia({ video: { cursor: 'always' }, audio: false })
+          : await navigator.mediaDevices.getUserMedia({ video: { facingMode: visionCamFacing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+        if (vid) {
+          vid.srcObject = visionMediaStream;
+          await vid.play().catch(() => {});
+        }
+        visionMediaStream.getVideoTracks().forEach(tr => {
+          tr.onended = () => {
+            if (document.getElementById('visionCaptureModal')?.classList.contains('open') && statusEl) {
+              statusEl.textContent = 'Stream ended — reopen camera/screen or click Cancel.';
+            }
+          };
+        });
+        if (statusEl) statusEl.textContent = 'Live preview ready! Frame your target and click "📸 Snap & Attach".';
+      } catch (e) {
+        if (statusEl) statusEl.textContent = `⚠️ Could not open ${mode}: ${e.message || 'Permission denied'}. You can still use 📎 file upload!`;
+      }
+    };
+
+    window.switchVisionCameraFacing = function() {
+      visionCamFacing = visionCamFacing === 'environment' ? 'user' : 'environment';
+      window.openVisionCaptureModal('camera');
+    };
+
+    window.snapVisionFrame = function() {
+      const vid = document.getElementById('visionLiveVideo');
+      if (!vid || !vid.videoWidth || !vid.videoHeight) {
+        showToast('⚠️ NO LIVE FRAME', 'Wait for video preview to load or use 📎 attachment.');
+        return;
+      }
+      const scale = Math.min(1, 1024 / Math.max(vid.videoWidth, vid.videoHeight));
+      const w = Math.max(1, Math.round(vid.videoWidth * scale));
+      const h = Math.max(1, Math.round(vid.videoHeight * scale));
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(vid, 0, 0, w, h);
+      const dataUrl = cv.toDataURL('image/jpeg', 0.86);
+      const name = `vision-snap-${new Date().toISOString().slice(11, 19).replace(/:/g, '')}.jpg`;
+      window.setImageAttachment({ name, mimeType: 'image/jpeg', width: vid.videoWidth, height: vid.videoHeight, scaledW: w, scaledH: h, dataUrl });
+      window.closeVisionCaptureModal();
+      const inp = document.getElementById('userPromptInput');
+      if (inp) {
+        if (!inp.value.trim()) inp.value = 'Inspect this engineering frame and explain what is shown.';
+        inp.focus();
+      }
+      showToast('📸 FRAME ATTACHED', `Captured ${w}×${h} frame — press Send to inspect!`);
+    };
+
+    window.presetVisionPrompt = function(txt) {
+      const inp = document.getElementById('userPromptInput');
+      if (inp) inp.value = txt;
+      const vid = document.getElementById('visionLiveVideo');
+      if (vid && vid.videoWidth) {
+        window.snapVisionFrame();
+        if (inp) inp.value = txt;
+      }
+    };
+
+    // Smart Routines Engine
+    function getCustomRoutines() {
+      try {
+        const arr = JSON.parse(localStorage.getItem('dost_routines_v1') || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+    function getAllRoutines() {
+      const builtins = window.DostAdvanced?.DEFAULT_ROUTINES || [
+        { id: 'rt-morning', name: 'Morning Mode', icon: '☀️', trigger: 'morning mode', desc: 'Weather + Radar + Open Tabs briefing', builtin: true, steps: [{ kind: 'weather', arg: 'Bengaluru', label: 'Weather: Bengaluru' }] },
+        { id: 'rt-bench', name: 'Lab Bench Mode', icon: '⚡', trigger: 'lab bench mode', desc: 'Amber Core + HIL Bench Pings', builtin: true, steps: [{ kind: 'hud_palette', arg: 'amber', label: 'Amber Core HUD' }] },
+        { id: 'rt-focus', name: 'Deep Focus Mode', icon: '🛡️', trigger: 'focus routine', desc: '25:00 Focus countdown + Lofi', builtin: true, steps: [{ kind: 'focus_timer', arg: '25', label: '25:00 Focus Timer' }] },
+        { id: 'rt-eod', name: 'End-of-Day Wrap', icon: '🌙', trigger: 'end of day wrap', desc: 'Self-Reflection + Tasks Audit + KV Sync', builtin: true, steps: [{ kind: 'reflection', arg: '', label: 'Reflection Loop' }] }
+      ];
+      return [...builtins, ...getCustomRoutines()];
+    }
+    window.renderRoutinesTab = function() {
+      const grid = document.getElementById('routinesGrid');
+      const rts = getAllRoutines();
+      const sCount = document.getElementById('sideRoutineCount');
+      const tCount = document.getElementById('topRoutineCount');
+      const hCount = document.getElementById('routinesCountLbl');
+      if (sCount) sCount.textContent = rts.length;
+      if (tCount) tCount.textContent = rts.length;
+      if (hCount) hCount.textContent = rts.length;
+      if (!grid) return;
+      grid.innerHTML = rts.map(rt => {
+        const safeId = String(rt.id).replace(/'/g, '');
+        return `<div class="routine-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="font-family:var(--font-display);font-weight:700;font-size:0.98rem;color:#f8fafc;">${rt.icon || '⚡'} ${rt.name}</div>
+            <span class="mini-badge">${rt.builtin ? 'BUILT-IN' : 'CUSTOM'}</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--text-secondary);line-height:1.4;">${rt.desc || 'Multi-step Dost.ai automation'}</div>
+          <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--accent-cyan);">Voice: "${rt.trigger}"</div>
+          <div class="routine-steps-list">${(rt.steps || []).map((st, idx) => `<div>${idx + 1}. ${st.label || st.arg || st.kind}</div>`).join('')}</div>
+          <div style="display:flex;gap:8px;margin-top:auto;padding-top:4px;">
+            <button type="button" class="send-btn" style="flex:1;justify-content:center;padding:7px 10px;font-size:0.78rem;" onclick="runSmartRoutine('${safeId}')">▶ Run Routine</button>
+            ${rt.builtin ? '' : `<button type="button" class="glass-action-btn" onclick="deleteRoutineItem('${safeId}')" title="Delete custom routine">🗑️</button>`}
+          </div>
+        </div>`;
+      }).join('');
+    };
+    window.createRoutineFromUI = function(e) {
+      e.preventDefault();
+      const icon = (document.getElementById('newRoutineIcon')?.value || '🚀').trim() || '🚀';
+      const name = (document.getElementById('newRoutineName')?.value || '').trim();
+      const trigger = (document.getElementById('newRoutineTrigger')?.value || '').trim().toLowerCase();
+      const rawLines = (document.getElementById('newRoutineCommands')?.value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 8);
+      if (!name || !trigger || !rawLines.length) return;
+      const custom = getCustomRoutines();
+      custom.unshift({
+        id: 'rt-' + Date.now(),
+        name,
+        icon,
+        trigger,
+        desc: `${rawLines.length}-step custom Dost.ai routine`,
+        steps: rawLines.map(cmd => ({ kind: 'cmd', arg: cmd, label: cmd })),
+        builtin: false,
+        updatedAt: Date.now()
+      });
+      localStorage.setItem('dost_routines_v1', JSON.stringify(custom.slice(0, 20)));
+      document.getElementById('newRoutineName').value = '';
+      document.getElementById('newRoutineTrigger').value = '';
+      document.getElementById('newRoutineCommands').value = '';
+      window.renderRoutinesTab();
+      showToast('⚡ ROUTINE CREATED', `"${name}" saved (say "${trigger}")`);
+    };
+    window.deleteRoutineItem = function(id) {
+      const next = getCustomRoutines().filter(r => r.id !== id);
+      localStorage.setItem('dost_routines_v1', JSON.stringify(next));
+      window.renderRoutinesTab();
+    };
+    function matchSmartRoutineQuery(q) {
+      const clean = String(q || '').toLowerCase().trim().replace(/^(?:hey\s+dost|dost|run|start|execute|activate)\s+/i, '').trim();
+      return getAllRoutines().find(r => {
+        const tr = (r.trigger || '').toLowerCase();
+        return tr && (clean === tr || clean.includes(tr) || q.includes(tr));
+      }) || null;
+    }
+    async function executeRoutineSteps(rt, t0, localSteps) {
+      const stepResults = [];
+      for (const st of (rt.steps || [])) {
+        if (st.kind === 'weather') {
+          const p = await runPluginOrchestrator(`weather in ${st.arg || 'Bengaluru'}`, localSteps);
+          stepResults.push(`**${st.label}:** ${p ? p.md.replace(/\n+/g, ' ').slice(0, 170) : 'Weather fetched.'}`);
+        } else if (st.kind === 'radar') {
+          await refreshLiveRadar(false);
+          localSteps.push({ icon: '📡', tool: 'routine_radar_sync', summary: `Pulled ${liveVisitorsCache.length} visitor events & ${liveGithubCache.length} repos` });
+          stepResults.push(`**Portfolio & GitHub Radar:** ${liveVisitorsCache.length} visitor event(s), ${liveGithubCache.length} repo(s) synced.`);
+        } else if (st.kind === 'tasks_brief') {
+          const open = dostState.tasks.filter(t => t.status !== 'done');
+          localSteps.push({ icon: '📋', tool: 'routine_tasks_audit', summary: `Audited ${open.length} open task(s)` });
+          stepResults.push(`**Active Tasks (${open.length} Open):** ` + (open.slice(0, 3).map(t => `[${t.priority}] ${t.title}`).join(' · ') || 'All complete!'));
+        } else if (st.kind === 'hud_palette') {
+          setHudPalette(st.arg === 'amber');
+          localSteps.push({ icon: '🎨', tool: 'routine_hud_theme', summary: `HUD set to ${st.arg === 'amber' ? 'Amber Core' : 'Holo Cyan'}` });
+          stepResults.push(`**HUD Theme:** Switched to **${st.arg === 'amber' ? 'Amber Core' : 'Holo Cyan'}**.`);
+        } else if (st.kind === 'focus_timer') {
+          startFocusTimer(true);
+          localSteps.push({ icon: '🛡️', tool: 'routine_focus_timer', summary: 'Armed 25:00 Deep Focus countdown' });
+          stepResults.push('**Deep Focus Timer:** Armed 25:00 countdown.');
+        } else if (st.kind === 'spotify_play') {
+          const sp = await runPluginOrchestrator(`play ${st.arg || 'lofi beats'} on spotify`, localSteps);
+          stepResults.push(`**Spotify Connect:** ${sp ? sp.md.replace(/\n+/g, ' ').slice(0, 140) : 'Queued playback / browser launcher.'}`);
+        } else if (st.kind === 'hil_scpi') {
+          const r = await sendHilCommand(st.arg);
+          localSteps.push({ icon: '🎛️', tool: 'routine_hil_scpi', summary: `${r.cmd} -> ${r.reply}` });
+          stepResults.push(`**HIL \`${r.cmd}\`:** ${r.liveAck ? '✅ ' : '📡 '}\`${r.reply}\``);
+        } else if (st.kind === 'reflection') {
+          localSteps.push({ icon: '🌙', tool: 'routine_reflection', summary: `Reviewed ${traceLog.length} traces & ${dostState.memories.length} memories` });
+          stepResults.push(`**Self-Reflection:** Reviewed ${traceLog.length} traces; ${dostState.memories.length} vault memories verified.`);
+        } else if (st.kind === 'cloud_sync') {
+          const res = await window.syncCloudVault('merge', true);
+          localSteps.push({ icon: '☁️', tool: 'routine_kv_sync', summary: res.ok ? `Synced via ${res.storage}` : `Skipped (${res.error})` });
+          stepResults.push(`**Cloudflare KV Sync:** ${res.ok ? `Synced (${res.memoriesCount} memories, ${res.tasksCount} tasks).` : `Skipped locally (${res.error}).`}`);
+        } else {
+          const hilMatch = window.DostAdvanced?.parseHilVoiceCommand?.(st.arg);
+          if (hilMatch) {
+            const rs = await sendHilBatch(hilMatch.cmds);
+            stepResults.push(`**${st.label}:** ${rs.map(x => `\`${x.cmd}\` -> ${x.reply}`).join('; ')}`);
+          } else {
+            const calc = evaluateLocalTooling(st.arg);
+            if (calc) stepResults.push(`**${st.label}:** ${calc.summary}`);
+            else {
+              const pl = await runPluginOrchestrator(st.arg, localSteps);
+              stepResults.push(`**${st.label}:** ${pl ? pl.md.replace(/\n+/g, ' ').slice(0, 140) : 'Completed step.'}`);
+            }
+          }
+        }
+      }
+      playHudSfx('protocol');
+      return {
+        assistant_name: 'Dost.ai OS',
+        engine_used: `Smart Routines Engine (${rt.name})`,
+        agent_steps: localSteps,
+        reply_markdown: `### ${rt.icon || '⚡'} Routine Complete: **${rt.name}**\n\n` + stepResults.map((x, i) => `${i + 1}. ${x}`).join('\n'),
+        suggestions: ['morning mode', 'lab bench mode', 'focus routine', 'end of day wrap'],
+        latency_ms: Math.round(performance.now() - t0)
+      };
+    }
+    window.runSmartRoutine = async function(id) {
+      const rt = getAllRoutines().find(r => r.id === id);
+      if (!rt) return;
+      switchWorkspaceTab('chat');
+      await submitMessage(rt.trigger || `run ${rt.name}`);
+    };
+
+    // Voice-to-Labs Virtual ATE Executive (BroadcastChannel ks_hil_bus_v1)
+    const dostHilChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('ks_hil_bus_v1') : null;
+    const hilPendingWaiters = [];
+    function logHilTraffic(line, isErr = false) {
+      const box = document.getElementById('hilExecLogBox');
+      if (!box) return;
+      const d = document.createElement('div');
+      d.style.color = isErr ? '#fda4af' : '#bae6fd';
+      d.textContent = `[${new Date().toLocaleTimeString([], { hour12: false })}] ${line}`;
+      box.appendChild(d);
+      while (box.children.length > 24) box.removeChild(box.firstChild);
+      box.scrollTop = box.scrollHeight;
+    }
+    if (dostHilChannel) {
+      dostHilChannel.onmessage = (ev) => {
+        const m = ev.data || {};
+        if (!m || m.src === 'dost_ai') return;
+        if (m.type === 'scpi_resp') {
+          logHilTraffic(`RX [${m.src}] << ${m.cmd}: ${m.data}`);
+          for (let i = hilPendingWaiters.length - 1; i >= 0; i--) {
+            const w = hilPendingWaiters[i];
+            if (!w.resolved && (!m.cmd || String(m.cmd).toUpperCase() === w.cmdUpper)) {
+              w.resolve({ cmd: w.cmd, reply: `${m.src.toUpperCase()}: ${m.data}`, liveAck: true });
+              hilPendingWaiters.splice(i, 1);
+            }
+          }
+        }
+      };
+    }
+    function sendHilCommand(cmd, timeoutMs = 340) {
+      const clean = String(cmd || '').trim();
+      if (!dostHilChannel || !clean) return Promise.resolve({ cmd: clean, reply: 'BroadcastChannel unavailable', liveAck: false });
+      logHilTraffic(`TX [DOST.AI] >> ${clean}`);
+      return new Promise((resolve) => {
+        const w = { cmd: clean, cmdUpper: clean.toUpperCase(), resolved: false, resolve: (val) => { w.resolved = true; resolve(val); } };
+        hilPendingWaiters.push(w);
+        try {
+          dostHilChannel.postMessage({ ts: Date.now(), src: 'dost_ai', type: 'scpi', cmd: clean });
+        } catch {}
+        setTimeout(() => {
+          if (!w.resolved) {
+            const idx = hilPendingWaiters.indexOf(w);
+            if (idx >= 0) hilPendingWaiters.splice(idx, 1);
+            resolve({ cmd: clean, reply: 'Dispatched on ks_hil_bus_v1 (no active lab listener)', liveAck: false });
+          }
+        }, timeoutMs);
+      });
+    }
+    async function sendHilBatch(cmds) {
+      const out = [];
+      for (const c of (cmds || [])) out.push(await sendHilCommand(c));
+      return out;
+    }
+    window.hilExecCmd = async function(cmd, labUrl) {
+      const res = await sendHilCommand(cmd);
+      if (res.liveAck) {
+        showToast('🎛️ HIL ACK RECEIVED', `${res.cmd} → ${res.reply}`);
+      } else {
+        showToast('📡 HIL SENT', `${res.cmd} broadcast on ks_hil_bus_v1${labUrl ? ` (open ${labUrl} to view)` : ''}`);
+      }
+    };
+
     // Boot: Restore HUD Palette, Render Plugins & Tabs, Mount Knowledge Graph & Greet Kiran
     if (localStorage.getItem('dost_hud_theme') === 'amber') setHudPalette(true);
     syncHudTelemetry();
@@ -4808,6 +5414,7 @@
         if (askParam) {
           setTimeout(() => submitMessage(askParam), 350);
         }
+        renderRoutinesTab();
       }
       const activeTasks = dostState.tasks.filter(t => t.status !== 'done');
       const activeProxyUrl = (savedBackendUrl || DEFAULT_PROXY_URL || '').trim();

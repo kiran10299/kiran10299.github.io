@@ -863,12 +863,213 @@ sys.stdout = __dost_out
     return wakeRunning;
   }
 
+  // -------------------- 8. OFFLINE IMAGE TELEMETRY INSPECTOR --------------------
+  function analyzeImageLocally(dataUrl) {
+    return new Promise((resolve) => {
+      if (!dataUrl || typeof Image === 'undefined') {
+        resolve({ width: 0, height: 0, meanLuma: 0, contrastPct: 0, edgeDensityPct: 0, aspectLabel: 'Unknown', hint: 'No frame decoded' });
+        return;
+      }
+      const img = new Image();
+      img.onerror = () => resolve({ width: 0, height: 0, meanLuma: 0, contrastPct: 0, edgeDensityPct: 0, aspectLabel: 'Invalid', hint: 'Could not decode image frame' });
+      img.onload = () => {
+        const w = Math.min(256, img.width || 128);
+        const h = Math.max(1, Math.round(((img.height || 128) / Math.max(1, img.width || 128)) * w));
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const px = ctx.getImageData(0, 0, w, h).data;
+        const n = w * h;
+        const lum = new Float32Array(n);
+        let sum = 0, minL = 255, maxL = 0;
+        for (let i = 0; i < n; i++) {
+          const y = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+          lum[i] = y;
+          sum += y;
+          if (y < minL) minL = y;
+          if (y > maxL) maxL = y;
+        }
+        let edges = 0;
+        for (let r = 1; r < h - 1; r++) {
+          for (let c = 1; c < w - 1; c++) {
+            const idx = r * w + c;
+            const g = Math.abs(lum[idx + 1] - lum[idx - 1]) + Math.abs(lum[idx + w] - lum[idx - w]);
+            if (g > 42) edges++;
+          }
+        }
+        const meanLuma = sum / Math.max(1, n);
+        const contrastPct = ((maxL - minL) / 255) * 100;
+        const edgeDensityPct = (edges / Math.max(1, (w - 2) * (h - 2))) * 100;
+        let hint = 'Balanced UI / engineering scene captured cleanly.';
+        if (edgeDensityPct > 28) hint = 'High detail density detected (ideal for circuit traces, oscilloscope grids, or code/VI inspection).';
+        else if (meanLuma < 48) hint = 'Dark-mode telemetry screen or low-light bench photo detected.';
+        else if (meanLuma > 210) hint = 'Bright white backdrop or document page detected.';
+        resolve({
+          width: img.width,
+          height: img.height,
+          meanLuma: Math.round(meanLuma),
+          contrastPct: Math.round(contrastPct),
+          edgeDensityPct: Number(edgeDensityPct.toFixed(1)),
+          aspectLabel: img.width >= img.height ? 'Landscape' : 'Portrait',
+          hint
+        });
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  // -------------------- 9. VOICE-TO-LABS VIRTUAL ATE HIL PARSER --------------------
+  function parseHilVoiceCommand(text) {
+    const q = String(text || '').toLowerCase().trim();
+    if (!q || q.length > 160) return null;
+
+    if (/\b(?:ping|status|check)\b.*\b(?:hil|all labs|virtual labs|benches)\b|\bhil status\b/.test(q)) {
+      return {
+        multi: true,
+        targetLab: 'All HIL Benches (PLC · EdgeVibe · SLAM · Rack)',
+        targetUrl: 'hil-rack.html',
+        cmds: ['PLC:STATUS?', 'VIBE:STATUS?', 'SLM:POSE?', 'RACK:STATUS?']
+      };
+    }
+
+    // Mitsubishi FX5U 5 kV PLC Ladder
+    if (/\b(?:plc|fx5u|5\s*kv|interlock|cage door|e[\s-]*stop|estop)\b/.test(q)) {
+      if (/\b(?:trip|open)\b.*\bdoor\b|\binterlock\b.*\btrip\b/.test(q)) {
+        return { targetLab: 'FX5U 5 kV PLC Ladder', targetUrl: 'plc-ladder.html', cmds: ['PLC:TRIP_DOOR'] };
+      }
+      if (/\bclose\b.*\bdoor\b/.test(q)) {
+        return { targetLab: 'FX5U 5 kV PLC Ladder', targetUrl: 'plc-ladder.html', cmds: ['PLC:CLOSE_DOOR'] };
+      }
+      if (/\btrip\b.*\be[\s-]*stop|estop\b|\bemergency\b/.test(q)) {
+        return { targetLab: 'FX5U 5 kV PLC Ladder', targetUrl: 'plc-ladder.html', cmds: ['PLC:TRIP_ESTOP'] };
+      }
+      if (/\b(?:reset|repair|clear fault|rearm|re-arm)\b/.test(q)) {
+        return { targetLab: 'FX5U 5 kV PLC Ladder', targetUrl: 'plc-ladder.html', cmds: ['PLC:RESET'] };
+      }
+      if (/\b(?:start|energize|arm|turn on)\b/.test(q)) {
+        return { targetLab: 'FX5U 5 kV PLC Ladder', targetUrl: 'plc-ladder.html', cmds: ['PLC:START'] };
+      }
+      if (/\b(?:stop|bleed|shut down|shutdown|turn off)\b/.test(q)) {
+        return { targetLab: 'FX5U 5 kV PLC Ladder', targetUrl: 'plc-ladder.html', cmds: ['PLC:STOP'] };
+      }
+      if (/\bstatus\b/.test(q)) {
+        return { targetLab: 'FX5U 5 kV PLC Ladder', targetUrl: 'plc-ladder.html', cmds: ['PLC:STATUS?'] };
+      }
+    }
+
+    // EdgeVibe-Pro Vibration & FFT Lab
+    if (/\b(?:edgevibe|vibration|bearing|bpfo|unbalance|misalign|looseness)\b/.test(q)) {
+      if (/\bbpfo|bearing\b/.test(q)) return { targetLab: 'EdgeVibe-Pro FFT Lab', targetUrl: 'edgevibe.html', cmds: ['VIBE:FAULT bpfo'] };
+      if (/\bunbalance\b/.test(q)) return { targetLab: 'EdgeVibe-Pro FFT Lab', targetUrl: 'edgevibe.html', cmds: ['VIBE:FAULT unbalance'] };
+      if (/\bmisalign\b/.test(q)) return { targetLab: 'EdgeVibe-Pro FFT Lab', targetUrl: 'edgevibe.html', cmds: ['VIBE:FAULT misalign'] };
+      if (/\bloose/.test(q)) return { targetLab: 'EdgeVibe-Pro FFT Lab', targetUrl: 'edgevibe.html', cmds: ['VIBE:FAULT loose'] };
+      if (/\b(?:healthy|normal|nominal|clear)\b/.test(q)) return { targetLab: 'EdgeVibe-Pro FFT Lab', targetUrl: 'edgevibe.html', cmds: ['VIBE:FAULT healthy'] };
+      const mRpm = q.match(/\brpm\D{0,10}(\d{3,4})\b/);
+      if (mRpm) return { targetLab: 'EdgeVibe-Pro FFT Lab', targetUrl: 'edgevibe.html', cmds: [`VIBE:RPM ${mRpm[1]}`] };
+      if (/\bstatus\b/.test(q)) return { targetLab: 'EdgeVibe-Pro FFT Lab', targetUrl: 'edgevibe.html', cmds: ['VIBE:STATUS?'] };
+    }
+
+    // Dataflow PID Thermal Control Loop
+    const mPid = q.match(/\b(?:set\s+)?pid\s*(?:setpoint|sp)?\D{0,10}(\d+(?:\.\d+)?)\b/);
+    if (mPid) {
+      return { targetLab: 'LabVIEW Dataflow PID Loop', targetUrl: 'dataflow.html?preset=pid_loop&view=fp', cmds: [`PID:SP ${mPid[1]}`] };
+    }
+
+    // 2D LiDAR SLAM Rover
+    if (/\bslam\b|\brover\b|\blidar\b/.test(q)) {
+      if (/\bpause|stop\b/.test(q)) return { targetLab: '2D LiDAR SLAM', targetUrl: 'slam.html', cmds: ['SLM:PAUSE'] };
+      if (/\bresume|start|go\b/.test(q)) return { targetLab: '2D LiDAR SLAM', targetUrl: 'slam.html', cmds: ['SLM:RESUME'] };
+      if (/\breset\b/.test(q)) return { targetLab: '2D LiDAR SLAM', targetUrl: 'slam.html', cmds: ['SLM:RESET'] };
+      const mSpd = q.match(/\bspeed\D{0,10}(\d{2,3})\b/);
+      if (mSpd) return { targetLab: '2D LiDAR SLAM', targetUrl: 'slam.html', cmds: [`SLM:SPEED ${mSpd[1]}`] };
+      if (/\bpose\b/.test(q)) return { targetLab: '2D LiDAR SLAM', targetUrl: 'slam.html', cmds: ['SLM:POSE?'] };
+      if (/\blidar\b/.test(q)) return { targetLab: '2D LiDAR SLAM', targetUrl: 'slam.html', cmds: ['SLM:LIDAR?'] };
+    }
+
+    // 3D 19-Inch ATE Rack Explorer
+    if (/\b(?:ate\s+rack|3d\s+rack|rack|gpib\s+cable)\b/.test(q)) {
+      if (/\bboot|power\s*up|self\s*test\b/.test(q)) return { targetLab: '3D 19-Inch ATE Rack', targetUrl: 'rack-tour.html', cmds: ['RACK:BOOT'] };
+      if (/\btrip|unplug|zoro\b/.test(q)) return { targetLab: '3D 19-Inch ATE Rack', targetUrl: 'rack-tour.html', cmds: ['RACK:TRIP_GPIB'] };
+      if (/\bhv|5\s*kv\b/.test(q)) return { targetLab: '3D 19-Inch ATE Rack', targetUrl: 'rack-tour.html', cmds: ['RACK:TOGGLE_HV'] };
+      const mU = q.match(/\b(?:select|focus|inspect)\s+u([1-6])\b/);
+      if (mU) return { targetLab: '3D 19-Inch ATE Rack', targetUrl: 'rack-tour.html', cmds: [`RACK:SELECT U${mU[1]}`] };
+      if (/\bstatus\b/.test(q)) return { targetLab: '3D 19-Inch ATE Rack', targetUrl: 'rack-tour.html', cmds: ['RACK:STATUS?'] };
+    }
+
+    return null;
+  }
+
+  // -------------------- 10. SMART ROUTINES ENGINE PRESETS --------------------
+  const DEFAULT_ROUTINES = [
+    {
+      id: 'rt-morning',
+      name: 'Morning Mode',
+      icon: '☀️',
+      trigger: 'morning mode',
+      desc: 'Bengaluru weather check, portfolio/GitHub radar pull, and open task priorities.',
+      steps: [
+        { kind: 'weather', arg: 'Bengaluru', label: 'Weather: Bengaluru live forecast' },
+        { kind: 'radar', arg: '', label: 'Refresh Portfolio & GitHub Radar' },
+        { kind: 'tasks_brief', arg: '', label: 'Summarize active HIGH/MEDIUM tabs' }
+      ],
+      builtin: true,
+      updatedAt: 1700000001000
+    },
+    {
+      id: 'rt-bench',
+      name: 'Lab Bench Mode',
+      icon: '⚡',
+      trigger: 'lab bench mode',
+      desc: 'Switches HUD to Amber Core, pings all open HIL labs (PLC/EdgeVibe/SLAM/Rack), and resets safety interlocks.',
+      steps: [
+        { kind: 'hud_palette', arg: 'amber', label: 'Switch HUD to Amber Core' },
+        { kind: 'hil_scpi', arg: 'PLC:STATUS?', label: 'HIL Ping: FX5U 5 kV PLC' },
+        { kind: 'hil_scpi', arg: 'VIBE:STATUS?', label: 'HIL Ping: EdgeVibe FFT DAQ' },
+        { kind: 'hil_scpi', arg: 'RACK:STATUS?', label: 'HIL Ping: 3D 19-Inch ATE Rack' }
+      ],
+      builtin: true,
+      updatedAt: 1700000002000
+    },
+    {
+      id: 'rt-focus',
+      name: 'Deep Focus Mode',
+      icon: '🛡️',
+      trigger: 'focus routine',
+      desc: 'Arms 25:00 Focus countdown timer and queues focus music / Holo Cyan workspace calm.',
+      steps: [
+        { kind: 'hud_palette', arg: 'cyan', label: 'Switch HUD to Holo Cyan' },
+        { kind: 'focus_timer', arg: '25', label: 'Arm 25:00 Deep Focus Timer' },
+        { kind: 'spotify_play', arg: 'lofi beats', label: 'Queue Spotify Focus Playlist (if linked)' }
+      ],
+      builtin: true,
+      updatedAt: 1700000003000
+    },
+    {
+      id: 'rt-eod',
+      name: 'End-of-Day Wrap',
+      icon: '🌙',
+      trigger: 'end of day wrap',
+      desc: 'Runs nightly self-reflection memory extraction, reviews execution traces, and prepares cloud sync.',
+      steps: [
+        { kind: 'reflection', arg: '', label: 'Run Self-Reflection Memory Loop' },
+        { kind: 'tasks_brief', arg: '', label: 'Audit remaining open tasks' },
+        { kind: 'cloud_sync', arg: 'merge', label: 'Attempt Cloudflare KV Sync (if PIN set)' }
+      ],
+      builtin: true,
+      updatedAt: 1700000004000
+    }
+  ];
+
   window.DostAdvanced = {
     extractMultiToolTasks,
     parseAgentToolDirective,
     parseCsvOrJsonTelemetry,
     renderInlineTelemetryChart,
     resizeImageFileToDataUrl,
+    analyzeImageLocally,
+    parseHilVoiceCommand,
+    DEFAULT_ROUTINES,
     startMicAnalyser,
     stopMicAnalyser,
     getMicSpectrum,

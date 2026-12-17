@@ -671,6 +671,43 @@ footer{
 
   syncSliders();
   requestAnimationFrame(step);
+
+  // Cross-tab HIL Executive Bridge (Dost.ai / OmniComm)
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const hilChan = new BroadcastChannel('ks_hil_bus_v1');
+      hilChan.onmessage = (ev) => {
+        const m = ev.data || {};
+        if (!m || m.src === 'edgevibe' || m.type !== 'scpi' || !m.cmd) return;
+        const raw = String(m.cmd).trim();
+        const up = raw.toUpperCase();
+        if (!up.startsWith('VIBE:')) return;
+        let reply = '';
+        if (up.startsWith('VIBE:FAULT ')) {
+          const arg = up.slice(11).trim().toLowerCase();
+          const mapped = (arg === 'normal' || arg === 'nominal') ? 'healthy' : (arg === 'looseness' ? 'loose' : arg);
+          const allowed = ['healthy', 'unbalance', 'misalign', 'bpfo', 'loose'];
+          if (allowed.includes(mapped)) {
+            window.setFault(mapped);
+            reply = `OK VIBE:FAULT=${mapped.toUpperCase()}`;
+          } else {
+            reply = `ERR UNKNOWN_FAULT ${arg}`;
+          }
+        } else if (up.startsWith('VIBE:RPM ')) {
+          const rpmVal = Math.round(Math.max(600, Math.min(3600, parseFloat(up.slice(9)) || st.rpm)));
+          const sl = document.getElementById('slRpm');
+          if (sl) sl.value = String(rpmVal);
+          window.syncSliders();
+          reply = `OK VIBE:RPM=${st.rpm}`;
+        } else if (up === 'VIBE:STATUS?') {
+          reply = `FAULT=${st.fault.toUpperCase()},RPM=${st.rpm},SEV=${st.severity.toFixed(2)}`;
+        } else {
+          reply = `ERR UNKNOWN ${raw}`;
+        }
+        hilChan.postMessage({ ts: Date.now(), src: 'edgevibe', type: 'scpi_resp', cmd: raw, data: reply });
+      };
+    }
+  } catch {}
 })();
 </script>
 <script src="report-kit.js"></script>

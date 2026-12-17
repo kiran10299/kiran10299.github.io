@@ -81,12 +81,17 @@ async function discoverGroqModel(apiKey) {
   } catch { return null; }
 }
 
-async function callGroq(env, sysPrompt, history, message) {
-  let model = env.GROQ_MODEL || 'openai/gpt-oss-120b';
+async function callGroq(env, sysPrompt, history, message, image) {
+  let model = image?.dataUrl
+    ? (env.GROQ_VISION_MODEL || 'meta-llama/llama-4-scout-17b-16e-instruct')
+    : (env.GROQ_MODEL || 'openai/gpt-oss-120b');
+  const userContent = image?.dataUrl
+    ? [{ type: 'text', text: message }, { type: 'image_url', image_url: { url: String(image.dataUrl).slice(0, 1200000) } }]
+    : message;
   const messages = [
     { role: 'system', content: sysPrompt },
     ...history.map(h => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: String(h.text || h.content || '').slice(0, 600) })),
-    { role: 'user', content: message }
+    { role: 'user', content: userContent }
   ];
   const postGroq = async (mdl, useReasoningLow = true) => {
     const payload = { model: mdl, messages, temperature: 0.5, max_completion_tokens: 2048 };
@@ -103,7 +108,7 @@ async function callGroq(env, sysPrompt, history, message) {
   if (!resp.ok && /reasoning_effort|unknown/i.test(data?.error?.message || '')) {
     ({ r: resp, d: data } = await postGroq(model, false));
   }
-  if (!resp.ok && /does not exist|not found|not have access|decommissioned|deprecated/i.test(data?.error?.message || '')) {
+  if (!resp.ok && !image?.dataUrl && /does not exist|not found|not have access|decommissioned|deprecated/i.test(data?.error?.message || '')) {
     const live = await discoverGroqModel(env.GROQ_API_KEY);
     if (live && live !== model) {
       model = live;
@@ -113,16 +118,24 @@ async function callGroq(env, sysPrompt, history, message) {
   if (!resp.ok) throw new Error(data?.error?.message || `Groq HTTP ${resp.status}`);
   const msgObj = data?.choices?.[0]?.message || {};
   const reply = (msgObj.content || msgObj.reasoning || '').trim();
-  return { engine: `Groq Proxy (${model})`, tool: 'cf_worker_groq_relay', reply };
+  return { engine: `Groq Proxy (${model})`, tool: image?.dataUrl ? 'cf_worker_groq_vision' : 'cf_worker_groq_relay', reply };
 }
 
-async function callGemini(env, sysPrompt, history, message) {
+async function callGemini(env, sysPrompt, history, message, image) {
   const model = env.GEMINI_MODEL || 'gemini-2.5-flash';
   const contents = history.map(h => ({
     role: h.role === 'assistant' ? 'model' : 'user',
     parts: [{ text: String(h.text || h.content || '').slice(0, 600) }]
   }));
-  contents.push({ role: 'user', parts: [{ text: message }] });
+  const userParts = [{ text: message }];
+  if (image?.dataUrl) {
+    const rawUrl = String(image.dataUrl);
+    const b64 = rawUrl.includes(',') ? rawUrl.split(',')[1] : rawUrl;
+    if (b64 && b64.length <= 1200000) {
+      userParts.push({ inlineData: { mimeType: String(image.mimeType || 'image/jpeg').slice(0, 40), data: b64 } });
+    }
+  }
+  contents.push({ role: 'user', parts: userParts });
   const resp = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
     {
@@ -133,7 +146,7 @@ async function callGemini(env, sysPrompt, history, message) {
   );
   const data = await resp.json();
   if (!resp.ok) throw new Error(data?.error?.message || `Gemini HTTP ${resp.status}`);
-  return { engine: `Gemini Proxy (${model})`, tool: 'cf_worker_gemini_relay', reply: data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || '' };
+  return { engine: `Gemini Proxy (${model})`, tool: image?.dataUrl ? 'cf_worker_gemini_vision' : 'cf_worker_gemini_relay', reply: data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || '' };
 }
 
 async function getSpotifyAccessToken(env) {
@@ -274,7 +287,7 @@ async function handleSyncAction(env, body) {
   const key = `vault:${topic.toLowerCase()}`;
   const kvAvailable = Boolean(env.DOST_SYNC_KV && typeof env.DOST_SYNC_KV.get === 'function');
 
-  let remote = { memories: [], tasks: [], shortcuts: {}, updated_at: 0 };
+  let remote = { memories: [], tasks: [], shortcuts: {}, routines: [], updated_at: 0 };
   if (kvAvailable) {
     const stored = await env.DOST_SYNC_KV.get(key, 'json');
     if (stored && typeof stored === 'object') remote = stored;
@@ -316,6 +329,23 @@ async function handleSyncAction(env, body) {
     return out;
   };
 
+  const normRoutines = (arr) => (Array.isArray(arr) ? arr : [])
+    .filter(r => r && typeof r === 'object' && String(r.name || '').trim().length > 0 && Array.isArray(r.steps))
+    .map(r => ({
+      id: String(r.id || `rt-${Date.now()}`).slice(0, 48),
+      name: String(r.name || '').trim().slice(0, 80),
+      icon: String(r.icon || '⚡').slice(0, 8),
+      trigger: String(r.trigger || '').trim().slice(0, 80),
+      desc: String(r.desc || '').trim().slice(0, 160),
+      steps: r.steps.slice(0, 10).map(st => ({
+        kind: String(st?.kind || 'cmd').slice(0, 24),
+        arg: String(st?.arg || '').slice(0, 180),
+        label: String(st?.label || st?.arg || '').slice(0, 90)
+      })),
+      updatedAt: Number(r.updatedAt) || Date.now()
+    }))
+    .slice(0, 24);
+
   if (action === 'pull') {
     return {
       status: 200,
@@ -327,7 +357,8 @@ async function handleSyncAction(env, body) {
         updated_at: remote.updated_at || 0,
         memories: normMem(remote.memories).slice(0, 60),
         tasks: normTask(remote.tasks).slice(0, 60),
-        shortcuts: normShortcuts(remote.shortcuts)
+        shortcuts: normShortcuts(remote.shortcuts),
+        routines: normRoutines(remote.routines)
       }
     };
   }
@@ -335,15 +366,18 @@ async function handleSyncAction(env, body) {
   const inMem = normMem(body?.memories);
   const inTasks = normTask(body?.tasks);
   const inShortcuts = normShortcuts(body?.shortcuts);
+  const inRoutines = normRoutines(body?.routines);
 
   let mergedMem = [];
   let mergedTasks = [];
   let mergedShortcuts = {};
+  let mergedRoutines = [];
 
   if (action === 'push') {
     mergedMem = inMem.slice(0, 60);
     mergedTasks = inTasks.slice(0, 60);
     mergedShortcuts = inShortcuts;
+    mergedRoutines = inRoutines;
   } else {
     const memMap = new Map();
     for (const item of [...normMem(remote.memories), ...inMem]) {
@@ -368,10 +402,17 @@ async function handleSyncAction(env, body) {
     const cappedSc = {};
     for (const k of scKeys) cappedSc[k] = mergedShortcuts[k];
     mergedShortcuts = cappedSc;
+
+    const rtMap = new Map();
+    for (const rt of [...normRoutines(remote.routines), ...inRoutines]) {
+      const prev = rtMap.get(rt.id);
+      if (!prev || rt.updatedAt >= prev.updatedAt) rtMap.set(rt.id, rt);
+    }
+    mergedRoutines = Array.from(rtMap.values()).slice(0, 24);
   }
 
   const updated_at = Date.now();
-  const nextVault = { memories: mergedMem, tasks: mergedTasks, shortcuts: mergedShortcuts, updated_at };
+  const nextVault = { memories: mergedMem, tasks: mergedTasks, shortcuts: mergedShortcuts, routines: mergedRoutines, updated_at };
   if (kvAvailable) {
     await env.DOST_SYNC_KV.put(key, JSON.stringify(nextVault));
   } else {
@@ -389,7 +430,8 @@ async function handleSyncAction(env, body) {
       updated_at,
       memories: mergedMem,
       tasks: mergedTasks,
-      shortcuts: mergedShortcuts
+      shortcuts: mergedShortcuts,
+      routines: mergedRoutines
     }
   };
 }
@@ -407,12 +449,14 @@ export default {
       return new Response(JSON.stringify({
         ok: true,
         service: 'Dost.ai Cloudflare Proxy',
-        version: '2.0',
+        version: '2.1',
         capabilities: {
           groq: Boolean(env.GROQ_API_KEY),
           gemini: Boolean(env.GEMINI_API_KEY),
+          vision: Boolean(env.GEMINI_API_KEY || env.GROQ_API_KEY),
           spotify: Boolean(env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET && env.SPOTIFY_REFRESH_TOKEN),
           sync_kv: Boolean(env.DOST_SYNC_KV && typeof env.DOST_SYNC_KV.get === 'function'),
+          routines_sync: true,
           sync_ephemeral: true
         }
       }), { status: 200, headers });
@@ -441,14 +485,18 @@ export default {
       if (!message) return new Response(JSON.stringify({ error: 'Empty message' }), { status: 400, headers });
 
       const history = Array.isArray(body?.history) ? body.history.slice(-8) : [];
+      const image = body?.image?.dataUrl ? body.image : null;
       const sysPrompt = buildSystemPrompt(body?.client_state);
 
       let result = null;
-      if (env.GROQ_API_KEY) {
-        try { result = await callGroq(env, sysPrompt, history, message); } catch (e) { if (!env.GEMINI_API_KEY) throw e; }
+      if (image && env.GEMINI_API_KEY) {
+        try { result = await callGemini(env, sysPrompt, history, message, image); } catch (e) { if (!env.GROQ_API_KEY) throw e; }
+      }
+      if (!result && env.GROQ_API_KEY) {
+        try { result = await callGroq(env, sysPrompt, history, message, image); } catch (e) { if (!env.GEMINI_API_KEY) throw e; }
       }
       if (!result && env.GEMINI_API_KEY) {
-        result = await callGemini(env, sysPrompt, history, message);
+        result = await callGemini(env, sysPrompt, history, message, image);
       }
       if (!result) {
         return new Response(JSON.stringify({ error: 'Worker missing GROQ_API_KEY or GEMINI_API_KEY secret.' }), { status: 500, headers });

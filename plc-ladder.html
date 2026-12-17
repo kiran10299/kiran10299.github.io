@@ -628,6 +628,51 @@ footer{
   syncInputButtons();
   requestAnimationFrame(frame);
 
+  // Cross-tab HIL Executive Bridge (Dost.ai / OmniComm)
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const hilChan = new BroadcastChannel('ks_hil_bus_v1');
+      hilChan.onmessage = (ev) => {
+        const m = ev.data || {};
+        if (!m || m.src === 'plc' || m.type !== 'scpi' || !m.cmd) return;
+        const raw = String(m.cmd).trim();
+        const up = raw.toUpperCase();
+        if (!up.startsWith('PLC:')) return;
+        let reply = '';
+        if (up === 'PLC:START') {
+          window.pressStart();
+          reply = 'OK PLC:START (M1=LATCHED)';
+        } else if (up === 'PLC:STOP') {
+          window.pressStop();
+          reply = 'OK PLC:STOP (Y1=BLEED)';
+        } else if (up === 'PLC:TRIP_DOOR' || up === 'PLC:OPEN_DOOR') {
+          plc.x1_doorClosed = false;
+          syncInputButtons();
+          setMsg('[HIL] Cage door opened via Dost.ai HIL Bus!', true);
+          reply = 'OK DOOR=OPEN (INTERLOCK TRIPPED)';
+        } else if (up === 'PLC:CLOSE_DOOR') {
+          plc.x1_doorClosed = true;
+          syncInputButtons();
+          setMsg('[HIL] Cage door closed via Dost.ai HIL Bus.');
+          reply = 'OK DOOR=CLOSED';
+        } else if (up === 'PLC:TRIP_ESTOP') {
+          plc.x0_estopTrip = true;
+          syncInputButtons();
+          setMsg('[HIL] E-Stop tripped via Dost.ai HIL Bus!', true);
+          reply = 'OK E_STOP=TRIPPED';
+        } else if (up === 'PLC:RESET') {
+          window.repairFuseAndJumper();
+          reply = 'OK PLC:RESET (NOMINAL)';
+        } else if (up === 'PLC:STATUS?') {
+          reply = `HV=${plc.hvKv.toFixed(2)}kV,SAFE=${plc.m0_safetyOk ? 1 : 0},DOOR=${plc.x1_doorClosed ? 1 : 0},ESTOP=${plc.x0_estopTrip ? 1 : 0},FUSE=${plc.fuseBlown ? 0 : 1}`;
+        } else {
+          reply = `ERR UNKNOWN ${raw}`;
+        }
+        hilChan.postMessage({ ts: Date.now(), src: 'plc', type: 'scpi_resp', cmd: raw, data: reply });
+      };
+    }
+  } catch {}
+
   window.exportPlcA4Cert = function() {
     if (!window.KsReportKit) return;
     const vTitle = document.getElementById('verdictTitle')?.textContent || 'STANDBY';
