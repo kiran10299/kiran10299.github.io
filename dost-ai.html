@@ -64,6 +64,7 @@
       color: var(--text-main);
       font-family: var(--font-sans);
       overflow: hidden;
+      overscroll-behavior: none;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -96,6 +97,8 @@
       z-index: 1;
       display: flex;
       height: 100vh;
+      height: 100dvh;
+      height: var(--app-vh, 100dvh);
       width: 100vw;
       overflow: hidden;
     }
@@ -303,6 +306,10 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
+      height: 100dvh;
+      height: var(--app-vh, 100dvh);
+      min-height: 0;
+      min-width: 0;
       position: relative;
       overflow: hidden;
     }
@@ -413,9 +420,11 @@
     .tab-panel {
       display: none;
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding: 24px 24px 160px;
+      padding: 20px 20px 28px;
       scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
     }
 
     .tab-panel.active {
@@ -930,29 +939,29 @@
       color: #f8fafc;
     }
 
-    /* Floating Command Dock */
+    /* Pinned Bottom Command Dock (always visible above mobile keyboard / browser nav bar) */
     .command-dock {
-      position: absolute;
-      bottom: 16px;
-      left: 20px;
-      right: 20px;
+      position: relative;
+      flex-shrink: 0;
       z-index: 25;
-      pointer-events: none;
+      padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, rgba(4, 6, 14, 0.25) 0%, rgba(4, 6, 14, 0.96) 28%);
+      border-top: 1px solid rgba(56, 189, 248, 0.14);
     }
 
     .command-box {
       max-width: 880px;
       margin: 0 auto;
       pointer-events: auto;
-      background: rgba(9, 14, 30, 0.92);
+      background: rgba(9, 14, 30, 0.94);
       backdrop-filter: blur(24px);
       border: 1px solid rgba(56, 189, 248, 0.36);
-      border-radius: 20px;
-      padding: 9px 12px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 28px rgba(56, 189, 248, 0.14);
+      border-radius: 18px;
+      padding: 8px 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), 0 0 22px rgba(56, 189, 248, 0.14);
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .voice-mic-btn {
@@ -1515,13 +1524,18 @@
       overflow-y: auto;
       line-height: 1.5;
     }
-    @media (max-width: 640px) {
+    @media (max-width: 768px) {
+      .tab-panel { padding: 14px 12px 18px; }
+      .top-bar { padding: 6px 10px; min-height: 50px; gap: 6px; }
+      .top-bar-actions { width: 100%; justify-content: flex-start; overflow-x: auto; padding-bottom: 2px; }
+      .command-dock { padding: 6px 8px calc(10px + env(safe-area-inset-bottom, 0px)); }
+      .command-box { gap: 5px; padding: 7px 8px; border-radius: 14px; }
+      .voice-mic-btn { width: 34px; height: 34px; font-size: 0.92rem; flex-shrink: 0; }
+      #screenSnapBtn { display: none; }
+      .command-input { min-width: 0; font-size: 16px; padding: 5px 3px; }
+      .send-btn { height: 36px; padding: 0 11px; font-size: 0.78rem; flex-shrink: 0; }
       .plugin-card { flex-direction: column; align-items: flex-start; }
       .plugin-actions { width: 100%; justify-content: space-between; }
-      .command-box { gap: 5px; padding: 8px 10px; }
-      .voice-mic-btn { width: 32px; height: 32px; font-size: 0.88rem; flex-shrink: 0; }
-      .command-input { min-width: 0; font-size: 0.84rem; }
-      .send-btn { padding: 8px 11px; font-size: 0.78rem; flex-shrink: 0; }
     }
   </style>
 </head>
@@ -1620,6 +1634,9 @@
           </div>
           <span style="color:var(--accent-cyan);">⚙️</span>
         </div>
+        <a href="https://github.com/kiran10299/Dost-AI-Android/releases/download/latest/DostAI-Assistant.apk" target="_blank" rel="noopener" class="glass-action-btn" style="justify-content:center;width:100%;border-color:rgba(52,211,153,0.4);color:#6ee7b7;">
+          📱 Android App (v1.9 APK) ↗
+        </a>
         <a href="index.html" class="glass-action-btn" style="justify-content:center;width:100%;">
           ← Back to Kiran's Portfolio
         </a>
@@ -1705,6 +1722,7 @@
                 <button type="button" class="protocol-btn" onclick="openVisionCaptureModal('camera')">📷 Vision Cam</button>
                 <button type="button" class="protocol-btn" onclick="runSmartRoutine('rt-bench')">⚡ Lab Mode</button>
                 <button type="button" class="protocol-btn" id="btnInstallPwa" onclick="installDostPwa()">📲 Install App</button>
+                <a href="https://github.com/kiran10299/Dost-AI-Android/releases/download/latest/DostAI-Assistant.apk" target="_blank" rel="noopener" class="protocol-btn" style="text-decoration:none;border-color:rgba(52,211,153,0.45);color:#6ee7b7;">📱 Android APK v1.9</a>
                 <button type="button" class="protocol-btn" onclick="switchWorkspaceTab('plugins')">🧩 Manage Plugins</button>
               </div>
             </div>
@@ -2024,10 +2042,11 @@
         </div>
         <form class="command-box" onsubmit="handleFormSubmit(event)" id="commandFormBox">
           <input type="file" id="chatFileInput" accept="image/*,.csv,.json,.txt,.md,.py" style="display:none" onchange="onChatFileSelected(event)" />
+          <input type="file" id="mobileCameraInput" accept="image/*" capture="environment" style="display:none" onchange="onChatFileSelected(event)" />
           <button type="button" class="voice-mic-btn" id="micBtn" onclick="toggleVoiceRecognition()" title="Voice Input (with Live Audio FFT)">
             🎙️
           </button>
-          <button type="button" class="voice-mic-btn" id="cameraSnapBtn" onclick="openVisionCaptureModal('camera')" title="Live Camera Vision Inspector (PCB / Oscilloscope / VI)">
+          <button type="button" class="voice-mic-btn" id="cameraSnapBtn" onclick="triggerCameraInspector()" title="Phone Camera / Live Webcam Vision Inspector">
             📷
           </button>
           <button type="button" class="voice-mic-btn" id="screenSnapBtn" onclick="openVisionCaptureModal('screen')" title="Capture Screen / Window Frame for AI Diagnosis">
@@ -2080,6 +2099,7 @@
       <div id="visionCaptureStatus" style="font-family:var(--font-mono);font-size:0.73rem;color:var(--text-secondary);">Point camera at a PCB, oscilloscope, multimeter, or error screen — or use Screen Capture.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="glass-action-btn" onclick="document.getElementById('mobileCameraInput').click()" style="border-color:rgba(52,211,153,0.45);color:#6ee7b7;">📸 Phone Camera</button>
           <button type="button" class="glass-action-btn" id="btnSwitchCamFacing" onclick="switchVisionCameraFacing()">🔄 Flip Cam</button>
           <button type="button" class="glass-action-btn" onclick="openVisionCaptureModal('screen')">🖥️ Screen Capture</button>
         </div>
@@ -4294,6 +4314,8 @@
       if (thumb) { thumb.style.display = 'none'; thumb.removeAttribute('src'); }
       const fi = document.getElementById('chatFileInput');
       if (fi) fi.value = '';
+      const mc = document.getElementById('mobileCameraInput');
+      if (mc) mc.value = '';
     };
     window.setImageAttachment = function(imgInfo) {
       pendingAttachment = { kind: 'image', ...imgInfo };
@@ -4315,7 +4337,12 @@
         try {
           const imgInfo = await window.DostAdvanced.resizeImageFileToDataUrl(file);
           window.setImageAttachment(imgInfo);
-          showToast('🖼️ IMAGE ATTACHED', 'Ask Dost to inspect PCB, scope, or error dialog!');
+          document.getElementById('visionCaptureModal')?.classList.remove('open');
+          const inp = document.getElementById('userPromptInput');
+          if (inp && !inp.value.trim()) {
+            inp.value = 'Inspect this photo and explain what you see.';
+          }
+          showToast('🖼️ IMAGE ATTACHED', 'Tap Send ↗ to inspect with Dost.ai Vision!');
         } catch (e) { showToast('⚠️ IMAGE ERROR', e.message); }
       } else {
         const text = await file.text();
@@ -5092,6 +5119,15 @@
       if (vid) vid.srcObject = null;
     }
 
+    window.triggerCameraInspector = function() {
+      const isTouchMobile = /Android|webOS|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+      if (isTouchMobile) {
+        const mc = document.getElementById('mobileCameraInput');
+        if (mc) { mc.click(); return; }
+      }
+      window.openVisionCaptureModal('camera');
+    };
+
     window.closeVisionCaptureModal = function() {
       stopVisionStream();
       document.getElementById('visionCaptureModal')?.classList.remove('open');
@@ -5378,6 +5414,18 @@
         showToast('📡 HIL SENT', `${res.cmd} broadcast on ks_hil_bus_v1${labUrl ? ` (open ${labUrl} to view)` : ''}`);
       }
     };
+
+    // Keep --app-vh locked to actual visible viewport height on Android Chrome (URL bar & soft keyboard safe)
+    function syncAppViewportHeight() {
+      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      if (vh > 200) document.documentElement.style.setProperty('--app-vh', `${Math.round(vh)}px`);
+    }
+    syncAppViewportHeight();
+    window.addEventListener('resize', syncAppViewportHeight);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncAppViewportHeight);
+      window.visualViewport.addEventListener('scroll', syncAppViewportHeight);
+    }
 
     // Boot: Restore HUD Palette, Render Plugins & Tabs, Mount Knowledge Graph & Greet Kiran
     if (localStorage.getItem('dost_hud_theme') === 'amber') setHudPalette(true);
