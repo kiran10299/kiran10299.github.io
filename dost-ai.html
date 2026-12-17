@@ -1635,7 +1635,7 @@
           <span style="color:var(--accent-cyan);">⚙️</span>
         </div>
         <a href="https://github.com/kiran10299/Dost-AI-Android/releases/download/latest/DostAI-Assistant.apk" target="_blank" rel="noopener" class="glass-action-btn" style="justify-content:center;width:100%;border-color:rgba(52,211,153,0.4);color:#6ee7b7;">
-          📱 Android App (v1.9 APK) ↗
+          📱 Android App (v1.10 APK) ↗
         </a>
         <a href="index.html" class="glass-action-btn" style="justify-content:center;width:100%;">
           ← Back to Kiran's Portfolio
@@ -1722,7 +1722,7 @@
                 <button type="button" class="protocol-btn" onclick="openVisionCaptureModal('camera')">📷 Vision Cam</button>
                 <button type="button" class="protocol-btn" onclick="runSmartRoutine('rt-bench')">⚡ Lab Mode</button>
                 <button type="button" class="protocol-btn" id="btnInstallPwa" onclick="installDostPwa()">📲 Install App</button>
-                <a href="https://github.com/kiran10299/Dost-AI-Android/releases/download/latest/DostAI-Assistant.apk" target="_blank" rel="noopener" class="protocol-btn" style="text-decoration:none;border-color:rgba(52,211,153,0.45);color:#6ee7b7;">📱 Android APK v1.9</a>
+                <a href="https://github.com/kiran10299/Dost-AI-Android/releases/download/latest/DostAI-Assistant.apk" target="_blank" rel="noopener" class="protocol-btn" style="text-decoration:none;border-color:rgba(52,211,153,0.45);color:#6ee7b7;">📱 Android APK v1.10</a>
                 <button type="button" class="protocol-btn" onclick="switchWorkspaceTab('plugins')">🧩 Manage Plugins</button>
               </div>
             </div>
@@ -3657,6 +3657,11 @@
           let model = (!cleanM || cleanM.toLowerCase().includes('gemini') || cleanM.toLowerCase() === 'personal ai')
             ? (isOpenRouter ? 'meta-llama/llama-3.3-70b-instruct:free' : (isGroq ? 'openai/gpt-oss-120b' : 'gpt-4o-mini'))
             : cleanM;
+          if (imgAttach?.dataUrl) {
+            if (isGroq && !/llama-4|vision/i.test(cleanM)) model = 'meta-llama/llama-4-scout-17b-16e-instruct';
+            else if (isOpenRouter && !/vision|gemini|gpt-4o|claude|llama-4/i.test(cleanM)) model = 'google/gemini-2.0-flash-exp:free';
+            else if (!isGroq && !isOpenRouter && !/gpt-4o|gpt-4\.1|o4/i.test(cleanM)) model = 'gpt-4o-mini';
+          }
           const userContent = imgAttach?.dataUrl
             ? [{ type: 'text', text: userMessage }, { type: 'image_url', image_url: { url: imgAttach.dataUrl } }]
             : userMessage;
@@ -3991,7 +3996,7 @@
       }
 
       // 3. Deterministic Engineering Formulas & 14-Lab Launcher (if enabled)
-      const toolRes = isPluginOn('engineering') ? evaluateLocalTooling(userMessage) : null;
+      const toolRes = (activeAttachment?.kind !== 'image' && isPluginOn('engineering')) ? evaluateLocalTooling(userMessage) : null;
       if (toolRes) {
         localSteps.push({ icon: '🧮', tool: toolRes.tool, summary: toolRes.summary });
         return {
@@ -4005,7 +4010,7 @@
       }
 
       // 3B. Live Public API Plugins (Weather, News, FX/Crypto, GitHub, OpenAlex, PubChem, Maps, Dictionary, Python WASM)
-      const pluginRes = await runPluginOrchestrator(userMessage, localSteps);
+      const pluginRes = activeAttachment?.kind !== 'image' ? await runPluginOrchestrator(userMessage, localSteps) : null;
       if (pluginRes) {
         return {
           assistant_name: 'Dost.ai OS',
@@ -4087,11 +4092,16 @@
           if (resp.ok) {
             const data = await resp.json();
             if (data && data.reply_markdown) {
-              if (localSteps.length && (!data.agent_steps || data.agent_steps.length === 0)) data.agent_steps = localSteps;
-              if (activeAttachment?.kind === 'image') {
-                data.launch_action = { saveText: `[Vision ${activeAttachment.name || 'Frame'}] ${data.reply_markdown.replace(/[#*`]/g, '').slice(0, 220)}` };
+              const isImg = activeAttachment?.kind === 'image';
+              const usedVisionTool = !isImg || (Array.isArray(data.agent_steps) && data.agent_steps.some(s => /vision/i.test(String(s.tool || ''))));
+              if (usedVisionTool) {
+                if (localSteps.length && (!data.agent_steps || data.agent_steps.length === 0)) data.agent_steps = localSteps;
+                if (isImg) {
+                  data.launch_action = { saveText: `[Vision ${activeAttachment.name || 'Frame'}] ${data.reply_markdown.replace(/[#*`]/g, '').slice(0, 220)}` };
+                }
+                return data;
               }
-              return data;
+              apiErrorNote += '> ⚠️ **Cloudflare Worker Update Required (v2.0 → v2.2):** Your live worker at `dost-ai-proxy.kiran10299.workers.dev` is still on text-only v2.0 and ignored the image. Copy [dost-proxy-worker.js v2.2](https://raw.githubusercontent.com/kiran10299/kiran10299.github.io/master/cloudflare-worker/dost-proxy-worker.js) into Cloudflare Dashboard → **Deploy** (or add a free Gemini/Groq key in **⚙️ Gemini / Setup**) for full AI image vision.\n\n';
             }
           }
         } catch {}
@@ -4108,7 +4118,7 @@
           engine_used: 'Local Vision Diagnostics (Offline Fallback)',
           agent_steps: localSteps,
           launch_action: { saveText: summaryNote },
-          reply_markdown: `### 📷 Visual Frame Diagnostics — \`${activeAttachment.name}\`\n\n| Metric | Measured Value |\n| :--- | :--- |\n| **Resolution** | \`${stats.width} × ${stats.height} px\` (${stats.aspectLabel}) |\n| **Mean Luminance** | \`${stats.meanLuma} / 255\` |\n| **Dynamic Contrast** | \`${stats.contrastPct}%\` |\n| **Edge Structure Density** | \`${stats.edgeDensityPct}%\` |\n\n**Scene Insight:** ${stats.hint}\n\n> 💡 *For full circuit/VI/error reasoning on live images, add a Gemini/Groq key in **⚙️ Gemini / Setup** or deploy the updated Cloudflare Worker with Gemini/Groq secrets.*`,
+          reply_markdown: `${apiErrorNote}### 📷 Visual Frame Diagnostics — \`${activeAttachment.name}\`\n\n| Metric | Measured Value |\n| :--- | :--- |\n| **Resolution** | \`${stats.width} × ${stats.height} px\` (${stats.aspectLabel}) |\n| **Mean Luminance** | \`${stats.meanLuma} / 255\` |\n| **Dynamic Contrast** | \`${stats.contrastPct}%\` |\n| **Edge Structure Density** | \`${stats.edgeDensityPct}%\` |\n\n**Scene Insight:** ${stats.hint}\n\n> 💡 *For full circuit/VI/error reasoning on live images, add a Gemini/Groq key in **⚙️ Gemini / Setup** or deploy the updated Cloudflare Worker with Gemini/Groq secrets.*`,
           latency_ms: Math.round(performance.now() - t0)
         };
       }

@@ -30,7 +30,7 @@ function corsHeaders(origin) {
   return {
     'Access-Control-Allow-Origin': allow,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Dost-Pin',
     'Vary': 'Origin'
   };
 }
@@ -108,6 +108,10 @@ async function callGroq(env, sysPrompt, history, message, image) {
   if (!resp.ok && /reasoning_effort|unknown/i.test(data?.error?.message || '')) {
     ({ r: resp, d: data } = await postGroq(model, false));
   }
+  if (!resp.ok && image?.dataUrl && model !== 'meta-llama/llama-4-maverick-17b-128e-instruct') {
+    model = 'meta-llama/llama-4-maverick-17b-128e-instruct';
+    ({ r: resp, d: data } = await postGroq(model, false));
+  }
   if (!resp.ok && !image?.dataUrl && /does not exist|not found|not have access|decommissioned|deprecated/i.test(data?.error?.message || '')) {
     const live = await discoverGroqModel(env.GROQ_API_KEY);
     if (live && live !== model) {
@@ -122,7 +126,6 @@ async function callGroq(env, sysPrompt, history, message, image) {
 }
 
 async function callGemini(env, sysPrompt, history, message, image) {
-  const model = env.GEMINI_MODEL || 'gemini-2.5-flash';
   const contents = history.map(h => ({
     role: h.role === 'assistant' ? 'model' : 'user',
     parts: [{ text: String(h.text || h.content || '').slice(0, 600) }]
@@ -136,15 +139,26 @@ async function callGemini(env, sysPrompt, history, message, image) {
     }
   }
   contents.push({ role: 'user', parts: userParts });
-  const resp = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: sysPrompt }] }, contents })
-    }
-  );
-  const data = await resp.json();
+
+  const postGem = async (mdl) => {
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: sysPrompt }] }, contents })
+      }
+    );
+    const data = await resp.json();
+    return { resp, data };
+  };
+
+  let model = env.GEMINI_MODEL || 'gemini-2.5-flash';
+  let { resp, data } = await postGem(model);
+  if (!resp.ok && model !== 'gemini-2.0-flash') {
+    model = 'gemini-2.0-flash';
+    ({ resp, data } = await postGem(model));
+  }
   if (!resp.ok) throw new Error(data?.error?.message || `Gemini HTTP ${resp.status}`);
   return { engine: `Gemini Proxy (${model})`, tool: image?.dataUrl ? 'cf_worker_gemini_vision' : 'cf_worker_gemini_relay', reply: data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || '' };
 }
@@ -449,7 +463,7 @@ export default {
       return new Response(JSON.stringify({
         ok: true,
         service: 'Dost.ai Cloudflare Proxy',
-        version: '2.1',
+        version: '2.2',
         capabilities: {
           groq: Boolean(env.GROQ_API_KEY),
           gemini: Boolean(env.GEMINI_API_KEY),
