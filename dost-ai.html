@@ -1977,7 +1977,7 @@
     // 1. PERSISTENT STATEFUL TABS (TASKS, MEMORY VAULT, RADAR UPDATES)
     // ============================================================================
     const DEFAULT_RENDER_URL = 'https://dost-ai-personal-assistant.onrender.com';
-    const DEFAULT_PROXY_URL = '';
+    const DEFAULT_PROXY_URL = 'https://dost-ai-proxy.kiran10299.workers.dev';
     let savedProvider = localStorage.getItem('dost_provider') || 'auto';
     let savedGeminiKey = localStorage.getItem('dost_gemini_key') || '';
     let savedModel = localStorage.getItem('dost_model') || (savedGeminiKey.startsWith('gsk_') ? 'openai/gpt-oss-120b' : 'gemini-2.5-flash');
@@ -2038,7 +2038,7 @@
       if (dostCrewChannel) {
         try { dostCrewChannel.postMessage({ type: 'dost_state_updated', source: 'dost-ai', ts: Date.now() }); } catch {}
       }
-      if (savedBackendUrl && savedBackendUrl.startsWith('http') && !savedBackendUrl.includes('dost-ai-personal-assistant.onrender.com')) {
+      if (savedBackendUrl && savedBackendUrl.startsWith('http') && !savedBackendUrl.includes('dost-ai-personal-assistant.onrender.com') && !savedBackendUrl.includes('workers.dev')) {
         fetch(`${savedBackendUrl}/api/state`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -2457,7 +2457,7 @@
     }
 
     window.syncCloudVault = async function(mode = 'merge', silent = false) {
-      const base = (savedBackendUrl || localStorage.getItem('dost_backend_url') || '').trim().replace(/\/+$/, '');
+      const base = (savedBackendUrl || localStorage.getItem('dost_backend_url') || DEFAULT_PROXY_URL || '').trim().replace(/\/+$/, '');
       const cfg = typeof getFleetCreds === 'function'
         ? getFleetCreds()
         : (window.DostAdvanced?.getFleetConfig ? window.DostAdvanced.getFleetConfig() : {});
@@ -4501,7 +4501,8 @@
       document.getElementById('providerSelect').value = savedProvider;
       document.getElementById('geminiKeyInput').value = savedGeminiKey;
       document.getElementById('modelInput').value = savedModel;
-      document.getElementById('backendUrlInput').value = savedBackendUrl;
+      document.getElementById('backendUrlInput').value = savedBackendUrl || DEFAULT_PROXY_URL;
+      document.getElementById('backendUrlInput').placeholder = DEFAULT_PROXY_URL;
       onApiKeyInput();
       document.getElementById('settingsModal').classList.add('open');
     }
@@ -4584,10 +4585,11 @@
           const r = await callDirectLlmApi("Say 'Dost.ai online!' in 3 words.");
           msgEl.style.color = '#34d399';
           msgEl.textContent = `✅ Connected: ${r.engine} → "${r.reply.slice(0, 70).trim()}"`;
-        } else if (savedBackendUrl) {
+        } else if (savedBackendUrl || DEFAULT_PROXY_URL) {
+          const activeProxy = (savedBackendUrl || DEFAULT_PROXY_URL).replace(/\/+$/, '');
           let healthBadges = '';
           try {
-            const hUrl = `${savedBackendUrl.replace(/\/+$/, '')}/health`;
+            const hUrl = `${activeProxy}/health`;
             const hResp = await fetch(hUrl);
             if (hResp.ok) {
               const hData = await hResp.json();
@@ -4598,7 +4600,7 @@
               if (activeMods.length) healthBadges = ` [${activeMods.join(' · ')}]`;
             }
           } catch {}
-          const chatUrl = savedBackendUrl.includes('workers.dev') ? savedBackendUrl : `${savedBackendUrl}/api/chat`;
+          const chatUrl = activeProxy.includes('workers.dev') ? activeProxy : `${activeProxy}/api/chat`;
           const resp = await fetch(chatUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: "Say 'Dost.ai online!' in 3 words." }) });
           const data = await resp.json();
           if (!resp.ok) throw new Error(data?.error || `HTTP ${resp.status}`);
@@ -4808,8 +4810,9 @@
         }
       }
       const activeTasks = dostState.tasks.filter(t => t.status !== 'done');
-      const hasLlmKey = Boolean(savedGeminiKey || savedBackendUrl || savedProvider === 'ollama');
-      const engineBadgeLabel = savedGeminiKey ? `Direct AI Core (${savedModel})` : (savedBackendUrl ? 'Cloudflare Edge Proxy' : (savedProvider === 'ollama' ? `Ollama (${savedModel})` : `Dost.ai OS · ${DOST_PLUGINS.filter(p => isPluginOn(p.id)).length} Plugins`));
+      const activeProxyUrl = (savedBackendUrl || DEFAULT_PROXY_URL || '').trim();
+      const hasLlmKey = Boolean(savedGeminiKey || activeProxyUrl || savedProvider === 'ollama');
+      const engineBadgeLabel = savedGeminiKey ? `Direct AI Core (${savedModel})` : (activeProxyUrl ? 'Cloudflare Edge Proxy' : (savedProvider === 'ollama' ? `Ollama (${savedModel})` : `Dost.ai OS · ${DOST_PLUGINS.filter(p => isPluginOn(p.id)).length} Plugins`));
       const hr = new Date().getHours();
       const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
       const plOn = DOST_PLUGINS.filter(p => isPluginOn(p.id)).length;
@@ -4820,7 +4823,7 @@
           { icon: '🧩', tool: 'initialize_plugin_hub', summary: `Mounted ${plOn}/${DOST_PLUGINS.length} Live APIs, Python WASM, Knowledge Graph & Agent Loops` },
           { icon: '📡', tool: 'attach_live_watchers', summary: 'Subscribed to Portfolio Telemetry & @kiran10299 GitHub Radar' }
         ],
-        reply_markdown: `### ${greet}, Kiran. All systems are online. ⚡\n\n**AI Core Status:** ${savedGeminiKey ? `Connected directly to **\`${savedModel}\`** ✨` : (savedBackendUrl ? 'Connected to **Cloudflare Edge Worker** (`Groq / Gemini / KV Sync`) ☁️' : 'Running in **Zero-Key Smart Mode** — all modular plugins work right now, or paste a Groq/Gemini/Worker URL in **⚙️ Gemini / Setup**.')}\n\n#### 📋 Priority Briefing (${activeTasks.length} Open Tabs):\n` +
+        reply_markdown: `### ${greet}, Kiran. All systems are online. ⚡\n\n**AI Core Status:** ${savedGeminiKey ? `Connected directly to **\`${savedModel}\`** ✨` : (activeProxyUrl ? 'Connected to **Cloudflare Edge Worker** (`Groq ↔ Gemini / KV Sync`) ☁️' : 'Running in **Zero-Key Smart Mode** — all modular plugins work right now, or paste a Groq/Gemini/Worker URL in **⚙️ Gemini / Setup**.')}\n\n#### 📋 Priority Briefing (${activeTasks.length} Open Tabs):\n` +
           activeTasks.slice(0, 3).map(t => `- **[${t.priority}]** ${t.title} *(${t.due})*`).join('\n') +
           `\n\n**Try New Capabilities:**\n- 🤖 **Multi-Step Prompts:** \`dbm -10 and rc 10k 100n and crc 01 03 00 00 00 02\`\n- 🌐 **Multi-Device Fleet:** \`open netflix in edge on all\`, \`play lofi on spotify\`, \`ping devices\`\n- 🐍 **Real Python WASM:** \`run python import math; print(round(math.sqrt(144)*3.5, 2))\`\n- 📎 **Telemetry & Vision:** Click **📎** or drop any CSV, JSON, or image directly into chat!\n- 🕸️ **Knowledge Graph:** Open **🧠 Memory Vault → Knowledge Graph** to explore live links.`,
         suggestions: [

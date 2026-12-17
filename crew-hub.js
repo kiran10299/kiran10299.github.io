@@ -1230,8 +1230,9 @@
     updateLuffyDostBadge();
   }
 
+  const DEFAULT_DOST_WORKER_URL = 'https://dost-ai-proxy.kiran10299.workers.dev';
   function readDostCreds() {
-    const workerUrl = (localStorage.getItem('dost_backend_url') || '').trim().replace(/\/+$/, '');
+    const workerUrl = (localStorage.getItem('dost_backend_url') || DEFAULT_DOST_WORKER_URL).trim().replace(/\/+$/, '');
     const apiKey = (localStorage.getItem('dost_gemini_key') || '').trim();
     const model = (localStorage.getItem('dost_model') || '').trim();
     let email = 'kiran10299@gmail.com';
