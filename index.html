@@ -296,6 +296,7 @@
         <button type="button" class="focus-pill" data-focus="robotics" onclick="setRoleFocus('robotics',true)"><i class="fas fa-robot"></i> Robotics &amp; ROS</button>
       </div>
       <div class="focus-actions">
+        <button type="button" class="focus-pill" id="jdMatchBtn" onclick="openCmdPalette('jd')" style="border-color:rgba(168,85,247,.48);color:#d8b4fe" title="Paste any Job Description for an instant skill match & live proof map"><i class="fas fa-bullseye"></i> Match Your JD</button>
         <button type="button" class="focus-pill" onclick="copyRoleFocusLink()" title="Copy tailored share URL with active track"><i class="fas fa-link"></i> Copy Tailored Link</button>
         <button type="button" class="focus-pill packet-btn" onclick="exportExecutivePortfolioPacket()" title="Open multi-page printable Executive A4 Portfolio Packet"><i class="fas fa-file-lines"></i> Executive A4 Packet</button>
         <span id="focusCopyStatus" style="font-family:'JetBrains Mono';font-size:.72rem;color:#34d399"></span>
@@ -763,13 +764,16 @@
         <button type="button" class="btn btn-ghost" style="padding:.28rem .65rem;font-size:.76rem" onclick="fillSampleJd('ate')">RF &amp; ATE Bench</button>
         <button type="button" class="btn btn-ghost" style="padding:.28rem .65rem;font-size:.76rem" onclick="fillSampleJd('robotics')">Robotics &amp; Vision</button>
         <button type="button" class="btn btn-ghost" style="padding:.28rem .65rem;font-size:.76rem" onclick="fillSampleJd('plc')">PLC &amp; Fieldbus</button>
+        <button type="button" class="btn btn-ghost" style="padding:.28rem .65rem;font-size:.76rem;border-color:rgba(16,185,129,.42);color:#6ee7b7" onclick="fillSampleJd('edgeai')">Edge AI &amp; Android</button>
       </div>
-      <textarea id="jdInput" class="qf-inp" rows="4" placeholder="Paste any technical stack, system requirements, or engineering spec here..."></textarea>
+      <textarea id="jdInput" class="qf-inp" rows="4" placeholder="Paste any Job Description, technical stack, or engineering spec here..."></textarea>
       <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.7rem;align-items:center">
         <button type="button" class="btn btn-primary" style="padding:.52rem 1.05rem;font-size:.86rem" onclick="analyzeJdMatch()"><i class="fas fa-wand-magic-sparkles"></i> Match Against Live Proofs</button>
+        <button type="button" class="btn btn-ghost" id="jdAiPitchBtn" style="padding:.5rem .95rem;font-size:.84rem;border-color:rgba(56,189,248,.45);color:#7dd3fc" onclick="generateAiJdPitch()"><i class="fas fa-bolt"></i> Generate AI Fit Pitch</button>
         <button type="button" class="btn btn-ghost" style="padding:.5rem .95rem;font-size:.84rem" onclick="copyJdBrief()"><i class="fas fa-copy"></i> Copy Proof Summary</button>
         <span id="jdScoreOut" style="font-family:'JetBrains Mono';font-size:.82rem;color:var(--c1);margin-left:auto"></span>
       </div>
+      <div id="jdAiPitchOut" style="display:none;margin-top:.75rem;padding:.75rem .95rem;border-radius:12px;border:1px solid rgba(56,189,248,.35);background:rgba(15,23,42,.72);font-size:.84rem;color:#e2e8f0;line-height:1.55"></div>
       <div class="jd-grid" id="jdMatchResults"></div>
     </div>
 

@@ -820,12 +820,14 @@ const JD_MATRIX = [
   { skill: 'Computer Vision & Optical Metrology (OpenCV, YOLOv5 ONNX)', keys: ['opencv', 'yolo', 'yolov5', 'yolov8', 'onnx', 'ransac', 'deconvolution', 'lab-iq', 'scar', 'deepsort', 'computer vision', 'vision', 'wear scar', 'metrology', 'camera', 'centroid', 'speed estimation', 'trajectory', 'heatmap'], proof: 'Deployed production YOLOv5s (best.pt) + R-L deconvolution + 96-ray RANSAC wear-scar pipeline (live ONNX in browser!), plus DeepSORT & centroid speed-trap tracking.', link: 'vision.html', linkLbl: 'Launch Live YOLOv5 AI', projIdx: 7 },
   { skill: 'MediaPipe Biometrics & Gesture HCI (FaceMesh, Hand Landmarks)', keys: ['mediapipe', 'facemesh', 'hand tracking', 'gesture', 'posture', 'drowsiness', 'ear', 'head pose', 'ergonomics', 'pyautogui'], proof: 'Built real-time EAR/MAR drowsiness monitor with solvePnP 3D head pose & 21-landmark AI Hand Gesture OS controller.', link: 'posture.html', linkLbl: 'Try Posture & Gesture Labs', projIdx: 7 },
   { skill: 'Autonomous Robotics (ROS, SLAM, LiDAR, Gazebo, RViz)', keys: ['ros', 'slam', 'lidar', 'gazebo', 'rviz', 'navigation', 'path planning', 'a*', 'robotics'], proof: 'Built ROS land-robot SLAM mapping/video stack + live browser 2D LiDAR & Occupancy Grid SLAM.', link: 'slam.html', linkLbl: 'Launch 2D LiDAR SLAM', projIdx: 8 },
+  { skill: 'Multi-Device Edge AI, Kotlin Android & Cloudflare Workers', keys: ['android', 'kotlin', 'cloudflare', 'worker', 'kv', 'llm', 'groq', 'gemini', 'assistant', 'voice', 'spotify', 'edge', 'pwa', 'sse'], proof: 'Engineered Dost.ai OS v1.5: Native Kotlin Digital Assistant APK + Windows Python daemon + SHA-256 Fleet Bus + Cloudflare KV Sync & Spotify Connect.', link: 'dost-ai.html', linkLbl: 'Launch Dost.ai OS' },
   { skill: 'Signal Processing, Vibration FFT & Closed-Loop PID', keys: ['fft', 'dsp', 'vibration', 'signal processing', 'pid', 'control loop', 'filtering', 'kurtosis'], proof: 'Implemented 1 kS/s FFT spectrum analyzers, EdgeVibe-Pro predictive DSP & closed-loop PID controller.', link: 'dataflow.html?preset=pid_loop&view=fp', linkLbl: 'Try Live PID Loop' }
 ];
 const SAMPLE_JDS = {
   ate: 'LabVIEW Test Automation Engineer with 4+ years building ATE systems: LabVIEW (DQMH / QMH / State Machines), SCPI, VISA, GPIB, Keysight oscilloscopes/PNA-X, Python scripting, modular Hardware Abstraction Layer (HAL), and automated test reporting.',
   robotics: 'Robotics & Computer Vision Engineer experienced with Python, OpenCV, YOLOv5/v8 detection, ROS, Gazebo, RViz, 2D LiDAR SLAM mapping, sensor fusion, and real-time optical inspection.',
-  plc: 'Industrial Automation & DAQ Engineer: Modbus RTU/TCP, RS-485, RS-232 serial protocols, Mitsubishi FX5U PLC interfacing, Advantech ADAM modules, high-speed vibration FFT DSP, and PID closed-loop control.'
+  plc: 'Industrial Automation & DAQ Engineer: Modbus RTU/TCP, RS-485, RS-232 serial protocols, Mitsubishi FX5U PLC interfacing, Advantech ADAM modules, high-speed vibration FFT DSP, and PID closed-loop control.',
+  edgeai: 'Applied AI & Systems Engineer: LLM integration (Groq/Gemini), Cloudflare Workers & KV storage, Kotlin Android voice assistant APIs, Python background daemons, REST/SSE multi-device sync, and OpenCV vision.'
 };
 function fillSampleJd(k) { document.getElementById('jdInput').value = SAMPLE_JDS[k] || ''; analyzeJdMatch(); }
 function analyzeJdMatch() {
@@ -855,6 +857,36 @@ async function copyJdBrief() {
 window.fillSampleJd = fillSampleJd;
 window.analyzeJdMatch = analyzeJdMatch;
 window.copyJdBrief = copyJdBrief;
+window.generateAiJdPitch = async function() {
+  const txt = (document.getElementById('jdInput')?.value || '').trim();
+  const box = document.getElementById('jdAiPitchOut');
+  const btn = document.getElementById('jdAiPitchBtn');
+  if (!txt) {
+    document.getElementById('jdScoreOut').textContent = 'Paste a JD or click a Sample Spec first';
+    return;
+  }
+  if (!document.getElementById('jdMatchResults')?.innerHTML.trim()) analyzeJdMatch();
+  const hits = JD_MATRIX.filter(m => m.keys.some(k => txt.toLowerCase().includes(k))).map(h => h.skill);
+  if (box) { box.style.display = 'block'; box.innerHTML = '⏳ Synthesizing tailored candidate pitch via live Dost.ai Cloudflare Worker...'; }
+  if (btn) btn.disabled = true;
+  try {
+    const prompt = `In 3 concise, high-impact recruiter sentences, explain why Kiran Shivakumar (5+ yrs Application Engineer: LabVIEW ATE for ISRO SAC, Tata Power 5kV FX5U, NPCIL RS-485, GACL 19x GM10, Ducom YOLOv5s ONNX + 96-ray RANSAC, ROS SLAM, and Dost.ai Kotlin/Cloudflare OS) is an ideal match for this JD. Matched pillars: ${hits.join(', ') || 'General Automation'}. JD excerpt: ${txt.slice(0, 650)}`;
+    const r = await fetch('https://dost-ai-proxy.kiran10299.workers.dev', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: prompt, history: [] })
+    });
+    const d = await r.json();
+    if (!r.ok || !d?.reply_markdown) throw new Error(d?.error || `HTTP ${r.status}`);
+    if (box) {
+      box.innerHTML = `<div style="font-family:'JetBrains Mono';font-size:.72rem;color:#38bdf8;margin-bottom:.35rem">✨ AI FIT SUMMARY (${esc(d.engine_used || 'Cloudflare Worker')})</div><div>${esc(d.reply_markdown).replace(/\n+/g, '<br/>')}</div>`;
+    }
+  } catch (e) {
+    if (box) box.innerHTML = `Could not reach live AI worker (${esc(e.message)}). All ${hits.length} deterministic proof cards below are verified offline!`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
 
 /* ---------------- Audience Translator (Engineer · Plain English · Straw-Hat) ---------------- */
 const BASE_HERO_HTML = document.getElementById('heroLead')?.innerHTML || '';
@@ -1074,4 +1106,5 @@ attachGlow();
 (function () { try { const s = localStorage.getItem('ks_site_lang'); if (s && SITE_I18N[s]) setSiteLang(s); } catch (e) {} })();
 (window.requestIdleCallback || ((fn) => setTimeout(fn, 120)))(() => { size(); draw(reducedMotion); });
 if (qParams.get('open') === 'crisis') { setTimeout(() => openCmdPalette('crisis'), 220); }
+if (qParams.get('fit') === '1' || qParams.get('open') === 'jd') { setTimeout(() => openCmdPalette('jd'), 220); }
 if (qParams.get('packet') === '1') { setTimeout(() => exportExecutivePortfolioPacket(), 280); }

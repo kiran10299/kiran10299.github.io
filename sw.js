@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ks-labs-v24';
+const CACHE_NAME = 'ks-labs-v25';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -38,7 +38,8 @@ const CORE_SHELL = [
   './resume.html',
   './og-preview.png',
   './og-vision.png',
-  './og-labs.png'
+  './og-labs.png',
+  './og-demo.gif'
 ];
 
 self.addEventListener('install', event => {
