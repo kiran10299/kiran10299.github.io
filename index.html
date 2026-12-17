@@ -211,36 +211,52 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <div class="eyebrow reveal">// skip the scrolling &middot; interactive 4-crew portfolio cinema</div>
-        <h2 class="title reveal" style="margin-bottom:0">Meet the Crew &amp; Watch the Portfolio</h2>
+        <div class="eyebrow reveal" id="videoTourEyebrow">// skip the scrolling &middot; interactive 4-crew portfolio cinema</div>
+        <h2 class="title reveal" id="videoTourTitle" style="margin-bottom:0">Meet the Crew &amp; Watch the Portfolio</h2>
       </div>
-      <div class="reveal" style="color:var(--muted);font-size:0.84rem;font-family:'JetBrains Mono'">
-        <i class="fas fa-film" style="color:#facc15"></i> Pick a path, click any character, or tap live hotspots inside the video
+      <div class="reveal" id="videoTourHint" style="color:var(--muted);font-size:0.84rem;font-family:'JetBrains Mono'">
+        <i class="fas fa-film" style="color:#facc15"></i> Pick a path, switch language, or tap live hotspots inside the video
       </div>
     </div>
 
     <div class="video-tour-card glass reveal">
       <div class="video-branch-row">
         <div class="video-branch-pills" id="videoBranchBar" role="group" aria-label="Choose how to watch">
-          <button type="button" class="video-branch-btn active" data-branch="full" onclick="setVideoBranch('full', true)">&#x1F9ED; Full Crew Tour (2m36s)</button>
+          <button type="button" class="video-branch-btn active" data-branch="full" onclick="setVideoBranch('full', true)">&#x1F9ED; Full Crew Tour (2m16s)</button>
           <button type="button" class="video-branch-btn" data-branch="recruiter" onclick="setVideoBranch('recruiter', true)">&#x1F3AF; Recruiter Fast-Track (~1m)</button>
           <button type="button" class="video-branch-btn" data-branch="engineer" onclick="setVideoBranch('engineer', true)">&#x2699; Engineer Deep-Dive (~1m)</button>
-          <button type="button" class="video-branch-btn" data-branch="fun" onclick="setVideoBranch('fun', true)">&#x1F3AE; Just Here for Fun (~50s)</button>
+          <button type="button" class="video-branch-btn" data-branch="fun" onclick="setVideoBranch('fun', true)">&#x1F3AE; Just Here for Fun (~45s)</button>
         </div>
-        <span class="video-branch-status" id="videoBranchStatus">Full Crew Tour &middot; 4 Guides Active</span>
+        <div class="video-lang-controls">
+          <div class="video-lang-bar" id="videoLangBar" role="group" aria-label="Video language switcher">
+            <button type="button" class="video-lang-btn active" data-lang="en" onclick="setSiteLang('en')">EN</button>
+            <button type="button" class="video-lang-btn" data-lang="hi" onclick="setSiteLang('hi')">हिन्दी</button>
+            <button type="button" class="video-lang-btn" data-lang="kn" onclick="setSiteLang('kn')">ಕನ್ನಡ</button>
+            <button type="button" class="video-lang-btn" data-lang="ta" onclick="setSiteLang('ta')">தமிழ்</button>
+          </div>
+          <button type="button" class="video-cc-btn active" id="videoCcBtn" onclick="toggleVideoCaptions()" aria-pressed="true" title="Toggle live subtitles">CC</button>
+          <button type="button" class="video-cc-btn active" id="videoMuteBtn" onclick="toggleVideoAudioMute()" aria-pressed="false" title="Mute / Unmute video audio">&#x1F50A;</button>
+          <span class="video-branch-status" id="videoBranchStatus">Full Crew Tour &middot; 4 Guides Active</span>
+        </div>
       </div>
 
       <div class="video-tour-frame" id="videoTourStage">
         <video id="portfolioTourVideo" controls preload="metadata" playsinline poster="og-video-tour.png">
           <source src="portfolio-tour.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="assets/tour/sub-en.vtt">
+          <track kind="captions" srclang="hi" label="हिन्दी" src="assets/tour/sub-hi.vtt">
+          <track kind="captions" srclang="kn" label="ಕನ್ನಡ" src="assets/tour/sub-kn.vtt">
+          <track kind="captions" srclang="ta" label="தமிழ்" src="assets/tour/sub-ta.vtt">
           Your browser does not support embedded HTML5 video.
         </video>
+        <audio id="portfolioTourAudio" preload="none"></audio>
         <div class="video-burst-layer" id="videoBurstLayer" aria-hidden="true"></div>
         <div class="video-hotspot-dock" id="videoHotspotDock" aria-live="polite"></div>
+        <div class="video-sub-dock" id="videoSubDock" aria-live="polite" hidden></div>
         <div class="video-end-screen" id="videoEndScreen" hidden>
           <button type="button" class="video-end-close" onclick="hideVideoEndScreen()" aria-label="Close end screen">&times;</button>
-          <div class="video-end-kicker">&#x2620;&#xFE0F; STRAW-HAT CREW TOUR COMPLETE</div>
-          <h3>Jump Straight Into Any Live System</h3>
+          <div class="video-end-kicker" id="videoEndKicker">&#x2620;&#xFE0F; STRAW-HAT CREW TOUR COMPLETE</div>
+          <h3 id="videoEndHeading">Jump Straight Into Any Live System</h3>
           <div class="video-end-grid">
             <a href="labs.html" class="video-end-tile"><i class="fas fa-flask"></i><b>Explore All 14 Labs</b><small>Dataflow &middot; HIL &middot; SLAM &middot; PLC</small></a>
             <a href="vision.html" class="video-end-tile"><i class="fas fa-crosshairs"></i><b>Live YOLOv5s AI</b><small>96-Ray RANSAC in Browser</small></a>
@@ -257,15 +273,15 @@
           <img src="assets/crew/crew-luffy.png" alt="Luffy" width="44" height="44">
           <div><b>Luffy</b><small>Host &amp; Bengaluru</small></div>
         </button>
-        <button type="button" class="video-crew-btn" data-crew="zoro" data-start="29.8" onclick="jumpToCrewMember('zoro')">
+        <button type="button" class="video-crew-btn" data-crew="zoro" data-start="22.3" onclick="jumpToCrewMember('zoro')">
           <img src="assets/crew/crew-zoro.png" alt="Zoro" width="44" height="44">
           <div><b>Zoro</b><small>ISRO &amp; 5 kV PLC</small></div>
         </button>
-        <button type="button" class="video-crew-btn" data-crew="nami" data-start="71.2" onclick="jumpToCrewMember('nami')">
+        <button type="button" class="video-crew-btn" data-crew="nami" data-start="58.725" onclick="jumpToCrewMember('nami')">
           <img src="assets/crew/crew-nami.png" alt="Nami" width="44" height="44">
           <div><b>Nami</b><small>YOLOv5 &amp; ROI</small></div>
         </button>
-        <button type="button" class="video-crew-btn" data-crew="franky" data-start="96.6" onclick="jumpToCrewMember('franky')">
+        <button type="button" class="video-crew-btn" data-crew="franky" data-start="79.986" onclick="jumpToCrewMember('franky')">
           <img src="assets/crew/crew-franky.png" alt="Franky" width="44" height="44">
           <div><b>Franky</b><small>14 Labs &amp; Dost.ai</small></div>
         </button>
@@ -273,19 +289,19 @@
 
       <div class="video-chapters" id="videoTourChapters" role="group" aria-label="Video tour chapters">
         <button type="button" class="video-chap-btn active" data-start="0" onclick="playPortfolioTour(0)">01 &middot; Bengaluru Intro <span>0:00</span></button>
-        <button type="button" class="video-chap-btn" data-start="29.8" onclick="playPortfolioTour(29.8)">02 &middot; Client ATE &amp; 5 kV <span>0:30</span></button>
-        <button type="button" class="video-chap-btn" data-start="71.2" onclick="playPortfolioTour(71.2)">03 &middot; Live YOLOv5 AI <span>1:11</span></button>
-        <button type="button" class="video-chap-btn" data-start="96.6" onclick="playPortfolioTour(96.6)">04 &middot; 14 Labs &amp; SLAM <span>1:37</span></button>
-        <button type="button" class="video-chap-btn" data-start="120.5" onclick="playPortfolioTour(120.5)">05 &middot; Dost.ai OS <span>2:00</span></button>
-        <button type="button" class="video-chap-btn" data-start="134.1" onclick="playPortfolioTour(134.1)">06 &middot; Blogs &amp; JD Fit <span>2:14</span></button>
+        <button type="button" class="video-chap-btn" data-start="22.3" onclick="playPortfolioTour(22.3)">02 &middot; Client ATE &amp; 5 kV <span>0:22</span></button>
+        <button type="button" class="video-chap-btn" data-start="58.725" onclick="playPortfolioTour(58.725)">03 &middot; Live YOLOv5 AI <span>0:59</span></button>
+        <button type="button" class="video-chap-btn" data-start="79.986" onclick="playPortfolioTour(79.986)">04 &middot; 14 Labs &amp; SLAM <span>1:20</span></button>
+        <button type="button" class="video-chap-btn" data-start="106.955" onclick="playPortfolioTour(106.955)">05 &middot; Dost.ai OS <span>1:47</span></button>
+        <button type="button" class="video-chap-btn" data-start="118.943" onclick="playPortfolioTour(118.943)">06 &middot; Blogs &amp; JD Fit <span>1:59</span></button>
       </div>
 
       <div class="video-reaction-bar" id="videoReactionBar" role="group" aria-label="Launch crew reactions">
-        <span class="vr-label"><i class="fas fa-sparkles"></i> Tap to react:</span>
-        <button type="button" class="vr-btn" onclick="triggerCrewReaction('coffee')">&#x2615; Filter Kaapi!</button>
-        <button type="button" class="vr-btn" onclick="triggerCrewReaction('zoro')">&#x2694;&#xFE0F; Ayyo, Not Lost!</button>
-        <button type="button" class="vr-btn" onclick="triggerCrewReaction('berries')">&#x1F4B0; Paisa Vasool!</button>
-        <button type="button" class="vr-btn" onclick="triggerCrewReaction('suuper')">&#x2B50; SUUUPER Macha!</button>
+        <span class="vr-label" id="videoReactionsLabel"><i class="fas fa-sparkles"></i> Tap to react:</span>
+        <button type="button" class="vr-btn" data-react="coffee" onclick="triggerCrewReaction('coffee')">&#x2615; Filter Coffee!</button>
+        <button type="button" class="vr-btn" data-react="zoro" onclick="triggerCrewReaction('zoro')">&#x2694;&#xFE0F; Not Lost HAL!</button>
+        <button type="button" class="vr-btn" data-react="berries" onclick="triggerCrewReaction('berries')">&#x1F4B0; 85% Faster AI!</button>
+        <button type="button" class="vr-btn" data-react="suuper" onclick="triggerCrewReaction('suuper')">&#x2B50; SUUUPER Macha!</button>
         <span class="vr-count" id="videoReactionCount">0 reactions</span>
       </div>
 

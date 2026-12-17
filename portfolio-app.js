@@ -708,7 +708,8 @@ function setSiteLang(lang) {
   currentLang = lang || 'en';
   try { localStorage.setItem('ks_site_lang', currentLang); } catch (e) {}
   document.documentElement.setAttribute('lang', currentLang);
-  document.querySelectorAll('#langSwitcher .lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === currentLang));
+  document.querySelectorAll('#langSwitcher .lang-btn, #videoLangBar .video-lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === currentLang));
+  if (typeof window.applyVideoLanguage === 'function') window.applyVideoLanguage(currentLang);
   if (currentLang === 'en') {
     document.getElementById('heroBadge').innerHTML = ORIG_COPY.heroBadge;
     document.getElementById('heroLead').innerHTML = ORIG_COPY.heroLead;
@@ -1263,36 +1264,134 @@ addEventListener('keydown', (e) => {
   }
 });
 
-/* Interactive Straw-Hat Crew Cinema v2 Controller */
-const CREW_BRANCHES = {
-  full: { label: 'Full Crew Tour · 4 Guides Active', segments: [[0.0, 156.4]] },
-  recruiter: { label: 'Recruiter Fast-Track', segments: [[0.0, 29.7], [33.8, 96.4], [134.1, 156.4]] },
-  engineer: { label: 'Engineer Deep-Dive', segments: [[29.8, 96.4], [100.1, 129.0]] },
-  fun: { label: 'Just Here for Fun', segments: [[0.0, 29.7], [63.4, 71.1], [120.5, 134.0], [142.4, 156.4]] }
+/* Interactive Straw-Hat Crew Cinema v3 — 4-Language Audio + Live Unicode Karaoke */
+let CREW_BRANCHES = {
+  full:      { label: 'Full Crew Tour · 4 Guides Active', segments: [[0.0, 136.263]] },
+  recruiter: { label: 'Recruiter Fast-Track', segments: [[0.0, 10.664], [27.788, 79.826], [118.943, 136.263]] },
+  engineer:  { label: 'Engineer Deep-Dive', segments: [[22.3, 51.933], [63.924, 79.826], [85.378, 114.654]] },
+  fun:       { label: 'Just Here for Fun', segments: [[0.0, 22.14], [51.933, 58.565], [106.955, 118.783], [125.251, 136.263]] }
 };
-const CREW_TURN_SPEAKERS = [
+let CREW_TURN_SPEAKERS = [
   { start: 0.0, crew: 'luffy' },
-  { start: 29.8, crew: 'zoro' },
-  { start: 71.2, crew: 'nami' },
-  { start: 96.6, crew: 'franky' },
-  { start: 134.1, crew: 'nami' },
-  { start: 142.4, crew: 'luffy' }
+  { start: 22.3, crew: 'zoro' },
+  { start: 58.725, crew: 'nami' },
+  { start: 79.986, crew: 'franky' },
+  { start: 118.943, crew: 'nami' },
+  { start: 125.251, crew: 'luffy' }
 ];
-const CREW_HOTSPOTS = [
-  { start: 0.0, end: 29.7, label: 'Play Grand Line Quest →', href: 'labs.html#quest', accent: '#facc15' },
-  { start: 29.8, end: 59.7, label: 'Inspect 9 Client Systems →', href: '#projects', accent: '#10b981' },
-  { start: 59.8, end: 71.0, label: 'Test FX5U 5 kV Interlock →', href: 'plc-ladder.html', accent: '#10b981' },
-  { start: 71.2, end: 96.4, label: 'Run Live YOLOv5s AI →', href: 'vision.html', accent: '#fb923c' },
-  { start: 96.6, end: 108.7, label: 'Wire LabVIEW IDE & HIL →', href: 'hil-rack.html', accent: '#38bdf8' },
-  { start: 108.8, end: 120.4, label: 'Drive 2D LiDAR SLAM →', href: 'slam.html', accent: '#a78bfa' },
-  { start: 120.5, end: 134.0, label: 'Launch Dost.ai OS →', href: 'dost-ai.html', accent: '#22d3ee' },
-  { start: 134.1, end: 156.4, label: 'Match Your JD (?fit=1) →', js: "openCmdPalette('jd')", accent: '#facc15' }
+let CREW_JUMPS = { luffy: 0.0, zoro: 22.3, nami: 58.725, franky: 79.986 };
+let CREW_HOTSPOTS = [
+  { start: 0.0, end: 22.14, label: 'Play Grand Line Quest →', href: 'labs.html#quest', accent: '#facc15' },
+  { start: 22.3, end: 41.19, label: 'Inspect 9 Client Systems →', href: '#projects', accent: '#10b981' },
+  { start: 41.2, end: 58.57, label: 'Test FX5U 5 kV Interlock →', href: 'plc-ladder.html', accent: '#10b981' },
+  { start: 58.73, end: 79.83, label: 'Run Live YOLOv5s AI →', href: 'vision.html', accent: '#fb923c' },
+  { start: 79.99, end: 94.32, label: 'Wire LabVIEW IDE & HIL →', href: 'hil-rack.html', accent: '#38bdf8' },
+  { start: 94.37, end: 106.8, label: 'Drive 2D LiDAR SLAM →', href: 'slam.html', accent: '#a78bfa' },
+  { start: 106.96, end: 118.78, label: 'Launch Dost.ai OS →', href: 'dost-ai.html', accent: '#22d3ee' },
+  { start: 118.94, end: 136.26, label: 'Match Your JD (?fit=1) →', href: '#projects', js: "openCmdPalette('jd')", accent: '#facc15' }
 ];
+const SPEAKER_ACCENT = { luffy: '#facc15', zoro: '#10b981', nami: '#fb923c', franky: '#22d3ee' };
+
+let tourI18nData = null;
 let activeVideoBranch = 'full';
 let activeBranchSegIdx = 0;
 let lastHotspotKey = '';
+let lastRenderedCueKey = '';
 let crewReactionTotal = 0;
 let pendingSeekTarget = null;
+let captionsEnabled = true;
+let userAudioMuted = false;
+let isInternalVideoMute = false;
+let karaokeRafId = 0;
+
+function formatMmSs(sec) {
+  const s = Math.max(0, Math.round(Number(sec) || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function getActiveVideoLang() {
+  return (tourI18nData?.locales?.[currentLang]) ? currentLang : 'en';
+}
+
+function syncAudioTrackState(shouldPlay) {
+  const vid = document.getElementById('portfolioTourVideo');
+  const aud = document.getElementById('portfolioTourAudio');
+  if (!vid || !aud) return;
+  const lg = (typeof currentLang === 'string' && ['hi', 'kn', 'ta'].includes(currentLang)) ? currentLang : 'en';
+  if (lg === 'en') {
+    aud.pause();
+    isInternalVideoMute = true;
+    vid.muted = userAudioMuted;
+    setTimeout(() => { isInternalVideoMute = false; }, 60);
+    return;
+  }
+  isInternalVideoMute = true;
+  vid.muted = true;
+  setTimeout(() => { isInternalVideoMute = false; }, 120);
+  const srcRel = `assets/tour/tour-${lg}.mp3`;
+  const applyAudTime = () => {
+    try {
+      const tgt = vid.currentTime || 0;
+      if (Math.abs((aud.currentTime || 0) - tgt) > 0.16) aud.currentTime = tgt;
+      aud.playbackRate = vid.playbackRate || 1.0;
+      aud.volume = vid.volume ?? 1.0;
+      aud.muted = userAudioMuted;
+      if (shouldPlay && !vid.paused) {
+        const p = aud.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    } catch {}
+  };
+  if (aud.dataset.lang !== lg) {
+    aud.pause();
+    aud.dataset.lang = lg;
+    aud.src = srcRel;
+    aud.addEventListener('loadedmetadata', function onAudMeta() {
+      aud.removeEventListener('loadedmetadata', onAudMeta);
+      applyAudTime();
+    });
+    aud.load();
+  } else {
+    applyAudTime();
+  }
+}
+
+function renderKaraokeSubtitles(t) {
+  const dock = document.getElementById('videoSubDock');
+  const vid = document.getElementById('portfolioTourVideo');
+  if (!dock) return;
+  const lg = getActiveVideoLang();
+  const cues = tourI18nData?.locales?.[lg]?.cues;
+  const idleAtStart = vid && vid.paused && t < 0.08;
+  if (!captionsEnabled || !cues || idleAtStart) {
+    dock.hidden = true;
+    lastRenderedCueKey = '';
+    return;
+  }
+  const cue = cues.find(c => t >= (c.start_s - 0.04) && t <= (c.end_s + 0.12));
+  if (!cue || !cue.words || !cue.words.length) {
+    dock.hidden = true;
+    lastRenderedCueKey = '';
+    return;
+  }
+  dock.hidden = false;
+  const accent = SPEAKER_ACCENT[cue.speaker] || '#facc15';
+  const cueKey = `${lg}:${cue.id}`;
+  if (cueKey !== lastRenderedCueKey) {
+    lastRenderedCueKey = cueKey;
+    dock.innerHTML = `<div class="video-sub-pill" style="--sub-accent:${accent}">${cue.words.map((w, idx) => `<span class="vsub-w" data-wi="${idx}">${esc(w.t)}</span>`).join(' ')}</div>`;
+  }
+  const spans = dock.querySelectorAll('.vsub-w');
+  let activeFound = false;
+  cue.words.forEach((w, idx) => {
+    const sp = spans[idx];
+    if (!sp) return;
+    const isCur = !activeFound && (t >= w.s - 0.04 && t <= w.e + 0.06);
+    if (isCur) activeFound = true;
+    sp.classList.toggle('cur', isCur);
+    sp.classList.toggle('past', !isCur && t > w.e);
+  });
+}
 
 function updateActiveHighlights(t) {
   const chapWrap = document.getElementById('videoTourChapters');
@@ -1317,19 +1416,115 @@ function updateActiveHighlights(t) {
   const dock = document.getElementById('videoHotspotDock');
   if (dock) {
     const hit = CREW_HOTSPOTS.find(h => t >= h.start && t <= h.end);
-    const key = hit ? hit.label : '';
+    const key = hit ? `${currentLang}:${hit.label}` : '';
     if (key !== lastHotspotKey) {
       lastHotspotKey = key;
       if (!hit) {
         dock.innerHTML = '';
       } else if (hit.js) {
-        dock.innerHTML = `<button type="button" class="video-hotspot-pill" style="--hs-accent:${hit.accent}" onclick="${hit.js}">${hit.label}</button>`;
+        dock.innerHTML = `<button type="button" class="video-hotspot-pill" style="--hs-accent:${hit.accent}" onclick="${hit.js}">${esc(hit.label)}</button>`;
       } else {
-        dock.innerHTML = `<a href="${hit.href}" class="video-hotspot-pill" style="--hs-accent:${hit.accent}">${hit.label}</a>`;
+        dock.innerHTML = `<a href="${hit.href}" class="video-hotspot-pill" style="--hs-accent:${hit.accent}">${esc(hit.label)}</a>`;
       }
     }
   }
+  renderKaraokeSubtitles(t);
 }
+
+window.applyVideoLanguage = function (lang) {
+  const lg = (lang && ['en', 'hi', 'kn', 'ta'].includes(lang)) ? lang : 'en';
+  document.querySelectorAll('#videoLangBar .video-lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lg);
+  });
+  const loc = tourI18nData?.locales?.[lg];
+  if (loc) {
+    const ey = document.getElementById('videoTourEyebrow');
+    const ti = document.getElementById('videoTourTitle');
+    const hi = document.getElementById('videoTourHint');
+    const ek = document.getElementById('videoEndKicker');
+    const eh = document.getElementById('videoEndHeading');
+    if (ey) ey.textContent = loc.eyebrow;
+    if (ti) ti.textContent = loc.title;
+    if (hi) hi.innerHTML = `<i class="fas fa-film" style="color:#facc15"></i> ${esc(loc.hint)}`;
+    if (ek) ek.textContent = loc.end_kicker;
+    if (eh) eh.textContent = loc.end_heading;
+
+    document.querySelectorAll('#videoBranchBar .video-branch-btn').forEach(b => {
+      const k = b.dataset.branch;
+      if (loc.branches?.[k]) b.textContent = loc.branches[k];
+      if (CREW_BRANCHES[k] && loc.branches?.[k]) CREW_BRANCHES[k].label = loc.branches[k];
+    });
+    const stEl = document.getElementById('videoBranchStatus');
+    if (stEl && CREW_BRANCHES[activeVideoBranch]) {
+      const segs = CREW_BRANCHES[activeVideoBranch].segments;
+      stEl.textContent = segs.length > 1
+        ? `${CREW_BRANCHES[activeVideoBranch].label} · ${activeBranchSegIdx + 1}/${segs.length}`
+        : CREW_BRANCHES[activeVideoBranch].label;
+    }
+    document.querySelectorAll('#videoCrewSelector .video-crew-btn').forEach(b => {
+      const cid = b.dataset.crew;
+      const sm = b.querySelector('small');
+      if (sm && loc.crew_roles?.[cid]) sm.textContent = loc.crew_roles[cid];
+    });
+    const chapStarts = tourI18nData.chapter_starts || [];
+    document.querySelectorAll('#videoTourChapters .video-chap-btn').forEach((b, idx) => {
+      if (chapStarts[idx] !== undefined) {
+        b.dataset.start = String(chapStarts[idx]);
+        b.setAttribute('onclick', `playPortfolioTour(${chapStarts[idx]})`);
+      }
+      if (loc.chapters?.[idx]) {
+        const tsTxt = formatMmSs(chapStarts[idx] ?? parseFloat(b.dataset.start || '0'));
+        b.innerHTML = `${esc(loc.chapters[idx])} <span>${tsTxt}</span>`;
+      }
+    });
+    if (tourI18nData.hotspots_meta && loc.hotspots) {
+      CREW_HOTSPOTS = tourI18nData.hotspots_meta.map((m, idx) => ({
+        ...m,
+        label: loc.hotspots[idx] || CREW_HOTSPOTS[idx]?.label || 'Explore →'
+      }));
+    }
+    const rl = document.getElementById('videoReactionsLabel');
+    if (rl && loc.reactions_lbl) rl.innerHTML = `<i class="fas fa-sparkles"></i> ${esc(loc.reactions_lbl)}`;
+    document.querySelectorAll('#videoReactionBar .vr-btn').forEach(b => {
+      const k = b.dataset.react;
+      if (k && loc.reaction_btns?.[k]) b.textContent = loc.reaction_btns[k];
+    });
+  }
+  const vid = document.getElementById('portfolioTourVideo');
+  lastHotspotKey = '';
+  lastRenderedCueKey = '';
+  syncAudioTrackState(Boolean(vid && !vid.paused));
+  updateActiveHighlights(vid ? (vid.currentTime || 0) : 0);
+};
+
+window.toggleVideoCaptions = function () {
+  captionsEnabled = !captionsEnabled;
+  const btn = document.getElementById('videoCcBtn');
+  if (btn) {
+    btn.classList.toggle('active', captionsEnabled);
+    btn.setAttribute('aria-pressed', captionsEnabled ? 'true' : 'false');
+  }
+  const vid = document.getElementById('portfolioTourVideo');
+  renderKaraokeSubtitles(vid ? (vid.currentTime || 0) : 0);
+};
+
+window.toggleVideoAudioMute = function () {
+  userAudioMuted = !userAudioMuted;
+  const vid = document.getElementById('portfolioTourVideo');
+  const aud = document.getElementById('portfolioTourAudio');
+  const btn = document.getElementById('videoMuteBtn');
+  if (btn) {
+    btn.textContent = userAudioMuted ? '🔇' : '🔊';
+    btn.classList.toggle('active', !userAudioMuted);
+    btn.setAttribute('aria-pressed', userAudioMuted ? 'true' : 'false');
+  }
+  if (aud) aud.muted = userAudioMuted;
+  if (vid && currentLang === 'en') {
+    isInternalVideoMute = true;
+    vid.muted = userAudioMuted;
+    setTimeout(() => { isInternalVideoMute = false; }, 60);
+  }
+};
 
 window.hideVideoEndScreen = function () {
   const es = document.getElementById('videoEndScreen');
@@ -1350,7 +1545,7 @@ window.playPortfolioTour = function (sec, keepBranch) {
   if (!vid) return;
   const applySeek = () => {
     try {
-      if (Math.abs((vid.currentTime || 0) - target) > 0.6) vid.currentTime = target;
+      if (Math.abs((vid.currentTime || 0) - target) > 0.5) vid.currentTime = target;
     } catch {}
   };
   try {
@@ -1370,8 +1565,7 @@ window.playPortfolioTour = function (sec, keepBranch) {
 };
 
 window.jumpToCrewMember = function (crewId) {
-  const map = { luffy: 0.0, zoro: 29.8, nami: 71.2, franky: 96.6 };
-  window.playPortfolioTour(map[crewId] ?? 0, false);
+  window.playPortfolioTour(CREW_JUMPS[crewId] ?? 0, false);
 };
 
 window.setVideoBranch = function (branchId, autoPlay) {
@@ -1384,7 +1578,7 @@ window.setVideoBranch = function (branchId, autoPlay) {
   const stEl = document.getElementById('videoBranchStatus');
   if (stEl) {
     stEl.textContent = cfg.segments.length > 1
-      ? `${cfg.label} · Segment 1/${cfg.segments.length}`
+      ? `${cfg.label} · ${activeBranchSegIdx + 1}/${cfg.segments.length}`
       : cfg.label;
   }
   if (autoPlay) {
@@ -1395,13 +1589,15 @@ window.setVideoBranch = function (branchId, autoPlay) {
 window.triggerCrewReaction = function (kind) {
   const layer = document.getElementById('videoBurstLayer');
   const cntEl = document.getElementById('videoReactionCount');
-  const quips = {
-    coffee: ['☕ Filter Kaapi Boost!', '☕ Silk Board Blocks, Kiran Never!'],
-    zoro: ['⚔️ Ayyo, Not Lost Near Indiranagar!', '⚔️ Proper HAL Macha!'],
-    berries: ['💰 Full Paisa Vasool · 85% Faster!', '🧭 ±0.003 mm · Next Level!'],
-    suuper: ['⭐ SUUUUPER Macha · 14 Labs!', '🤖 5 kV Shield Armed, Boss!']
+  const lg = getActiveVideoLang();
+  const locQuips = tourI18nData?.locales?.[lg]?.quips;
+  const fallback = {
+    coffee: ['☕ Hot Filter Coffee Boost!', '☕ Silk Board Stops, Kiran Never!'],
+    zoro:   ['⚔️ Zero Lost Signals Inside HAL!', '⚔️ 5 kV Safety Interlocks Armed!'],
+    berries:['💰 ±0.003 mm ONNX Parity!', '🧭 85% Faster Vision QA!'],
+    suuper: ['⭐ SUUUUPER Macha · 14 Labs!', '🤖 Dost.ai + Crew Synced!']
   };
-  const arr = quips[kind] || quips.suuper;
+  const arr = (locQuips && locQuips[kind]) || fallback[kind] || fallback.suuper;
   const text = arr[crewReactionTotal % arr.length];
   crewReactionTotal += 1;
   if (cntEl) cntEl.textContent = `${crewReactionTotal} reaction${crewReactionTotal === 1 ? '' : 's'}`;
@@ -1417,7 +1613,44 @@ window.triggerCrewReaction = function (kind) {
 (function initVideoTourSync() {
   updateActiveHighlights(0);
   const vid = document.getElementById('portfolioTourVideo');
+  const aud = document.getElementById('portfolioTourAudio');
+
+  fetch('assets/tour/tour-i18n.json')
+    .then(r => (r.ok ? r.json() : null))
+    .then(data => {
+      if (!data) return;
+      tourI18nData = data;
+      if (data.turns) CREW_TURN_SPEAKERS = data.turns;
+      if (data.crew_jumps) {
+        data.crew_jumps.forEach(j => { CREW_JUMPS[j.id] = j.start; });
+        document.querySelectorAll('#videoCrewSelector .video-crew-btn').forEach(b => {
+          if (CREW_JUMPS[b.dataset.crew] !== undefined) b.dataset.start = String(CREW_JUMPS[b.dataset.crew]);
+        });
+      }
+      if (data.branches) {
+        Object.keys(data.branches).forEach(k => {
+          if (CREW_BRANCHES[k]) CREW_BRANCHES[k].segments = data.branches[k];
+        });
+      }
+      window.applyVideoLanguage(currentLang);
+    })
+    .catch(() => {});
+
   if (!vid) return;
+
+  const stopKaraokeLoop = () => {
+    if (karaokeRafId) { cancelAnimationFrame(karaokeRafId); karaokeRafId = 0; }
+  };
+  const startKaraokeLoop = () => {
+    stopKaraokeLoop();
+    const tick = () => {
+      if (vid.paused || vid.ended) { karaokeRafId = 0; return; }
+      renderKaraokeSubtitles(vid.currentTime || 0);
+      karaokeRafId = requestAnimationFrame(tick);
+    };
+    karaokeRafId = requestAnimationFrame(tick);
+  };
+
   vid.addEventListener('timeupdate', () => {
     const t = vid.currentTime || 0;
     if (pendingSeekTarget !== null) {
@@ -1426,6 +1659,12 @@ window.triggerCrewReaction = function (kind) {
       } else {
         try { vid.currentTime = pendingSeekTarget; } catch {}
         return;
+      }
+    }
+    if (aud && ['hi', 'kn', 'ta'].includes(currentLang) && !vid.paused) {
+      if (aud.paused && aud.readyState >= 2) aud.play().catch(() => {});
+      if (Math.abs((aud.currentTime || 0) - t) > 0.22) {
+        try { aud.currentTime = t; } catch {}
       }
     }
     updateActiveHighlights(t);
@@ -1437,8 +1676,11 @@ window.triggerCrewReaction = function (kind) {
           activeBranchSegIdx += 1;
           const nextSeg = branch.segments[activeBranchSegIdx];
           const stEl = document.getElementById('videoBranchStatus');
-          if (stEl) stEl.textContent = `${branch.label} · Segment ${activeBranchSegIdx + 1}/${branch.segments.length}`;
-          try { vid.currentTime = nextSeg[0]; } catch {}
+          if (stEl) stEl.textContent = `${branch.label} · ${activeBranchSegIdx + 1}/${branch.segments.length}`;
+          try {
+            vid.currentTime = nextSeg[0];
+            if (aud && ['hi', 'kn', 'ta'].includes(currentLang)) aud.currentTime = nextSeg[0];
+          } catch {}
         } else {
           vid.pause();
           const es = document.getElementById('videoEndScreen');
@@ -1451,10 +1693,49 @@ window.triggerCrewReaction = function (kind) {
     const t = vid.currentTime || 0;
     if (pendingSeekTarget !== null && Math.abs(t - pendingSeekTarget) > 1.2) return;
     pendingSeekTarget = null;
+    if (aud && ['hi', 'kn', 'ta'].includes(currentLang)) {
+      try { aud.currentTime = t; } catch {}
+    }
     updateActiveHighlights(t);
   });
-  vid.addEventListener('play', () => window.hideVideoEndScreen());
+  vid.addEventListener('play', () => {
+    window.hideVideoEndScreen();
+    syncAudioTrackState(true);
+    startKaraokeLoop();
+  });
+  vid.addEventListener('pause', () => {
+    if (aud) aud.pause();
+    stopKaraokeLoop();
+  });
+  vid.addEventListener('waiting', () => { if (aud) aud.pause(); });
+  vid.addEventListener('playing', () => {
+    syncAudioTrackState(true);
+    startKaraokeLoop();
+  });
+  vid.addEventListener('ratechange', () => {
+    if (aud) aud.playbackRate = vid.playbackRate || 1.0;
+  });
+  vid.addEventListener('volumechange', () => {
+    if (isInternalVideoMute) return;
+    if (['hi', 'kn', 'ta'].includes(currentLang)) {
+      // Keep original English MP4 audio track muted while letting volume slider adjust dubbing track
+      isInternalVideoMute = true;
+      vid.muted = true;
+      setTimeout(() => { isInternalVideoMute = false; }, 80);
+      if (aud) aud.volume = vid.volume ?? 1.0;
+    } else {
+      userAudioMuted = vid.muted;
+      const btn = document.getElementById('videoMuteBtn');
+      if (btn) {
+        btn.textContent = userAudioMuted ? '🔇' : '🔊';
+        btn.classList.toggle('active', !userAudioMuted);
+        btn.setAttribute('aria-pressed', userAudioMuted ? 'true' : 'false');
+      }
+    }
+  });
   vid.addEventListener('ended', () => {
+    if (aud) aud.pause();
+    stopKaraokeLoop();
     const es = document.getElementById('videoEndScreen');
     if (es) es.hidden = false;
   });
