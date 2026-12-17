@@ -146,6 +146,8 @@ def check_local_links():
         "labs.html",
         "tools.html",
         "blog.html",
+        "blog-3d-hil-ate-voice-bus.html",
+        "blog-dost-ai-multi-device-os.html",
         "blog-wear-scar-yolo-labview.html",
         "blog-hal-mixed-vendor-ate.html",
         "blog-labview-dataflow-browser.html",
@@ -296,6 +298,7 @@ def main():
         "dataflow.html", "openate.html", "edgevibe.html", "plc-ladder.html",
         "tdms-plotter.html", "omnicomm.html", "slam.html", "vision.html",
         "posture.html", "gesture.html", "speed-trap.html", "dost-ai.html",
+        "blog-dost-ai-multi-device-os.html", "blog-3d-hil-ate-voice-bus.html",
     ]
     viewports = [(360, 800, True), (1440, 900, False)]
 

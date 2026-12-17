@@ -11,6 +11,7 @@
 <meta property="og:title" content="Kiran Shivakumar | Application Engineer · LabVIEW, Test &amp; Measurement, Robotics">
 <meta property="og:description" content="Application Engineer with 5+ years of experience delivering automated test systems for ISRO, NPCIL, and Tata Power, with Python, ROS, and computer vision.">
 <meta property="og:url" content="https://kiran10299.github.io/">
+<link rel="canonical" href="https://kiran10299.github.io/">
 <meta property="og:site_name" content="Kiran Shivakumar Portfolio">
 <meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
 <meta property="og:image:width" content="1200">
@@ -24,7 +25,7 @@
 
 <link rel="manifest" href="manifest.json">
 <link rel="alternate" type="application/rss+xml" title="Kiran Shivakumar Engineering Blog" href="feed.xml">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Kiran Shivakumar","url":"https://kiran10299.github.io/","sameAs":["https://github.com/kiran10299","https://www.linkedin.com/in/kiranshivakumar"],"jobTitle":"Application Engineer","worksFor":{"@type":"Organization","name":"Ducom Aerospace Pvt Ltd"},"alumniOf":"The Oxford College of Engineering, Bengaluru","knowsAbout":["LabVIEW","Automated Test Equipment","Modbus","SCPI","ROS","2D LiDAR SLAM","Computer Vision","Python"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://kiran10299.github.io/#person","name":"Kiran Shivakumar","url":"https://kiran10299.github.io/","sameAs":["https://github.com/kiran10299","https://www.linkedin.com/in/kiranshivakumar"],"jobTitle":"Application Engineer","worksFor":{"@type":"Organization","name":"Ducom Aerospace Pvt Ltd"},"alumniOf":"The Oxford College of Engineering, Bengaluru","knowsAbout":["LabVIEW","Automated Test Equipment","Modbus","SCPI","ROS","2D LiDAR SLAM","Computer Vision","Python","YOLOv5","ONNX"]},{"@type":"WebSite","@id":"https://kiran10299.github.io/#website","url":"https://kiran10299.github.io/","name":"Kiran Shivakumar | LabVIEW ATE, Robotics & Vision Portfolio","publisher":{"@id":"https://kiran10299.github.io/#person"}},{"@type":"SoftwareApplication","name":"Kiran Shivakumar Interactive Engineering Workbench (14 Browser Labs + Dost.ai OS)","applicationCategory":"DeveloperApplication","operatingSystem":"Any","url":"https://kiran10299.github.io/labs.html","author":{"@id":"https://kiran10299.github.io/#person"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
@@ -132,6 +133,7 @@
       <div style="display:flex;gap:.55rem;flex-wrap:wrap">
         <a href="vision.html" class="btn btn-ai-live" style="padding:.52rem .95rem;font-size:.84rem"><span class="live-dot"></span> Live YOLOv5 AI</a>
         <a href="KIRAN_SHIVAKUMAR_RESUME.pdf" class="btn btn-primary" style="padding:.55rem 1rem;font-size:.84rem" download="KIRAN SHIVAKUMAR RESUME.pdf"><i class="fas fa-file-arrow-down"></i> Resume PDF</a>
+        <a href="#recruiterStudio" onclick="toggleQuick60Mode(false)" class="btn btn-ghost" style="padding:.52rem .95rem;font-size:.84rem"><i class="fas fa-scale-balanced"></i> JD Match &amp; Architecture</a>
         <button type="button" class="btn btn-ghost" onclick="exportExecutivePortfolioPacket()" style="padding:.52rem .95rem;font-size:.84rem"><i class="fas fa-file-lines"></i> Executive Packet</button>
         <button type="button" class="btn btn-ghost" onclick="toggleQuick60Mode(false)" style="padding:.52rem .95rem;font-size:.84rem;border-color:rgba(250,204,21,.45);color:var(--c1)">&larr; Full Portfolio</button>
       </div>
@@ -241,7 +243,7 @@
       </div>
 
       <div class="video-tour-frame" id="videoTourStage">
-        <video id="portfolioTourVideo" controls preload="metadata" playsinline poster="og-video-tour.png">
+        <video id="portfolioTourVideo" controls preload="none" playsinline poster="og-video-tour.png">
           <source src="portfolio-tour.mp4" type="video/mp4">
           <track kind="captions" srclang="en" label="English" src="assets/tour/sub-en.vtt">
           <track kind="captions" srclang="hi" label="हिन्दी" src="assets/tour/sub-hi.vtt">
@@ -592,6 +594,16 @@
     </div>
 
     <div class="blog-compact-grid">
+      <article class="blog-compact-card glass reveal" style="border-color:rgba(16,185,129,.42)">
+        <div class="blog-compact-top">
+          <span class="blog-badge" style="margin:0;background:rgba(56,189,248,.14);color:#7dd3fc;border-color:rgba(56,189,248,.3)"><i class="fas fa-microchip"></i> HIL + WebSerial</span>
+          <span style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--muted)">11 min read</span>
+        </div>
+        <h3><a href="blog-3d-hil-ate-voice-bus.html">Zero-Backend 3D HIL ATE Rack, WebSerial &amp; Voice SCPI Bus</a></h3>
+        <p>BroadcastChannel SCPI bus connecting LabVIEW Dataflow, 2D SLAM, OmniComm, USB WebSerial hardware &amp; SSE Live Interview Mirroring.</p>
+        <a href="blog-3d-hil-ate-voice-bus.html" class="blog-compact-link">Read Teardown &rarr;</a>
+      </article>
+
       <article class="blog-compact-card glass reveal" style="border-color:rgba(56,189,248,.35)">
         <div class="blog-compact-top">
           <span class="blog-badge" style="margin:0;background:rgba(16,185,129,.14);color:#6ee7b7;border-color:rgba(16,185,129,.3)"><i class="fas fa-satellite-dish"></i> Edge &amp; Android AI</span>
@@ -719,6 +731,64 @@
         <h4>Platforms &amp; Languages</h4>
         <div class="tags"><span class="tag">Windows</span><span class="tag">Linux</span></div>
         <div class="tags"><span class="tag v">English</span><span class="tag v">Hindi</span><span class="tag v">Kannada</span><span class="tag v">Tamil</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECRUITER JD MATCH & GRILL MY ARCHITECTURE STUDIO -->
+<section id="recruiterStudio">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow reveal">// hiring &amp; senior architecture defense</div>
+        <h2 class="title reveal" style="margin-bottom:0">Recruiter JD Match &amp; <span class="grad">Grill My Architecture</span></h2>
+      </div>
+      <a href="hil-rack.html" class="sec-head-link reveal">Launch Live 3-Bay HIL + WebSerial Bench &rarr;</a>
+    </div>
+
+    <div class="rs-shell glass reveal">
+      <div class="rs-tabs" role="tablist" aria-label="Recruiter Studio Modes">
+        <button type="button" class="rs-tab active" data-rs-tab="jd" role="tab" aria-selected="true" onclick="switchStudioTab('jd')"><i class="fas fa-bullseye"></i> Paste-a-JD Matcher</button>
+        <button type="button" class="rs-tab" data-rs-tab="grill" role="tab" aria-selected="false" onclick="switchStudioTab('grill')"><i class="fas fa-shield-halved"></i> Grill My Architecture</button>
+        <button type="button" class="rs-tab" data-rs-tab="book" role="tab" aria-selected="false" onclick="switchStudioTab('book')"><i class="fas fa-bolt"></i> Fast-Track Interview Alert</button>
+      </div>
+
+      <div class="rs-pane" data-rs-pane="jd">
+        <div class="rs-sample-row">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--muted)">Try sample JD:</span>
+          <button type="button" class="rs-sample-btn" onclick="loadSampleJd('ate')">LabVIEW &amp; RF ATE</button>
+          <button type="button" class="rs-sample-btn" onclick="loadSampleJd('vision')">YOLOv5 / ONNX Vision</button>
+          <button type="button" class="rs-sample-btn" onclick="loadSampleJd('plc')">PLC Safety &amp; SCADA</button>
+        </div>
+        <textarea id="rsJdInput" class="qf-inp" rows="4" placeholder="Paste any Job Description here to compute exact alignment across Kiran's ISRO, Tata Power, GACL, Ducom YOLOv5, and 14 live browser labs..." aria-label="Job Description Input" style="resize:vertical;margin-bottom:.75rem"></textarea>
+        <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" onclick="analyzeJdMatch()"><i class="fas fa-magnifying-glass-chart"></i> Score JD Alignment &amp; Match Labs</button>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted)">Instant deterministic match + optional Dost.ai Edge Worker synthesis</span>
+        </div>
+        <div id="rsJdOutput" style="margin-top:.85rem"></div>
+      </div>
+
+      <div class="rs-pane" data-rs-pane="grill" hidden>
+        <div class="rs-ch-bar">
+          <button type="button" class="rs-ch-btn active" data-ch="isro_rf" onclick="selectArchChallenge('isro_rf')">ISRO Stepped RF QSM</button>
+          <button type="button" class="rs-ch-btn" data-ch="tata_5kv" onclick="selectArchChallenge('tata_5kv')">Tata Power 5 kV FX5U</button>
+          <button type="button" class="rs-ch-btn" data-ch="gacl_modbus" onclick="selectArchChallenge('gacl_modbus')">GACL 19× GM10 Pool</button>
+          <button type="button" class="rs-ch-btn" data-ch="yolo_ransac" onclick="selectArchChallenge('yolo_ransac')">YOLOv5 + 96-Ray RANSAC</button>
+          <button type="button" class="rs-ch-btn" data-ch="dost_fleet" onclick="selectArchChallenge('dost_fleet')">Dost.ai Zero-DB Fleet</button>
+        </div>
+        <div id="rsChallengeCard" class="rs-ch-card"></div>
+      </div>
+
+      <div class="rs-pane" data-rs-pane="book" hidden>
+        <p style="font-size:.9rem;color:var(--muted);margin-bottom:.85rem;line-height:1.6">
+          Want to fast-track an engineering screen or request a live hardware bench walkthrough? Submit below to send an email + instant mobile push notification directly to Kiran, or jump straight into a live remote bench session.
+        </p>
+        <div style="display:flex;gap:.65rem;flex-wrap:wrap">
+          <a href="#contact" onclick="document.getElementById('qfMsg').value='[Fast-Track Interview Request] Role / Team: ';document.getElementById('qfName').focus();" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Send Interview Request &amp; Mobile Alert</a>
+          <a href="hil-rack.html" class="btn btn-ghost"><i class="fas fa-satellite-dish"></i> Open Live Mirror HIL Bench</a>
+          <a href="KIRAN_SHIVAKUMAR_RESUME.pdf" class="btn btn-ghost" download="KIRAN SHIVAKUMAR RESUME.pdf"><i class="fas fa-file-arrow-down"></i> Download 2-Page Resume</a>
+        </div>
       </div>
     </div>
   </div>
@@ -1020,9 +1090,10 @@
   </div>
 </div>
 
-<script src="report-kit.js"></script>
-<script src="portfolio-app.js"></script>
-<script src="lab-nav.js"></script>
-<script src="crew-hub.js"></script>
+<script src="report-kit.js" defer></script>
+<script src="portfolio-app.js" defer></script>
+<script src="lab-nav.js" defer></script>
+<script src="crew-hub.js" defer></script>
+<script src="recruiter-studio.js" defer></script>
 </body>
 </html>

@@ -7,6 +7,13 @@
     <language>en-us</language>
     <atom:link href="https://kiran10299.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Building a Zero-Backend 3D HIL ATE Rack, WebSerial Bridge &amp; Voice SCPI Bus</title>
+      <link>https://kiran10299.github.io/blog-3d-hil-ate-voice-bus.html</link>
+      <guid>https://kiran10299.github.io/blog-3d-hil-ate-voice-bus.html</guid>
+      <pubDate>Thu, 17 Dec 2026 22:30:00 +0530</pubDate>
+      <description>Architecture teardown of the 19-inch 6U ATE chassis, BroadcastChannel('ks_hil_bus_v1') SCPI pub/sub, Chrome WebSerial USB hardware bridging, and ntfy SSE Live Interview Mirroring.</description>
+    </item>
+    <item>
       <title>Architecting Dost.ai OS: Web, Kotlin Android &amp; Cloudflare Edge</title>
       <link>https://kiran10299.github.io/blog-dost-ai-multi-device-os.html</link>
       <guid>https://kiran10299.github.io/blog-dost-ai-multi-device-os.html</guid>

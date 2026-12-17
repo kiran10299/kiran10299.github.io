@@ -91,6 +91,25 @@ header.rack-bar{
 .rack-tab{padding:.34rem .68rem;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-family:'JetBrains Mono';font-size:.71rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
 .rack-tab.active{border-color:var(--c1);background:rgba(56,189,248,.16);color:#f8fafc}
 
+.hw-drawer{
+  display:none;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:.75rem;
+  padding:.75rem 1rem;background:rgba(8,13,26,.97);border-bottom:1px solid rgba(56,189,248,.28);flex-shrink:0;
+}
+.hw-drawer.open{display:grid}
+.hw-card{
+  background:rgba(15,23,42,.88);border:1px solid var(--border);border-radius:10px;padding:.68rem .85rem;
+  display:flex;flex-direction:column;gap:.45rem;min-width:0;
+}
+.hw-card h3{font-family:'Space Grotesk',sans-serif;font-size:.82rem;color:var(--c1);display:flex;align-items:center;gap:.4rem}
+.hw-row{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.hw-sel,.hw-inp{
+  background:#060a14;border:1px solid var(--border);color:var(--text);border-radius:7px;
+  padding:.28rem .5rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;min-width:0;
+}
+.hw-inp{flex:1}
+.hw-status{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#94a3b8;word-break:break-word}
+.rbtn.bench-on{border-color:#10b981;background:rgba(16,185,129,.18);color:#6ee7b7}
+
 @media (max-width: 1024px){
   html,body{height:auto;overflow:auto}
   .rack-app{height:auto;min-height:100vh}
@@ -128,6 +147,7 @@ header.rack-bar{
       <button type="button" class="rbtn stop" id="hilEstopBtn" onclick="toggleHilStop()"><i class="fas fa-octagon-exclamation"></i> ⚠ HIL E-Stop</button>
       <button type="button" class="rbtn" onclick="sendHilCmd('SLM:RESET')"><i class="fas fa-rotate"></i> ↺ Reset SLAM</button>
       <button type="button" class="rbtn walk" id="hilWalkBtn" onclick="toggleWalkthrough()"><i class="fas fa-graduation-cap"></i> 🎓 Walkthrough</button>
+      <button type="button" class="rbtn" id="hwBenchBtn" onclick="toggleHwBenchDrawer()" title="Connect Real WebSerial Hardware or Live Interview Mirror"><i class="fas fa-plug"></i> Bench / Mirror</button>
     </div>
     <span class="pkt-pill"><span class="pkt-dot"></span><span id="rackPktCount">Bus Frames: 0</span></span>
     <a class="rbtn" href="labs.html">← All Labs</a>
@@ -139,6 +159,34 @@ header.rack-bar{
     <button type="button" class="rack-tab" data-b="bay3" onclick="setMobileBay('bay3')">Bay 3 · OmniComm</button>
     <button type="button" class="rack-tab" data-b="all" onclick="setMobileBay('all')">All 3 Stacked</button>
   </nav>
+
+  <section class="hw-drawer" id="hwBenchDrawer" aria-label="Live Hardware Bench and Mirror Controls">
+    <div class="hw-card">
+      <h3><i class="fas fa-microchip"></i> USB WebSerial Hardware Bridge</h3>
+      <div class="hw-row">
+        <select id="hwBaudSel" class="hw-sel" aria-label="Serial Baud Rate">
+          <option value="115200">115200 baud</option>
+          <option value="9600">9600 baud</option>
+        </select>
+        <button type="button" class="rbtn go" onclick="connectBenchSerial()"><i class="fas fa-plug"></i> Connect USB</button>
+        <button type="button" class="rbtn" onclick="disconnectBenchSerial()">Disconnect</button>
+        <button type="button" class="rbtn" id="hwDemoBtn" onclick="toggleDemoSerial()"><i class="fas fa-wave-square"></i> Demo UART</button>
+      </div>
+      <div class="hw-status" id="hwSerialRx">Idle — accepts SLM:SPEED &lt;n&gt;, SPEED=&lt;n&gt;, ESTOP, or CSV telemetry lines.</div>
+    </div>
+    <div class="hw-card">
+      <h3><i class="fas fa-satellite-dish"></i> Live Interview Mirror (SSE Broadcast)</h3>
+      <div class="hw-row">
+        <button type="button" class="rbtn go" onclick="startMirrorHost()"><i class="fas fa-broadcast-tower"></i> Start Host Broadcast</button>
+        <button type="button" class="rbtn" onclick="copyMirrorUrl()"><i class="fas fa-copy"></i> Copy Link</button>
+        <button type="button" class="rbtn stop" onclick="stopMirror()"><i class="fas fa-stop"></i> Stop</button>
+      </div>
+      <div class="hw-row">
+        <input type="text" id="hwMirrorUrl" class="hw-inp" readonly placeholder="Click Start Host Broadcast to create a shareable interviewer link..." aria-label="Live Mirror Viewer URL" />
+      </div>
+      <div class="hw-status" id="hwMirrorStatus">Not broadcasting — join any room with <code>?mirror=ROOM_ID</code>.</div>
+    </div>
+  </section>
 
   <main class="rack-grid" id="rackGrid">
     <section class="rack-pane tall" data-bay="bay1">
@@ -170,25 +218,47 @@ header.rack-bar{
 <script>
 'use strict';
 let hilChan = null, frames = 0, hilPaused = false;
+let serialPort = null, serialReader = null, serialReading = false, demoTimer = null;
+let mirrorMode = 'off', mirrorRoom = '', mirrorSse = null;
+
+function setRackStatus(txt) {
+  const el = document.getElementById('rackPktCount');
+  if (!el) return;
+  const prefix = mirrorMode === 'viewer' ? `🔴 LIVE MIRROR · ${mirrorRoom} | `
+    : (mirrorMode === 'host' ? `📡 HOST · ${mirrorRoom} | ` : '');
+  el.textContent = prefix + txt;
+}
+
 try {
   if (typeof BroadcastChannel !== 'undefined') {
     hilChan = new BroadcastChannel('ks_hil_bus_v1');
     hilChan.onmessage = ev => {
       frames++;
-      const el = document.getElementById('rackPktCount');
       const m = ev.data || {};
-      if (el) el.textContent = `Bus Frames: ${frames} (${m.src || 'bus'})`;
+      setRackStatus(`Bus Frames: ${frames} (${m.src || 'bus'})`);
     };
   }
 } catch {}
 
-function sendHilCmd(cmd) {
+function publishMirrorCmd(cmd, src = 'host') {
+  if (mirrorMode !== 'host' || !mirrorRoom) return;
+  try {
+    fetch(`https://ntfy.sh/ks_hil_mirror_${encodeURIComponent(mirrorRoom)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cmd, src, ts: Date.now() })
+    }).catch(() => {});
+  } catch {}
+}
+
+function sendHilCmd(cmd, opts = {}) {
   if (!hilChan) return;
   frames++;
   try {
-    hilChan.postMessage({ ts: Date.now(), src: 'omnicomm', type: 'scpi', cmd });
-    const el = document.getElementById('rackPktCount');
-    if (el) el.textContent = `Bus Frames: ${frames} (TX: ${cmd})`;
+    const src = opts.src || (opts.fromMirror ? 'mirror_remote' : 'omnicomm');
+    hilChan.postMessage({ ts: Date.now(), src, type: 'scpi', cmd });
+    setRackStatus(`Bus Frames: ${frames} (TX: ${cmd})`);
+    if (!opts.fromMirror) publishMirrorCmd(cmd, src);
   } catch {}
 }
 function queryAll() {
@@ -275,6 +345,173 @@ function runWalkDemo() {
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && walkOpen) toggleWalkthrough(false);
 });
+
+/* ---------------- WebSerial Bench Bridge & Live Interview Mirror ---------------- */
+function toggleHwBenchDrawer(force) {
+  const dr = document.getElementById('hwBenchDrawer');
+  const btn = document.getElementById('hwBenchBtn');
+  if (!dr) return;
+  const open = typeof force === 'boolean' ? force : !dr.classList.contains('open');
+  dr.classList.toggle('open', open);
+  btn?.classList.toggle('bench-on', open);
+}
+
+function parseHardwareFrameLine(rawLine) {
+  const line = String(rawLine || '').trim();
+  if (!line) return null;
+  if (/^ESTOP\b/i.test(line)) return 'SLM:PAUSE';
+  if (/^RESUME\b/i.test(line)) return 'SLM:RESUME';
+  if (/^RESET\b/i.test(line)) return 'SLM:RESET';
+  const scpiM = /^(SLM:[A-Z]+\s*[0-9.-]*)/i.exec(line);
+  if (scpiM) return scpiM[1].toUpperCase();
+  const eqM = /SPEED\s*=\s*([0-9]+(?:\.[0-9]+)?)/i.exec(line);
+  if (eqM) return `SLM:SPEED ${Math.round(parseFloat(eqM[1]))}`;
+  const csvM = /^([0-9]+(?:\.[0-9]+)?)(?:,\s*([0-9]+(?:\.[0-9]+)?))?$/.exec(line);
+  if (csvM) return `SLM:SPEED ${Math.round(parseFloat(csvM[1]))}`;
+  return null;
+}
+
+function injectBenchFrame(line) {
+  const cmd = parseHardwareFrameLine(line);
+  const rxEl = document.getElementById('hwSerialRx');
+  if (rxEl) rxEl.textContent = `RX Raw: "${line}" -> ${cmd || 'ignored (unrecognized syntax)'}`;
+  if (cmd) sendHilCmd(cmd, { src: 'webserial' });
+}
+
+async function connectBenchSerial() {
+  const rxEl = document.getElementById('hwSerialRx');
+  if (!('serial' in navigator)) {
+    if (rxEl) rxEl.textContent = 'WebSerial unsupported in this browser (use Chrome/Edge desktop, or use Demo UART).';
+    return;
+  }
+  try {
+    const baud = parseInt(document.getElementById('hwBaudSel')?.value || '115200', 10);
+    serialPort = await navigator.serial.requestPort();
+    await serialPort.open({ baudRate: baud });
+    serialReading = true;
+    if (rxEl) rxEl.textContent = `USB WebSerial connected @ ${baud} baud — streaming lines to ks_hil_bus_v1.`;
+    const decoder = new TextDecoderStream();
+    serialPort.readable.pipeTo(decoder.writable).catch(() => {});
+    serialReader = decoder.readable.getReader();
+    let buf = '';
+    while (serialReading && serialReader) {
+      const { value, done } = await serialReader.read();
+      if (done) break;
+      if (value) {
+        buf += value;
+        const lines = buf.split(/\r?\n/);
+        buf = lines.pop() || '';
+        lines.forEach(injectBenchFrame);
+      }
+    }
+  } catch (err) {
+    if (rxEl) rxEl.textContent = `WebSerial closed: ${err?.message || 'Cancelled'}`;
+  }
+}
+
+async function disconnectBenchSerial() {
+  serialReading = false;
+  try { if (serialReader) { await serialReader.cancel(); serialReader = null; } } catch {}
+  try { if (serialPort) { await serialPort.close(); serialPort = null; } } catch {}
+  const rxEl = document.getElementById('hwSerialRx');
+  if (rxEl) rxEl.textContent = 'USB WebSerial disconnected.';
+}
+
+function toggleDemoSerial() {
+  const btn = document.getElementById('hwDemoBtn');
+  const rxEl = document.getElementById('hwSerialRx');
+  if (demoTimer) {
+    clearInterval(demoTimer);
+    demoTimer = null;
+    btn?.classList.remove('bench-on');
+    if (rxEl) rxEl.textContent = 'Demo UART stream paused.';
+    return;
+  }
+  btn?.classList.add('bench-on');
+  const sampleFrames = ['SLM:SPEED 145', 'SPEED=90', '165,42.5', 'SLM:POSE?', 'SLM:SPEED 75'];
+  let idx = 0;
+  injectBenchFrame(sampleFrames[idx++ % sampleFrames.length]);
+  demoTimer = setInterval(() => {
+    injectBenchFrame(sampleFrames[idx++ % sampleFrames.length]);
+  }, 1600);
+}
+
+function startMirrorHost() {
+  stopMirror();
+  const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
+  mirrorRoom = 'KS' + rnd;
+  mirrorMode = 'host';
+  const shareUrl = `${location.origin && location.origin !== 'null' ? location.origin : 'https://kiran10299.github.io'}/hil-rack.html?mirror=${mirrorRoom}`;
+  const inp = document.getElementById('hwMirrorUrl');
+  const st = document.getElementById('hwMirrorStatus');
+  if (inp) inp.value = shareUrl;
+  if (st) st.textContent = `📡 Host broadcasting live on ks_hil_mirror_${mirrorRoom} — every SCPI/Serial frame mirrors to interviewers.`;
+  setRackStatus(`Bus Frames: ${frames} (Hosting ${mirrorRoom})`);
+}
+
+function copyMirrorUrl() {
+  const inp = document.getElementById('hwMirrorUrl');
+  const st = document.getElementById('hwMirrorStatus');
+  if (!inp || !inp.value) return;
+  try {
+    navigator.clipboard?.writeText(inp.value);
+    if (st) st.textContent = `Copied viewer link: ${inp.value}`;
+  } catch {
+    inp.select();
+  }
+}
+
+function joinMirrorViewer(room) {
+  stopMirror();
+  mirrorRoom = room;
+  mirrorMode = 'viewer';
+  const st = document.getElementById('hwMirrorStatus');
+  const inp = document.getElementById('hwMirrorUrl');
+  if (inp) inp.value = location.href;
+  setRackStatus(`Connected (Waiting for Host)`);
+  if (st) st.textContent = `🔴 Live Viewer attached to room ${room} via ntfy.sh SSE.`;
+  try {
+    mirrorSse = new EventSource(`https://ntfy.sh/ks_hil_mirror_${encodeURIComponent(room)}/sse`);
+    mirrorSse.onmessage = ev => {
+      try {
+        const envelope = JSON.parse(ev.data || '{}');
+        if (envelope.event && envelope.event !== 'message') return;
+        const msg = typeof envelope.message === 'string' ? JSON.parse(envelope.message) : envelope;
+        if (msg?.cmd) sendHilCmd(String(msg.cmd), { fromMirror: true, src: 'mirror_remote' });
+      } catch {}
+    };
+  } catch {}
+}
+
+function stopMirror() {
+  if (mirrorSse) {
+    try { mirrorSse.close(); } catch {}
+    mirrorSse = null;
+  }
+  mirrorMode = 'off';
+  mirrorRoom = '';
+  const st = document.getElementById('hwMirrorStatus');
+  if (st) st.textContent = 'Mirror disconnected.';
+  setRackStatus(`Bus Frames: ${frames}`);
+}
+
+window.toggleHwBenchDrawer = toggleHwBenchDrawer;
+window.connectBenchSerial = connectBenchSerial;
+window.disconnectBenchSerial = disconnectBenchSerial;
+window.toggleDemoSerial = toggleDemoSerial;
+window.startMirrorHost = startMirrorHost;
+window.copyMirrorUrl = copyMirrorUrl;
+window.stopMirror = stopMirror;
+
+(function initMirrorFromQuery() {
+  try {
+    const qRoom = new URLSearchParams(location.search).get('mirror');
+    if (qRoom && /^[A-Za-z0-9_-]{4,24}$/.test(qRoom)) {
+      toggleHwBenchDrawer(true);
+      joinMirrorViewer(qRoom);
+    }
+  } catch {}
+})();
 </script>
 
 <div id="hilWalkCard" role="dialog" aria-modal="false" aria-label="Architecture Walkthrough">

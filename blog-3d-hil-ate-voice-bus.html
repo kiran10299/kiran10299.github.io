@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building a Zero-Backend 3D HIL ATE Rack, WebSerial Bridge &amp; Voice SCPI Bus | Kiran Shivakumar</title>
+<meta name="description" content="Architecture teardown of the 19-inch 6-unit interactive ATE rack (rack-tour.html), BroadcastChannel('ks_hil_bus_v1') SCPI bus (hil-rack.html), Chrome WebSerial hardware bridge, ntfy SSE Live Interview Mirror, and Dost.ai voice routing.">
+<link rel="canonical" href="https://kiran10299.github.io/blog-3d-hil-ate-voice-bus.html">
+
+<!-- Open Graph / LinkedIn -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="Building a Zero-Backend 3D HIL ATE Rack, WebSerial Bridge &amp; Voice SCPI Bus | Kiran Shivakumar">
+<meta property="og:description" content="How a static portfolio wires LabVIEW Dataflow, 2D LiDAR SLAM, OmniComm SCPI/Modbus sniffer, WebSerial USB hardware, and voice AI commands into one real-time browser HIL rack.">
+<meta property="og:url" content="https://kiran10299.github.io/blog-3d-hil-ate-voice-bus.html">
+<meta property="og:site_name" content="Kiran Shivakumar — Portfolio &amp; Engineering Blog">
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Zero-Backend 3D HIL ATE Rack, WebSerial Bridge &amp; Voice SCPI Bus">
+<meta name="twitter:description" content="BroadcastChannel SCPI routing, 19-inch interactive ATE rack, Chrome WebSerial hardware streaming, and ntfy SSE Interview Mirror.">
+<meta name="twitter:image" content="https://kiran10299.github.io/og-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Building a Zero-Backend 3D HIL ATE Rack, WebSerial Bridge and Voice SCPI Bus","url":"https://kiran10299.github.io/blog-3d-hil-ate-voice-bus.html","author":{"@type":"Person","name":"Kiran Shivakumar","url":"https://kiran10299.github.io/"},"datePublished":"2026-12-17","keywords":["HIL","ATE","LabVIEW","SCPI","BroadcastChannel","WebSerial","2D LiDAR SLAM","OmniComm","Dost.ai"]}</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+:root{
+  --bg:#070b16;--surface:#0e1526;--surface2:#15203a;--border:rgba(255,255,255,.08);
+  --text:#f1f5f9;--muted:#94a3b8;--c1:#38bdf8;--c2:#a855f7;--accent:#22d3ee;--em:#10b981;
+  --grad:linear-gradient(135deg,var(--c1),var(--c2));
+  --font-sans:'Inter',system-ui,sans-serif;
+  --font-head:'Space Grotesk',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{scroll-behavior:smooth;overflow-x:clip}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--font-sans);
+  line-height:1.75;
+}
+
+.blob{position:fixed;width:600px;height:600px;border-radius:50%;filter:blur(140px);opacity:.12;pointer-events:none;z-index:0}
+.b1{top:-100px;left:-100px;background:var(--c1)}
+.b2{bottom:-100px;right:-100px;background:var(--c2)}
+
+nav{
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  background:rgba(7,11,22,.82);border-bottom:1px solid var(--border);
+  padding:.9rem 6vw;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+}
+.logo{font-family:var(--font-head);font-size:1.4rem;font-weight:700;color:var(--text);text-decoration:none}
+.logo span{color:var(--c1)}
+.nav-links{display:flex;align-items:center;gap:1.15rem;flex-wrap:wrap}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.88rem;font-weight:500;transition:.2s;display:inline-flex;align-items:center;gap:.4rem}
+.nav-links a:hover{color:var(--text)}
+
+.container{max-width:940px;margin:0 auto;padding:3rem 1.4rem 5.5rem;position:relative;z-index:1}
+
+.article-header{margin-bottom:3rem;padding-bottom:2.2rem;border-bottom:1px solid var(--border)}
+.back-btn{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-size:.88rem;color:var(--c1);text-decoration:none;
+  padding:.42rem .95rem;border-radius:99px;background:rgba(56,189,248,.1);
+  border:1px solid rgba(56,189,248,.22);margin-bottom:1.6rem;transition:.2s;
+}
+.back-btn:hover{background:rgba(56,189,248,.2);transform:translateX(-3px)}
+
+.article-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.2rem}
+.tag{
+  padding:.22rem .75rem;border-radius:99px;font-size:.75rem;
+  font-family:var(--font-mono);background:rgba(255,255,255,.05);
+  border:1px solid var(--border);color:var(--muted);
+}
+.tag.v{background:rgba(167,139,250,.12);color:#d8b4fe;border-color:rgba(167,139,250,.3)}
+.tag.c{background:rgba(56,189,248,.12);color:#7dd3fc;border-color:rgba(56,189,248,.3)}
+.tag.g{background:rgba(16,185,129,.12);color:#6ee7b7;border-color:rgba(16,185,129,.3)}
+
+h1.title{
+  font-family:var(--font-head);font-size:clamp(1.85rem,4.2vw,3rem);
+  line-height:1.18;font-weight:700;letter-spacing:-0.02em;margin-bottom:1.35rem;
+}
+.article-meta{
+  display:flex;flex-wrap:wrap;align-items:center;gap:1.2rem;
+  color:var(--muted);font-size:.9rem;
+}
+.article-meta span{display:inline-flex;align-items:center;gap:.45rem}
+.author-pill{display:inline-flex;align-items:center;gap:.6rem;color:var(--text);font-weight:600}
+.author-avatar{width:32px;height:32px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-size:.75rem;font-weight:700;color:#0a0e1a}
+
+.cta-strip{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.6rem}
+.cta-pill{
+  display:inline-flex;align-items:center;gap:.48rem;padding:.58rem 1.05rem;
+  border-radius:10px;text-decoration:none;font-size:.86rem;font-weight:600;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);transition:.2s;
+}
+.cta-pill.primary{background:linear-gradient(135deg,#38bdf8,#6366f1);color:#060a14;border:none}
+.cta-pill.green{border-color:rgba(16,185,129,.42);color:#6ee7b7;background:rgba(16,185,129,.08)}
+.cta-pill:hover{transform:translateY(-2px);border-color:rgba(56,189,248,.5)}
+
+.article-content h2{
+  font-family:var(--font-head);font-size:1.72rem;color:var(--text);
+  margin:2.8rem 0 1.1rem;padding-bottom:.55rem;border-bottom:1px solid var(--border);
+  letter-spacing:-0.01em;display:flex;align-items:center;gap:.6rem;
+}
+.article-content h3{font-family:var(--font-head);font-size:1.25rem;color:#f8fafc;margin:2rem 0 .85rem}
+.article-content p{margin-bottom:1.3rem;color:#cbd5e1;font-size:1.02rem}
+.article-content ul,.article-content ol{margin:0 0 1.45rem 1.5rem;color:#cbd5e1}
+.article-content li{margin-bottom:.52rem;font-size:1rem}
+.article-content strong{color:#f8fafc;font-weight:600}
+
+.callout{
+  background:rgba(21,32,58,.52);border:1px solid rgba(56,189,248,.26);
+  border-left:4px solid var(--c1);border-radius:12px;padding:1.3rem 1.5rem;
+  margin:1.8rem 0;backdrop-filter:blur(8px);
+}
+.callout.tip{border-color:rgba(168,85,247,.32);border-left-color:var(--c2)}
+.callout.ok{border-color:rgba(16,185,129,.35);border-left-color:var(--em)}
+.callout h4{font-family:var(--font-head);font-size:1.06rem;margin-bottom:.48rem;display:flex;align-items:center;gap:.5rem;color:var(--c1)}
+.callout.tip h4{color:#d8b4fe}
+.callout.ok h4{color:#6ee7b7}
+
+pre{
+  background:#090d18;border:1px solid var(--border);border-radius:12px;
+  padding:1.2rem 1.4rem;overflow-x:auto;margin:1.45rem 0;
+  font-family:var(--font-mono);font-size:.83rem;line-height:1.6;color:#e2e8f0;
+}
+code{
+  font-family:var(--font-mono);font-size:.88em;background:rgba(255,255,255,.08);
+  padding:.14rem .42rem;border-radius:6px;color:#7dd3fc;
+}
+pre code{background:transparent;padding:0;color:inherit}
+
+.table-wrap{overflow-x:auto;margin:1.8rem 0;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;background:var(--surface)}
+th{background:rgba(255,255,255,.04);color:var(--c1);text-align:left;padding:.85rem 1rem;font-family:var(--font-mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+td{padding:.82rem 1rem;border-bottom:1px solid rgba(255,255,255,.05);color:#cbd5e1;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+
+.author-card{
+  margin-top:3.5rem;padding:1.8rem;border-radius:16px;background:var(--surface);
+  border:1px solid var(--border);display:flex;gap:1.3rem;align-items:center;flex-wrap:wrap;
+}
+.author-avatar-lg{
+  width:64px;height:64px;border-radius:16px;background:var(--grad);
+  display:grid;place-items:center;font-family:var(--font-head);font-weight:700;font-size:1.4rem;color:#060a14;flex-shrink:0;
+}
+.author-info h3{font-family:var(--font-head);font-size:1.18rem;margin-bottom:.25rem}
+.author-info p{color:var(--muted);font-size:.92rem;margin-bottom:.75rem}
+.author-links{display:flex;gap:1rem;flex-wrap:wrap}
+.author-links a{color:var(--c1);text-decoration:none;font-size:.86rem;display:inline-flex;align-items:center;gap:.4rem}
+
+footer{text-align:center;padding:2.2rem 1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.85rem}
+@media(max-width:640px){
+  .container{padding:2rem 1rem 4rem}
+}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+
+<nav>
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <div class="nav-links">
+    <a href="blog.html"><i class="fas fa-arrow-left"></i> All Articles</a>
+    <a href="hil-rack.html"><i class="fas fa-microchip"></i> 3-Bay HIL Rack</a>
+    <a href="rack-tour.html"><i class="fas fa-server"></i> 19" ATE Chassis</a>
+    <a href="dost-ai.html"><i class="fas fa-satellite-dish"></i> Dost.ai OS</a>
+  </div>
+</nav>
+
+<div class="container">
+  <header class="article-header">
+    <a href="blog.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Engineering Blog</a>
+    <div class="article-tags">
+      <span class="tag c">3-Bay Virtual HIL</span>
+      <span class="tag v">BroadcastChannel SCPI</span>
+      <span class="tag g">WebSerial USB</span>
+      <span class="tag">19-Inch ATE Rack</span>
+      <span class="tag">Dost.ai Voice-to-Labs</span>
+      <span class="tag">SSE Live Mirror</span>
+    </div>
+    <h1 class="title">Building a Zero-Backend 3D HIL ATE Rack, WebSerial Bridge &amp; Voice SCPI Bus in the Browser</h1>
+    <div class="article-meta">
+      <span class="author-pill"><span class="author-avatar">KS</span> Kiran Shivakumar</span>
+      <span><i class="far fa-calendar-alt"></i> December 17, 2026</span>
+      <span><i class="far fa-clock"></i> 11 min read</span>
+      <span><i class="fas fa-network-wired"></i> ATE Architecture + Hardware-in-the-Loop</span>
+    </div>
+    <div class="cta-strip">
+      <a href="hil-rack.html" class="cta-pill primary"><i class="fas fa-microchip"></i> Launch Split-Screen HIL Rack</a>
+      <a href="rack-tour.html" class="cta-pill green"><i class="fas fa-server"></i> Tour 19" 6U ATE Chassis</a>
+      <a href="omnicomm.html" class="cta-pill"><i class="fas fa-plug"></i> Open OmniComm Sniffer</a>
+      <a href="dost-ai.html" class="cta-pill"><i class="fas fa-microphone"></i> Command Labs via Dost.ai</a>
+    </div>
+  </header>
+
+  <article class="article-content">
+    <p>
+      Explaining an automated test rack or a multi-vendor PLC interlock chain with static screenshots rarely shows how signals actually move under load. During technical interviews, engineers want to poke the system: change an actuator speed setpoint, yank a simulated safety cable, inspect the raw SCPI/Modbus TX/RX bytes, and verify the Unit Under Test responds in real time.
+    </p>
+    <p>
+      To make that interactive with zero backend servers to pay for or maintain, I wired five independent browser modules together over a single native browser pub/sub bus &mdash; <code>BroadcastChannel('ks_hil_bus_v1')</code> &mdash; plus Chrome/Edge <strong>WebSerial</strong> hardware bridging and a zero-setup <strong>SSE Live Interview Mirror</strong>.
+    </p>
+
+    <h2><i class="fas fa-server" style="color:var(--c1)"></i> 1. Physical Chassis Metaphor: The 6-Unit 19" ATE Rack</h2>
+    <p>
+      In <code>rack-tour.html</code>, visitors start with a clickable 6U industrial hardware rack modeled after real integration bays I built for RF, high-voltage PLC safety, and vibration DAQ racks:
+    </p>
+    <ul>
+      <li><strong>U1 — RF Matrix &amp; PNA-X (SAC · ISRO):</strong> Stepped azimuth/frequency sweep controller over GPIB/LAN SCPI.</li>
+      <li><strong>U2 — Power &amp; Scope Stack (OpenATE):</strong> Programmable DC supply + oscilloscope pass/fail limit mask testing.</li>
+      <li><strong>U3 — 5 kV FX5U PLC Interlock Bay (Tata Power):</strong> Dual-channel safety cage door switches, latched faults, and hardware contactor drops.</li>
+      <li><strong>U4 — EdgeVibe-Pro IEPE DAQ + 19&times; Yokogawa GM10 Modbus Pool (GACL):</strong> Async socket scanner and FFT bearing fault diagnostics.</li>
+      <li><strong>U5 &amp; U6 — Optical Wear-Scar Vision &amp; 2D LiDAR HIL Bay:</strong> Real ONNX inference paired with a closed-loop SLAM UUT.</li>
+    </ul>
+
+    <h2><i class="fas fa-network-wired" style="color:var(--c2)"></i> 2. Zero-Backend SCPI Messaging via BroadcastChannel</h2>
+    <p>
+      Opening <code>hil-rack.html</code> mounts three isolated engines side by side: Bay 1 (<code>dataflow.html?preset=hil_slam</code> running LabVIEW-style topological G graphs), Bay 2 (<code>slam.html</code> simulating a 360&deg; 2D LiDAR robot), and Bay 3 (<code>omnicomm.html?mode=hil</code> sniffing frames). All frames traverse one structured envelope:
+    </p>
+<pre><code>// Same-origin SCPI/HIL bus connecting Dataflow, SLAM, OmniComm &amp; Dost.ai
+const hilChan = new BroadcastChannel('ks_hil_bus_v1');
+
+function sendHilCmd(cmd, src = 'omnicomm') {
+  hilChan.postMessage({
+    ts: Date.now(),
+    src,
+    type: 'scpi',
+    cmd // e.g. "SLM:SPEED 165", "SLM:POSE?", "SLM:PAUSE"
+  });
+}</code></pre>
+    <p>
+      Because every bay listens on the exact same channel whether embedded in <code>hil-rack.html</code> or opened in separate tabs, clicking an E-Stop or saying <em>&ldquo;trip the 5 kv door interlock&rdquo;</em> inside <strong>Dost.ai OS</strong> (<code>dost-ai.html</code>) dispatches genuine SCPI/fault commands across whichever simulator tabs are open.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>Transport</th>
+            <th>Command Examples</th>
+            <th>Target Simulators</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>LabVIEW Dataflow &rarr; UUT</strong></td>
+            <td><code>BroadcastChannel</code></td>
+            <td><code>SLM:SPEED 165</code>, <code>SLM:PAUSE</code></td>
+            <td><code>dataflow.html</code> &rarr; <code>slam.html</code></td>
+          </tr>
+          <tr>
+            <td><strong>Dost.ai Voice-to-Labs</strong></td>
+            <td><code>dost-advanced.js</code> + Bus</td>
+            <td><code>PLC:FAULT DOOR</code>, <code>VIB:FAULT BPFO</code></td>
+            <td><code>plc-ladder.html</code>, <code>edgevibe.html</code>, <code>openate.html</code></td>
+          </tr>
+          <tr>
+            <td><strong>USB Hardware Bench</strong></td>
+            <td>Chrome/Edge <code>navigator.serial</code></td>
+            <td><code>SPEED=140\n</code>, <code>ESTOP\n</code>, <code>165,42.5\n</code></td>
+            <td>MCU / USB-RS485 &rarr; <code>hil-rack.html</code></td>
+          </tr>
+          <tr>
+            <td><strong>Remote Interview Mirror</strong></td>
+            <td><code>ntfy.sh</code> SSE Stream</td>
+            <td><code>?mirror=KS4F9A</code></td>
+            <td>Host Browser &rarr; Remote Interviewer Browser</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2><i class="fas fa-usb" style="color:var(--em)"></i> 3. Bridging Real Hardware via Chrome WebSerial + Live Interview Mirror</h2>
+    <p>
+      Pure simulation still raises one fair question from senior hardware leads: <em>&ldquo;Can it ingest real sensor bytes?&rdquo;</em> Inside <code>hil-rack.html</code> (via the <strong>Bench / Mirror</strong> drawer) and <code>omnicomm.html</code>, the <strong>WebSerial Hardware Bridge</strong> opens any local USB-UART / RS-485 adapter at 9600 or 115200 baud, reads newline-delimited frames via <code>TextDecoderStream</code>, normalizes commands like <code>SPEED=140</code> or <code>ESTOP</code> into <code>SLM:SPEED 140</code> / <code>SLM:PAUSE</code>, and injects them live onto the HIL rack.
+    </p>
+    <p>
+      Pairing that with the built-in <strong>Live Interview Mirror</strong> lets a candidate click <em>Start Host Broadcast</em> and share a one-time URL (<code>hil-rack.html?mirror=ROOM_ID</code>) with an interviewer across the world &mdash; mirroring real USB hardware commands or rack fault injections over lightweight Server-Sent Events (SSE) with zero custom signaling server.
+    </p>
+
+    <div class="callout ok">
+      <h4><i class="fas fa-check-circle"></i> Try the Architecture Live in 30 Seconds</h4>
+      <p style="margin-bottom:0">
+        Open the <a href="hil-rack.html" style="color:#6ee7b7">Split-Screen Virtual HIL Rack</a>, click <strong>🔌 Bench / Mirror</strong>, toggle <strong>Demo UART</strong> (or plug in an Arduino over USB), and watch Bay 2's 2D SLAM robot and Bay 3's OmniComm packet monitor react frame-for-frame.
+      </p>
+    </div>
+
+    <div class="cta-strip" style="margin-top:2.2rem">
+      <a href="hil-rack.html" class="cta-pill primary"><i class="fas fa-microchip"></i> Launch 3-Bay HIL + WebSerial Bench</a>
+      <a href="index.html#recruiterStudio" class="cta-pill green"><i class="fas fa-bullseye"></i> Try Recruiter JD Matcher</a>
+      <a href="blog.html" class="cta-pill"><i class="fas fa-book"></i> Read All Case Studies</a>
+    </div>
+  </article>
+
+  <div class="author-card">
+    <div class="author-avatar-lg">KS</div>
+    <div class="author-info">
+      <h3>Kiran Shivakumar</h3>
+      <p>Application Engineer specializing in LabVIEW Test &amp; Measurement, Mixed-Vendor ATE HAL, FX5U Safety PLCs, Computer Vision (YOLOv5/ONNX), and Robotics (ROS/SLAM).</p>
+      <div class="author-links">
+        <a href="https://github.com/kiran10299" target="_blank" rel="noopener"><i class="fab fa-github"></i> github.com/kiran10299</a>
+        <a href="https://www.linkedin.com/in/kiranshivakumar" target="_blank" rel="noopener"><i class="fab fa-linkedin"></i> LinkedIn</a>
+        <a href="KIRAN_SHIVAKUMAR_RESUME.pdf" download="KIRAN SHIVAKUMAR RESUME.pdf"><i class="fas fa-file-pdf"></i> Resume PDF</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 Kiran Shivakumar &middot; Bengaluru, India &middot; Zero-Tracking Static Architecture.</p>
+</footer>
+</body>
+</html>

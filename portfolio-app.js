@@ -527,8 +527,19 @@ async function sendQuickInquiry(e) {
       body: JSON.stringify({ name, email, message: msg, _subject: safeTitle, _captcha: 'false' })
     });
     if (res && res.ok) {
+      try {
+        fetch(NTFY_ALERTS_URL, {
+          method: 'POST',
+          headers: {
+            Title: 'New Portfolio Lead: ' + safeTitle.slice(0, 50),
+            Priority: 'high',
+            Tags: 'briefcase,sparkles'
+          },
+          body: 'From: ' + name + ' (' + email + ')\n' + msg.slice(0, 260)
+        }).catch(() => {});
+      } catch (pushErr) {}
       st.style.color = '#34d399';
-      st.textContent = 'Message delivered directly to kiran10299@gmail.com!';
+      st.textContent = 'Message delivered directly to kiran10299@gmail.com + mobile alert sent!';
       document.getElementById('quickContactForm').reset();
     } else {
       throw 0;
