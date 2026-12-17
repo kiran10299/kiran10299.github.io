@@ -442,7 +442,7 @@
       </div>
       <div class="lab-actions" style="margin-top:.2rem">
         <a href="dost-ai.html" class="btn btn-primary"><i class="fas fa-terminal"></i> Launch Web Dost.ai OS</a>
-        <a href="https://github.com/kiran10299/Dost-AI-Android/releases/latest/download/DostAI-Assistant.apk" target="_blank" rel="noopener" class="btn btn-ghost" style="border-color:rgba(16,185,129,.45);color:#6ee7b7"><i class="fab fa-android"></i> Download Android APK (v1.5)</a>
+        <a href="https://github.com/kiran10299/Dost-AI-Android/releases/latest/download/DostAI-Assistant.apk" target="_blank" rel="noopener" class="btn btn-ghost" style="border-color:rgba(16,185,129,.45);color:#6ee7b7"><i class="fab fa-android"></i> Download Android APK (v1.7 Auto-OTA)</a>
         <a href="https://github.com/kiran10299/Dost-AI-Android" target="_blank" rel="noopener" class="btn btn-ghost"><i class="fab fa-github"></i> Android Source (Kotlin)</a>
       </div>
     </div>
@@ -872,6 +872,39 @@
     <div style="display:flex;gap:.35rem;margin-left:auto">
       <button type="button" class="btn btn-ghost" id="tourPrevBtn" onclick="prevTourStep()" style="padding:.34rem .62rem;font-size:.74rem">&larr;</button>
       <button type="button" class="btn btn-ghost" id="tourNextBtn" onclick="nextTourStep()" style="padding:.34rem .7rem;font-size:.74rem">Next <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- Private Owner Console & Recruiter Heatmap Modal (?owner=kiran or Ctrl+Shift+L) -->
+<div class="modal" id="ownerConsoleModal" role="dialog" aria-modal="true" aria-label="Owner Telemetry & Recruiter Heatmap Console">
+  <div class="modal-box" style="max-width:740px">
+    <button type="button" class="modal-close" onclick="closeOwnerConsole()" aria-label="Close Owner Console">&times;</button>
+    <div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-bottom:.7rem">
+      <span class="badge" style="margin:0;background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.45)"><i class="fas fa-radar"></i> OWNER TELEMETRY &amp; RECRUITER HEATMAP</span>
+      <span style="font-family:'JetBrains Mono';font-size:.72rem;color:var(--muted)">Shortcut: Ctrl+Shift+L · ?owner=kiran</span>
+    </div>
+    <h3 style="margin-bottom:.5rem">Portfolio Engagement &amp; Phone Push Alerts</h3>
+    <div id="ownerPinGate" style="display:flex;gap:.55rem;flex-wrap:wrap;margin-bottom:.85rem">
+      <input type="password" id="ownerPinInput" class="qf-inp" style="flex:1;min-width:180px" placeholder="Enter Owner PIN (default: 1029)..." />
+      <button type="button" class="btn btn-primary" style="padding:.52rem 1rem" onclick="unlockOwnerConsole()">Unlock Console</button>
+    </div>
+    <div id="ownerConsoleBody" style="display:none">
+      <div style="display:flex;gap:.55rem;flex-wrap:wrap;margin-bottom:.85rem">
+        <button type="button" class="btn btn-primary" style="padding:.46rem .9rem;font-size:.82rem" onclick="refreshOwnerConsole()"><i class="fas fa-rotate"></i> Refresh Live Radar</button>
+        <button type="button" class="btn btn-ghost" style="padding:.46rem .9rem;font-size:.82rem;border-color:rgba(16,185,129,.45);color:#6ee7b7" onclick="sendTestRecruiterAlert()"><i class="fas fa-bell"></i> Test Phone Push Alert</button>
+        <span id="ownerConsoleStatus" style="font-family:'JetBrains Mono';font-size:.74rem;color:var(--c1);align-self:center"></span>
+      </div>
+      <div style="display:grid;gap:.85rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+        <div class="pa-bom-box">
+          <h4 style="font-size:.85rem;color:var(--c1);margin-bottom:.45rem"><i class="fas fa-fire"></i> Top Lab &amp; Action Engagement Heatmap</h4>
+          <div id="ownerHeatmapBars" style="font-family:'JetBrains Mono';font-size:.76rem;color:#cbd5e1;display:grid;gap:.38rem"></div>
+        </div>
+        <div class="pa-bom-box">
+          <h4 style="font-size:.85rem;color:#6ee7b7;margin-bottom:.45rem"><i class="fas fa-bolt"></i> Recent Recruiter &amp; Visitor Events</h4>
+          <div id="ownerRecentLogs" style="font-family:'JetBrains Mono';font-size:.74rem;color:#cbd5e1;max-height:220px;overflow:auto;display:grid;gap:.35rem"></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

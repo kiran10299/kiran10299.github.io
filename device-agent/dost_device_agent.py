@@ -584,6 +584,64 @@ def send_media_key(action: str, os_name: str) -> bool:
     return False
 
 
+def lock_workstation(os_name: str) -> bool:
+    """Lock the workstation screen across Windows, macOS, and Linux."""
+    if os_name == "windows":
+        try:
+            ctypes.windll.user32.LockWorkStation()  # type: ignore[attr-defined]
+            return True
+        except Exception:
+            subprocess.Popen(["rundll32.exe", "user32.dll,LockWorkStation"])
+            return True
+    if os_name == "macos":
+        subprocess.Popen(["pmset", "displaysleepnow"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    if shutil.which("loginctl"):
+        subprocess.Popen(["loginctl", "lock-session"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    return False
+
+
+def set_clipboard_text(text: str, os_name: str) -> bool:
+    """Write UTF-8 text onto the OS clipboard."""
+    try:
+        if os_name == "windows":
+            subprocess.run(
+                ["powershell", "-NoProfile", "-Command", "$input | Set-Clipboard"],
+                input=text, text=True, timeout=5, check=False
+            )
+            return True
+        if os_name == "macos" and shutil.which("pbcopy"):
+            subprocess.run(["pbcopy"], input=text, text=True, timeout=5, check=False)
+            return True
+        if shutil.which("xclip"):
+            subprocess.run(["xclip", "-selection", "clipboard"], input=text, text=True, timeout=5, check=False)
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def get_clipboard_text(os_name: str) -> str:
+    """Read current plain text from the OS clipboard."""
+    try:
+        if os_name == "windows":
+            r = subprocess.run(
+                ["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"],
+                capture_output=True, text=True, timeout=5, check=False
+            )
+            return (r.stdout or "").strip()
+        if os_name == "macos" and shutil.which("pbpaste"):
+            r = subprocess.run(["pbpaste"], capture_output=True, text=True, timeout=5, check=False)
+            return (r.stdout or "").strip()
+        if shutil.which("xclip"):
+            r = subprocess.run(["xclip", "-selection", "clipboard", "-o"], capture_output=True, text=True, timeout=5, check=False)
+            return (r.stdout or "").strip()
+    except Exception:
+        pass
+    return ""
+
+
 def publish_ntfy(topic: str, payload: dict) -> None:
     """Publish presence pong back to fleet topic."""
     req = urllib.request.Request(
@@ -713,6 +771,23 @@ def listen_loop(topic: str, device_name: str, role: str, os_name: str) -> None:
                     elif cmd_type == "media_key" and cmd.get("key"):
                         ok = send_media_key(str(cmd["key"]), os_name)
                         print(f"[Dost.ai Fleet] media_key {cmd['key']} -> {ok}")
+                    elif cmd_type == "lock_pc":
+                        ok = lock_workstation(os_name)
+                        print(f"[Dost.ai Fleet] lock_pc -> {ok}")
+                    elif cmd_type == "clipboard_set" and cmd.get("text"):
+                        ok = set_clipboard_text(str(cmd["text"]), os_name)
+                        print(f"[Dost.ai Fleet] clipboard_set ({len(str(cmd['text']))} chars) -> {ok}")
+                    elif cmd_type == "clipboard_get":
+                        clip_txt = get_clipboard_text(os_name)
+                        if clip_txt:
+                            publish_ntfy(topic, {
+                                "type": "clipboard_reply",
+                                "text": clip_txt[:2000],
+                                "name": device_name,
+                                "target": "phone",
+                                "ts": int(time.time()),
+                            })
+                            print(f"[Dost.ai Fleet] clipboard_get -> pushed {len(clip_txt)} chars to phone")
         except KeyboardInterrupt:
             print("\n[Dost.ai Fleet] Stopped.")
             return

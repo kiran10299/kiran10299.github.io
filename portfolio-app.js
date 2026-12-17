@@ -837,6 +837,9 @@ function analyzeJdMatch() {
   const hits = JD_MATRIX.filter(m => m.keys.some(k => txt.includes(k)));
   const pct = Math.min(100, hits.length ? Math.max(78, Math.min(100, 55 + hits.length * 8)) : 0);
   sc.textContent = hits.length ? `Verified Capability Overlap: ${pct}% (${hits.length} core pillars matched)` : '0 keyword hits — try including LabVIEW, Python, ATE, Modbus, Vision, or ROS';
+  if (hits.length && typeof trackPortfolioEvent === 'function') {
+    trackPortfolioEvent('JD Proof Matcher Run', `${pct}% overlap (${hits.length} pillars)`, true);
+  }
   out.innerHTML = hits.map(m => `<div class="jd-match-card">
     <div style="font-family:'Space Grotesk';font-weight:700;font-size:.92rem;color:#34d399;margin-bottom:.3rem"><i class="fas fa-check-circle"></i> ${esc(m.skill)}</div>
     <p style="font-size:.82rem;color:#cbd5e1;line-height:1.45;margin-bottom:.55rem">${esc(m.proof)}</p>
@@ -1108,3 +1111,154 @@ attachGlow();
 if (qParams.get('open') === 'crisis') { setTimeout(() => openCmdPalette('crisis'), 220); }
 if (qParams.get('fit') === '1' || qParams.get('open') === 'jd') { setTimeout(() => openCmdPalette('jd'), 220); }
 if (qParams.get('packet') === '1') { setTimeout(() => exportExecutivePortfolioPacket(), 280); }
+if ((qParams.get('owner') || '').toLowerCase() === 'kiran') { setTimeout(() => openOwnerConsole(), 260); }
+
+/* ---------- Recruiter Push Alerts, Lab Heatmap & Private Owner Console ---------- */
+const OWNER_HEAT_KEY = 'ks_owner_heatmap_v1';
+const NTFY_ALERTS_URL = 'https://ntfy.sh/kiran_shivakumar_portfolio_alerts_99a7';
+const NTFY_LOG_URL = 'https://ntfy.sh/kiran_shivakumar_portfolio_log_99a7';
+
+function trackPortfolioEvent(kind, detail, highPriority = false) {
+  try {
+    const data = JSON.parse(localStorage.getItem(OWNER_HEAT_KEY) || '{}') || {};
+    data.counts = data.counts || {};
+    data.counts[kind] = (data.counts[kind] || 0) + 1;
+    data.events = Array.isArray(data.events) ? data.events : [];
+    const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    data.events.unshift({ ts, kind, detail: String(detail || '').slice(0, 90) });
+    data.events = data.events.slice(0, 20);
+    localStorage.setItem(OWNER_HEAT_KEY, JSON.stringify(data));
+
+    if (highPriority) {
+      const dedupeKey = 'ks_alert_' + kind;
+      if (!sessionStorage.getItem(dedupeKey)) {
+        sessionStorage.setItem(dedupeKey, '1');
+        fetch(NTFY_ALERTS_URL, {
+          method: 'POST',
+          headers: { 'Title': `Portfolio Alert: ${kind}`, 'Priority': 'high', 'Tags': 'briefcase,rocket' },
+          body: `${kind}${detail ? ' — ' + detail : ''} (${window.innerWidth <= 768 ? 'Mobile' : 'Desktop'} · kiran10299.github.io)`
+        }).catch(() => {});
+        fetch(NTFY_LOG_URL, {
+          method: 'POST',
+          body: JSON.stringify({ event: kind, detail: detail || '', ts: new Date().toISOString() })
+        }).catch(() => {});
+      }
+    }
+  } catch {}
+}
+window.trackPortfolioEvent = trackPortfolioEvent;
+
+// Attach engagement listeners to Resume PDF downloads, Lab launches & A4 Packet exports
+document.addEventListener('click', (e) => {
+  const a = e.target?.closest ? e.target.closest('a') : null;
+  if (!a) return;
+  const href = a.getAttribute('href') || '';
+  if (href.includes('KIRAN_SHIVAKUMAR_RESUME.pdf')) {
+    trackPortfolioEvent('Resume PDF Downloaded', a.textContent.trim().slice(0, 40), true);
+  } else if (/^(?:vision|hil-rack|plc-ladder|dataflow|openate|edgevibe|tdms-plotter|omnicomm|slam|dost-ai|labs|rack-tour)\.html/.test(href)) {
+    const labName = href.split('?')[0].replace('.html', '');
+    trackPortfolioEvent(`Lab Click: ${labName}`, a.textContent.trim().slice(0, 40), false);
+  }
+}, { passive: true });
+
+if (typeof exportExecutivePortfolioPacket === 'function') {
+  const origExportPacket = exportExecutivePortfolioPacket;
+  window.exportExecutivePortfolioPacket = function() {
+    trackPortfolioEvent('Executive A4 Packet', `Track: ${curRoleFocus}`, true);
+    return origExportPacket();
+  };
+}
+
+function openOwnerConsole() {
+  const m = document.getElementById('ownerConsoleModal');
+  if (!m) return;
+  m.classList.add('open');
+  if (sessionStorage.getItem('ks_owner_unlocked') === '1') {
+    document.getElementById('ownerPinGate').style.display = 'none';
+    document.getElementById('ownerConsoleBody').style.display = 'block';
+    refreshOwnerConsole();
+  } else {
+    document.getElementById('ownerPinGate').style.display = 'flex';
+    document.getElementById('ownerConsoleBody').style.display = 'none';
+    setTimeout(() => document.getElementById('ownerPinInput')?.focus(), 80);
+  }
+}
+function closeOwnerConsole() {
+  document.getElementById('ownerConsoleModal')?.classList.remove('open');
+}
+function unlockOwnerConsole() {
+  const val = (document.getElementById('ownerPinInput')?.value || '').trim();
+  if (val === '1029') {
+    sessionStorage.setItem('ks_owner_unlocked', '1');
+    document.getElementById('ownerPinGate').style.display = 'none';
+    document.getElementById('ownerConsoleBody').style.display = 'block';
+    refreshOwnerConsole();
+  } else {
+    document.getElementById('ownerPinInput').value = '';
+    document.getElementById('ownerPinInput').placeholder = 'Incorrect PIN — try 1029';
+  }
+}
+async function refreshOwnerConsole() {
+  const barsEl = document.getElementById('ownerHeatmapBars');
+  const logsEl = document.getElementById('ownerRecentLogs');
+  const stEl = document.getElementById('ownerConsoleStatus');
+  if (stEl) stEl.textContent = 'Loading telemetry...';
+  const localData = (() => { try { return JSON.parse(localStorage.getItem(OWNER_HEAT_KEY) || '{}') || {}; } catch { return {}; } })();
+  const entries = Object.entries(localData.counts || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const maxVal = entries[0]?.[1] || 1;
+  if (barsEl) {
+    barsEl.innerHTML = entries.length
+      ? entries.map(([k, v]) => `<div><div style="display:flex;justify-content:space-between"><span>${esc(k)}</span><b>${v}</b></div><div style="height:6px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:3px"><div style="height:100%;width:${Math.round(v / maxVal * 100)}%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#10b981)"></div></div></div>`).join('')
+      : '<span style="color:var(--muted)">Click labs or download Resume PDF to populate local heatmap.</span>';
+  }
+  const combinedLogs = [...(localData.events || []).map(ev => `${ev.ts} · ${ev.kind} (${ev.detail})`)];
+  try {
+    const resp = await fetch(`${NTFY_LOG_URL}/json?poll=1&since=48h`);
+    if (resp.ok) {
+      const txt = await resp.text();
+      txt.trim().split('\n').reverse().slice(0, 8).forEach(line => {
+        try {
+          const ev = JSON.parse(line);
+          if (ev.event === 'message' && ev.message) {
+            const p = JSON.parse(ev.message);
+            combinedLogs.unshift(`📡 LIVE: ${p.event || 'Visit'} ${p.detail ? '— ' + p.detail : ''}`);
+          }
+        } catch {}
+      });
+    }
+  } catch {}
+  if (logsEl) {
+    logsEl.innerHTML = combinedLogs.length
+      ? combinedLogs.slice(0, 12).map(l => `<div style="padding:.28rem .45rem;border-radius:6px;background:rgba(255,255,255,.04)">${esc(l)}</div>`).join('')
+      : '<span style="color:var(--muted)">No live recruiter alerts recorded yet.</span>';
+  }
+  if (stEl) stEl.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+}
+async function sendTestRecruiterAlert() {
+  const stEl = document.getElementById('ownerConsoleStatus');
+  if (stEl) stEl.textContent = 'Sending test push...';
+  try {
+    await fetch(NTFY_ALERTS_URL, {
+      method: 'POST',
+      headers: { 'Title': 'Dost.ai Portfolio Test Alert', 'Priority': 'high', 'Tags': 'white_check_mark' },
+      body: 'Recruiter Phone Push Alerts are ACTIVE on kiran10299.github.io!'
+    });
+    if (stEl) stEl.textContent = '✅ Sent push alert to your ntfy topic!';
+  } catch (e) {
+    if (stEl) stEl.textContent = '❌ Push failed: ' + e.message;
+  }
+}
+window.openOwnerConsole = openOwnerConsole;
+window.closeOwnerConsole = closeOwnerConsole;
+window.unlockOwnerConsole = unlockOwnerConsole;
+window.refreshOwnerConsole = refreshOwnerConsole;
+window.sendTestRecruiterAlert = sendTestRecruiterAlert;
+
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l') {
+    e.preventDefault();
+    openOwnerConsole();
+  } else if (e.key === 'Escape') {
+    closeOwnerConsole();
+  }
+});
