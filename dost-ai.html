@@ -1634,8 +1634,14 @@
           </div>
           <span style="color:var(--accent-cyan);">⚙️</span>
         </div>
+        <a href="https://play.google.com/apps/test/com.kiran.dostai/15" target="_blank" rel="noopener" class="glass-action-btn" style="justify-content:center;width:100%;border-color:rgba(56,189,248,0.45);color:#7dd3fc;">
+          ▶ Google Play Test (v1.15) ↗
+        </a>
         <a href="https://github.com/kiran10299/Dost-AI-Android/releases/download/latest/DostAI-Assistant.apk" target="_blank" rel="noopener" class="glass-action-btn" style="justify-content:center;width:100%;border-color:rgba(52,211,153,0.4);color:#6ee7b7;">
-          📱 Android App (v1.15 APK) ↗
+          📱 Direct APK (v1.15) ↗
+        </a>
+        <a href="dost-privacy.html" target="_blank" rel="noopener" class="glass-action-btn" style="justify-content:center;width:100%;font-size:0.72rem;color:var(--text-secondary);">
+          🔒 Android Privacy Policy
         </a>
         <a href="index.html" class="glass-action-btn" style="justify-content:center;width:100%;">
           ← Back to Kiran's Portfolio
@@ -1722,7 +1728,9 @@
                 <button type="button" class="protocol-btn" onclick="openVisionCaptureModal('camera')">📷 Vision Cam</button>
                 <button type="button" class="protocol-btn" onclick="runSmartRoutine('rt-bench')">⚡ Lab Mode</button>
                 <button type="button" class="protocol-btn" id="btnInstallPwa" onclick="installDostPwa()">📲 Install App</button>
-                <a href="https://github.com/kiran10299/Dost-AI-Android/releases/download/latest/DostAI-Assistant.apk" target="_blank" rel="noopener" class="protocol-btn" style="text-decoration:none;border-color:rgba(52,211,153,0.45);color:#6ee7b7;">📱 Android APK v1.15</a>
+                <a href="https://play.google.com/apps/test/com.kiran.dostai/15" target="_blank" rel="noopener" class="protocol-btn" style="text-decoration:none;border-color:rgba(56,189,248,0.5);color:#7dd3fc;">▶ Google Play v1.15</a>
+                <button type="button" class="protocol-btn" onclick="openPlayQrModal()" style="border-color:rgba(56,189,248,0.42);color:#bae6fd;">📲 Play QR</button>
+                <a href="https://github.com/kiran10299/Dost-AI-Android/releases/download/latest/DostAI-Assistant.apk" target="_blank" rel="noopener" class="protocol-btn" style="text-decoration:none;border-color:rgba(52,211,153,0.45);color:#6ee7b7;">📱 APK v1.15</a>
                 <button type="button" class="protocol-btn" onclick="switchWorkspaceTab('plugins')">🧩 Manage Plugins</button>
               </div>
             </div>
@@ -2180,6 +2188,41 @@
           <button class="glass-action-btn" onclick="closeSettingsModal()">Cancel</button>
           <button class="send-btn" onclick="saveSettings()">Save &amp; Activate</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Play Internal Test QR Modal -->
+  <div class="modal-backdrop" id="playQrModal" onclick="if(event.target===this) closePlayQrModal()">
+    <div class="modal-card" style="max-width:420px;text-align:center;">
+      <div style="display:flex;align-items:center;justify-content:space-between;text-align:left;">
+        <div style="font-family:var(--font-display);font-size:1.05rem;font-weight:700;">▶ Dost.ai on Google Play (v1.15)</div>
+        <button type="button" class="glass-action-btn" onclick="closePlayQrModal()">✕</button>
+      </div>
+      <div style="font-size:0.8rem;color:var(--text-secondary);line-height:1.45;">
+        Scan with your Android camera to install or update <strong>Dost.ai</strong> (<code>com.kiran.dostai</code>) via Google Play Internal Testing — verified R8 build with Play In-App Updates.
+      </div>
+      <div style="background:#fff;padding:12px;border-radius:16px;display:inline-block;margin:8px auto;box-shadow:0 12px 30px rgba(0,0,0,0.45);">
+        <img src="assets/dost-play-qr.png" alt="QR code for Dost.ai Google Play Internal Test v1.15" width="216" height="216" style="display:block;border-radius:6px;" />
+      </div>
+      <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--accent-cyan);word-break:break-all;">
+        play.google.com/apps/test/com.kiran.dostai/15
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+        <a href="https://play.google.com/apps/test/com.kiran.dostai/15" target="_blank" rel="noopener" class="send-btn" style="justify-content:center;text-decoration:none;width:100%;">
+          ▶ Open Internal Test Opt-In (v1.15) ↗
+        </a>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <a href="https://play.google.com/store/apps/details?id=com.kiran.dostai" target="_blank" rel="noopener" class="glass-action-btn" style="justify-content:center;">
+            🏪 Play Store Page
+          </a>
+          <a href="https://github.com/kiran10299/Dost-AI-Android/releases/download/latest/DostAI-Assistant.apk" target="_blank" rel="noopener" class="glass-action-btn" style="justify-content:center;color:#6ee7b7;border-color:rgba(52,211,153,0.4);">
+            📱 Direct APK
+          </a>
+        </div>
+        <a href="dost-privacy.html" target="_blank" rel="noopener" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary);text-decoration:underline;margin-top:2px;">
+          🔒 Read Privacy Policy &amp; Payment-Safe Disclosure
+        </a>
       </div>
     </div>
   </div>
@@ -5005,6 +5048,9 @@
       showToast('🗑 KEY REMOVED', 'Cleared API key from browser localStorage.');
     }
     function closeSettingsModal() { document.getElementById('settingsModal').classList.remove('open'); }
+    function openPlayQrModal() { document.getElementById('playQrModal')?.classList.add('open'); }
+    function closePlayQrModal() { document.getElementById('playQrModal')?.classList.remove('open'); }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePlayQrModal(); });
     function saveSettings() {
       savedProvider = document.getElementById('providerSelect').value || 'auto';
       savedGeminiKey = document.getElementById('geminiKeyInput').value.trim();

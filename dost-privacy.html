@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Dost.ai Assistant (com.kiran.dostai)</title>
+  <meta name="description" content="Official privacy policy for Dost.ai Android Assistant (com.kiran.dostai) and Web OS (dost-ai.html)." />
+  <link rel="canonical" href="https://kiran10299.github.io/dost-privacy.html" />
+  <style>
+    :root { --bg:#070b16; --card:#0e1526; --border:rgba(148,163,184,.2); --text:#f1f5f9; --muted:#94a3b8; --c1:#38bdf8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:Inter,system-ui,-apple-system,sans-serif; line-height:1.68; padding:2rem 1rem 4rem; }
+    main { max-width:820px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:2rem; }
+    h1 { font-size:1.85rem; margin-bottom:.35rem; color:#fff; }
+    h2 { font-size:1.18rem; margin:1.65rem 0 .5rem; color:var(--c1); }
+    p, li { color:#cbd5e1; font-size:.95rem; margin-bottom:.55rem; }
+    ul { padding-left:1.35rem; }
+    .meta { font-size:.82rem; color:var(--muted); margin-bottom:1.3rem; }
+    a { color:var(--c1); }
+    .back { display:inline-block; margin-top:1.5rem; padding:.5rem 1rem; border-radius:8px; border:1px solid var(--border); text-decoration:none; color:#fff; font-size:.88rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Privacy Policy — Dost.ai Assistant</h1>
+    <div class="meta">Package: <code>com.kiran.dostai</code> · Developer: Kiran Shivakumar (Bengaluru, India) · Last updated: December 19, 2026</div>
+
+    <p>Dost.ai Assistant (&ldquo;Dost.ai&rdquo;) is a personal productivity, voice automation, and vision inspection assistant created by Kiran Shivakumar. We do not sell user data, show third-party ads, or run tracking analytics.</p>
+
+    <h2>1. Information &amp; Permissions Used</h2>
+    <ul>
+      <li><strong>Microphone (<code>RECORD_AUDIO</code>):</strong> Used strictly when you activate voice commands (&ldquo;Hey Dost&rdquo;, Voice HUD, or Digital Assistant trigger) to transcribe speech into commands.</li>
+      <li><strong>Camera (<code>IMAGE_CAPTURE</code> via system camera intent):</strong> Used only when you tap Vision Camera to inspect an image. Captured thumbnails may be sent to your configured AI endpoint (Google Gemini, Groq, or your Cloudflare Worker proxy) solely to answer your prompt and saved locally/in your PIN-protected Cloud KV Vision Log if configured.</li>
+      <li><strong>Contacts &amp; Phone (<code>READ_CONTACTS</code>, <code>CALL_PHONE</code>):</strong> Optional; used only on-device to resolve spoken names when you ask to call or email a contact. Contacts are never uploaded to third-party servers.</li>
+      <li><strong>Accessibility Service (<code>BIND_ACCESSIBILITY_SERVICE</code>):</strong> Optional; used solely for the long-press Volume-Up trigger and voice actions (lock screen, screenshot, back/home). Automatically pauses when UPI or banking apps are detected in Payment-Safe Mode.</li>
+      <li><strong>Overlays, Battery &amp; Write Settings:</strong> Optional; used to display the Voice HUD, maintain reliable voice triggering, and adjust screen brightness on user command.</li>
+      <li><strong>Notifications &amp; Alarms:</strong> Used to deliver update notices and hand off alarms/timers/calendar drafts to your device&rsquo;s native Clock and Calendar apps.</li>
+    </ul>
+
+    <h2>2. Data Storage &amp; Sync</h2>
+    <p>Preferences, learned shortcuts, memories, and Vision Inspection Log entries are stored locally on your device. If you explicitly configure a private Sync Passphrase and Cloudflare Worker URL, those items sync over HTTPS exclusively to your own PIN-protected Cloudflare KV namespace.</p>
+
+    <h2>3. Data Deletion &amp; Retention</h2>
+    <p>You can clear all saved memories and Vision Logs at any time inside the app (&ldquo;Clear&rdquo; buttons) or by uninstalling Dost.ai. API keys you enter are stored privately in on-device <code>SharedPreferences</code> and transmitted only to the respective AI provider you choose.</p>
+
+    <h2>4. Contact</h2>
+    <p>For privacy questions or data deletion requests, contact Kiran Shivakumar at <a href="mailto:kiran10299@gmail.com">kiran10299@gmail.com</a>.</p>
+
+    <a class="back" href="dost-ai.html">&larr; Back to Dost.ai Web OS</a>
+  </main>
+</body>
+</html>
