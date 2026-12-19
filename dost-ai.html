@@ -1635,7 +1635,7 @@
           <span style="color:var(--accent-cyan);">⚙️</span>
         </div>
         <a href="https://github.com/kiran10299/Dost-AI-Android/releases/download/latest/DostAI-Assistant.apk" target="_blank" rel="noopener" class="glass-action-btn" style="justify-content:center;width:100%;border-color:rgba(52,211,153,0.4);color:#6ee7b7;">
-          📱 Android App (v1.11 APK) ↗
+          📱 Android App (v1.15 APK) ↗
         </a>
         <a href="index.html" class="glass-action-btn" style="justify-content:center;width:100%;">
           ← Back to Kiran's Portfolio
@@ -1722,7 +1722,7 @@
                 <button type="button" class="protocol-btn" onclick="openVisionCaptureModal('camera')">📷 Vision Cam</button>
                 <button type="button" class="protocol-btn" onclick="runSmartRoutine('rt-bench')">⚡ Lab Mode</button>
                 <button type="button" class="protocol-btn" id="btnInstallPwa" onclick="installDostPwa()">📲 Install App</button>
-                <a href="https://github.com/kiran10299/Dost-AI-Android/releases/download/latest/DostAI-Assistant.apk" target="_blank" rel="noopener" class="protocol-btn" style="text-decoration:none;border-color:rgba(52,211,153,0.45);color:#6ee7b7;">📱 Android APK v1.11</a>
+                <a href="https://github.com/kiran10299/Dost-AI-Android/releases/download/latest/DostAI-Assistant.apk" target="_blank" rel="noopener" class="protocol-btn" style="text-decoration:none;border-color:rgba(52,211,153,0.45);color:#6ee7b7;">📱 Android APK v1.15</a>
                 <button type="button" class="protocol-btn" onclick="switchWorkspaceTab('plugins')">🧩 Manage Plugins</button>
               </div>
             </div>
@@ -1883,6 +1883,7 @@
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="protocol-btn active" id="btnMemList" onclick="switchMemoryView('list')">📋 List View</button>
                 <button type="button" class="protocol-btn" id="btnMemGraph" onclick="switchMemoryView('graph')">🕸️ Knowledge Graph</button>
+                <button type="button" class="protocol-btn" id="btnMemVision" onclick="switchMemoryView('vision')">📷 Vision Log (<span id="visionLogCount">0</span>)</button>
                 <button type="button" class="protocol-btn" id="btnCloudSync" onclick="syncCloudVault('merge')" style="border-color:rgba(16,185,129,.45);color:#6ee7b7;">☁️ Sync Phone ↔ Web</button>
               </div>
             </div>
@@ -1898,6 +1899,16 @@
               <div class="kg-inspector" id="kgInspector">Click or drag any node to inspect tasks, memories, skills &amp; active plugins.</div>
             </div>
             <div id="memoryListContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
+            <div id="visionLogWrap" style="display:none;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);">
+                <span style="font-size:0.78rem;color:#cbd5e1;">Every camera diagnosis from <b>Phone App (v1.15)</b> &amp; <b>Web OS</b> syncs here via Cloudflare KV.</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="glass-action-btn" onclick="exportVisionLogPdf()" style="border-color:rgba(56,189,248,.45);color:#7dd3fc;">📄 Export PDF Report</button>
+                  <button type="button" class="glass-action-btn" onclick="clearVisionLogsUI()" style="color:#fda4af;">🗑 Clear Log</button>
+                </div>
+              </div>
+              <div id="visionLogListContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -2483,9 +2494,122 @@
       memoryViewMode = mode;
       document.getElementById('btnMemList')?.classList.toggle('active', mode === 'list');
       document.getElementById('btnMemGraph')?.classList.toggle('active', mode === 'graph');
+      document.getElementById('btnMemVision')?.classList.toggle('active', mode === 'vision');
       document.getElementById('memoryListContainer').style.display = mode === 'list' ? 'flex' : 'none';
+      const vWrap = document.getElementById('visionLogWrap');
+      if (vWrap) vWrap.style.display = mode === 'vision' ? 'flex' : 'none';
       document.getElementById('memoryGraphWrap')?.classList.toggle('active', mode === 'graph');
+      if (mode === 'vision') renderVisionLogsUI();
       if (window.DostAdvanced) window.DostAdvanced.setKnowledgeGraphActive(mode === 'graph');
+    };
+
+    function getLocalVisionLogs() {
+      try {
+        const arr = JSON.parse(localStorage.getItem('dost_vision_logs_v1') || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+    function saveLocalVisionLogs(arr) {
+      try { localStorage.setItem('dost_vision_logs_v1', JSON.stringify((arr || []).slice(0, 24))); } catch {}
+    }
+    function escVisHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+    function makeCompactVisionThumb(dataUrl) {
+      return new Promise(resolve => {
+        if (!dataUrl || !dataUrl.startsWith('data:image/')) return resolve('');
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const scale = Math.min(1, 220 / Math.max(img.width, img.height, 1));
+            const cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.round(img.width * scale));
+            cv.height = Math.max(1, Math.round(img.height * scale));
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            resolve(cv.toDataURL('image/jpeg', 0.62));
+          } catch { resolve(''); }
+        };
+        img.onerror = () => resolve('');
+        img.src = dataUrl;
+      });
+    }
+    async function recordVisionInspection(name, prompt, reply, dataUrl) {
+      if (!reply) return;
+      const thumb = await makeCompactVisionThumb(dataUrl);
+      const list = getLocalVisionLogs();
+      list.unshift({
+        id: 'vl-' + Date.now(),
+        name: String(name || 'capture.jpg').slice(0, 80),
+        prompt: String(prompt || '').trim().slice(0, 260),
+        reply: String(reply || '').replace(/[#*`]/g, '').trim().slice(0, 1200),
+        thumbDataUrl: thumb.slice(0, 50000),
+        source: 'Web',
+        ts: Date.now()
+      });
+      saveLocalVisionLogs(list);
+      renderVisionLogsUI();
+      if (typeof syncCloudVault === 'function') syncCloudVault('merge', true);
+    }
+    function renderVisionLogsUI() {
+      const list = getLocalVisionLogs();
+      const cntEl = document.getElementById('visionLogCount');
+      if (cntEl) cntEl.textContent = list.length;
+      const box = document.getElementById('visionLogListContainer');
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = `<div class="task-item-card" style="justify-content:center;color:var(--text-secondary);font-size:0.84rem;">No camera inspections saved yet. Tap <b>📷</b> in chat or the Android app to capture &amp; log your first frame!</div>`;
+        return;
+      }
+      box.innerHTML = list.map(v => {
+        const dt = new Date(v.ts || Date.now()).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const imgHtml = v.thumbDataUrl && v.thumbDataUrl.startsWith('data:image/')
+          ? `<img src="${v.thumbDataUrl}" alt="${escVisHtml(v.name)}" style="width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid rgba(56,189,248,.35);flex-shrink:0;" />`
+          : `<div style="width:76px;height:76px;border-radius:10px;background:rgba(56,189,248,.1);display:grid;place-items:center;font-size:1.5rem;flex-shrink:0;">📷</div>`;
+        return `
+          <div class="task-item-card" style="align-items:flex-start;gap:12px;">
+            ${imgHtml}
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                <span class="mini-badge">${escVisHtml(v.source || 'Web')}</span>
+                <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);">${escVisHtml(dt)} · ${escVisHtml(v.name || 'frame.jpg')}</span>
+              </div>
+              <div style="font-weight:600;font-size:0.85rem;color:#f8fafc;margin-bottom:3px;">${escVisHtml(v.prompt || 'Visual inspection')}</div>
+              <div style="font-size:0.8rem;color:#cbd5e1;line-height:1.45;word-break:break-word;">${escVisHtml(String(v.reply || '').slice(0, 420))}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <button type="button" class="glass-action-btn" onclick="exportVisionLogPdf('${escVisHtml(v.id)}')" title="Print Single Card PDF">📄</button>
+              <button type="button" class="glass-action-btn" onclick="deleteVisionLog('${escVisHtml(v.id)}')" title="Delete">✕</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    window.deleteVisionLog = function(id) {
+      saveLocalVisionLogs(getLocalVisionLogs().filter(v => v.id !== id));
+      renderVisionLogsUI();
+    };
+    window.clearVisionLogsUI = function() {
+      saveLocalVisionLogs([]);
+      renderVisionLogsUI();
+      showToast('🗑 VISION LOG CLEARED', 'Removed local camera inspection records');
+    };
+    window.exportVisionLogPdf = function(onlyId) {
+      const all = getLocalVisionLogs();
+      const rows = onlyId ? all.filter(x => x.id === onlyId) : all;
+      if (!rows.length) {
+        showToast('📷 EMPTY LOG', 'Snap a photo first to export an inspection PDF');
+        return;
+      }
+      const w = window.open('', '_blank', 'width=860,height=720');
+      if (!w) return;
+      const cardsHtml = rows.map(v => {
+        const dt = new Date(v.ts || Date.now()).toLocaleString('en-IN');
+        const img = v.thumbDataUrl && v.thumbDataUrl.startsWith('data:image/')
+          ? `<img src="${v.thumbDataUrl}" style="width:150px;height:auto;border-radius:8px;border:1px solid #cbd5e1;flex-shrink:0;" />`
+          : '';
+        return `<div style="display:flex;gap:14px;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin:10px 0;page-break-inside:avoid;">${img}<div style="flex:1;"><div style="font-size:11px;color:#0284c7;font-weight:700;text-transform:uppercase;">${escVisHtml(v.source || 'Web')} · ${escVisHtml(dt)} · ${escVisHtml(v.name || 'frame.jpg')}</div><h3 style="margin:4px 0 6px;font-size:14px;">${escVisHtml(v.prompt || 'Visual Inspection')}</h3><div style="font-size:12px;color:#334155;white-space:pre-wrap;line-height:1.5;">${escVisHtml(v.reply || '')}</div></div></div>`;
+      }).join('');
+      w.document.write(`<!DOCTYPE html><html><head><title>Dost.ai Vision Inspection Report</title><style>body{font-family:Inter,system-ui,sans-serif;padding:28px;max-width:820px;margin:auto;color:#0f172a}h1{margin:0 0 4px}small{color:#475569}@media print{button{display:none}}</style></head><body><h1>Dost.ai Vision Inspection Report</h1><small>Kiran Shivakumar · Synced Web &amp; Android Camera Log (${rows.length} record${rows.length === 1 ? '' : 's'})</small><hr style="margin:12px 0;border:none;border-top:1px solid #cbd5e1;"/>${cardsHtml}<button onclick="window.print()" style="margin-top:12px;padding:8px 16px;font-weight:700;cursor:pointer;">Print / Save PDF</button></body></html>`);
+      w.document.close();
     };
 
     function switchWorkspaceTab(tabName) {
@@ -2522,6 +2646,7 @@
       setTxt('tickerTasksVal', `${activeTasks.length} Open Tabs`);
       setTxt('tickerMemVal', `${memCount} Notes Stored`);
       renderPluginsTab();
+      renderVisionLogsUI();
       if (typeof renderRoutinesTab === 'function') renderRoutinesTab();
       if (window.DostAdvanced) window.DostAdvanced.refreshKnowledgeGraph();
 
@@ -2696,7 +2821,8 @@
             memories: dostState.memories || [],
             tasks: dostState.tasks || [],
             shortcuts: localShortcuts,
-            routines: typeof getCustomRoutines === 'function' ? getCustomRoutines() : []
+            routines: typeof getCustomRoutines === 'function' ? getCustomRoutines() : [],
+            vision_logs: getLocalVisionLogs()
           })
         });
         const data = await resp.json();
@@ -2710,6 +2836,9 @@
         }
         if (Array.isArray(data.routines)) {
           localStorage.setItem('dost_routines_v1', JSON.stringify(data.routines.filter(r => !r.builtin)));
+        }
+        if (Array.isArray(data.vision_logs)) {
+          saveLocalVisionLogs(data.vision_logs);
         }
         saveDostState();
         renderAllTabsUI();
@@ -4397,7 +4526,11 @@
       panel.scrollTo({ top: panel.scrollHeight, behavior: 'smooth' });
 
       setOrbState('SEARCHING', 'THINKING & ORCHESTRATING...');
+      const attachSnapshot = pendingAttachment ? { ...pendingAttachment } : null;
       const responseData = await queryDostAssistant(text);
+      if (attachSnapshot?.kind === 'image' && attachSnapshot.dataUrl && responseData?.reply_markdown) {
+        recordVisionInspection(attachSnapshot.name, text, responseData.reply_markdown, attachSnapshot.dataUrl);
+      }
       clearPendingAttachment();
       recordTrace(responseData.engine_used || 'Dost.ai OS', (responseData.agent_steps?.[0]?.tool) || 'query', responseData.latency_ms || 0, true);
 

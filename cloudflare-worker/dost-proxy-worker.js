@@ -360,6 +360,19 @@ async function handleSyncAction(env, body) {
     }))
     .slice(0, 24);
 
+  const normVisionLogs = (arr) => (Array.isArray(arr) ? arr : [])
+    .filter(v => v && typeof v === 'object' && (String(v.reply || '').trim().length > 0 || String(v.prompt || '').trim().length > 0))
+    .map(v => ({
+      id: String(v.id || `vl-${Date.now()}`).slice(0, 64),
+      name: String(v.name || 'frame.jpg').slice(0, 80),
+      prompt: String(v.prompt || '').trim().slice(0, 260),
+      reply: String(v.reply || '').trim().slice(0, 1200),
+      thumbDataUrl: String(v.thumbDataUrl || '').startsWith('data:image/') ? String(v.thumbDataUrl).slice(0, 50000) : '',
+      source: String(v.source || 'Web').slice(0, 24),
+      ts: Number(v.ts) || Date.now()
+    }))
+    .slice(0, 24);
+
   if (action === 'pull') {
     return {
       status: 200,
@@ -372,7 +385,8 @@ async function handleSyncAction(env, body) {
         memories: normMem(remote.memories).slice(0, 60),
         tasks: normTask(remote.tasks).slice(0, 60),
         shortcuts: normShortcuts(remote.shortcuts),
-        routines: normRoutines(remote.routines)
+        routines: normRoutines(remote.routines),
+        vision_logs: normVisionLogs(remote.vision_logs)
       }
     };
   }
@@ -381,17 +395,20 @@ async function handleSyncAction(env, body) {
   const inTasks = normTask(body?.tasks);
   const inShortcuts = normShortcuts(body?.shortcuts);
   const inRoutines = normRoutines(body?.routines);
+  const inVisionLogs = normVisionLogs(body?.vision_logs);
 
   let mergedMem = [];
   let mergedTasks = [];
   let mergedShortcuts = {};
   let mergedRoutines = [];
+  let mergedVisionLogs = [];
 
   if (action === 'push') {
     mergedMem = inMem.slice(0, 60);
     mergedTasks = inTasks.slice(0, 60);
     mergedShortcuts = inShortcuts;
     mergedRoutines = inRoutines;
+    mergedVisionLogs = inVisionLogs;
   } else {
     const memMap = new Map();
     for (const item of [...normMem(remote.memories), ...inMem]) {
@@ -423,10 +440,17 @@ async function handleSyncAction(env, body) {
       if (!prev || rt.updatedAt >= prev.updatedAt) rtMap.set(rt.id, rt);
     }
     mergedRoutines = Array.from(rtMap.values()).slice(0, 24);
+
+    const vlMap = new Map();
+    for (const vl of [...normVisionLogs(remote.vision_logs), ...inVisionLogs]) {
+      const prev = vlMap.get(vl.id);
+      if (!prev || vl.ts >= prev.ts) vlMap.set(vl.id, vl);
+    }
+    mergedVisionLogs = Array.from(vlMap.values()).sort((a, b) => b.ts - a.ts).slice(0, 24);
   }
 
   const updated_at = Date.now();
-  const nextVault = { memories: mergedMem, tasks: mergedTasks, shortcuts: mergedShortcuts, routines: mergedRoutines, updated_at };
+  const nextVault = { memories: mergedMem, tasks: mergedTasks, shortcuts: mergedShortcuts, routines: mergedRoutines, vision_logs: mergedVisionLogs, updated_at };
   if (kvAvailable) {
     await env.DOST_SYNC_KV.put(key, JSON.stringify(nextVault));
   } else {
@@ -445,7 +469,8 @@ async function handleSyncAction(env, body) {
       memories: mergedMem,
       tasks: mergedTasks,
       shortcuts: mergedShortcuts,
-      routines: mergedRoutines
+      routines: mergedRoutines,
+      vision_logs: mergedVisionLogs
     }
   };
 }
@@ -463,11 +488,12 @@ export default {
       return new Response(JSON.stringify({
         ok: true,
         service: 'Dost.ai Cloudflare Proxy',
-        version: '2.2',
+        version: '2.3',
         capabilities: {
           groq: Boolean(env.GROQ_API_KEY),
           gemini: Boolean(env.GEMINI_API_KEY),
           vision: Boolean(env.GEMINI_API_KEY || env.GROQ_API_KEY),
+          vision_log_sync: true,
           spotify: Boolean(env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET && env.SPOTIFY_REFRESH_TOKEN),
           sync_kv: Boolean(env.DOST_SYNC_KV && typeof env.DOST_SYNC_KV.get === 'function'),
           routines_sync: true,
