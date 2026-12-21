@@ -1,0 +1,14 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Shivakumar;Kiran;;;
+FN:Kiran Shivakumar
+ORG:Ducom Aerospace Pvt Ltd
+TITLE:Application Engineer (LabVIEW ATE · AI Vision · ROS SLAM)
+TEL;TYPE=CELL,VOICE:+917483055665
+EMAIL;TYPE=PREF,INTERNET:kiran10299@gmail.com
+URL:https://kiran10299.github.io/card.html
+URL;TYPE=LinkedIn:https://www.linkedin.com/in/kiranshivakumar
+URL;TYPE=GitHub:https://github.com/kiran10299
+ADR;TYPE=WORK:;;Bengaluru;Karnataka;;India
+NOTE:Mechatronics Engineer (5+ yrs) — NI LabVIEW ATE (ISRO SAC, Tata Power 5 kV FX5U PLC, NPCIL, GACL), YOLOv5s/ONNX wear-scar vision (85% faster), ROS 2D LiDAR SLAM & Dost.ai OS (14 Live Browser Labs).
+END:VCARD

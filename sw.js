@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ks-labs-v38';
+const CACHE_NAME = 'ks-labs-v39';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -11,6 +11,10 @@ const CORE_SHELL = [
   './about.html',
   './now.html',
   './challenges.html',
+  './card.html',
+  './kiran-shivakumar.vcf',
+  './assets/kiran-card-qr.png',
+  './assets/kiran-business-card.png',
   './tools.html',
   './feed.xml',
   './blog-3d-hil-ate-voice-bus.html',
