@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Services &amp; Scope Estimator | Kiran Shivakumar</title>
+<meta name="description" content="Work with Kiran Shivakumar: LabVIEW ATE audits, custom YOLOv5/ONNX computer vision PoCs, and industrial protocol or cross-device AI prototyping.">
+<meta property="og:title" content="Work With Me — Services &amp; Scope Estimator | Kiran Shivakumar">
+<meta property="og:url" content="https://kiran10299.github.io/services.html">
+<link rel="canonical" href="https://kiran10299.github.io/services.html">
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="site.css">
+<style>
+  .svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.15rem;margin-bottom:2.2rem}
+  .svc-card{padding:1.5rem;border-radius:20px;display:flex;flex-direction:column;gap:.8rem;border:1px solid var(--border)}
+  .svc-card.hi{border-color:rgba(56,189,248,.48);background:linear-gradient(155deg,rgba(14,116,144,.16),rgba(15,23,42,.55))}
+  .svc-card h3{font-family:'Space Grotesk',sans-serif;font-size:1.18rem}
+  .svc-list{list-style:none;display:flex;flex-direction:column;gap:.45rem;font-size:.84rem;color:var(--muted);flex:1}
+  .svc-list li i{color:#34d399;margin-right:.45rem}
+  .est-card{padding:1.65rem;border-radius:22px;border:1px solid rgba(167,139,250,.4)}
+  .est-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:1.4rem;align-items:center}
+  .est-opt{display:flex;gap:.5rem;flex-wrap:wrap;margin:.45rem 0 1rem}
+  .est-pill{padding:.48rem .88rem;border-radius:10px;border:1px solid var(--border);background:var(--glass);color:var(--muted);font-size:.82rem;cursor:pointer}
+  .est-pill.active{border-color:var(--c1);color:var(--text);background:rgba(34,211,238,.14)}
+  .est-out{padding:1.3rem;border-radius:16px;background:rgba(2,6,23,.55);border:1px solid var(--border);text-align:center}
+  [data-theme="light"] .est-out{background:rgba(15,23,42,.06)}
+  @media(max-width:900px){.svc-grid,.est-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="subpage">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Primary navigation">
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <ul id="menu">
+    <li><a href="index.html">&larr; Portfolio</a></li>
+    <li><a href="cases.html">Case Studies</a></li>
+    <li><a href="labs.html">14 Labs</a></li>
+    <li><a href="now.html">Now &amp; Radar</a></li>
+    <li><a href="guestbook.html">Guestbook</a></li>
+  </ul>
+  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation menu" aria-controls="menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<main id="main-content">
+<header class="sub-hero">
+  <div class="sub-hero-inner">
+    <div class="eyebrow">// consulting, architecture reviews &amp; rapid prototyping</div>
+    <h1>Let's Build Something <span class="grad">Production-Ready</span></h1>
+    <p class="lead">
+      Whether you're a startup validating a computer-vision idea, a lab untangling legacy LabVIEW code, or a team exploring full-time hiring &mdash; pick a clear scope below.
+    </p>
+  </div>
+</header>
+
+<section style="padding:.5rem 6vw 3.5rem">
+  <div class="wrap">
+    <div class="svc-grid">
+      <div class="svc-card glass">
+        <span class="tag v" style="align-self:flex-start;font-size:.68rem">TEST &amp; MEASUREMENT</span>
+        <h3>LabVIEW / ATE Architecture Audit</h3>
+        <p style="font-size:.86rem;color:var(--muted)">Turn fragile spaghetti VIs or stalling benches into clean, maintainable QMH / DQMH / HAL systems.</p>
+        <ul class="svc-list">
+          <li><i class="fas fa-check"></i> Codebase bottleneck &amp; race-condition review</li>
+          <li><i class="fas fa-check"></i> Mixed-vendor HAL &amp; SCPI/VISA cleanup plan</li>
+          <li><i class="fas fa-check"></i> PLC safety interlock &amp; fault-isolation checklist</li>
+          <li><i class="fas fa-check"></i> Written architecture brief + live walkthrough</li>
+        </ul>
+        <button type="button" class="btn btn-ghost" onclick="pickTrack('ate')" style="justify-content:center;padding:.58rem">Estimate This Scope</button>
+      </div>
+
+      <div class="svc-card glass hi">
+        <span class="tag" style="align-self:flex-start;font-size:.68rem;border-color:rgba(56,189,248,.5);color:#7dd3fc">MOST POPULAR · AI</span>
+        <h3>Custom Vision &amp; Metrology PoC</h3>
+        <p style="font-size:.86rem;color:var(--muted)">Automate manual microscope, PCB, or factory visual checks using YOLO, OpenCV &amp; edge ONNX inference.</p>
+        <ul class="svc-list">
+          <li><i class="fas fa-check"></i> Feasibility test on your real sample images</li>
+          <li><i class="fas fa-check"></i> Sub-pixel sizing (RANSAC / contour metrology)</li>
+          <li><i class="fas fa-check"></i> Python or zero-backend browser ONNX demo</li>
+          <li><i class="fas fa-check"></i> Clear accuracy vs. speed benchmark report</li>
+        </ul>
+        <button type="button" class="btn btn-primary" onclick="pickTrack('vision')" style="justify-content:center;padding:.58rem">Estimate This Scope</button>
+      </div>
+
+      <div class="svc-card glass">
+        <span class="tag v" style="align-self:flex-start;font-size:.68rem">IIOT &amp; AI AGENTS</span>
+        <h3>Protocol &amp; Cross-Device AI Prototype</h3>
+        <p style="font-size:.86rem;color:var(--muted)">Bridge Modbus/Serial/CAN hardware to modern web dashboards, Cloudflare Edge Workers, or Android apps.</p>
+        <ul class="svc-list">
+          <li><i class="fas fa-check"></i> Async Modbus TCP/RTU or WebSerial bridge</li>
+          <li><i class="fas fa-check"></i> Browser telemetry UI + PDF/CSV export</li>
+          <li><i class="fas fa-check"></i> Voice/AI assistant prototype (Android + Web)</li>
+          <li><i class="fas fa-check"></i> GitHub Actions CI + deployment handoff</li>
+        </ul>
+        <button type="button" class="btn btn-ghost" onclick="pickTrack('ai')" style="justify-content:center;padding:.58rem">Estimate This Scope</button>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE SCOPE ESTIMATOR -->
+    <div class="est-card glass" id="estimator">
+      <div class="eyebrow" style="margin-bottom:.25rem">// instant project scope estimator</div>
+      <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.45rem;margin-bottom:1.1rem">Get a Realistic Delivery Window in 10 Seconds</h2>
+      <div class="est-grid">
+        <div>
+          <label style="font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--c1)">1. Track</label>
+          <div class="est-opt" id="estTrack">
+            <button type="button" class="est-pill active" data-v="ate" onclick="setOpt('track','ate')">LabVIEW / ATE</button>
+            <button type="button" class="est-pill" data-v="vision" onclick="setOpt('track','vision')">Vision / YOLO</button>
+            <button type="button" class="est-pill" data-v="ai" onclick="setOpt('track','ai')">IIoT / AI Agent</button>
+          </div>
+          <label style="font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--c1)">2. Scope Size</label>
+          <div class="est-opt" id="estSize">
+            <button type="button" class="est-pill active" data-v="audit" onclick="setOpt('size','audit')">Audit / Advisory</button>
+            <button type="button" class="est-pill" data-v="poc" onclick="setOpt('size','poc')">Working PoC</button>
+            <button type="button" class="est-pill" data-v="prod" onclick="setOpt('size','prod')">Production System</button>
+          </div>
+          <label style="font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--c1)">3. Hardware Integration</label>
+          <div class="est-opt" id="estHw">
+            <button type="button" class="est-pill active" data-v="sim" onclick="setOpt('hw','sim')">Software / Simulated</button>
+            <button type="button" class="est-pill" data-v="real" onclick="setOpt('hw','real')">Physical Hardware / Bench</button>
+          </div>
+        </div>
+        <div class="est-out">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);text-transform:uppercase">Estimated Timeline</div>
+          <div class="grad" style="font-family:'Space Grotesk',sans-serif;font-size:2.35rem;font-weight:700;margin:.25rem 0" id="estWeeks">1 – 2 Weeks</div>
+          <div style="font-size:.84rem;color:var(--muted);margin-bottom:1.1rem" id="estSummary">Audit / Advisory · LabVIEW / ATE · Software / Simulated</div>
+          <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
+            <a id="estMail" href="mailto:kiran10299@gmail.com" class="btn btn-primary" style="padding:.58rem 1rem;font-size:.84rem"><i class="fas fa-envelope"></i> Email Brief</a>
+            <a id="estWa" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="padding:.58rem 1rem;font-size:.84rem;border-color:rgba(52,211,153,.45);color:#6ee7b7"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer style="padding:2rem 6vw;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.84rem">
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+    <span>© <span id="yr">2026</span> Kiran Shivakumar · Bengaluru, India</span>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap">
+      <a href="index.html">Portfolio</a><a href="cases.html">Case Studies</a><a href="card.html">Card</a><a href="guestbook.html">Guestbook</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40), { passive: true });
+const mb = document.getElementById('menuBtn');
+mb.onclick = () => { const o = document.getElementById('menu').classList.toggle('open'); mb.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+document.getElementById('themeBtn').onclick = () => {
+  const next = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next); try { localStorage.setItem('theme', next); } catch {}
+};
+
+const st = { track: 'ate', size: 'audit', hw: 'sim' };
+const LABELS = { ate: 'LabVIEW / ATE', vision: 'Vision / YOLO', ai: 'IIoT / AI Agent', audit: 'Audit / Advisory', poc: 'Working PoC', prod: 'Production System', sim: 'Software / Simulated', real: 'Physical Hardware' };
+function updateEst() {
+  const base = st.size === 'audit' ? 1 : st.size === 'poc' ? 2 : 5;
+  const bonus = (st.hw === 'real' ? 2 : 0) + (st.track === 'vision' && st.size !== 'audit' ? 1 : 0);
+  const lo = base + (bonus ? 1 : 0), hi = base + bonus + (st.size === 'prod' ? 3 : 1);
+  const range = `${lo} – ${hi} Weeks`;
+  document.getElementById('estWeeks').textContent = range;
+  const summary = `${LABELS[st.size]} · ${LABELS[st.track]} · ${LABELS[st.hw]}`;
+  document.getElementById('estSummary').textContent = summary;
+  const msg = `Hi Kiran, I'm interested in: ${summary} (est. ${range}). Let's connect!`;
+  document.getElementById('estMail').href = `mailto:kiran10299@gmail.com?subject=${encodeURIComponent('Project Inquiry: ' + LABELS[st.track])}&body=${encodeURIComponent(msg)}`;
+  document.getElementById('estWa').href = `https://wa.me/917483055665?text=${encodeURIComponent(msg)}`;
+}
+function setOpt(group, val) {
+  st[group] = val;
+  const id = group === 'track' ? 'estTrack' : group === 'size' ? 'estSize' : 'estHw';
+  document.querySelectorAll(`#${id} .est-pill`).forEach(b => b.classList.toggle('active', b.dataset.v === val));
+  updateEst();
+}
+function pickTrack(t) { setOpt('track', t); document.getElementById('estimator').scrollIntoView({ behavior: 'smooth' }); }
+updateEst();
+</script>
+<script src="ask-widget.js" defer></script>
+</body>
+</html>

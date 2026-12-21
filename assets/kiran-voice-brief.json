@@ -1,0 +1,31 @@
+{
+  "voice": "en-IN-PrabhatNeural",
+  "duration_s": 129.51,
+  "chapters": [
+    {
+      "title": "Intro & Bengaluru",
+      "start_s": 0.1,
+      "text": "Hello! This is a two-minute briefing on Kiran Shivakumar, a Mechatronics and Application Engineer based in Bengaluru, India, with over five years of experience bridging physical hardware and intelligent software."
+    },
+    {
+      "title": "ISRO SAC & RF ATE",
+      "start_s": 15.77,
+      "text": "Starting at Access Automation, Kiran delivered seven plus turnkey automated test benches for organizations including ISRO Space Applications Centre, Tata Power, NPCIL, and GACL. For ISRO SAC, he architected a non-blocking LabVIEW state machine orchestrating Keysight PNA-X network analyzers, signal generators, and positioners over SCPI and GPIB, turning complex antenna sweeps into repeatable, one-click reports."
+    },
+    {
+      "title": "5 kV Safety & Modbus",
+      "start_s": 48.08,
+      "text": "At Tata Power, he built a mixed-vendor Hardware Abstraction Layer uniting power analyzers and five kilovolt insulation testers with Mitsubishi FX5U PLC safety interlocks. For GACL, he engineered an asynchronous nineteen-node Yokogawa GM10 Modbus TCP monitoring pool designed so a single offline instrument never stalls the rest of the plant."
+    },
+    {
+      "title": "Ducom Vision & ROS",
+      "start_s": 74.84,
+      "text": "Today at Ducom Aerospace, Kiran develops ten kilohertz tribology data acquisition software alongside ROS 2D LiDAR SLAM robotics. His flagship AI project pairs YOLOv5s detection with ninety-six-ray RANSAC ellipse fitting to measure bearing wear scars within three microns of parity, cutting manual inspection time by eighty five percent."
+    },
+    {
+      "title": "14 Labs & Dost.ai",
+      "start_s": 100.7,
+      "text": "Beyond production benches, Kiran publishes fourteen zero-backend browser simulators, three thirty-second engineering mini-challenges, and Dost.ai \u2014 a cross-device Kotlin Android assistant with Payment-Safe Mode and Cloudflare edge sync. Explore everything live at kiran10299.github.io, or download his resume and connect on LinkedIn. Thank you for listening!"
+    }
+  ]
+}

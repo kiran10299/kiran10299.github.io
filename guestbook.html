@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guestbook, Leaderboard &amp; Beta Wall | Kiran Shivakumar</title>
+<meta name="description" content="Sign Kiran Shivakumar's public guestbook, post your 30-second Engineering Mini-Challenge score to the leaderboard, or join the Dost.ai v1.16 Play Beta wall.">
+<meta property="og:title" content="Guestbook &amp; Challenge Leaderboard | Kiran Shivakumar">
+<meta property="og:url" content="https://kiran10299.github.io/guestbook.html">
+<link rel="canonical" href="https://kiran10299.github.io/guestbook.html">
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="site.css">
+<style>
+  .gb-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:1.4rem;align-items:start}
+  .gb-form{padding:1.4rem;border-radius:20px;display:flex;flex-direction:column;gap:.75rem}
+  .gb-inp{width:100%;padding:.68rem .85rem;border-radius:11px;border:1px solid var(--border);background:rgba(15,23,42,.5);color:var(--text);font-family:'Inter',sans-serif;font-size:.9rem}
+  [data-theme="light"] .gb-inp{background:#fff}
+  .gb-entry{padding:1rem 1.1rem;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:.25rem}
+  .gb-entry:last-child{border:0}
+  .gb-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+  .gb-score{font-family:'JetBrains Mono',monospace;font-size:.72rem;padding:.18rem .5rem;border-radius:99px;background:rgba(16,185,129,.16);color:#6ee7b7;border:1px solid rgba(52,211,153,.35)}
+  @media(max-width:860px){.gb-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="subpage">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Primary navigation">
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <ul id="menu">
+    <li><a href="index.html">&larr; Portfolio</a></li>
+    <li><a href="challenges.html">Mini-Challenges</a></li>
+    <li><a href="certificate.html">Certificate</a></li>
+    <li><a href="now.html">Now &amp; Radar</a></li>
+  </ul>
+  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation menu" aria-controls="menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<main id="main-content">
+<header class="sub-hero">
+  <div class="sub-hero-inner">
+    <div class="eyebrow">// community wall &middot; mini-challenge leaderboard &middot; beta testers</div>
+    <h1>Guestbook &amp; <span class="grad">Hall of Fame</span></h1>
+    <p class="lead">
+      Drop a note from wherever you're visiting, stamp your <strong>30s Mini-Challenge score</strong> onto the board, or join the <strong>Dost.ai v1.16</strong> 12-tester quest to unlock public Google Play release!
+    </p>
+  </div>
+</header>
+
+<section style="padding:.5rem 6vw 3.5rem">
+  <div class="wrap gb-grid">
+    <form class="gb-form glass" id="gbForm" onsubmit="return submitNote(event)">
+      <div class="eyebrow" style="margin:0">// sign the wall</div>
+      <input id="gbName" class="gb-inp" maxlength="32" required placeholder="Your name (e.g., Arjun)">
+      <input id="gbCity" class="gb-inp" maxlength="32" placeholder="City / Role (e.g., Bengaluru · Firmware)">
+      <textarea id="gbMsg" class="gb-inp" rows="3" maxlength="200" required placeholder="Short note, feedback, or favorite lab…"></textarea>
+      <label style="font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:.5rem">
+        <input type="checkbox" id="gbBeta"> I'm joining the Dost.ai Play Beta tester quest!
+      </label>
+      <div id="gbScorePill" style="font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--c1)"></div>
+      <button type="submit" class="btn btn-primary" style="justify-content:center"><i class="fas fa-paper-plane"></i> Sign Guestbook</button>
+      <a href="https://play.google.com/apps/internaltest/4700090980477932051" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:center;border-color:rgba(56,189,248,.45);color:#7dd3fc"><i class="fab fa-google-play"></i> Join Dost.ai v1.16 Beta</a>
+      <div id="gbStatus" style="font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--muted)"></div>
+    </form>
+
+    <div class="glass" style="padding:1.4rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.75rem;flex-wrap:wrap">
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.2rem"><i class="fas fa-trophy" style="color:#facc15"></i> Visitor Wall &amp; Scores</h2>
+        <span id="gbMode" style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted)">Loading…</span>
+      </div>
+      <div id="gbList"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer style="padding:2rem 6vw;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.84rem">
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+    <span>© <span id="yr">2026</span> Kiran Shivakumar · Bengaluru, India</span>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap"><a href="index.html">Portfolio</a><a href="challenges.html">Mini-Challenges</a><a href="certificate.html">Certificate</a></div>
+  </div>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40), { passive: true });
+const mb = document.getElementById('menuBtn');
+mb.onclick = () => { const o = document.getElementById('menu').classList.toggle('open'); mb.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+document.getElementById('themeBtn').onclick = () => {
+  const next = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next); try { localStorage.setItem('theme', next); } catch {}
+};
+
+const API = 'https://dost-ai-proxy.kiran10299.workers.dev/api/guestbook';
+const LOCAL_KEY = 'ks_guestbook_local';
+const sc = (() => { try { return JSON.parse(localStorage.getItem('ks_ch_scores') || '{}'); } catch { return {}; } })();
+const myScore = (sc.ai || 0) + (sc.plc || 0) + (sc.lidar || 0);
+document.getElementById('gbScorePill').textContent = myScore > 0
+  ? `Attaching your Mini-Challenge score: ${myScore} / 300 pts`
+  : 'Tip: Play challenges.html to attach a score badge!';
+
+const SEED = [
+  { name: 'Kiran Shivakumar', city: 'Bengaluru · Host', msg: 'Welcome! Try the 5 kV PLC & YOLOv5s labs and drop your score or feedback below.', score: 300, beta: true, ts: Date.now() - 86400000 },
+  { name: 'Lab Explorer', city: 'India · Early Tester', msg: 'The browser YOLOv5s wear-scar inspector and 3-bay HIL rack run super smoothly!', score: 265, beta: true, ts: Date.now() - 43200000 }
+];
+
+function renderEntries(items) {
+  const box = document.getElementById('gbList');
+  box.innerHTML = items.map(() => `<div class="gb-entry"><div class="gb-head"><b class="gn"></b><span class="badges"></span></div><div class="gc" style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted)"></div><p class="gm" style="font-size:.88rem;line-height:1.45"></p></div>`).join('');
+  items.forEach((e, i) => {
+    const el = box.children[i];
+    el.querySelector('.gn').textContent = String(e.name || 'Visitor').slice(0, 32);
+    el.querySelector('.gc').textContent = `${String(e.city || 'Global').slice(0, 36)} · ${new Date(e.ts || Date.now()).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`;
+    el.querySelector('.gm').textContent = String(e.msg || '').slice(0, 200);
+    const b = [];
+    if (e.score > 0) b.push(`<span class="gb-score">${Math.min(300, Number(e.score))}/300</span>`);
+    if (e.beta) b.push(`<span class="gb-score" style="color:#7dd3fc;border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.14)">β Tester</span>`);
+    el.querySelector('.badges').innerHTML = b.join(' ');
+  });
+}
+
+function getLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); } catch { return []; } }
+
+async function loadWall() {
+  try {
+    const r = await fetch(API, { method: 'GET' });
+    if (r.ok) {
+      const d = await r.json();
+      if (Array.isArray(d.entries)) {
+        document.getElementById('gbMode').textContent = 'Live Cloudflare KV';
+        renderEntries([...d.entries, ...SEED].slice(0, 24));
+        return;
+      }
+    }
+  } catch {}
+  document.getElementById('gbMode').textContent = 'Local Preview (+ Deploy Worker v2.4 for Global KV)';
+  renderEntries([...getLocal(), ...SEED].slice(0, 24));
+}
+
+async function submitNote(ev) {
+  ev.preventDefault();
+  const entry = {
+    name: document.getElementById('gbName').value.trim().slice(0, 32),
+    city: document.getElementById('gbCity').value.trim().slice(0, 32) || 'Visitor',
+    msg: document.getElementById('gbMsg').value.trim().slice(0, 200),
+    score: myScore,
+    beta: document.getElementById('gbBeta').checked,
+    ts: Date.now()
+  };
+  const st = document.getElementById('gbStatus');
+  st.textContent = 'Posting…';
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) });
+    if (r.ok) {
+      st.textContent = 'Posted live to Cloudflare KV!';
+      document.getElementById('gbForm').reset();
+      loadWall();
+      return false;
+    }
+  } catch {}
+  const prev = getLocal(); prev.unshift(entry);
+  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(prev.slice(0, 20))); } catch {}
+  st.textContent = 'Saved locally (deploy Worker v2.4 to sync globally).';
+  document.getElementById('gbForm').reset();
+  loadWall();
+  return false;
+}
+loadWall();
+</script>
+<script src="ask-widget.js" defer></script>
+</body>
+</html>

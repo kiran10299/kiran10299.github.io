@@ -180,7 +180,7 @@ def check_xml_feeds():
 
 def check_themes_and_mobile_menu(ws, port):
     failures = []
-    audit_pages = ["index.html", "about.html", "labs.html", "blog.html", "tools.html", "now.html", "challenges.html", "card.html"]
+    audit_pages = ["index.html", "about.html", "labs.html", "blog.html", "tools.html", "now.html", "challenges.html", "card.html", "cases.html", "services.html", "voice-brief.html", "guestbook.html", "certificate.html"]
     for p in audit_pages:
         ws.call("Page.navigate", {"url": f"http://127.0.0.1:{port}/{p}"})
         time.sleep(0.85)
@@ -294,7 +294,7 @@ def main():
     )
 
     pages = [
-        "index.html", "about.html", "labs.html", "tools.html", "blog.html", "now.html", "challenges.html", "card.html", "hil-rack.html", "rack-tour.html",
+        "index.html", "about.html", "labs.html", "tools.html", "blog.html", "now.html", "challenges.html", "card.html", "cases.html", "services.html", "voice-brief.html", "guestbook.html", "certificate.html", "hil-rack.html", "rack-tour.html",
         "dataflow.html", "openate.html", "edgevibe.html", "plc-ladder.html",
         "tdms-plotter.html", "omnicomm.html", "slam.html", "vision.html",
         "posture.html", "gesture.html", "speed-trap.html", "dost-ai.html",

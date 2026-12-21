@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2-Minute Audio Briefing | Kiran Shivakumar</title>
+<meta name="description" content="Listen to a 2-minute narrated briefing on Kiran Shivakumar's 5+ years delivering LabVIEW ATE (ISRO, Tata Power, NPCIL, GACL), YOLOv5s vision, ROS SLAM, and Dost.ai OS.">
+<meta property="og:title" content="Listen: Kiran Shivakumar in 2 Minutes">
+<meta property="og:url" content="https://kiran10299.github.io/voice-brief.html">
+<link rel="canonical" href="https://kiran10299.github.io/voice-brief.html">
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="site.css">
+<style>
+  .player-card{padding:1.6rem;border-radius:22px;border:1px solid rgba(56,189,248,.4);margin-bottom:1.6rem}
+  .chap-pills{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+  .chap-btn{padding:.48rem .85rem;border-radius:10px;border:1px solid var(--border);background:var(--glass);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:.74rem;cursor:pointer}
+  .chap-btn.active,.chap-btn:hover{border-color:var(--c1);color:var(--text);background:rgba(34,211,238,.14)}
+  .tx-card{padding:1.1rem 1.25rem;border-radius:14px;border:1px solid var(--border);margin-bottom:.75rem;cursor:pointer;transition:.18s}
+  .tx-card.active{border-color:#38bdf8;background:rgba(14,116,144,.16)}
+  .tx-card h3{font-family:'Space Grotesk',sans-serif;font-size:1rem;margin-bottom:.25rem;display:flex;justify-content:space-between;gap:.6rem}
+  .tx-card p{font-size:.88rem;color:var(--muted);line-height:1.55}
+  .tx-card.active p{color:var(--text)}
+</style>
+</head>
+<body class="subpage">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Primary navigation">
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <ul id="menu">
+    <li><a href="index.html">&larr; Portfolio</a></li>
+    <li><a href="cases.html">Case Studies</a></li>
+    <li><a href="labs.html">14 Labs</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="guestbook.html">Guestbook</a></li>
+  </ul>
+  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation menu" aria-controls="menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<main id="main-content">
+<header class="sub-hero">
+  <div class="sub-hero-inner">
+    <div class="eyebrow">// hands-free recruiter briefing &middot; indian english</div>
+    <h1>Listen to My <span class="grad">5-Year Story</span></h1>
+    <p class="lead">
+      Short on time? Press play while commuting or switching tabs &mdash; jump straight to any chapter or read the synced transcript below.
+    </p>
+  </div>
+</header>
+
+<section style="padding:.5rem 6vw 3.5rem">
+  <div class="wrap">
+    <div class="player-card glass">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:.85rem">
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.18rem">Kiran Shivakumar — Engineering Audio Brief</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--c1)" id="briefMeta">Loading chapters…</div>
+        </div>
+        <div style="display:flex;gap:.4rem">
+          <button type="button" class="chap-btn active" onclick="setSpeed(1,this)">1×</button>
+          <button type="button" class="chap-btn" onclick="setSpeed(1.25,this)">1.25×</button>
+          <button type="button" class="chap-btn" onclick="setSpeed(1.5,this)">1.5×</button>
+          <a href="assets/kiran-voice-brief.mp3" download="Kiran-Shivakumar-2Min-Brief.mp3" class="chap-btn" style="text-decoration:none"><i class="fas fa-download"></i> MP3</a>
+        </div>
+      </div>
+      <audio id="briefAudio" controls preload="metadata" src="assets/kiran-voice-brief.mp3" style="width:100%"></audio>
+      <div class="chap-pills" id="chapPills"></div>
+    </div>
+
+    <div id="txList"></div>
+  </div>
+</section>
+</main>
+
+<footer style="padding:2rem 6vw;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.84rem">
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+    <span>© <span id="yr">2026</span> Kiran Shivakumar · Bengaluru, India</span>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap"><a href="index.html">Portfolio</a><a href="cases.html">Case Studies</a><a href="card.html">Card</a></div>
+  </div>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40), { passive: true });
+const mb = document.getElementById('menuBtn');
+mb.onclick = () => { const o = document.getElementById('menu').classList.toggle('open'); mb.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+document.getElementById('themeBtn').onclick = () => {
+  const next = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next); try { localStorage.setItem('theme', next); } catch {}
+};
+
+const audio = document.getElementById('briefAudio');
+let chapters = [];
+function fmt(s) { const m = Math.floor(s / 60); return `${m}:${String(Math.floor(s % 60)).padStart(2, '0')}`; }
+function setSpeed(r, btn) {
+  audio.playbackRate = r;
+  btn.parentElement.querySelectorAll('.chap-btn').forEach(b => { if (b.tagName === 'BUTTON') b.classList.remove('active'); });
+  btn.classList.add('active');
+}
+function seek(t) { audio.currentTime = t; audio.play().catch(() => {}); }
+
+function renderChapters() {
+  document.getElementById('chapPills').innerHTML = chapters.map((c, i) =>
+    `<button type="button" class="chap-btn" data-idx="${i}" onclick="seek(${c.start_s})">${fmt(c.start_s)} · ${c.title}</button>`
+  ).join('');
+  document.getElementById('txList').innerHTML = chapters.map((c, i) =>
+    `<div class="tx-card glass" data-idx="${i}" onclick="seek(${c.start_s})">
+       <h3><span>0${i+1} · ${c.title}</span><span style="font-family:'JetBrains Mono',monospace;font-size:.76rem;color:var(--c1)">${fmt(c.start_s)}</span></h3>
+       <p>${c.text}</p>
+     </div>`
+  ).join('');
+}
+
+audio.addEventListener('timeupdate', () => {
+  const t = audio.currentTime;
+  let active = 0;
+  chapters.forEach((c, i) => { if (t >= c.start_s - 0.3) active = i; });
+  document.querySelectorAll('#chapPills .chap-btn, #txList .tx-card').forEach(el => {
+    el.classList.toggle('active', Number(el.dataset.idx) === active);
+  });
+});
+
+fetch('assets/kiran-voice-brief.json').then(r => r.json()).then(d => {
+  chapters = d.chapters || [];
+  document.getElementById('briefMeta').textContent = `${fmt(d.duration_s || 90)} · ${chapters.length} Chapters · en-IN Professional Narration`;
+  renderChapters();
+}).catch(() => {
+  document.getElementById('briefMeta').textContent = 'en-IN Professional Audio Briefing';
+});
+</script>
+<script src="ask-widget.js" defer></script>
+</body>
+</html>

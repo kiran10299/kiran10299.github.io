@@ -475,6 +475,45 @@ async function handleSyncAction(env, body) {
   };
 }
 
+const guestbookFallback = [];
+
+async function handleGuestbook(request, env) {
+  const kvOk = Boolean(env.DOST_SYNC_KV && typeof env.DOST_SYNC_KV.get === 'function');
+  const key = 'public_guestbook_v1';
+  const load = async () => {
+    if (kvOk) {
+      const raw = await env.DOST_SYNC_KV.get(key);
+      try { const arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; } catch { return []; }
+    }
+    return guestbookFallback;
+  };
+  if (request.method === 'GET') {
+    const entries = await load();
+    return { status: 200, payload: { ok: true, storage: kvOk ? 'cloudflare_kv' : 'ephemeral_memory', entries } };
+  }
+  const body = await request.json();
+  const clean = (s, n) => String(s || '').replace(/[<>\r\n]+/g, ' ').trim().slice(0, n);
+  const name = clean(body?.name, 32);
+  const msg = clean(body?.msg, 200);
+  if (!name || !msg) return { status: 400, payload: { ok: false, error: 'Name and message required.' } };
+  const entry = {
+    name,
+    city: clean(body?.city, 36) || 'Visitor',
+    msg,
+    score: Math.max(0, Math.min(300, Number(body?.score) || 0)),
+    beta: Boolean(body?.beta),
+    ts: Date.now()
+  };
+  const next = [entry, ...(await load())].slice(0, 50);
+  if (kvOk) {
+    await env.DOST_SYNC_KV.put(key, JSON.stringify(next));
+  } else {
+    guestbookFallback.length = 0;
+    guestbookFallback.push(...next);
+  }
+  return { status: 200, payload: { ok: true, entry, entries: next } };
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -484,16 +523,36 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers });
     }
+    if (reqUrl.pathname.endsWith('/api/guestbook')) {
+      if (request.method === 'GET') {
+        const gb = await handleGuestbook(request, env);
+        return new Response(JSON.stringify(gb.payload), { status: gb.status, headers });
+      }
+      if (request.method === 'POST') {
+        const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+        if (!checkRateLimit(ip)) {
+          return new Response(JSON.stringify({ ok: false, error: 'Rate limit reached.' }), { status: 429, headers });
+        }
+        try {
+          const gb = await handleGuestbook(request, env);
+          return new Response(JSON.stringify(gb.payload), { status: gb.status, headers });
+        } catch (err) {
+          return new Response(JSON.stringify({ ok: false, error: err?.message || 'Guestbook error' }), { status: 400, headers });
+        }
+      }
+      return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers });
+    }
     if (request.method === 'GET') {
       return new Response(JSON.stringify({
         ok: true,
         service: 'Dost.ai Cloudflare Proxy',
-        version: '2.3',
+        version: '2.4',
         capabilities: {
           groq: Boolean(env.GROQ_API_KEY),
           gemini: Boolean(env.GEMINI_API_KEY),
           vision: Boolean(env.GEMINI_API_KEY || env.GROQ_API_KEY),
           vision_log_sync: true,
+          guestbook_kv: true,
           spotify: Boolean(env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET && env.SPOTIFY_REFRESH_TOKEN),
           sync_kv: Boolean(env.DOST_SYNC_KV && typeof env.DOST_SYNC_KV.get === 'function'),
           routines_sync: true,
