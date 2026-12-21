@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Now, Tech Radar &amp; Live Changelog | Kiran Shivakumar</title>
+<meta name="description" content="What Kiran Shivakumar is shipping right now: Dost.ai Android v1.16, Play Closed Beta quest, Cloudflare Worker v2.3, live GitHub commits, and open-source starter templates.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Now, Tech Radar &amp; Live Changelog | Kiran Shivakumar">
+<meta property="og:description" content="Live engineering changelog, GitHub activity feed, Tech Radar, and 60-second open-source starter templates.">
+<meta property="og:url" content="https://kiran10299.github.io/now.html">
+<link rel="canonical" href="https://kiran10299.github.io/now.html">
+<meta property="og:image" content="https://kiran10299.github.io/og-preview.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="site.css">
+<style>
+  .now-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:1.5rem 0 2rem}
+  .now-kpi{padding:1.25rem 1.2rem;border-radius:18px;display:flex;flex-direction:column;gap:.25rem}
+  .now-kpi .k-lbl{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .now-kpi .k-val{font-family:'Space Grotesk',sans-serif;font-size:1.45rem;font-weight:700;line-height:1.15}
+  .now-kpi .k-sub{font-size:.78rem;color:var(--muted)}
+  .now-grid-2{display:grid;grid-template-columns:1.25fr .95fr;gap:1.4rem;align-items:start}
+  .beta-card{padding:1.5rem;border:1px solid rgba(56,189,248,.42);background:linear-gradient(135deg,rgba(14,116,144,.16),rgba(15,23,42,.55));display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap;margin-bottom:2rem}
+  .beta-qr{background:#fff;padding:8px;border-radius:12px;flex:0 0 auto;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+  .beta-qr img{display:block;width:118px;height:118px}
+  .radar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+  .radar-col{padding:1.25rem;border-radius:18px}
+  .radar-col h3{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;margin-bottom:.7rem;display:flex;align-items:center;gap:.45rem}
+  .radar-item{font-size:.86rem;padding:.45rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:.5rem;align-items:center}
+  .radar-item:last-child{border:0}
+  .radar-item span{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:.7rem;white-space:nowrap}
+  .feed-item{padding:.9rem 1rem;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:.2rem}
+  .feed-item:last-child{border:0}
+  .feed-meta{font-family:'JetBrains Mono',monospace;font-size:.71rem;color:var(--c1);display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+  .feed-msg{font-size:.88rem;color:var(--text)}
+  .starter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+  .starter-card{padding:1.35rem;border-radius:18px;display:flex;flex-direction:column;gap:.75rem}
+  .starter-cmd{background:rgba(2,6,23,.7);border:1px solid var(--border);border-radius:10px;padding:.58rem .75rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:#bae6fd;overflow-x:auto;white-space:nowrap}
+  [data-theme="light"] .starter-cmd{background:rgba(15,23,42,.08);color:#0f172a}
+  .copy-mini{display:inline-flex;align-items:center;gap:.4rem;padding:.42rem .75rem;border-radius:8px;border:1px solid var(--border);background:var(--glass);color:var(--text);font-size:.78rem;cursor:pointer;font-family:'JetBrains Mono',monospace}
+  .copy-mini:hover{border-color:var(--c1);color:var(--c1)}
+  .log-entry{display:grid;grid-template-columns:92px 1fr;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--border)}
+  .log-entry:last-child{border:0}
+  .log-date{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--c1);padding-top:.12rem}
+  @media(max-width:900px){
+    .now-kpi-grid{grid-template-columns:repeat(2,1fr)}
+    .now-grid-2,.radar-grid,.starter-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:520px){
+    .now-kpi-grid{grid-template-columns:1fr}
+    .log-entry{grid-template-columns:1fr;gap:.25rem}
+    .beta-card{justify-content:center;text-align:center}
+  }
+</style>
+</head>
+<body class="subpage">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Primary navigation">
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <ul id="menu">
+    <li><a href="index.html">&larr; Portfolio</a></li>
+    <li><a href="labs.html">14 Labs</a></li>
+    <li><a href="challenges.html">Mini-Challenges</a></li>
+    <li><a href="dost-ai.html">Dost.ai OS</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
+    <a href="https://github.com/kiran10299" target="_blank" rel="noopener noreferrer" class="btn btn-ghost nav-gh-btn" style="padding:.4rem .78rem;font-size:.85rem"><i class="fab fa-github"></i> <span class="gh-lbl">GitHub</span></a>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation menu" aria-controls="menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<main id="main-content">
+<header class="sub-hero">
+  <div class="sub-hero-inner">
+    <div class="eyebrow">// living engineering log &middot; updated automatically via github api</div>
+    <h1>What I'm <span class="grad">Building Right Now</span></h1>
+    <p class="lead">
+      A transparent weekly snapshot of active releases, live GitHub commits, open-source starter templates, and my <strong>Tech Radar</strong> &mdash; so recruiters, developers, and collaborators can see live momentum instead of a static PDF.
+    </p>
+    <div class="sub-hero-pills">
+      <a href="#beta" class="sub-pill"><i class="fab fa-google-play" style="color:#38bdf8"></i> Dost.ai Beta</a>
+      <a href="#live-feed" class="sub-pill"><i class="fab fa-github" style="color:#34d399"></i> Live Commits</a>
+      <a href="#starters" class="sub-pill"><i class="fas fa-terminal" style="color:#a78bfa"></i> Copy &amp; Run in 60s</a>
+      <a href="#radar" class="sub-pill"><i class="fas fa-radar" style="color:#facc15"></i> Tech Radar</a>
+      <a href="challenges.html" class="sub-pill"><i class="fas fa-gamepad" style="color:#f472b6"></i> 30s Mini-Challenges</a>
+    </div>
+  </div>
+</header>
+
+<section style="padding:1rem 6vw 3.5rem">
+  <div class="wrap">
+    <div class="now-kpi-grid">
+      <div class="now-kpi glass">
+        <span class="k-lbl"><i class="fab fa-android" style="color:#34d399"></i> Dost.ai Android</span>
+        <span class="k-val grad">v1.16 Play-Clean</span>
+        <span class="k-sub">No <code>REQUEST_INSTALL_PACKAGES</code> · R8 + CI tests</span>
+      </div>
+      <div class="now-kpi glass">
+        <span class="k-lbl"><i class="fas fa-cloud" style="color:#38bdf8"></i> Cloudflare Edge Proxy</span>
+        <span class="k-val" id="workerVerBadge">v2.3 Live</span>
+        <span class="k-sub">Vision Log KV sync + Gemini/Groq fallback</span>
+      </div>
+      <div class="now-kpi glass">
+        <span class="k-lbl"><i class="fas fa-flask" style="color:#a78bfa"></i> Zero-Backend Labs</span>
+        <span class="k-val">14 + 3 Games</span>
+        <span class="k-sub">42+ headless Chromium CI checks passing</span>
+      </div>
+      <div class="now-kpi glass">
+        <span class="k-lbl"><i class="fas fa-star" style="color:#facc15"></i> Public GitHub Repos</span>
+        <span class="k-val" id="ghRepoCount">Loading…</span>
+        <span class="k-sub" id="ghFollowersTxt">@kiran10299 live REST sync</span>
+      </div>
+    </div>
+
+    <!-- PLAY CLOSED BETA QUEST -->
+    <div class="beta-card glass" id="beta">
+      <div class="beta-qr">
+        <img src="assets/dost-play-qr.png" alt="Scan to join Dost.ai v1.16 Google Play Testing" width="118" height="118">
+      </div>
+      <div style="flex:1 1 280px;min-width:0">
+        <div class="eyebrow" style="margin-bottom:.25rem">// help unlock public play store production</div>
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.35rem;margin-bottom:.35rem">Join the Dost.ai v1.16 Closed Beta Quest (12 Testers × 14 Days)</h2>
+        <p style="font-size:.88rem;color:var(--muted);line-height:1.55;margin-bottom:.85rem">
+          Google Play requires personal developer accounts to run a 14-day closed test with at least 12 opted-in testers before going public. Install <strong>Dost.ai</strong> from Play Store (hands-free voice wake, alarms, native apps, Vision Camera &amp; auto Payment-Safe Mode on UPI/banking apps), keep it installed for 14 days, and share feedback!
+        </p>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:flex-start">
+          <a href="https://play.google.com/apps/internaltest/4700090980477932051" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding:.58rem 1.05rem;font-size:.85rem"><i class="fab fa-google-play"></i> Accept Play Invite (v1.16)</a>
+          <a href="dost-ai.html" class="btn btn-ghost" style="padding:.55rem .95rem;font-size:.84rem"><i class="fas fa-desktop"></i> Try Web OS</a>
+          <a href="dost-privacy.html" class="btn btn-ghost" style="padding:.55rem .95rem;font-size:.84rem"><i class="fas fa-shield-halved"></i> Privacy Policy</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE GITHUB FEED + CHANGELOG -->
+    <div class="now-grid-2" id="live-feed" style="margin-bottom:2.8rem">
+      <div class="glass" style="padding:1.4rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.8rem;flex-wrap:wrap">
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.2rem"><i class="fab fa-github" style="color:var(--c1)"></i> Live GitHub Activity (@kiran10299)</h2>
+          <span id="feedStatus" style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted)">Fetching…</span>
+        </div>
+        <div id="ghActivityList">
+          <div class="feed-item">
+            <div class="feed-meta"><span>kiran10299/kiran10299.github.io</span><span>Recent</span></div>
+            <div class="feed-msg">Added /now.html Tech Radar, /challenges.html mini-games, and Dost.ai v1.16 Play QR badge.</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-meta"><span>kiran10299/Dost-AI-Android</span><span>Recent</span></div>
+            <div class="feed-msg">Split play/sideload Gradle flavors (v1.16) removing REQUEST_INSTALL_PACKAGES from Play AAB.</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-meta"><span>kiran10299/kiran10299.github.io</span><span>Recent</span></div>
+            <div class="feed-msg">Upgraded Cloudflare Edge Worker to v2.3 with Vision Inspection Log KV sync.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass" style="padding:1.4rem">
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.2rem;margin-bottom:.75rem"><i class="fas fa-timeline" style="color:var(--c2)"></i> Shipping Changelog</h2>
+        <div class="log-entry">
+          <div class="log-date">Dec 21</div>
+          <div><b style="font-size:.9rem">Play Policy Fix + /now + Mini-Challenges</b><div style="font-size:.82rem;color:var(--muted)">Fixed accidental Health apps research flag on Play Console; shipped live /now.html Tech Radar &amp; 3 playable 30s challenges.</div></div>
+        </div>
+        <div class="log-entry">
+          <div class="log-date">Dec 19</div>
+          <div><b style="font-size:.9rem">Dost.ai v1.16 &amp; Worker v2.3</b><div style="font-size:.82rem;color:var(--muted)">Play-clean flavor (zero install permission in AAB), professional en-IN Naukri intro video, faststart 720p tour MP4, QR modal.</div></div>
+        </div>
+        <div class="log-entry">
+          <div class="log-date">Dec 18</div>
+          <div><b style="font-size:.9rem">Dev.to 14-Lab Series &amp; Play CI</b><div style="font-size:.82rem;color:var(--muted)">Automated Kotlin JUnit tests + signed AAB publishing to Google Play Internal Testing via GitHub Actions.</div></div>
+        </div>
+        <div class="log-entry">
+          <div class="log-date">Dec 17</div>
+          <div><b style="font-size:.9rem">Recruiter Studio &amp; HIL Mirror</b><div style="font-size:.82rem;color:var(--muted)">Paste-a-JD matcher, Grill My Architecture Q&amp;A, WebSerial hardware bridge &amp; Google Search Console verification.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1-CLICK OPEN-SOURCE STARTERS -->
+    <div id="starters" style="margin-bottom:2.8rem">
+      <div class="eyebrow">// open-source starters &middot; copy &amp; run in 60 seconds</div>
+      <h2 class="title" style="margin-bottom:1.1rem">Clone, Star &amp; Ship <span class="grad">Right Away</span></h2>
+      <div class="starter-grid">
+        <div class="starter-card glass">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">
+            <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem">OpenATE-Engine</h3>
+            <span class="tag v" style="font-size:.68rem">LabVIEW / SCPI</span>
+          </div>
+          <p style="font-size:.84rem;color:var(--muted);flex:1">Modular test sequencer &amp; instrument HAL patterns for automated RF, power, and production benches.</p>
+          <div class="starter-cmd">git clone https://github.com/kiran10299/OpenATE-Engine.git</div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <button type="button" class="copy-mini" onclick="copyCmd(this, 'git clone https://github.com/kiran10299/OpenATE-Engine.git')"><i class="fas fa-copy"></i> Copy Clone</button>
+            <a href="https://github.com/kiran10299/OpenATE-Engine" target="_blank" rel="noopener noreferrer" class="copy-mini"><i class="fas fa-star"></i> Repo &rarr;</a>
+          </div>
+        </div>
+
+        <div class="starter-card glass">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">
+            <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem">EdgeVibe-Pro</h3>
+            <span class="tag" style="font-size:.68rem">DAQ / DSP</span>
+          </div>
+          <p style="font-size:.84rem;color:var(--muted);flex:1">Predictive maintenance FFT vibration diagnostics, kurtosis fault monitoring &amp; edge telemetry demo.</p>
+          <div class="starter-cmd">git clone https://github.com/kiran10299/EdgeVibe-Pro.git</div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <button type="button" class="copy-mini" onclick="copyCmd(this, 'git clone https://github.com/kiran10299/EdgeVibe-Pro.git')"><i class="fas fa-copy"></i> Copy Clone</button>
+            <a href="https://github.com/kiran10299/EdgeVibe-Pro" target="_blank" rel="noopener noreferrer" class="copy-mini"><i class="fas fa-star"></i> Repo &rarr;</a>
+          </div>
+        </div>
+
+        <div class="starter-card glass">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">
+            <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem">Dost-AI-Android</h3>
+            <span class="tag v" style="font-size:.68rem">Kotlin / CI</span>
+          </div>
+          <p style="font-size:.84rem;color:var(--muted);flex:1">Native Android assistant with <code>play</code>/<code>sideload</code> flavors, Payment-Safe Mode, Vision Camera &amp; GitHub Play CI.</p>
+          <div class="starter-cmd">git clone https://github.com/kiran10299/Dost-AI-Android.git</div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <button type="button" class="copy-mini" onclick="copyCmd(this, 'git clone https://github.com/kiran10299/Dost-AI-Android.git')"><i class="fas fa-copy"></i> Copy Clone</button>
+            <a href="https://github.com/kiran10299/Dost-AI-Android" target="_blank" rel="noopener noreferrer" class="copy-mini"><i class="fas fa-star"></i> Repo &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TECH RADAR -->
+    <div id="radar">
+      <div class="eyebrow">// personal tech radar &middot; q4 2026</div>
+      <h2 class="title" style="margin-bottom:1.1rem">Tools I <span class="grad">Adopt, Trial &amp; Explore</span></h2>
+      <div class="radar-grid">
+        <div class="radar-col glass">
+          <h3><span style="color:#34d399">●</span> Adopt (Daily Production)</h3>
+          <div class="radar-item">LabVIEW QMH / DQMH / HAL <span>ATE</span></div>
+          <div class="radar-item">SCPI / NI-VISA / Modbus TCP <span>COMMS</span></div>
+          <div class="radar-item">Mitsubishi FX5U PLC Safety <span>PLC</span></div>
+          <div class="radar-item">Python + OpenCV + YOLOv5s <span>VISION</span></div>
+          <div class="radar-item">ONNX Runtime Web (WASM) <span>EDGE</span></div>
+          <div class="radar-item">GitHub Actions + Headless CDP <span>CI/CD</span></div>
+        </div>
+        <div class="radar-col glass">
+          <h3><span style="color:#38bdf8">●</span> Trial (Active Projects)</h3>
+          <div class="radar-item">Cloudflare Workers + KV Sync <span>EDGE</span></div>
+          <div class="radar-item">Kotlin Play In-App Updates <span>ANDROID</span></div>
+          <div class="radar-item">WebSerial Hardware Bridges <span>WEB</span></div>
+          <div class="radar-item">ROS / Gazebo 2D LiDAR SLAM <span>ROBOTICS</span></div>
+          <div class="radar-item">Multimodal Vision (Gemini/Groq) <span>AI</span></div>
+        </div>
+        <div class="radar-col glass">
+          <h3><span style="color:#facc15">●</span> Explore (Next Up)</h3>
+          <div class="radar-item">ROS 2 Jazzy + Nav2 Stacks <span>ROBOTICS</span></div>
+          <div class="radar-item">WebGPU Local Inference <span>AI</span></div>
+          <div class="radar-item">TinyML on ESP32-S3 / STM32 <span>EMBEDDED</span></div>
+          <div class="radar-item">OPC UA PubSub Telemetry <span>IIOT</span></div>
+          <div class="radar-item">MCP Tool Servers for Lab Gear <span>AGENTS</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer style="padding:2rem 6vw;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.84rem">
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+    <span>© <span id="yr">2026</span> Kiran Shivakumar · Bengaluru, India</span>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap">
+      <a href="index.html">Portfolio</a>
+      <a href="labs.html">14 Labs</a>
+      <a href="challenges.html">Mini-Challenges</a>
+      <a href="dost-ai.html">Dost.ai OS</a>
+      <a href="blog.html">Blog</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40), { passive: true });
+const mb = document.getElementById('menuBtn');
+mb.onclick = () => { const o = document.getElementById('menu').classList.toggle('open'); mb.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+document.querySelectorAll('#menu a').forEach(a => a.onclick = () => { document.getElementById('menu').classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); });
+document.getElementById('themeBtn').onclick = () => {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('theme', next); } catch {}
+};
+
+function copyCmd(btn, text) {
+  navigator.clipboard?.writeText(text).then(() => {
+    const old = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+    setTimeout(() => btn.innerHTML = old, 1600);
+  }).catch(() => {});
+}
+
+(async function hydrateLive() {
+  try {
+    const [uRes, eRes] = await Promise.all([
+      fetch('https://api.github.com/users/kiran10299'),
+      fetch('https://api.github.com/users/kiran10299/events/public?per_page=10')
+    ]);
+    if (uRes.ok) {
+      const u = await uRes.json();
+      if (typeof u.public_repos === 'number') document.getElementById('ghRepoCount').textContent = u.public_repos + ' Repos';
+      if (typeof u.followers === 'number') document.getElementById('ghFollowersTxt').textContent = u.followers + ' followers · @kiran10299 live';
+    } else {
+      document.getElementById('ghRepoCount').textContent = '10+ Repos';
+    }
+    if (eRes.ok) {
+      const events = await eRes.json();
+      const pushes = events.filter(e => e.type === 'PushEvent' || e.type === 'CreateEvent').slice(0, 6);
+      if (pushes.length) {
+        const list = document.getElementById('ghActivityList');
+        list.innerHTML = pushes.map(ev => {
+          const repo = (ev.repo?.name || '').replace('kiran10299/', '');
+          const when = new Date(ev.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+          const msg = ev.type === 'PushEvent'
+            ? (ev.payload?.commits?.[0]?.message || 'Pushed updates').split('\n')[0].slice(0, 120)
+            : `Created ${ev.payload?.ref_type || 'resource'} ${ev.payload?.ref || ''}`;
+          return `<div class="feed-item"><div class="feed-meta"><span>${repo}</span><span>${when}</span></div><div class="feed-msg"></div></div>`;
+        }).join('');
+        pushes.forEach((ev, idx) => {
+          const msg = ev.type === 'PushEvent'
+            ? (ev.payload?.commits?.[0]?.message || 'Pushed updates').split('\n')[0].slice(0, 120)
+            : `Created ${ev.payload?.ref_type || 'resource'} ${ev.payload?.ref || ''}`;
+          const el = list.children[idx]?.querySelector('.feed-msg');
+          if (el) el.textContent = msg;
+        });
+        document.getElementById('feedStatus').textContent = 'Live via GitHub API';
+      }
+    }
+  } catch {
+    document.getElementById('ghRepoCount').textContent = '10+ Repos';
+    document.getElementById('feedStatus').textContent = 'Cached snapshot';
+  }
+  try {
+    const h = await fetch('https://dost-ai-proxy.kiran10299.workers.dev/health');
+    if (h.ok) {
+      const d = await h.json();
+      if (d.version) document.getElementById('workerVerBadge').textContent = 'v' + d.version + ' Live';
+    }
+  } catch {}
+})();
+</script>
+</body>
+</html>

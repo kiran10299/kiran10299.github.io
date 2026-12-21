@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30-Second Engineering Mini-Challenges | Kiran Shivakumar</title>
+<meta name="description" content="Play 3 fun 30-second engineering games in your browser: Beat the AI Wear-Scar Measurer, Fix the 5 kV FX5U PLC Interlock, and Steer the 2D LiDAR Bot. Share your score!">
+<meta property="og:type" content="website">
+<meta property="og:title" content="30-Second Engineering Mini-Challenges | Kiran Shivakumar">
+<meta property="og:description" content="Beat the AI at optical metrology, fix a 5 kV PLC interlock in 30s, or steer a 2D LiDAR robot.">
+<meta property="og:url" content="https://kiran10299.github.io/challenges.html">
+<link rel="canonical" href="https://kiran10299.github.io/challenges.html">
+<meta property="og:image" content="https://kiran10299.github.io/og-labs.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="site.css">
+<style>
+  .ch-tabs{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0 1.4rem}
+  .ch-tab{padding:.62rem 1.05rem;border-radius:12px;border:1px solid var(--border);background:var(--glass);color:var(--muted);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.9rem;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:.45rem}
+  .ch-tab.active,.ch-tab:hover{border-color:var(--c1);color:var(--text);background:rgba(34,211,238,.12)}
+  .ch-panel{padding:1.45rem;border-radius:20px;margin-bottom:1.6rem}
+  .ch-layout{display:grid;grid-template-columns:1.35fr 1fr;gap:1.4rem;align-items:center}
+  .ch-canvas{width:100%;max-width:520px;height:auto;border-radius:14px;border:1px solid var(--border);background:#050a14;display:block;touch-action:none}
+  .ch-stat{padding:.85rem 1rem;border-radius:12px;border:1px solid var(--border);background:rgba(15,23,42,.38);font-family:'JetBrains Mono',monospace;font-size:.82rem;margin-bottom:.75rem}
+  [data-theme="light"] .ch-stat{background:rgba(15,23,42,.06)}
+  .rung-grid{display:grid;grid-template-columns:1fr;gap:.65rem;margin-bottom:1rem}
+  .rung-btn{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.9rem 1rem;border-radius:12px;border:2px solid var(--border);background:rgba(15,23,42,.45);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.82rem;cursor:pointer;text-align:left;transition:.18s}
+  .rung-btn.ok{border-color:#34d399;background:rgba(16,185,129,.14)}
+  .rung-btn.trip{border-color:#f43f5e;background:rgba(244,63,94,.16)}
+  [data-theme="light"] .rung-btn{background:rgba(15,23,42,.05)}
+  .dpad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin-top:.85rem}
+  .dpad button{height:48px;border-radius:10px;border:1px solid var(--border);background:var(--glass);color:var(--text);font-size:1.1rem;cursor:pointer}
+  .dpad button:active{border-color:var(--c1);background:rgba(34,211,238,.2)}
+  .share-card{padding:1.35rem;border-radius:18px;border:1px solid rgba(167,139,250,.4);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  @media(max-width:860px){.ch-layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="subpage">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Primary navigation">
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <ul id="menu">
+    <li><a href="index.html">&larr; Portfolio</a></li>
+    <li><a href="labs.html">14 Labs</a></li>
+    <li><a href="now.html">Now &amp; Radar</a></li>
+    <li><a href="vision.html">Live YOLOv5 AI</a></li>
+    <li><a href="dost-ai.html">Dost.ai OS</a></li>
+  </ul>
+  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation menu" aria-controls="menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<main id="main-content">
+<header class="sub-hero">
+  <div class="sub-hero-inner">
+    <div class="eyebrow">// zero signup &middot; 30 seconds each &middot; share your score</div>
+    <h1>Engineering <span class="grad">Mini-Challenges</span></h1>
+    <p class="lead">
+      No engineering degree needed! Try three bite-sized browser challenges inspired by Kiran's real industrial work: optical wear-scar metrology, 5 kV PLC safety interlocks, and 2D LiDAR SLAM navigation.
+    </p>
+    <div class="ch-tabs" role="tablist">
+      <button type="button" class="ch-tab active" data-tab="ai" onclick="switchCh('ai')"><i class="fas fa-crosshairs"></i> 1. Beat the AI</button>
+      <button type="button" class="ch-tab" data-tab="plc" onclick="switchCh('plc')"><i class="fas fa-bolt"></i> 2. Fix the 5 kV PLC</button>
+      <button type="button" class="ch-tab" data-tab="lidar" onclick="switchCh('lidar')"><i class="fas fa-robot"></i> 3. Steer the LiDAR Bot</button>
+    </div>
+  </div>
+</header>
+
+<section style="padding:.5rem 6vw 3.5rem">
+  <div class="wrap">
+    <!-- CHALLENGE 1: BEAT THE AI -->
+    <div class="ch-panel glass" id="pane-ai">
+      <div class="ch-layout">
+        <canvas id="aiCanvas" class="ch-canvas" width="480" height="340"></canvas>
+        <div>
+          <div class="eyebrow" style="margin-bottom:.25rem">// challenge 1 &middot; optical metrology</div>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.45rem;margin-bottom:.45rem">Beat the YOLOv5s + RANSAC AI</h2>
+          <p style="font-size:.88rem;color:var(--muted);margin-bottom:.9rem">
+            A microscopic bearing wear scar appeared on the sample! Slide to match the cyan reticle radius to the bright scar circle as closely as possible, then lock in your measurement.
+          </p>
+          <label style="font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--c1);display:block;margin-bottom:.35rem">
+            Reticle Diameter: <b id="aiSliderVal">0.500 mm</b>
+          </label>
+          <input type="range" id="aiRange" min="40" max="220" value="100" style="width:100%;margin-bottom:.9rem" oninput="drawAiScene()">
+          <div class="ch-stat" id="aiStatus">Adjust the cyan circle over the wear scar &amp; click Measure.</div>
+          <div style="display:flex;gap:.55rem;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary" onclick="scoreAi()" style="padding:.6rem 1.05rem;font-size:.86rem"><i class="fas fa-check"></i> Lock Measurement</button>
+            <button type="button" class="btn btn-ghost" onclick="resetAi()" style="padding:.58rem .95rem;font-size:.84rem"><i class="fas fa-rotate"></i> New Scar</button>
+            <a href="vision.html" class="btn btn-ghost" style="padding:.58rem .95rem;font-size:.84rem">Real AI Lab &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHALLENGE 2: FIX THE 5kV PLC -->
+    <div class="ch-panel glass" id="pane-plc" hidden>
+      <div class="ch-layout">
+        <div>
+          <div class="rung-grid" id="plcRungs"></div>
+        </div>
+        <div>
+          <div class="eyebrow" style="margin-bottom:.25rem">// challenge 2 &middot; 5 kv safety interlocks</div>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.45rem;margin-bottom:.45rem">Fix the Tripped FX5U PLC</h2>
+          <p style="font-size:.88rem;color:var(--muted);margin-bottom:.85rem">
+            Before energizing the 5 kV transformer bay, every safety rung must read <b>SAFE / CLOSED</b>. Tap all tripped rungs to clear them before the 30-second countdown hits zero!
+          </p>
+          <div class="ch-stat" id="plcStatus">Timer: <b id="plcTimer">30.0s</b> · Rungs Cleared: <b>0 / 4</b></div>
+          <div style="display:flex;gap:.55rem;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary" onclick="startPlc()" style="padding:.6rem 1.05rem;font-size:.86rem"><i class="fas fa-play"></i> Start / Reset 30s</button>
+            <button type="button" class="btn btn-ghost" onclick="energizePlc()" style="padding:.58rem .95rem;font-size:.84rem"><i class="fas fa-bolt"></i> Energize 5 kV</button>
+            <a href="plc-ladder.html" class="btn btn-ghost" style="padding:.58rem .95rem;font-size:.84rem">Full PLC Lab &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHALLENGE 3: LIDAR BOT -->
+    <div class="ch-panel glass" id="pane-lidar" hidden>
+      <div class="ch-layout">
+        <div>
+          <canvas id="lidarCanvas" class="ch-canvas" width="480" height="340"></canvas>
+          <div class="dpad" aria-label="Touch controls">
+            <span></span><button type="button" onpointerdown="setDrive(0,-1)" onpointerup="setDrive(0,0)" onpointerleave="setDrive(0,0)">▲</button><span></span>
+            <button type="button" onpointerdown="setDrive(-1,0)" onpointerup="setDrive(0,0)" onpointerleave="setDrive(0,0)">◀</button>
+            <button type="button" onpointerdown="setDrive(0,1)" onpointerup="setDrive(0,0)" onpointerleave="setDrive(0,0)">▼</button>
+            <button type="button" onpointerdown="setDrive(1,0)" onpointerup="setDrive(0,0)" onpointerleave="setDrive(0,0)">▶</button>
+          </div>
+        </div>
+        <div>
+          <div class="eyebrow" style="margin-bottom:.25rem">// challenge 3 &middot; ros 2d lidar slam</div>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.45rem;margin-bottom:.45rem">Steer the 2D LiDAR Bot</h2>
+          <p style="font-size:.88rem;color:var(--muted);margin-bottom:.85rem">
+            Use <b>Arrow Keys / WASD</b> or the touch pad to navigate the autonomous rover using live 24-ray LiDAR pings from the start pad to the golden beacon without bumping walls.
+          </p>
+          <div class="ch-stat" id="lidarStatus">Time: <b id="lidarTime">0.0s</b> · Hits: <b id="lidarHits">0</b> · Goal: Reach Beacon</div>
+          <div style="display:flex;gap:.55rem;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary" onclick="resetLidar()" style="padding:.6rem 1.05rem;font-size:.86rem"><i class="fas fa-rotate"></i> Reset Rover</button>
+            <a href="slam.html" class="btn btn-ghost" style="padding:.58rem .95rem;font-size:.84rem">Full SLAM Lab &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHAREABLE SCORE CARD -->
+    <div class="share-card glass">
+      <div>
+        <div class="eyebrow" style="margin-bottom:.15rem">// your leaderboard badge</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:1.25rem;font-weight:700" id="totalScoreLabel">Total Score: 0 / 300 pts · Beat the Engineer!</div>
+        <div style="font-size:.82rem;color:var(--muted)" id="scoreBreakdown">AI Metrology: — · 5 kV PLC: — · LiDAR Bot: —</div>
+      </div>
+      <div style="display:flex;gap:.55rem;flex-wrap:wrap">
+        <button type="button" class="btn btn-primary" onclick="copyShareScore()" style="padding:.55rem .95rem;font-size:.84rem"><i class="fas fa-share-nodes"></i> Copy Score</button>
+        <a id="waShareLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="padding:.55rem .95rem;font-size:.84rem;border-color:rgba(52,211,153,.45);color:#6ee7b7"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+        <a id="liShareLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="padding:.55rem .95rem;font-size:.84rem;border-color:rgba(56,189,248,.45);color:#7dd3fc"><i class="fab fa-linkedin"></i> LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer style="padding:2rem 6vw;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.84rem">
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+    <span>© <span id="yr">2026</span> Kiran Shivakumar · Bengaluru, India</span>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap">
+      <a href="index.html">Portfolio</a>
+      <a href="labs.html">14 Labs</a>
+      <a href="now.html">Now &amp; Radar</a>
+      <a href="dost-ai.html">Dost.ai OS</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40), { passive: true });
+const mb = document.getElementById('menuBtn');
+mb.onclick = () => { const o = document.getElementById('menu').classList.toggle('open'); mb.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+document.getElementById('themeBtn').onclick = () => {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('theme', next); } catch {}
+};
+
+const scores = (() => {
+  try { return JSON.parse(localStorage.getItem('ks_ch_scores') || '{}'); } catch { return {}; }
+})();
+
+function saveScore(key, val) {
+  scores[key] = Math.max(scores[key] || 0, Math.round(val));
+  try { localStorage.setItem('ks_ch_scores', JSON.stringify(scores)); } catch {}
+  renderScoreBar();
+}
+function renderScoreBar() {
+  const a = scores.ai ?? null, p = scores.plc ?? null, l = scores.lidar ?? null;
+  const tot = (a || 0) + (p || 0) + (l || 0);
+  document.getElementById('totalScoreLabel').textContent = `Total Score: ${tot} / 300 pts · ${tot >= 240 ? 'Master Bench Engineer!' : tot >= 120 ? 'Sharp Diagnostics!' : 'Beat the Engineer!'}`;
+  document.getElementById('scoreBreakdown').textContent = `AI Metrology: ${a ?? '—'} · 5 kV PLC: ${p ?? '—'} · LiDAR Bot: ${l ?? '—'}`;
+  const msg = `I scored ${tot}/300 on Kiran Shivakumar's 30-second engineering mini-challenges (AI Wear-Scar, 5 kV PLC & 2D LiDAR Bot)! Try to beat me: https://kiran10299.github.io/challenges.html`;
+  document.getElementById('waShareLink').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  document.getElementById('liShareLink').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent('https://kiran10299.github.io/challenges.html');
+}
+function copyShareScore() {
+  const tot = (scores.ai || 0) + (scores.plc || 0) + (scores.lidar || 0);
+  const msg = `I scored ${tot}/300 on Kiran Shivakumar's 30-second engineering mini-challenges! Can you beat me? https://kiran10299.github.io/challenges.html`;
+  navigator.clipboard?.writeText(msg).catch(() => {});
+  const old = document.getElementById('totalScoreLabel').textContent;
+  document.getElementById('totalScoreLabel').textContent = 'Copied score card to clipboard!';
+  setTimeout(() => document.getElementById('totalScoreLabel').textContent = old, 1600);
+}
+
+function switchCh(tab) {
+  document.querySelectorAll('.ch-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  ['ai', 'plc', 'lidar'].forEach(t => document.getElementById('pane-' + t).hidden = (t !== tab));
+  if (tab === 'lidar') drawLidar();
+}
+
+/* ---- CHALLENGE 1: BEAT THE AI ---- */
+const aiCv = document.getElementById('aiCanvas'), aiCtx = aiCv.getContext('2d');
+let targetDia = 128, revealed = false;
+function resetAi() {
+  targetDia = Math.round(76 + Math.random() * 110);
+  revealed = false;
+  document.getElementById('aiRange').value = 100;
+  document.getElementById('aiStatus').textContent = 'Adjust the cyan circle over the wear scar & click Lock Measurement.';
+  drawAiScene();
+}
+function drawAiScene() {
+  const d = Number(document.getElementById('aiRange').value);
+  document.getElementById('aiSliderVal').textContent = (d * 0.005).toFixed(3) + ' mm';
+  const W = aiCv.width, H = aiCv.height, cx = W / 2, cy = H / 2;
+  aiCtx.fillStyle = '#0c1322';
+  aiCtx.fillRect(0, 0, W, H);
+  // brushed metal grain
+  for (let y = 0; y < H; y += 6) {
+    aiCtx.fillStyle = y % 12 === 0 ? 'rgba(148,163,184,0.06)' : 'rgba(255,255,255,0.02)';
+    aiCtx.fillRect(0, y, W, 2);
+  }
+  // wear scar ellipse
+  const r = targetDia / 2;
+  const g = aiCtx.createRadialGradient(cx, cy, r * 0.15, cx, cy, r * 1.15);
+  g.addColorStop(0, '#94a3b8');
+  g.addColorStop(0.75, '#475569');
+  g.addColorStop(1, 'rgba(15,23,42,0)');
+  aiCtx.fillStyle = g;
+  aiCtx.beginPath(); aiCtx.ellipse(cx, cy, r, r * 0.88, 0.12, 0, Math.PI * 2); aiCtx.fill();
+  aiCtx.strokeStyle = 'rgba(226,232,240,0.4)'; aiCtx.lineWidth = 2; aiCtx.stroke();
+  // user reticle
+  aiCtx.strokeStyle = '#22d3ee'; aiCtx.lineWidth = 3; aiCtx.setLineDash([8, 5]);
+  aiCtx.beginPath(); aiCtx.ellipse(cx, cy, d / 2, d / 2 * 0.88, 0.12, 0, Math.PI * 2); aiCtx.stroke();
+  aiCtx.setLineDash([]);
+  if (revealed) {
+    aiCtx.strokeStyle = '#34d399'; aiCtx.lineWidth = 2.5;
+    aiCtx.beginPath(); aiCtx.ellipse(cx, cy, r, r * 0.88, 0.12, 0, Math.PI * 2); aiCtx.stroke();
+  }
+}
+function scoreAi() {
+  const guess = Number(document.getElementById('aiRange').value);
+  revealed = true;
+  drawAiScene();
+  const errMm = Math.abs(guess - targetDia) * 0.005;
+  const pts = Math.max(0, Math.min(100, Math.round(100 - errMm * 420)));
+  document.getElementById('aiStatus').innerHTML = `You: <b>${(guess * 0.005).toFixed(3)} mm</b> · AI Truth: <b>${(targetDia * 0.005).toFixed(3)} mm</b> · Error: <b>±${errMm.toFixed(3)} mm</b> → <b>${pts}/100 pts</b>`;
+  saveScore('ai', pts);
+}
+
+/* ---- CHALLENGE 2: FIX THE 5kV PLC ---- */
+const RUNGS = [
+  { id: 'estop', lbl: 'X00 · E-STOP LOOP', bad: 'OPEN / TRIPPED', good: 'CLOSED / SAFE' },
+  { id: 'door', lbl: 'X01 · HV CAGE DOOR', bad: 'AJAR / FAULT', good: 'LATCHED / SAFE' },
+  { id: 'gnd', lbl: 'X02 · EARTH GROUND ROD', bad: 'FLOAT / HIGH Z', good: 'BONDED / 0.1 Ω' },
+  { id: 'arc', lbl: 'X03 · ARC-FAULT RELAY', bad: 'LATCHED TRIP', good: 'ARMED / READY' }
+];
+let rungState = [false, false, false, false], plcLeft = 30.0, plcInt = null, plcActive = false;
+function renderPlc() {
+  document.getElementById('plcRungs').innerHTML = RUNGS.map((r, i) => `
+    <button type="button" class="rung-btn ${rungState[i] ? 'ok' : 'trip'}" onclick="toggleRung(${i})">
+      <span>${r.lbl}</span>
+      <b>${rungState[i] ? '✓ ' + r.good : '✕ ' + r.bad}</b>
+    </button>`).join('');
+  const cleared = rungState.filter(Boolean).length;
+  document.getElementById('plcStatus').innerHTML = `Timer: <b id="plcTimer">${plcLeft.toFixed(1)}s</b> · Rungs Cleared: <b>${cleared} / 4</b>`;
+}
+function startPlc() {
+  clearInterval(plcInt);
+  rungState = [false, false, false, false];
+  plcLeft = 30.0; plcActive = true;
+  renderPlc();
+  plcInt = setInterval(() => {
+    plcLeft = Math.max(0, plcLeft - 0.1);
+    const el = document.getElementById('plcTimer');
+    if (el) el.textContent = plcLeft.toFixed(1) + 's';
+    if (plcLeft <= 0) {
+      clearInterval(plcInt); plcActive = false;
+      document.getElementById('plcStatus').innerHTML = '⏰ Time up! Safety interlock stayed locked out. Click Start to retry.';
+    }
+  }, 100);
+}
+function toggleRung(i) {
+  if (!plcActive) startPlc();
+  rungState[i] = true;
+  renderPlc();
+}
+function energizePlc() {
+  if (rungState.every(Boolean)) {
+    clearInterval(plcInt); plcActive = false;
+    const pts = Math.max(40, Math.min(100, Math.round(50 + plcLeft * 2)));
+    document.getElementById('plcStatus').innerHTML = `⚡ <b>5 kV BAY ENERGIZED SAFELY!</b> (${plcLeft.toFixed(1)}s left) → <b>${pts}/100 pts</b>`;
+    saveScore('plc', pts);
+  } else {
+    document.getElementById('plcStatus').innerHTML = '🛑 BLOCKED! Clear all 4 tripped safety interlock rungs first!';
+  }
+}
+
+/* ---- CHALLENGE 3: LIDAR BOT ---- */
+const ldCv = document.getElementById('lidarCanvas'), ldCtx = ldCv.getContext('2d');
+const OBST = [
+  { x: 145, y: 0, w: 28, h: 210 },
+  { x: 295, y: 120, w: 28, h: 220 },
+  { x: 55, y: 245, w: 50, h: 28 }
+];
+const GOAL = { x: 420, y: 265, r: 24 };
+let bot = { x: 58, y: 62, r: 14 }, drive = { x: 0, y: 0 }, hits = 0, ldStart = 0, ldDone = false;
+function setDrive(dx, dy) { drive.x = dx; drive.y = dy; if (!ldStart && (dx || dy)) ldStart = performance.now(); }
+function resetLidar() { bot = { x: 58, y: 62, r: 14 }; hits = 0; ldStart = 0; ldDone = false; drawLidar(); }
+window.addEventListener('keydown', e => {
+  if (document.getElementById('pane-lidar').hidden) return;
+  const k = e.key.toLowerCase();
+  if (k === 'arrowup' || k === 'w') { e.preventDefault(); setDrive(0, -1); }
+  else if (k === 'arrowdown' || k === 's') { e.preventDefault(); setDrive(0, 1); }
+  else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); setDrive(-1, 0); }
+  else if (k === 'arrowright' || k === 'd') { e.preventDefault(); setDrive(1, 0); }
+});
+window.addEventListener('keyup', () => setDrive(0, 0));
+
+function hitWall(px, py) {
+  if (px < 10 || px > ldCv.width - 10 || py < 10 || py > ldCv.height - 10) return true;
+  return OBST.some(o => px >= o.x && px <= o.x + o.w && py >= o.y && py <= o.y + o.h);
+}
+function drawLidar() {
+  const W = ldCv.width, H = ldCv.height;
+  ldCtx.fillStyle = '#060c18'; ldCtx.fillRect(0, 0, W, H);
+  // obstacles
+  ldCtx.fillStyle = '#1e293b'; ldCtx.strokeStyle = '#475569'; ldCtx.lineWidth = 2;
+  OBST.forEach(o => { ldCtx.fillRect(o.x, o.y, o.w, o.h); ldCtx.strokeRect(o.x, o.y, o.w, o.h); });
+  // goal beacon
+  ldCtx.fillStyle = 'rgba(250,204,21,0.22)'; ldCtx.beginPath(); ldCtx.arc(GOAL.x, GOAL.y, GOAL.r + 8, 0, Math.PI * 2); ldCtx.fill();
+  ldCtx.fillStyle = '#facc15'; ldCtx.beginPath(); ldCtx.arc(GOAL.x, GOAL.y, GOAL.r * 0.55, 0, Math.PI * 2); ldCtx.fill();
+  // 24 LiDAR rays
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    let d = 0;
+    while (d < 150) {
+      d += 4;
+      if (hitWall(bot.x + Math.cos(a) * d, bot.y + Math.sin(a) * d)) break;
+    }
+    const ex = bot.x + Math.cos(a) * d, ey = bot.y + Math.sin(a) * d;
+    ldCtx.strokeStyle = d < 145 ? 'rgba(52,211,153,0.45)' : 'rgba(56,189,248,0.18)';
+    ldCtx.lineWidth = 1.5;
+    ldCtx.beginPath(); ldCtx.moveTo(bot.x, bot.y); ldCtx.lineTo(ex, ey); ldCtx.stroke();
+    if (d < 145) { ldCtx.fillStyle = '#34d399'; ldCtx.fillRect(ex - 2, ey - 2, 4, 4); }
+  }
+  // rover
+  ldCtx.fillStyle = '#22d3ee'; ldCtx.beginPath(); ldCtx.arc(bot.x, bot.y, bot.r, 0, Math.PI * 2); ldCtx.fill();
+  ldCtx.strokeStyle = '#fff'; ldCtx.lineWidth = 2; ldCtx.stroke();
+}
+setInterval(() => {
+  if (document.getElementById('pane-lidar').hidden || ldDone) return;
+  if (drive.x || drive.y) {
+    const nx = bot.x + drive.x * 3.8, ny = bot.y + drive.y * 3.8;
+    if (hitWall(nx, ny)) { hits++; } else { bot.x = nx; bot.y = ny; }
+  }
+  const elap = ldStart ? (performance.now() - ldStart) / 1000 : 0;
+  document.getElementById('lidarTime').textContent = elap.toFixed(1) + 's';
+  document.getElementById('lidarHits').textContent = String(hits);
+  if (Math.hypot(bot.x - GOAL.x, bot.y - GOAL.y) < GOAL.r + bot.r) {
+    ldDone = true;
+    const pts = Math.max(30, Math.min(100, Math.round(100 - elap * 2.5 - hits * 4)));
+    document.getElementById('lidarStatus').innerHTML = `🏁 <b>BEACON REACHED!</b> ${elap.toFixed(1)}s · ${hits} wall hits → <b>${pts}/100 pts</b>`;
+    saveScore('lidar', pts);
+  }
+  drawLidar();
+}, 32);
+
+resetAi();
+renderPlc();
+renderScoreBar();
+drawLidar();
+</script>
+</body>
+</html>
