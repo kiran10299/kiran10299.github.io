@@ -1159,7 +1159,7 @@
     </div>
     <h3 style="margin-bottom:.5rem">Portfolio Engagement &amp; Phone Push Alerts</h3>
     <div id="ownerPinGate" style="display:flex;gap:.55rem;flex-wrap:wrap;margin-bottom:.85rem">
-      <input type="password" id="ownerPinInput" class="qf-inp" style="flex:1;min-width:180px" placeholder="Enter Owner PIN (default: 1029)..." />
+      <input type="password" id="ownerPinInput" class="qf-inp" style="flex:1;min-width:180px" placeholder="Enter Owner PIN..." autocomplete="off" onkeydown="if(event.key==='Enter') unlockOwnerConsole()" />
       <button type="button" class="btn btn-primary" style="padding:.52rem 1rem" onclick="unlockOwnerConsole()">Unlock Console</button>
     </div>
     <div id="ownerConsoleBody" style="display:none">

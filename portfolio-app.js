@@ -1198,16 +1198,34 @@ function openOwnerConsole() {
 function closeOwnerConsole() {
   document.getElementById('ownerConsoleModal')?.classList.remove('open');
 }
-function unlockOwnerConsole() {
-  const val = (document.getElementById('ownerPinInput')?.value || '').trim();
-  if (val === '1029') {
+async function unlockOwnerConsole() {
+  const inp = document.getElementById('ownerPinInput');
+  const val = (inp?.value || '').trim();
+  if (!val) return;
+  if (inp) inp.placeholder = 'Verifying PIN...';
+  let ok = false;
+  try {
+    // Verify against server-side DOST_SYNC_PIN (zero hardcoded passwords in client JS!)
+    const r = await fetch('https://dost-ai-proxy.kiran10299.workers.dev/api/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Dost-Pin': val },
+      body: JSON.stringify({ sync_action: 'status', pin: val })
+    });
+    // Worker returns 403 on wrong PIN, 400 (missing topic) or 200 when PIN matches
+    ok = r.status !== 403 && r.status !== 401;
+  } catch {
+    ok = false;
+  }
+  if (ok) {
     sessionStorage.setItem('ks_owner_unlocked', '1');
     document.getElementById('ownerPinGate').style.display = 'none';
     document.getElementById('ownerConsoleBody').style.display = 'block';
     refreshOwnerConsole();
   } else {
-    document.getElementById('ownerPinInput').value = '';
-    document.getElementById('ownerPinInput').placeholder = 'Incorrect PIN — try 1029';
+    if (inp) {
+      inp.value = '';
+      inp.placeholder = 'Incorrect PIN — please try again';
+    }
   }
 }
 async function refreshOwnerConsole() {
