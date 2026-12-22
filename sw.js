@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ks-labs-v42';
+const CACHE_NAME = 'ks-labs-v43';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -20,6 +20,7 @@ const CORE_SHELL = [
   './ask-widget.js',
   './chaos-kit.js',
   './fun.html',
+  './assets/og-fun.png',
   './assets/kiran-voice-brief.mp3',
   './assets/kiran-voice-brief.json',
   './kiran-shivakumar.vcf',
