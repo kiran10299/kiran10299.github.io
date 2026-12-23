@@ -144,6 +144,16 @@ const SLIDES = [
     nodes: ['Microscope Cam', 'YOLOv5s Detect', '96-Ray RANSAC', '±0.003 mm Pass/Fail'],
     kpis: [['85%', 'Faster Inspection'], ['±0.003 mm', 'PyTorch↔ONNX Parity'], ['0.99', 'Detection Confidence']],
     lab: 'vision.html', labLabel: 'Try Live YOLOv5s AI Lab →'
+  },
+  {
+    id: 'lvdiff', pill: '05 · LabVIEW Diff v7', client: 'OPEN-SOURCE DEVELOPER TOOL · LABVIEW DIFF STUDIO',
+    title: 'Zero-License Binary .vi Diff, Flowcharts & VI Analyzer',
+    analogy: 'Normally comparing two LabVIEW files is like comparing two sealed envelopes without opening them. This tool cracks open the binary chunks in Python, draws a visual flowchart of what changed, and runs an instant code-quality audit.',
+    before: 'Engineers couldn’t git-diff or Ctrl+Shift+F binary .vi repos without opening LabVIEW and waiting minutes for LVCompare.',
+    after: 'Pure-Python BDHb/FPHb/VCTP parser generates SVG execution flowcharts, blast-radius call graphs, VI Analyzer grades, 2-second Binary Grep, and optional NI Snippet pixel-diffs.',
+    nodes: ['Binary .vi Chunks', 'SVG Flowcharts', 'VI Analyzer + Grep', 'HTML + PDF + CLI'],
+    kpis: [['0', 'License Needed'], ['~2 sec', 'Repo Binary Grep'], ['14 / 14', 'CI Unit Tests']],
+    lab: 'labview-diff.html', labLabel: 'Inspect LabVIEW Diff Studio →'
   }
 ];
 

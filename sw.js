@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ks-labs-v44';
+const CACHE_NAME = 'ks-labs-v45';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -7,6 +7,9 @@ const CORE_SHELL = [
   './site.css',
   './assets/tour/tour-i18n.json',
   './labs.html',
+  './labview-diff.html',
+  './blog-labview-diff-studio.html',
+  './og-labview-diff.png',
   './blog.html',
   './about.html',
   './now.html',

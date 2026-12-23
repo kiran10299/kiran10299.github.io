@@ -38,7 +38,7 @@
   .feed-item:last-child{border:0}
   .feed-meta{font-family:'JetBrains Mono',monospace;font-size:.71rem;color:var(--c1);display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
   .feed-msg{font-size:.88rem;color:var(--text)}
-  .starter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+  .starter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.1rem}
   .starter-card{padding:1.35rem;border-radius:18px;display:flex;flex-direction:column;gap:.75rem}
   .starter-cmd{background:rgba(2,6,23,.7);border:1px solid var(--border);border-radius:10px;padding:.58rem .75rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:#bae6fd;overflow-x:auto;white-space:nowrap}
   [data-theme="light"] .starter-cmd{background:rgba(15,23,42,.08);color:#0f172a}
@@ -168,6 +168,10 @@
       <div class="glass" style="padding:1.4rem">
         <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.2rem;margin-bottom:.75rem"><i class="fas fa-timeline" style="color:var(--c2)"></i> Shipping Changelog</h2>
         <div class="log-entry">
+          <div class="log-date">Dec 23</div>
+          <div><b style="font-size:.9rem">LabVIEW Diff Studio v7 + Portfolio Showcase</b><div style="font-size:.82rem;color:var(--muted)">Shipped zero-license binary <code>.vi</code> diff, SVG flowcharts, VI Analyzer, 2s Binary Grep &amp; NI Snippet bridge (<a href="labview-diff.html" style="color:var(--c1)">live demo</a>).</div></div>
+        </div>
+        <div class="log-entry">
           <div class="log-date">Dec 21</div>
           <div><b style="font-size:.9rem">Play Policy Fix + /now + Mini-Challenges</b><div style="font-size:.82rem;color:var(--muted)">Fixed accidental Health apps research flag on Play Console; shipped live /now.html Tech Radar &amp; 3 playable 30s challenges.</div></div>
         </div>
@@ -191,6 +195,20 @@
       <div class="eyebrow">// open-source starters &middot; copy &amp; run in 60 seconds</div>
       <h2 class="title" style="margin-bottom:1.1rem">Clone, Star &amp; Ship <span class="grad">Right Away</span></h2>
       <div class="starter-grid">
+        <div class="starter-card glass" style="border-color:rgba(16,185,129,.42)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">
+            <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem">LabVIEW-Diff-Studio</h3>
+            <span class="tag" style="font-size:.68rem;border-color:rgba(16,185,129,.45);color:#6ee7b7">Python / LabVIEW</span>
+          </div>
+          <p style="font-size:.84rem;color:var(--muted);flex:1">Zero-license binary <code>.vi</code> diff, SVG flowcharts, Blast Radius, VI Analyzer, 2s Binary Grep &amp; NI LVCompare bridge.</p>
+          <div class="starter-cmd">git clone https://github.com/kiran10299/LabVIEW-Diff-Studio.git</div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <button type="button" class="copy-mini" onclick="copyCmd(this, 'git clone https://github.com/kiran10299/LabVIEW-Diff-Studio.git')"><i class="fas fa-copy"></i> Copy Clone</button>
+            <a href="labview-diff.html" class="copy-mini"><i class="fas fa-play"></i> Showcase</a>
+            <a href="https://github.com/kiran10299/LabVIEW-Diff-Studio" target="_blank" rel="noopener noreferrer" class="copy-mini"><i class="fas fa-star"></i> Repo &rarr;</a>
+          </div>
+        </div>
+
         <div class="starter-card glass">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">
             <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem">OpenATE-Engine</h3>

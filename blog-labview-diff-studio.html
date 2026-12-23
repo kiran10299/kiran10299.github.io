@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reverse-Engineering LabVIEW .vi Binaries in Python: Diff, Flowcharts &amp; VI Analyzer | Kiran Shivakumar</title>
+<meta name="description" content="How LabVIEW Diff Studio v7 parses NI RSRC binary chunks (BDHb, FPHb, VCTP, STRG) in pure Python to generate SVG execution flowcharts, blast-radius call graphs, VI Analyzer grades, and 2-second repo-wide Binary Grep without a LabVIEW license.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Reverse-Engineering LabVIEW .vi Binaries in Python: Diff, Flowcharts &amp; VI Analyzer">
+<meta property="og:description" content="Zero-license LabVIEW binary .vi diffing, inline SVG flowcharts, Blast-Radius call graphs, VI Analyzer, and native LVCompare + NI Snippet integration.">
+<meta property="og:url" content="https://kiran10299.github.io/blog-labview-diff-studio.html">
+<link rel="canonical" href="https://kiran10299.github.io/blog-labview-diff-studio.html">
+<meta property="og:site_name" content="Kiran Shivakumar — Portfolio &amp; Engineering Blog">
+<meta property="og:image" content="https://kiran10299.github.io/og-labview-diff.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reverse-Engineering LabVIEW .vi Binaries in Python">
+<meta name="twitter:description" content="Pure-Python .vi binary parser, SVG flowcharts, VI Analyzer, Binary Grep &amp; NI LVCompare bridge.">
+<meta name="twitter:image" content="https://kiran10299.github.io/og-labview-diff.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reverse-Engineering LabVIEW .vi Binaries in Python: Diff, Flowcharts & VI Analyzer","url":"https://kiran10299.github.io/blog-labview-diff-studio.html","author":{"@type":"Person","name":"Kiran Shivakumar"},"datePublished":"2026-12-23","keywords":["LabVIEW","Reverse Engineering","Python","VI Analyzer","LVCompare","ATE"]}</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+:root{
+  --bg:#070b16;--surface:#0e1526;--surface2:#15203a;--border:rgba(255,255,255,.08);
+  --text:#f1f5f9;--muted:#94a3b8;--c1:#38bdf8;--c2:#a855f7;--accent:#22d3ee;--amber:#fbbf24;
+  --grad:linear-gradient(135deg,var(--c1),var(--c2));
+  --font-sans:'Inter',system-ui,sans-serif;
+  --font-head:'Space Grotesk',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-sans);line-height:1.75;overflow-x:hidden}
+.blob{position:fixed;width:600px;height:600px;border-radius:50%;filter:blur(140px);opacity:.12;pointer-events:none;z-index:0}
+.b1{top:-100px;left:-100px;background:var(--c1)}
+.b2{bottom:-100px;right:-100px;background:var(--c2)}
+nav{
+  position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  background:rgba(7,11,22,.8);border-bottom:1px solid var(--border);
+  padding:.9rem 6vw;display:flex;justify-content:space-between;align-items:center;
+}
+.logo{font-family:var(--font-head);font-size:1.4rem;font-weight:700;color:var(--text);text-decoration:none}
+.logo span{color:var(--c1)}
+.nav-links{display:flex;align-items:center;gap:1.5rem}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500;transition:.2s;display:inline-flex;align-items:center;gap:.5rem}
+.nav-links a:hover{color:var(--text)}
+.container{max-width:920px;margin:0 auto;padding:3rem 1.5rem 6rem;position:relative;z-index:1}
+.article-header{margin-bottom:3rem;padding-bottom:2rem;border-bottom:1px solid var(--border)}
+.back-btn{display:inline-flex;align-items:center;gap:.5rem;font-size:.88rem;color:var(--c1);text-decoration:none;padding:.4rem .9rem;border-radius:99px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.2);margin-bottom:1.6rem;transition:.2s}
+.back-btn:hover{background:rgba(56,189,248,.2);transform:translateX(-3px)}
+.article-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.1rem}
+.tag{padding:.22rem .75rem;border-radius:99px;font-size:.75rem;font-family:var(--font-mono);background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--muted)}
+.tag.v{background:rgba(167,139,250,.12);color:#d8b4fe;border-color:rgba(167,139,250,.3)}
+.tag.c{background:rgba(56,189,248,.12);color:#7dd3fc;border-color:rgba(56,189,248,.3)}
+.tag.a{background:rgba(251,191,36,.12);color:#fcd34d;border-color:rgba(251,191,36,.3)}
+h1.title{font-family:var(--font-head);font-size:clamp(2rem,4.4vw,2.95rem);line-height:1.18;font-weight:700;letter-spacing:-0.02em;margin-bottom:1.25rem}
+.article-meta{display:flex;flex-wrap:wrap;align-items:center;gap:1.4rem;color:var(--muted);font-size:.9rem}
+.article-meta span{display:inline-flex;align-items:center;gap:.45rem}
+.article-content h2{font-family:var(--font-head);font-size:1.68rem;color:var(--text);margin:2.8rem 0 1.1rem;padding-bottom:.55rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.65rem}
+.article-content h3{font-family:var(--font-head);font-size:1.25rem;color:#f8fafc;margin:1.8rem 0 .75rem}
+.article-content p{margin-bottom:1.25rem;color:#cbd5e1;font-size:1.03rem}
+.article-content ul,.article-content ol{margin:0 0 1.4rem 1.6rem;color:#cbd5e1}
+.article-content li{margin-bottom:.5rem;font-size:1rem}
+.article-content code{font-family:var(--font-mono);font-size:.88em;background:rgba(56,189,248,.12);color:#7dd3fc;padding:.12rem .4rem;border-radius:6px}
+.callout{background:rgba(21,32,58,.55);border:1px solid rgba(56,189,248,.25);border-left:4px solid var(--c1);border-radius:12px;padding:1.3rem 1.5rem;margin:1.8rem 0}
+pre.code{background:#0b1120;border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;overflow-x:auto;font-family:var(--font-mono);font-size:.82rem;line-height:1.65;color:#bae6fd;margin:1.4rem 0}
+.cta-box{margin-top:2.8rem;padding:1.6rem;border-radius:18px;border:1px solid rgba(56,189,248,.35);background:linear-gradient(135deg,rgba(14,116,144,.2),rgba(15,23,42,.75));display:flex;justify-content:space-between;align-items:center;gap:1.2rem;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.2rem;border-radius:10px;text-decoration:none;font-weight:600;font-size:.9rem}
+.btn-p{background:var(--grad);color:#06101d}
+.btn-g{border:1px solid var(--border);color:var(--text)}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<nav>
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <div class="nav-links">
+    <a href="labview-diff.html"><i class="fas fa-code-compare"></i> Interactive Demo</a>
+    <a href="blog.html"><i class="fas fa-newspaper"></i> All Posts</a>
+    <a href="https://github.com/kiran10299/LabVIEW-Diff-Studio" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub</a>
+  </div>
+</nav>
+
+<main class="container">
+  <header class="article-header">
+    <a href="blog.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Engineering Blog</a>
+    <div class="article-tags">
+      <span class="tag c">LabVIEW</span>
+      <span class="tag v">Binary Reverse Engineering</span>
+      <span class="tag">Python</span>
+      <span class="tag a">VI Analyzer</span>
+      <span class="tag">Open Source</span>
+    </div>
+    <h1 class="title">Reverse-Engineering LabVIEW <code>.vi</code> Binaries in Python: Diff, Flowcharts &amp; VI Analyzer</h1>
+    <div class="article-meta">
+      <span><i class="far fa-calendar-alt"></i> December 23, 2026</span>
+      <span><i class="far fa-clock"></i> 8 min read</span>
+      <span><i class="fas fa-user"></i> Kiran Shivakumar</span>
+    </div>
+  </header>
+
+  <article class="article-content">
+    <p>Every LabVIEW developer hits the same wall during code reviews and legacy ATE handoffs: <code>.vi</code> and <code>.ctl</code> files are opaque binary blobs. You can't run <code>git diff</code> in VS Code, you can't <code>Ctrl+Shift+F</code> across 100 VIs to find which SubVI still talks to <code>COM4</code> or port <code>502</code>, and if your CI runner doesn't have a LabVIEW license, <code>LVCompare</code> won't even launch.</p>
+
+    <div class="callout">
+      <strong>The Goal:</strong> Build a zero-license, pure-Python engine (<strong>LabVIEW Diff Studio v7</strong>) that cracks open NI's RSRC binary format, reconstructs execution flowcharts and instrument protocols, runs static VI Analyzer checks, and optionally bridges to native <code>LVCompare</code> / <code>LabVIEWCLI</code> when LabVIEW <em>is</em> installed locally.
+    </div>
+
+    <h2><i class="fas fa-cubes"></i> 1. Inside the NI RSRC Container</h2>
+    <p>A LabVIEW <code>.vi</code> is an RSRC container made of four-character resource blocks. The most valuable sections for static analysis live inside zlib-compressed streams:</p>
+    <ul>
+      <li><code>BDHb</code> &mdash; Block Diagram heap (nodes, SubVI calls, structures, case/event frames, wire topology).</li>
+      <li><code>FPHb</code> &mdash; Front Panel heap (controls, indicators, labels, numeric ranges).</li>
+      <li><code>VCTP</code> &amp; <code>CONP</code> &mdash; Connector Pane terminal types and TypeDef bindings.</li>
+      <li><code>STRG</code> &amp; <code>LIvi</code> &mdash; String constants, VISA addresses, SCPI commands, DLL names, and Enum states.</li>
+    </ul>
+
+<pre class="code"># Conceptual chunk extraction in vi_parser.py
+# 1. Locate RSRC resource directory &amp; section offsets
+# 2. Decompress zlib streams inside BDHb / FPHb / STRG
+# 3. Recover SubVI names, Enum state labels, SCPI strings, and structure nesting
+# 4. Diff structural ASTs without noisy pixel/coordinate churn</pre>
+
+    <h2><i class="fas fa-diagram-project"></i> 2. From Binary Chunks to SVG Flowcharts &amp; Blast Radius</h2>
+    <p>Knowing that 42 bytes changed in <code>BDHb</code> doesn't help an engineer reviewing a 5 kV safety interlock or legacy spaghetti VI. Instead, <code>flowchart_builder.py</code> and <code>project_impact.py</code> reconstruct:</p>
+    <ul>
+      <li><strong>Inline SVG Execution Flowcharts:</strong> State Machine transitions, Event Loops, and SubVI call hierarchy rendered cleanly in HTML &amp; PDF exports.</li>
+      <li><strong>Instrument &amp; Protocol Maps:</strong> Automatically detects VISA/GPIB, SCPI commands (<code>OUTP ON</code>, <code>MEAS:VOLT?</code>), Modbus registers, Serial COM ports, and DLL calls (<code>kernel32.dll</code>).</li>
+      <li><strong>Blast-Radius Caller Tree:</strong> Scans an entire <code>.lvproj</code> folder so you know every upstream caller VI affected before modifying a SubVI's Connector Pane or <code>.ctl</code> TypeDef.</li>
+    </ul>
+
+    <h2><i class="fas fa-magnifying-glass"></i> 3. LabVIEW Binary Grep (~2 Seconds Across a Repo)</h2>
+    <p>Instead of opening LabVIEW and waiting minutes for a project-wide find, <code>vi_grep.py</code> streams decompressed <code>BDHb</code>, <code>FPHb</code>, <code>STRG</code>, <code>VCTP</code>, and <code>LIvi</code> sections across every <code>.vi</code> and <code>.ctl</code> in a folder — returning the exact VI, section, and context snippet in ~2 seconds.</p>
+
+    <h2><i class="fas fa-shield-halved"></i> 4. Bridging Native NI LVCompare &amp; Snippets (When Available)</h2>
+    <p>When running on a workstation with LabVIEW installed (e.g. LabVIEW 2023/2025 with VI Server on port <code>3363</code>), <code>ni_bridge.py</code> acts as an orchestrator on top of <code>LVCompare.exe</code> and <code>LabVIEWCLI</code> — capturing real Block Diagram PNG snippets and generating pixel-diff overlays side-by-side with the Python analysis.</p>
+
+    <div class="cta-box">
+      <div>
+        <h3 style="font-family:var(--font-head);margin:0 0 .35rem">Try LabVIEW Diff Studio v7 Yourself</h3>
+        <p style="margin:0;color:var(--muted);font-size:.92rem">Watch the 47s walkthrough, inspect the live HTML+SVG report, or clone the repo in 60 seconds.</p>
+      </div>
+      <div style="display:flex;gap:.65rem;flex-wrap:wrap">
+        <a href="labview-diff.html" class="btn btn-p"><i class="fas fa-play"></i> Live Showcase &amp; Report</a>
+        <a href="https://github.com/kiran10299/LabVIEW-Diff-Studio" target="_blank" rel="noopener noreferrer" class="btn btn-g"><i class="fab fa-github"></i> GitHub Repo</a>
+      </div>
+    </div>
+  </article>
+</main>
+</body>
+</html>

@@ -365,7 +365,7 @@
     <div class="now-strip glass reveal">
       <div style="flex:1 1 300px;min-width:0">
         <div style="font-family:'JetBrains Mono';font-size:.72rem;color:var(--c1);font-weight:700;margin-bottom:.15rem">// NOW &amp; FIELD NOTES</div>
-        <div style="font-size:.89rem;color:var(--muted)"><b style="color:var(--text)">Currently building:</b> Zero-backend browser simulators for FX5U PLC ladder interlocks, binary NI <code>.tdms</code> oscilloscopes, and multi-sensor ROS/CV stacks.</div>
+        <div style="font-size:.89rem;color:var(--muted)"><b style="color:var(--text)">Currently building:</b> <a href="labview-diff.html" style="color:var(--c1);font-weight:600">LabVIEW Diff Studio v7</a> (zero-license binary <code>.vi</code> diff, SVG flowcharts &amp; VI Analyzer), plus browser simulators for FX5U PLC ladder interlocks &amp; NI <code>.tdms</code> oscilloscopes.</div>
       </div>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap">
         <a href="now.html" class="btn btn-ghost" style="padding:.55rem 1rem;font-size:.84rem;border-color:rgba(52,211,153,.42);color:#6ee7b7">
@@ -586,6 +586,26 @@
         <a href="https://github.com/kiran10299/Dost-AI-Android/releases/latest/download/DostAI-Assistant.apk" target="_blank" rel="noopener" class="btn btn-ghost" style="border-color:rgba(16,185,129,.45);color:#6ee7b7"><i class="fab fa-android"></i> Download Android APK (v1.8 Signed Release)</a>
         <a href="https://github.com/kiran10299/Dost-AI-Android" target="_blank" rel="noopener" class="btn btn-ghost"><i class="fab fa-github"></i> Android Source (Kotlin)</a>
         <a href="https://github.com/kiran10299/Dost-Desktop-Core" target="_blank" rel="noopener" class="btn btn-ghost" style="border-color:rgba(168,85,247,.45);color:#d8b4fe"><i class="fas fa-desktop"></i> Desktop Core v2.1 (13 Modules)</a>
+      </div>
+    </div>
+
+    <div class="lab-card glass reveal" id="labviewDiffSpotlight" data-tracks="ate" style="margin-top:0;margin-bottom:1.25rem;border:1px solid rgba(16,185,129,.48);background:linear-gradient(135deg,rgba(8,14,32,.95),rgba(6,95,70,.32),rgba(14,116,144,.28));box-shadow:0 18px 46px -22px rgba(16,185,129,.32)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.5rem">
+        <span class="badge" style="margin:0;background:rgba(16,185,129,.18);color:#6ee7b7;border-color:rgba(16,185,129,.45)"><i class="fas fa-code-compare"></i> NEW OPEN-SOURCE TOOL · ZERO LABVIEW LICENSE NEEDED</span>
+        <span class="iso-badge zone-a">LABVIEW DIFF STUDIO v7</span>
+      </div>
+      <h3 style="font-size:1.3rem">LabVIEW Diff Studio v7 &mdash; Binary <code>.vi</code> Diff, SVG Flowcharts &amp; VI Analyzer</h3>
+      <p class="lab-desc" style="max-width:86ch">Pure-Python binary <code>.vi</code> / <code>.ctl</code> diff engine parsing NI RSRC chunks (<code>BDHb</code>, <code>FPHb</code>, <code>VCTP</code>, <code>STRG</code>) with inline <strong>SVG Execution Flowcharts</strong>, <strong>Blast-Radius Call Graphs</strong>, <strong>VI Analyzer</strong> grading, ~2s <strong>Binary Grep</strong>, and optional native NI <code>LVCompare</code> + <code>LabVIEWCLI</code> Snippet pixel-diff.</p>
+      <div class="tags" style="margin-top:.3rem;margin-bottom:.75rem">
+        <span class="tag v">Binary .vi Parser</span>
+        <span class="tag v">SVG Flowcharts &amp; Call Graph</span>
+        <span class="tag v">VI Analyzer + Binary Grep</span>
+        <span class="tag">NI LVCompare + Snippets</span>
+      </div>
+      <div class="lab-actions" style="margin-top:.2rem">
+        <a href="labview-diff.html" class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#0ea5e9)"><i class="fas fa-play-circle"></i> Watch Demo &amp; Inspect Report</a>
+        <a href="blog-labview-diff-studio.html" class="btn btn-ghost" style="border-color:rgba(56,189,248,.42);color:var(--c1)"><i class="fas fa-book-open"></i> Architecture Deep Dive</a>
+        <a href="https://github.com/kiran10299/LabVIEW-Diff-Studio" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> GitHub Source (MIT)</a>
       </div>
     </div>
 

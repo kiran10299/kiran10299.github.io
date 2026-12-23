@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabVIEW Diff Studio v7 — Binary VI Diff, Flowcharts &amp; VI Analyzer | Kiran Shivakumar</title>
+<meta name="description" content="Zero-license pure-Python LabVIEW .vi/.ctl binary diff engine with inline SVG execution flowcharts, blast-radius call graphs, VI Analyzer, Binary Grep, and native NI LVCompare + Snippet integration.">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="LabVIEW Diff Studio v7 — Binary VI Diff, Flowcharts &amp; VI Analyzer">
+<meta property="og:description" content="Compare LabVIEW VIs without a license: binary BDHb/FPHb/VCTP parsing, SVG flowcharts, VI Analyzer, Binary Grep, and NI LVCompare + Snippet bridge.">
+<meta property="og:url" content="https://kiran10299.github.io/labview-diff.html">
+<link rel="canonical" href="https://kiran10299.github.io/labview-diff.html">
+<meta property="og:image" content="https://kiran10299.github.io/og-labview-diff.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LabVIEW Diff Studio v7 — Open-Source LabVIEW Diff &amp; Analyzer">
+<meta name="twitter:description" content="Pure-Python binary .vi diff, SVG flowcharts, VI Analyzer, Binary Grep &amp; NI LVCompare bridge.">
+<meta name="twitter:image" content="https://kiran10299.github.io/og-labview-diff.png">
+
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="site.css">
+<style>
+  .lv-hero-grid{display:grid;grid-template-columns:1.35fr .95fr;gap:1.4rem;align-items:stretch;margin-top:1.2rem}
+  .lv-video-box{border-radius:20px;overflow:hidden;border:1px solid rgba(56,189,248,.38);background:#020617;display:flex;flex-direction:column}
+  .lv-video-box video{width:100%;height:auto;display:block;aspect-ratio:16/9;background:#020617}
+  .lv-video-cap{padding:.75rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.8rem;color:var(--muted);border-top:1px solid var(--border)}
+  .lv-quick-card{padding:1.35rem;border-radius:20px;border:1px solid var(--border);display:flex;flex-direction:column;gap:.85rem}
+  .lv-cmd{background:rgba(2,6,23,.75);border:1px solid var(--border);border-radius:12px;padding:.75rem .9rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;line-height:1.65;color:#bae6fd;overflow-x:auto;margin:0}
+  [data-theme="light"] .lv-cmd{background:rgba(15,23,42,.07);color:#0f172a}
+  .lv-kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-top:.2rem}
+  .lv-kpi{padding:.75rem .65rem;border-radius:12px;border:1px solid var(--border);background:var(--glass);text-align:center}
+  .lv-kpi b{display:block;font-family:'Space Grotesk',sans-serif;font-size:1.15rem;color:var(--c1)}
+  .lv-kpi small{font-size:.7rem;color:var(--muted)}
+  .lv-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:1.1rem 0 1rem}
+  .lv-tab{padding:.52rem .95rem;border-radius:11px;border:1px solid var(--border);background:var(--glass);color:var(--muted);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.84rem;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:.42rem}
+  .lv-tab.active,.lv-tab:hover{border-color:var(--c1);color:var(--text);background:rgba(34,211,238,.13)}
+  .lv-stage{border-radius:20px;border:1px solid rgba(56,189,248,.34);overflow:hidden;background:rgba(2,6,23,.65)}
+  [data-theme="light"] .lv-stage{background:rgba(15,23,42,.04)}
+  .lv-stage-head{padding:.85rem 1.15rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+  .lv-stage-img{width:100%;height:auto;display:block}
+  .lv-stage-iframe{width:100%;height:620px;border:0;background:#0b1120;display:block}
+  .lv-feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.05rem;margin-top:1.4rem}
+  .lv-feat{padding:1.25rem;border-radius:18px;border:1px solid var(--border)}
+  .lv-feat h3{font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin-bottom:.42rem;display:flex;align-items:center;gap:.5rem}
+  .lv-feat h3 i{color:var(--c1)}
+  .lv-feat p{font-size:.85rem;color:var(--muted);line-height:1.55}
+  @media(max-width:940px){.lv-hero-grid,.lv-feat-grid{grid-template-columns:1fr}.lv-kpi-strip{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body class="subpage">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Primary navigation">
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <ul id="menu">
+    <li><a href="index.html">&larr; Portfolio</a></li>
+    <li><a href="labs.html">14 Labs</a></li>
+    <li><a href="cases.html">Case Studies</a></li>
+    <li><a href="blog-labview-diff-studio.html">Engineering Blog</a></li>
+    <li><a href="now.html">Now &amp; Radar</a></li>
+  </ul>
+  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
+    <a href="https://github.com/kiran10299/LabVIEW-Diff-Studio" target="_blank" rel="noopener noreferrer" class="btn btn-ghost nav-gh-btn" style="padding:.4rem .78rem;font-size:.85rem"><i class="fab fa-github"></i> <span class="gh-lbl">Repo</span></a>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation menu" aria-controls="menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<main id="main-content">
+<header class="sub-hero">
+  <div class="sub-hero-inner">
+    <div class="eyebrow">// open-source labview developer tool &middot; zero labview license required</div>
+    <h1><span class="grad">LabVIEW Diff Studio v7</span></h1>
+    <p class="lead">
+      Compare binary <code>.vi</code> &amp; <code>.ctl</code> files in seconds &mdash; complete with <strong>inline SVG Execution Flowcharts</strong>, <strong>Blast-Radius Call Graphs</strong>, <strong>VI Analyzer</strong> checks, <strong>LabVIEW Binary Grep</strong>, and native NI <code>LVCompare</code> + <strong>NI Snippet</strong> pixel-diff integration.
+    </p>
+    <div class="sub-hero-pills">
+      <a href="#demo-video" class="sub-pill"><i class="fas fa-play-circle" style="color:var(--c1)"></i> 47s Walkthrough Video</a>
+      <a href="#inspector" class="sub-pill"><i class="fas fa-images" style="color:#34d399"></i> Interactive UI &amp; SVG Report</a>
+      <a href="assets/labview-diff/LabVIEW_Diff_Studio_Report_And_Snippets.pdf" target="_blank" rel="noopener noreferrer" class="sub-pill"><i class="fas fa-file-pdf" style="color:#f43f5e"></i> 15-Page PDF Bundle</a>
+      <a href="blog-labview-diff-studio.html" class="sub-pill"><i class="fas fa-book-open" style="color:#a78bfa"></i> Architecture Deep Dive</a>
+      <a href="https://github.com/kiran10299/LabVIEW-Diff-Studio" target="_blank" rel="noopener noreferrer" class="sub-pill"><i class="fab fa-github" style="color:#facc15"></i> GitHub Source</a>
+    </div>
+  </div>
+</header>
+
+<section id="demo-video" style="padding:.25rem 6vw 2.8rem">
+  <div class="wrap">
+    <div class="lv-hero-grid">
+      <div class="lv-video-box glass">
+        <video controls preload="metadata" poster="og-labview-diff.png" playsinline>
+          <source src="assets/labview-diff/labview_diff_studio_demo.mp4" type="video/mp4">
+        </video>
+        <div class="lv-video-cap">
+          <span><i class="fas fa-film" style="color:var(--c1)"></i> Real 47s browser walkthrough comparing NI LabVIEW 2025 VIs</span>
+          <a href="assets/labview-diff/labview_diff_studio_demo.mp4" download style="color:var(--c1);font-family:'JetBrains Mono',monospace;font-size:.74rem">Download MP4 (4.5 MB)</a>
+        </div>
+      </div>
+
+      <div class="lv-quick-card glass">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
+          <span class="tag" style="font-size:.7rem;border-color:rgba(52,211,153,.45);color:#6ee7b7">CLONE &amp; RUN IN 60 SECONDS</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted)">MIT License &middot; Python 3.9+</span>
+        </div>
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;margin:0">Try It Locally (With or Without LabVIEW)</h2>
+        <p style="font-size:.86rem;color:var(--muted);line-height:1.55;margin:0">
+          Works 100% standalone via pure-Python binary chunk parsing, or auto-connects to your local LabVIEW <code>LVCompare</code> &amp; <code>LabVIEWCLI</code> on port <code>3363</code> for native VI Snippets and pixel-diff.
+        </p>
+        <pre class="lv-cmd" id="cloneCmd">git clone https://github.com/kiran10299/LabVIEW-Diff-Studio.git
+cd LabVIEW-Diff-Studio
+pip install -r requirements.txt
+python server.py   # or double-click Start LabVIEW Diff Studio.bat</pre>
+        <div style="display:flex;gap:.55rem;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" onclick="copyClone()" id="copyBtn" style="padding:.55rem 1rem;font-size:.84rem"><i class="fas fa-copy"></i> Copy Commands</button>
+          <a href="https://github.com/kiran10299/LabVIEW-Diff-Studio" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="padding:.55rem 1rem;font-size:.84rem"><i class="fab fa-github"></i> Star on GitHub</a>
+          <a href="assets/labview-diff/sample_diff_report_svg.html" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="padding:.55rem 1rem;font-size:.84rem"><i class="fas fa-diagram-project"></i> Open HTML+SVG Report</a>
+        </div>
+        <div class="lv-kpi-strip">
+          <div class="lv-kpi"><b>0</b><small>LabVIEW License Needed</small></div>
+          <div class="lv-kpi"><b>14/14</b><small>Passing Unit Tests</small></div>
+          <div class="lv-kpi"><b>~2s</b><small>Binary Repo Grep</small></div>
+          <div class="lv-kpi"><b>v7.0</b><small>SQLite + CLI Gate</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="inspector" style="padding:.5rem 6vw 3.5rem">
+  <div class="wrap">
+    <div class="eyebrow">// interactive preview · no installation required</div>
+    <h2 class="title" style="margin-bottom:.35rem">Inspect Real Outputs &amp; Live SVG Report</h2>
+    <p style="color:var(--muted);font-size:.92rem;max-width:780px">
+      Switch tabs below to inspect real captures generated from NI LabVIEW 2025 <code>State Machine Fundamentals.vi</code> vs <code>GPIB with VISA functions.vi</code>, or explore the standalone HTML+SVG report live.
+    </p>
+
+    <div class="lv-tabs" id="lvTabs" role="tablist"></div>
+
+    <div class="lv-stage glass" id="lvStage"></div>
+
+    <div class="lv-feat-grid">
+      <div class="lv-feat glass">
+        <h3><i class="fas fa-file-code"></i> Binary .vi / .ctl Decompression</h3>
+        <p>Parses NI RSRC headers and zlib-compressed <code>BDHb</code>, <code>FPHb</code>, <code>VCTP</code>, <code>STRG</code>, and <code>LIvi</code> chunks directly in Python &mdash; no LabVIEW runtime required.</p>
+      </div>
+      <div class="lv-feat glass">
+        <h3><i class="fas fa-diagram-project"></i> SVG Execution Flowcharts</h3>
+        <p>Reconstructs State Machine transitions, Event Loops, SubVI fan-out, and Instrument SCPI/Modbus/VISA sequences into exportable SVG diagrams.</p>
+      </div>
+      <div class="lv-feat glass">
+        <h3><i class="fas fa-shield-halved"></i> Built-in VI Analyzer</h3>
+        <p>Scores modularity, error-cluster wiring, dead/orphan SubVIs, hardcoded COM/IP literals, and ATE safety limits with actionable refactoring advice.</p>
+      </div>
+      <div class="lv-feat glass">
+        <h3><i class="fas fa-magnifying-glass"></i> LabVIEW Binary Grep</h3>
+        <p>Searches across entire folders of binary <code>.vi</code> / <code>.ctl</code> files for ports, VISA addresses, DLL calls, or Enum states in ~2 seconds.</p>
+      </div>
+      <div class="lv-feat glass">
+        <h3><i class="fas fa-network-wired"></i> Blast-Radius &amp; Call Graph</h3>
+        <p>Maps multi-level SubVI &amp; TypeDef callers so you know every upstream VI impacted before editing a Connector Pane or <code>.ctl</code>.</p>
+      </div>
+      <div class="lv-feat glass">
+        <h3><i class="fas fa-camera"></i> NI Snippets &amp; Pixel-Diff</h3>
+        <p>Optional bridge to local <code>LVCompare.exe</code> and <code>LabVIEWCLI</code> captures real Block Diagram PNGs and highlights pixel-level wiring changes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer style="padding:2rem 6vw;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.84rem">
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+    <span>&copy; <span id="yr">2026</span> Kiran Shivakumar &middot; Bengaluru, India</span>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap">
+      <a href="index.html">Portfolio</a>
+      <a href="labs.html">14 Labs</a>
+      <a href="cases.html">Cases</a>
+      <a href="blog-labview-diff-studio.html">Deep Dive</a>
+      <a href="https://github.com/kiran10299/LabVIEW-Diff-Studio" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40), { passive: true });
+const mb = document.getElementById('menuBtn');
+mb.onclick = () => { const o = document.getElementById('menu').classList.toggle('open'); mb.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+document.getElementById('themeBtn').onclick = () => {
+  const next = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next); try { localStorage.setItem('theme', next); } catch {}
+};
+
+function copyClone() {
+  const txt = document.getElementById('cloneCmd').innerText;
+  navigator.clipboard?.writeText(txt).then(() => {
+    const b = document.getElementById('copyBtn');
+    b.innerHTML = '<i class="fas fa-check"></i> Copied!';
+    setTimeout(() => { b.innerHTML = '<i class="fas fa-copy"></i> Copy Commands'; }, 1800);
+  });
+}
+
+const VIEWS = [
+  { id: 'overview', label: 'Overview & Diff', icon: 'fa-layer-group', type: 'img', src: 'assets/labview-diff/screen_overview.png', desc: 'Executive VI comparison summary, architecture classification, SubVI delta, and safety highlights.' },
+  { id: 'flow', label: 'SVG Flowcharts', icon: 'fa-diagram-project', type: 'img', src: 'assets/labview-diff/screen_flowcharts.png', desc: 'Side-by-side State Machine and execution flowcharts extracted directly from binary BDHb chunks.' },
+  { id: 'vi', label: 'VI Analyzer', icon: 'fa-check-double', type: 'img', src: 'assets/labview-diff/screen_vianalyzer.png', desc: 'Automated static code-quality grading, complexity flags, and refactoring recommendations.' },
+  { id: 'inst', label: 'Instrument Protocols', icon: 'fa-plug', type: 'img', src: 'assets/labview-diff/screen_instruments.png', desc: 'SCPI, VISA, GPIB, Modbus, and serial command flow extraction with instrument call maps.' },
+  { id: 'snip', label: 'NI Snippets', icon: 'fa-image', type: 'img', src: 'assets/labview-diff/screen_ni_snippets.png', desc: 'Real LabVIEW Block Diagram & Front Panel snippet captures via LabVIEWCLI.' },
+  { id: 'pix', label: 'Pixel-Diff', icon: 'fa-sliders', type: 'img', src: 'assets/labview-diff/screen_pixeldiff.png', desc: 'Visual pixel-level comparison highlighting changed wires, structures, and controls.' },
+  { id: 'report', label: 'Live HTML+SVG Report', icon: 'fa-file-code', type: 'iframe', src: 'assets/labview-diff/sample_diff_report_svg.html', desc: 'Interactive standalone HTML+SVG diff report exported by LabVIEW Diff Studio v7.' }
+];
+
+let activeId = 'overview';
+function renderInspector() {
+  document.getElementById('lvTabs').innerHTML = VIEWS.map(v =>
+    `<button type="button" class="lv-tab ${v.id===activeId?'active':''}" onclick="activeId='${v.id}';renderInspector()"><i class="fas ${v.icon}"></i> ${v.label}</button>`
+  ).join('');
+  const cur = VIEWS.find(v => v.id === activeId);
+  const body = cur.type === 'iframe'
+    ? `<iframe class="lv-stage-iframe" src="${cur.src}" title="Interactive HTML+SVG LabVIEW Diff Report"></iframe>`
+    : `<img class="lv-stage-img" src="${cur.src}" alt="${cur.label}" loading="lazy">`;
+  document.getElementById('lvStage').innerHTML = `
+    <div class="lv-stage-head">
+      <span style="font-size:.86rem;color:var(--muted)">${cur.desc}</span>
+      <div style="display:flex;gap:.55rem;flex-wrap:wrap">
+        <a href="${cur.src}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="padding:.36rem .75rem;font-size:.76rem"><i class="fas fa-arrow-up-right-from-square"></i> Open Full Size</a>
+        <a href="assets/labview-diff/LabVIEW_Diff_Studio_Report_And_Snippets.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="padding:.36rem .75rem;font-size:.76rem"><i class="fas fa-file-pdf"></i> 15-Page PDF</a>
+      </div>
+    </div>
+    ${body}`;
+}
+renderInspector();
+</script>
+<script src="ask-widget.js" defer></script>
+</body>
+</html>
