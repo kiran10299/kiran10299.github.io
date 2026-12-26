@@ -224,7 +224,9 @@
     const s = document.createElement("style");
     s.id = "chaosKitCSS";
     s.textContent = `
-      .ck-top-bar{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;justify-content:center;padding:.5rem .9rem;background:rgba(6,11,24,.78);border-bottom:1px solid rgba(56,189,248,.14);font-family:'JetBrains Mono',monospace;font-size:.72rem;color:#cbd5e1;position:relative;z-index:20}
+      .ck-top-bar{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;justify-content:center;padding:.55rem .9rem;margin-top:68px;background:rgba(6,11,24,.78);border-top:1px solid rgba(56,189,248,.12);border-bottom:1px solid rgba(56,189,248,.14);font-family:'JetBrains Mono',monospace;font-size:.72rem;color:#cbd5e1;position:relative;z-index:20}
+      .ck-top-bar + .hero{padding-top:2.8rem;min-height:min(82vh,700px)}
+      .ck-top-bar + .sub-hero{padding-top:3rem}
       .ck-ist{display:inline-flex;align-items:center;gap:.42rem;padding:.22rem .6rem;border-radius:999px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#6ee7b7}
       .ck-ist i{width:6px;height:6px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;display:inline-block}
       .ck-vibes{display:inline-flex;gap:.24rem;background:rgba(15,23,42,.85);padding:3px;border-radius:999px;border:1px solid rgba(56,189,248,.2)}
@@ -344,6 +346,8 @@
       <a class="ck-fun-link" href="fun.html">Play Lab &rarr;</a>
     `;
     const hero = document.querySelector(".hero") || document.querySelector("main") || document.body.firstElementChild;
+    const navEl = document.getElementById("nav");
+    if (navEl && navEl.offsetHeight) bar.style.marginTop = navEl.offsetHeight + "px";
     if (hero && hero.parentNode) hero.parentNode.insertBefore(bar, hero);
     else document.body.prepend(bar);
 
