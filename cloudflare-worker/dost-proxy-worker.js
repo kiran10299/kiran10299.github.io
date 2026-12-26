@@ -571,6 +571,20 @@ export default {
 
     try {
       const body = await request.json();
+      if (reqUrl.pathname.endsWith('/api/poll')) {
+        const kv = env.DOST_SYNC;
+        const key = 'portfolio_poll_v1';
+        let data = { counts: { ros2: 42, lv_ci: 58, webgpu: 37, opcua: 29 }, vi_inspected: 312 };
+        if (kv) {
+          const raw = await kv.get(key);
+          if (raw) try { data = JSON.parse(raw); } catch {}
+        }
+        if (request.method === 'POST' && body?.option && data.counts[body.option] !== undefined) {
+          data.counts[body.option] = (data.counts[body.option] || 0) + 1;
+          if (kv) await kv.put(key, JSON.stringify(data));
+        }
+        return new Response(JSON.stringify({ ok: true, ...data }), { status: 200, headers });
+      }
       if (reqUrl.pathname.endsWith('/api/spotify') || body?.spotify_action) {
         const spRes = await handleSpotifyAction(env, body);
         return new Response(JSON.stringify(spRes.payload), { status: spRes.status, headers });

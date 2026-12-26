@@ -250,6 +250,21 @@
       </div>
     </div>
 
+    <!-- LIVE ENGINEERING POLL & BENCH TELEMETRY -->
+    <div id="poll" class="glass" style="padding:1.45rem;border-radius:20px;border:1px solid rgba(56,189,248,.38);margin-bottom:2.4rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:.85rem">
+        <div>
+          <div class="eyebrow" style="margin-bottom:.15rem">// live community poll &middot; cloudflare worker kv</div>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.25rem;margin:0">Vote: What Should I Build Next?</h2>
+        </div>
+        <div style="display:flex;gap:.65rem;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:.74rem">
+          <span class="tag" style="border-color:rgba(16,185,129,.4);color:#6ee7b7">5 kV E-Stops Tripped: <b id="statEstop">4,217</b></span>
+          <span class="tag v">.vi Files Inspected: <b id="statVi">312</b></span>
+        </div>
+      </div>
+      <div id="pollGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.75rem"></div>
+    </div>
+
     <!-- TECH RADAR -->
     <div id="radar">
       <div class="eyebrow">// personal tech radar &middot; q4 2026</div>
@@ -365,6 +380,59 @@ function copyCmd(btn, text) {
     if (h.ok) {
       const d = await h.json();
       if (d.version) document.getElementById('workerVerBadge').textContent = 'v' + d.version + ' Live';
+    }
+  } catch {}
+})();
+
+// Live Engineering Poll + Bench Counter (Worker KV with localStorage fallback)
+const POLL_OPTS = [
+  { id: 'ros2', label: 'ROS 2 Nav2 Web Sim', base: 42 },
+  { id: 'lv_ci', label: 'LabVIEW GitHub CI Action', base: 58 },
+  { id: 'webgpu', label: 'WebGPU YOLO26 Detector', base: 37 },
+  { id: 'opcua', label: 'OPC UA Browser Client', base: 29 }
+];
+let pollCounts = JSON.parse(localStorage.getItem('ks_poll_counts') || 'null') || Object.fromEntries(POLL_OPTS.map(o => [o.id, o.base]));
+let myVote = localStorage.getItem('ks_poll_vote') || '';
+
+function renderPoll() {
+  const total = Object.values(pollCounts).reduce((a, b) => a + b, 0) || 1;
+  document.getElementById('pollGrid').innerHTML = POLL_OPTS.map(o => {
+    const c = pollCounts[o.id] || 0;
+    const pct = Math.round((c / total) * 100);
+    const active = myVote === o.id;
+    return `<button type="button" onclick="castPollVote('${o.id}')" style="text-align:left;padding:.85rem 1rem;border-radius:14px;border:1px solid ${active?'#34d399':'var(--border)'};background:${active?'rgba(16,185,129,.14)':'var(--glass)'};color:var(--text);cursor:pointer">
+      <div style="display:flex;justify-content:space-between;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.88rem"><span>${active?'✓ ':''}${o.label}</span><span style="color:var(--c1)">${pct}%</span></div>
+      <div style="height:6px;border-radius:99px;background:rgba(148,163,184,.18);margin-top:.5rem;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#38bdf8,#a855f7)"></div></div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);margin-top:.32rem">${c} votes</div>
+    </button>`;
+  }).join('');
+  const est = localStorage.getItem('kiran_estop_total');
+  if (est) document.getElementById('statEstop').textContent = parseInt(est, 10).toLocaleString();
+}
+
+async function castPollVote(id) {
+  if (myVote === id) return;
+  if (myVote && pollCounts[myVote] > 0) pollCounts[myVote]--;
+  pollCounts[id] = (pollCounts[id] || 0) + 1;
+  myVote = id;
+  try { localStorage.setItem('ks_poll_counts', JSON.stringify(pollCounts)); localStorage.setItem('ks_poll_vote', id); } catch {}
+  renderPoll();
+  try {
+    const r = await fetch('https://dost-ai-proxy.kiran10299.workers.dev/api/poll', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ option: id })
+    });
+    if (r.ok) { const d = await r.json(); if (d.counts) { pollCounts = d.counts; renderPoll(); } }
+  } catch {}
+}
+
+(async function syncPoll() {
+  renderPoll();
+  try {
+    const r = await fetch('https://dost-ai-proxy.kiran10299.workers.dev/api/poll');
+    if (r.ok) {
+      const d = await r.json();
+      if (d.counts) { pollCounts = d.counts; renderPoll(); }
+      if (d.vi_inspected) document.getElementById('statVi').textContent = Number(d.vi_inspected).toLocaleString();
     }
   } catch {}
 })();

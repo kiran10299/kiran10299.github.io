@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Debug My Broken ATE Bench — 4-Level Fault-Finding Game | Kiran Shivakumar</title>
+<meta name="description" content="Interactive 4-level ATE troubleshooting escape room: diagnose a 5 kV FX5U PLC interlock trip, 19-node Modbus TCP stall, Keysight SCPI -113 error, and YOLOv5 wear-scar oil bulge.">
+<meta property="og:title" content="Debug My Broken ATE Bench — Interactive Engineering Game">
+<meta property="og:url" content="https://kiranshivakumar.com/bench-debug.html">
+<link rel="canonical" href="https://kiranshivakumar.com/bench-debug.html">
+<meta property="og:image" content="https://kiranshivakumar.com/og-labs.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="site.css">
+<style>
+  .dbg-hud{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;padding:1rem 1.3rem;border-radius:16px;margin-bottom:1.25rem;border:1px solid rgba(56,189,248,.35)}
+  .dbg-levels{display:flex;gap:.5rem;flex-wrap:wrap}
+  .dbg-lvl-pill{padding:.45rem .85rem;border-radius:10px;border:1px solid var(--border);background:var(--glass);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:.76rem;cursor:pointer}
+  .dbg-lvl-pill.active{border-color:var(--c1);color:var(--text);background:rgba(34,211,238,.14)}
+  .dbg-lvl-pill.solved{border-color:#34d399;color:#6ee7b7;background:rgba(16,185,129,.12)}
+  .dbg-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:1.25rem;align-items:start}
+  .dbg-card{padding:1.45rem;border-radius:20px;border:1px solid var(--border)}
+  .dbg-term{background:#020617;border:1px solid rgba(56,189,248,.28);border-radius:14px;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.77rem;line-height:1.65;color:#cbd5e1;max-height:290px;overflow:auto}
+  .dbg-opts{display:flex;flex-direction:column;gap:.6rem;margin-top:1rem}
+  .dbg-opt{text-align:left;padding:.85rem 1rem;border-radius:12px;border:1px solid var(--border);background:var(--glass);color:var(--text);cursor:pointer;transition:.18s;font-size:.88rem}
+  .dbg-opt:hover{border-color:var(--c1);background:rgba(34,211,238,.09)}
+  .dbg-opt.ok{border-color:#34d399;background:rgba(16,185,129,.14)}
+  .dbg-opt.bad{border-color:#fb7185;background:rgba(244,63,94,.14)}
+  .dbg-probe{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.55rem;margin:.9rem 0}
+  .dbg-pin{padding:.6rem .7rem;border-radius:10px;border:1px solid var(--border);background:rgba(2,6,23,.55);font-family:'JetBrains Mono',monospace;font-size:.72rem;cursor:pointer;text-align:left}
+  .dbg-pin.fault{border-color:#fb7185;color:#fda4af}
+  .dbg-pin.good{border-color:#34d399;color:#6ee7b7}
+  @media(max-width:860px){.dbg-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="subpage">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Primary navigation">
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <ul id="menu">
+    <li><a href="index.html">&larr; Portfolio</a></li>
+    <li><a href="labs.html">Interactive Labs</a></li>
+    <li><a href="rack-builder.html">Rack Builder</a></li>
+    <li><a href="labview-diff.html">LabVIEW Diff</a></li>
+    <li><a href="cases.html">Cases</a></li>
+  </ul>
+  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation menu" aria-controls="menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<main id="main-content">
+<header class="sub-hero">
+  <div class="sub-hero-inner">
+    <div class="eyebrow">// interactive troubleshooting escape room &middot; 4 real industrial faults</div>
+    <h1>Debug My <span class="grad">Broken ATE Bench</span></h1>
+    <p class="lead">
+      Step into the test cell: probe live PLC coils, Modbus worker logs, SCPI traces, and vision pipeline toggles to diagnose and fix 4 real-world failures before shipping.
+    </p>
+  </div>
+</header>
+
+<section style="padding:.5rem 6vw 4rem">
+  <div class="wrap">
+    <div class="dbg-hud glass">
+      <div class="dbg-levels" id="dbgLevels"></div>
+      <div style="display:flex;gap:1rem;align-items:center;font-family:'JetBrains Mono',monospace;font-size:.78rem">
+        <span>SOLVED: <b id="dbgSolved" style="color:#34d399">0/4</b></span>
+        <span>ATTEMPTS: <b id="dbgAttempts" style="color:var(--c1)">0</b></span>
+      </div>
+    </div>
+
+    <div class="dbg-grid">
+      <div class="dbg-card glass" id="dbgLeft"></div>
+      <div class="dbg-card glass">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--c1);margin-bottom:.5rem"><i class="fas fa-terminal"></i> LIVE BENCH TELEMETRY &amp; PROBE LOG</div>
+        <div class="dbg-term" id="dbgTerm"></div>
+        <div id="dbgFeedback" style="margin-top:.9rem;font-size:.86rem;line-height:1.55"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+document.getElementById('menuBtn').onclick = () => { const o = document.getElementById('menu').classList.toggle('open'); document.getElementById('menuBtn').setAttribute('aria-expanded', o ? 'true' : 'false'); };
+document.getElementById('themeBtn').onclick = () => {
+  const next = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next); try { localStorage.setItem('theme', next); } catch {}
+};
+
+const LEVELS = [
+  {
+    id: 0, badge: 'LVL 1 · TATA POWER 5 kV', title: 'HV Chamber E-Stop Trips Mid-Sweep',
+    symptom: 'At 3,200 V during the insulation test, the Mitsubishi FX5U PLC drops Y0 (HV Contactor) even though nobody pressed the red E-Stop.',
+    probes: [
+      { label: 'X0 · Cage Door Switch', val: 'FLICKER (1→0→1 · 4ms)', fault: true, log: '[PROBE X0] Cage Door limit switch vibrates at 3.2 kV transformer hum (4ms bounce detected!).' },
+      { label: 'X1 · Earth Ground', val: 'SOLID (1 · 24.1V)', fault: false, log: '[PROBE X1] Earth ground continuity verified: 0.08 Ω, steady 24.1V.' },
+      { label: 'X2 · Dual E-Stop', val: 'ARMED (1 · Closed)', fault: false, log: '[PROBE X2] Dual-channel E-Stop NC contacts both steady.' },
+      { label: 'T0 · Precharge 3s', val: 'DONE (3000ms)', fault: false, log: '[PROBE T0] Precharge timer completed normally before HV enable.' }
+    ],
+    options: [
+      { text: 'Bypass X0 in ladder logic so HV stays on during vibration', ok: false, msg: 'Unsafe! Bypassing the cage door interlock violates 5 kV safety compliance.' },
+      { text: 'Adjust mechanical door latch + add 20ms FX5U input debounce & latch fault', ok: true, msg: 'Fixed! Mechanical latch tension + 20ms PLC filter eliminated contact bounce without compromising safety.' },
+      { text: 'Increase Motwani 5 kV ramp rate to finish before bounce occurs', ok: false, msg: 'Masking a physical safety switch bounce risks arcing or false trips on every run.' }
+    ]
+  },
+  {
+    id: 1, badge: 'LVL 2 · GACL 19× GM10', title: 'Control Room UI Freezes Every 12s',
+    symptom: 'All 19 Yokogawa GM10 loggers stop updating on the dashboard whenever Node #7 goes offline for maintenance.',
+    probes: [
+      { label: 'Nodes #1–#6, #8–#19', val: '18ms RTT (Healthy)', fault: false, log: '[MODBUS] 18 GM10 nodes respond in 14–22 ms over Modbus TCP port 502.' },
+      { label: 'Node #7 · 192.168.10.27', val: 'TIMEOUT (12,000ms)', fault: true, log: '[MODBUS] Node #7 SYN packet dropped — sequential loop blocks UI thread for 12s!' },
+      { label: 'Switch Backplane', val: '1.2% Util (Clean)', fault: false, log: '[NET] Switch port counters show zero CRC errors or broadcast storms.' }
+    ],
+    options: [
+      { text: 'Increase LabVIEW VISA/TCP timeout from 12s to 30s', ok: false, msg: 'That makes the UI freeze for 30 seconds instead of 12!' },
+      { text: 'Move to an Async Parallel Worker Pool with 500ms per-node timeout & fault isolation', ok: true, msg: 'Fixed! Isolating each GM10 in an async worker keeps all other 18 nodes streaming at 10 Hz with 0 UI stalls.' },
+      { text: 'Disable Modbus polling whenever any single node disconnects', ok: false, msg: 'Plant operators would lose visibility of all 18 healthy chlor-alkali cells.' }
+    ]
+  },
+  {
+    id: 2, badge: 'LVL 3 · ISRO SAC RF', title: 'Keysight PNA-X Returns -113 Error',
+    symptom: 'Antenna S21 sweep aborts at step 2 with SCPI error -113, "Undefined header".',
+    probes: [
+      { label: 'GPIB0::16 *IDN?', val: 'Keysight N5264B', fault: false, log: '[SCPI] *IDN? -> Keysight Technologies,N5264B,MY58120411,A.14.20' },
+      { label: 'TX Command #2', val: 'SENSe:FRQ:STRT 2.4G', fault: true, log: '[SCPI ERR] -113,"Undefined header" on SENSe:FRQ:STRT (invalid mnemonic!).' },
+      { label: 'Rotary Positioner', val: 'AZ = 0.00° (Ready)', fault: false, log: '[MOTION] Azimuth/Elevation controller locked and ready.' }
+    ],
+    options: [
+      { text: 'Send SENS1:FREQ:STAR 2.4GHZ (valid IEEE-488.2 SCPI header)', ok: true, msg: 'Fixed! PNA-X accepted SENS1:FREQ:STAR 2.4GHZ and completed the full radiation pattern sweep.' },
+      { text: 'Change GPIB primary address from 16 to 17', ok: false, msg: 'Error -113 came from the instrument itself — GPIB addressing is already working.' },
+      { text: 'Clear error queue with *CLS and ignore the frequency command', ok: false, msg: 'Clearing the error leaves the PNA-X sweeping the wrong frequency band!' }
+    ]
+  },
+  {
+    id: 3, badge: 'LVL 4 · DUCOM VISION', title: 'Oil Bulge Skews Wear Scar +0.18 mm',
+    symptom: 'YOLOv5s detects the steel ball wear scar, but a bright oil meniscus around the rim inflates the measured width by +0.18 mm.',
+    probes: [
+      { label: 'YOLOv5s BBox Conf', val: '0.96 (Scar Found)', fault: false, log: '[ONNX] Scar localized cleanly at [312, 240, 148, 142] (conf 0.96).' },
+      { label: 'Raw Contour Edge', val: '1.14 mm (+0.18 err)', fault: true, log: '[METROLOGY] Naive threshold includes specular oil meniscus ring -> FAIL QA!' },
+      { label: 'Calibrated Reference', val: '0.960 mm (±0.003)', fault: false, log: '[REF] Optical micrometer ground truth = 0.960 mm.' }
+    ],
+    options: [
+      { text: 'Lower YOLOv5 confidence threshold from 0.45 to 0.10', ok: false, msg: 'Lowering detection confidence adds false boxes without fixing the sub-pixel edge fit.' },
+      { text: 'Apply YCrCb Richardson–Lucy Deconvolution + 96-Ray Elliptical RANSAC Trim', ok: true, msg: 'Fixed! R-L sharpening + 96-ray RANSAC rejects oil-bulge outlier rays and hits 0.961 mm (±0.001 mm)!' },
+      { text: 'Hardcode -0.18 mm offset to every measurement', ok: false, msg: 'Oil meniscus thickness varies per lubricant & sample — a fixed offset breaks calibration.' }
+    ]
+  }
+];
+
+let cur = 0, attempts = 0;
+const solved = new Set();
+
+function appendLog(line) {
+  const t = document.getElementById('dbgTerm');
+  t.innerHTML += `<div>${line.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</div>`;
+  t.scrollTop = t.scrollHeight;
+}
+
+function renderLevel() {
+  const lv = LEVELS[cur];
+  document.getElementById('dbgLevels').innerHTML = LEVELS.map((l, i) =>
+    `<button type="button" class="dbg-lvl-pill ${i===cur?'active':''} ${solved.has(l.id)?'solved':''}" onclick="cur=${i};renderLevel()">${solved.has(l.id)?'✓ ':''}${l.badge}</button>`
+  ).join('');
+  document.getElementById('dbgSolved').textContent = `${solved.size}/4`;
+  document.getElementById('dbgAttempts').textContent = attempts;
+  document.getElementById('dbgTerm').innerHTML = `<div>// Loaded ${lv.badge}: ${lv.title}</div><div>// Click any probe pin on the left to inspect live signals...</div>`;
+  document.getElementById('dbgFeedback').innerHTML = '';
+
+  document.getElementById('dbgLeft').innerHTML = `
+    <span class="tag v" style="font-size:.68rem">${lv.badge}</span>
+    <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.35rem;margin:.5rem 0 .45rem">${lv.title}</h2>
+    <p style="font-size:.9rem;color:var(--muted);line-height:1.55">${lv.symptom}</p>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--c1);margin-top:1rem">1. PROBE BENCH SIGNALS</div>
+    <div class="dbg-probe">
+      ${lv.probes.map((p, idx) => `<button type="button" class="dbg-pin" onclick="probePin(this, ${idx})"><b>${p.label}</b><br><span style="color:var(--muted)">Click to probe</span></button>`).join('')}
+    </div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--c1);margin-top:.75rem">2. APPLY ROOT-CAUSE FIX</div>
+    <div class="dbg-opts">
+      ${lv.options.map((o, idx) => `<button type="button" class="dbg-opt" onclick="pickFix(this, ${idx})">${o.text}</button>`).join('')}
+    </div>
+  `;
+}
+
+function probePin(btn, idx) {
+  const p = LEVELS[cur].probes[idx];
+  btn.classList.remove('fault', 'good');
+  btn.classList.add(p.fault ? 'fault' : 'good');
+  btn.innerHTML = `<b>${p.label}</b><br>${p.val}`;
+  appendLog(p.log);
+}
+
+function pickFix(btn, idx) {
+  attempts++;
+  const lv = LEVELS[cur];
+  const o = lv.options[idx];
+  document.querySelectorAll('.dbg-opt').forEach(b => b.classList.remove('ok', 'bad'));
+  btn.classList.add(o.ok ? 'ok' : 'bad');
+  document.getElementById('dbgAttempts').textContent = attempts;
+  appendLog((o.ok ? '[PASS] ' : '[FAIL] ') + o.msg);
+  const fb = document.getElementById('dbgFeedback');
+  if (o.ok) {
+    solved.add(lv.id);
+    document.getElementById('dbgSolved').textContent = `${solved.size}/4`;
+    const nextBtn = cur < LEVELS.length - 1
+      ? `<button type="button" class="btn btn-primary" style="margin-top:.7rem;padding:.48rem .95rem;font-size:.82rem" onclick="cur++;renderLevel()">Next Fault &rarr;</button>`
+      : `<div style="margin-top:.7rem;color:#6ee7b7;font-weight:700"><i class="fas fa-trophy"></i> All 4 ATE Benches Restored in ${attempts} attempts!</div>`;
+    fb.innerHTML = `<div style="padding:.85rem;border-radius:12px;border:1px solid #34d399;background:rgba(16,185,129,.12);color:#d1fae5"><b>Verified Fix:</b> ${o.msg}${nextBtn}</div>`;
+  } else {
+    fb.innerHTML = `<div style="padding:.85rem;border-radius:12px;border:1px solid #fb7185;background:rgba(244,63,94,.12);color:#ffe4e6"><b>Not Quite:</b> ${o.msg}</div>`;
+  }
+}
+
+renderLevel();
+</script>
+<script src="ask-widget.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>19-Inch ATE Rack Configurator — Hardware &amp; Bus Builder | Kiran Shivakumar</title>
+<meta name="description" content="Interactive 19-inch 6U Automated Test Equipment rack builder: snap Keysight PNA-X, Mitsubishi FX5U PLC, Yokogawa GM10, NI cDAQ &amp; Vision modules to generate live SVG bus diagrams and specs.">
+<meta property="og:title" content="19-Inch ATE Rack Configurator | Kiran Shivakumar">
+<meta property="og:url" content="https://kiranshivakumar.com/rack-builder.html">
+<link rel="canonical" href="https://kiranshivakumar.com/rack-builder.html">
+<meta property="og:image" content="https://kiranshivakumar.com/og-labs.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="site.css">
+<style>
+  .rb-grid{display:grid;grid-template-columns:.95fr 1.15fr;gap:1.3rem;align-items:start}
+  .rb-palette{display:flex;flex-direction:column;gap:.65rem}
+  .rb-mod{padding:.85rem 1rem;border-radius:14px;border:1px solid var(--border);background:var(--glass);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:.7rem;transition:.18s}
+  .rb-mod:hover{border-color:var(--c1);background:rgba(34,211,238,.09)}
+  .rb-mod.in-rack{border-color:#34d399;background:rgba(16,185,129,.1)}
+  .rb-chassis{padding:1.1rem;border-radius:18px;border:2px solid rgba(56,189,248,.4);background:rgba(2,6,23,.75)}
+  .rb-slot{min-height:46px;border-radius:10px;border:1px dashed rgba(148,163,184,.3);display:flex;align-items:center;justify-content:space-between;padding:.55rem .9rem;margin-bottom:.5rem;font-family:'JetBrains Mono',monospace;font-size:.76rem}
+  .rb-slot.filled{border-style:solid;border-color:rgba(56,189,248,.5);background:linear-gradient(90deg,rgba(14,116,144,.28),rgba(30,41,59,.85))}
+  .rb-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin:1rem 0}
+  .rb-kpi{padding:.75rem;border-radius:12px;border:1px solid var(--border);background:var(--glass);text-align:center}
+  .rb-kpi b{display:block;font-family:'Space Grotesk',sans-serif;font-size:1.2rem;color:var(--c1)}
+  .rb-kpi small{font-size:.7rem;color:var(--muted)}
+  .rb-svg{width:100%;height:auto;border-radius:14px;border:1px solid var(--border);background:rgba(2,6,23,.65);margin-top:.8rem}
+  @media(max-width:900px){.rb-grid{grid-template-columns:1fr}.rb-kpis{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="subpage">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Primary navigation">
+  <a href="index.html" class="logo">KS<span>.</span></a>
+  <ul id="menu">
+    <li><a href="index.html">&larr; Portfolio</a></li>
+    <li><a href="labs.html">Interactive Labs</a></li>
+    <li><a href="bench-debug.html">Debug Game</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="hil-rack.html">3-Bay HIL</a></li>
+  </ul>
+  <div class="nav-right-ctrls" style="display:flex;align-items:center;gap:.45rem">
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle theme"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation menu" aria-controls="menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<main id="main-content">
+<header class="sub-hero">
+  <div class="sub-hero-inner">
+    <div class="eyebrow">// custom ate architecture builder · 19-inch 6u chassis</div>
+    <h1>Interactive <span class="grad">19-Inch ATE Rack Configurator</span></h1>
+    <p class="lead">
+      Click instruments below to snap them into your 6U test rack &mdash; auto-computes rack-U budget, 230V AC power draw, protocol bus topology, and a downloadable spec sheet.
+    </p>
+  </div>
+</header>
+
+<section style="padding:.5rem 6vw 4rem">
+  <div class="wrap">
+    <div class="rb-grid">
+      <div class="glass" style="padding:1.35rem;border-radius:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;gap:.5rem;flex-wrap:wrap">
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;margin:0">Hardware Catalog (Click to Toggle)</h2>
+          <button type="button" class="btn btn-ghost" onclick="loadPresetRack()" style="padding:.38rem .75rem;font-size:.76rem">Load 5 kV + Vision Preset</button>
+        </div>
+        <div class="rb-palette" id="rbPalette"></div>
+      </div>
+
+      <div class="glass" style="padding:1.35rem;border-radius:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;gap:.5rem;flex-wrap:wrap">
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;margin:0">6U Chassis &amp; Live Bus Topology</h2>
+          <div style="display:flex;gap:.5rem">
+            <button type="button" class="btn btn-primary" onclick="downloadSpec()" style="padding:.42rem .85rem;font-size:.78rem"><i class="fas fa-download"></i> Spec Sheet (.txt)</button>
+            <button type="button" class="btn btn-ghost" onclick="rackIds=[];renderRack()" style="padding:.42rem .75rem;font-size:.78rem">Clear</button>
+          </div>
+        </div>
+        <div class="rb-chassis" id="rbChassis"></div>
+        <div class="rb-kpis" id="rbKpis"></div>
+        <div id="rbSvgWrap"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+document.getElementById('menuBtn').onclick = () => { const o = document.getElementById('menu').classList.toggle('open'); document.getElementById('menuBtn').setAttribute('aria-expanded', o ? 'true' : 'false'); };
+document.getElementById('themeBtn').onclick = () => {
+  const next = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next); try { localStorage.setItem('theme', next); } catch {}
+};
+
+const MODULES = [
+  { id: 'pna', name: 'Keysight PNA-X N5264B', u: 2, watts: 320, bus: 'SCPI / GPIB / LAN', ms: 180 },
+  { id: 'plc', name: 'Mitsubishi FX5U Safety PLC + 5 kV Interlock', u: 1, watts: 45, bus: 'Modbus TCP / DI-DO', ms: 20 },
+  { id: 'gm10', name: 'Yokogawa GM10 SmartDAC+ Logger', u: 1, watts: 60, bus: 'Modbus TCP / Ethernet', ms: 25 },
+  { id: 'cdaq', name: 'NI cDAQ-9189 (10 kHz Sensor DAQ)', u: 1, watts: 55, bus: 'NI-DAQmx / Ethernet', ms: 15 },
+  { id: 'yolo', name: 'DirectShow Cam + YOLOv5s Vision Rig', u: 1, watts: 85, bus: 'USB3 / Python TCP IPC', ms: 65 },
+  { id: 'hioki', name: 'HIOKI PW3335 Power Analyzer', u: 1, watts: 35, bus: 'SCPI / RS-232 / LAN', ms: 40 }
+];
+
+let rackIds = ['plc', 'cdaq', 'yolo'];
+
+function usedU() { return rackIds.reduce((s, id) => s + MODULES.find(m => m.id === id).u, 0); }
+
+function toggleMod(id) {
+  const idx = rackIds.indexOf(id);
+  if (idx >= 0) rackIds.splice(idx, 1);
+  else {
+    const m = MODULES.find(x => x.id === id);
+    if (usedU() + m.u > 6) { alert('6U rack full! Remove a module first.'); return; }
+    rackIds.push(id);
+  }
+  renderRack();
+}
+
+function loadPresetRack() { rackIds = ['plc', 'gm10', 'cdaq', 'yolo', 'hioki']; renderRack(); }
+
+function renderRack() {
+  document.getElementById('rbPalette').innerHTML = MODULES.map(m => {
+    const on = rackIds.includes(m.id);
+    return `<button type="button" class="rb-mod ${on?'in-rack':''}" onclick="toggleMod('${m.id}')">
+      <div style="text-align:left">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.92rem">${m.name}</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted)">${m.u}U &middot; ${m.watts}W &middot; ${m.bus}</div>
+      </div>
+      <span class="tag ${on?'':'v'}" style="font-size:.68rem">${on?'✓ IN RACK':'+ ADD'}</span>
+    </button>`;
+  }).join('');
+
+  const mods = rackIds.map(id => MODULES.find(m => m.id === id));
+  const uUsed = usedU();
+  const totalW = mods.reduce((s, m) => s + m.watts, 0);
+  const cycleMs = 40 + mods.reduce((s, m) => s + m.ms, 0);
+
+  let slotHtml = '';
+  let uCursor = 1;
+  mods.forEach(m => {
+    const spanLabel = m.u > 1 ? `U${uCursor}–U${uCursor + m.u - 1}` : `U${uCursor}`;
+    uCursor += m.u;
+    slotHtml += `<div class="rb-slot filled"><span><b>${spanLabel}</b> · ${m.name}</span><span style="color:#7dd3fc">${m.bus}</span></div>`;
+  });
+  for (let u = uCursor; u <= 6; u++) {
+    slotHtml += `<div class="rb-slot"><span style="color:var(--muted)">U${u} · Empty Slot (1U)</span><span style="color:var(--muted)">Available</span></div>`;
+  }
+  document.getElementById('rbChassis').innerHTML = slotHtml;
+
+  document.getElementById('rbKpis').innerHTML = `
+    <div class="rb-kpi"><b>${uUsed} / 6U</b><small>Rack Space Used</small></div>
+    <div class="rb-kpi"><b>${totalW} W</b><small>${(totalW / 230).toFixed(2)} A @ 230V AC</small></div>
+    <div class="rb-kpi"><b>${cycleMs} ms</b><small>Est. Sweep Cycle</small></div>
+  `;
+
+  const nodes = mods.map((m, i) => {
+    const y = 24 + i * 44;
+    return `<line x1="190" y1="130" x2="310" y2="${y+16}" stroke="#38bdf8" stroke-width="1.8"/>
+      <rect x="310" y="${y}" width="350" height="32" rx="8" fill="rgba(14,116,144,.25)" stroke="#38bdf8"/>
+      <text x="322" y="${y+20}" fill="#e2e8f0" font-family="JetBrains Mono,monospace" font-size="11">${m.name.slice(0,26)} (${m.bus.split('/')[0].trim()})</text>`;
+  }).join('');
+  const h = Math.max(180, 40 + mods.length * 44);
+  document.getElementById('rbSvgWrap').innerHTML = `
+    <svg class="rb-svg" viewBox="0 0 680 ${h}" role="img" aria-label="Live ATE Bus Diagram">
+      <rect x="18" y="96" width="172" height="68" rx="12" fill="rgba(124,58,237,.25)" stroke="#a855f7" stroke-width="1.8"/>
+      <text x="104" y="126" text-anchor="middle" fill="#f8fafc" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="700">LabVIEW QMH / HAL</text>
+      <text x="104" y="144" text-anchor="middle" fill="#c4b5fd" font-family="JetBrains Mono,monospace" font-size="10">Test Executive</text>
+      ${nodes || '<text x="340" y="134" fill="#94a3b8" font-family="JetBrains Mono,monospace" font-size="12">Select hardware modules on the left...</text>'}
+    </svg>`;
+}
+
+function downloadSpec() {
+  const mods = rackIds.map(id => MODULES.find(m => m.id === id));
+  const txt = [
+    'KIRAN SHIVAKUMAR — CUSTOM 19-INCH 6U ATE RACK SPEC',
+    'Generated via https://kiranshivakumar.com/rack-builder.html',
+    '------------------------------------------------------------',
+    `Rack Space: ${usedU()} / 6U`,
+    `Power Budget: ${mods.reduce((s,m)=>s+m.watts,0)} W`,
+    '',
+    'Modules:',
+    ...mods.map((m, i) => `  ${i+1}. ${m.name} (${m.u}U, ${m.watts}W) — ${m.bus}`)
+  ].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+  a.download = 'Custom_ATE_Rack_Spec.txt';
+  a.click();
+}
+
+renderRack();
+</script>
+<script src="ask-widget.js" defer></script>
+</body>
+</html>

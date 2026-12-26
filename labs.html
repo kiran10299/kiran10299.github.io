@@ -63,7 +63,7 @@
 <main id="main-content">
 <header class="sub-hero">
   <div class="sub-hero-inner">
-    <div class="eyebrow">// 14 zero-backend browser workbenches</div>
+    <div class="eyebrow">// 15 zero-backend browser workbenches</div>
     <h1>Interactive <span class="grad">Engineering Labs</span> &amp; Crew Arcade</h1>
     <p class="lead">
       Wire LabVIEW structures, energize 5 kV FX5U PLC interlocks, inspect binary <code>.tdms</code> waveforms, drive a 2D LiDAR SLAM robot, or challenge the Straw-Hat lab crew &mdash; 100% client-side in your browser.
@@ -71,7 +71,7 @@
     <div class="sub-hero-pills">
       <a href="#hil" class="sub-pill"><i class="fas fa-table-columns" style="color:var(--c1)"></i> Virtual HIL Rack</a>
       <a href="#quest" class="sub-pill"><i class="fas fa-compass" style="color:#facc15"></i> Grand Line Quest</a>
-      <a href="#directory" class="sub-pill"><i class="fas fa-table-cells" style="color:var(--c2)"></i> All 12 Workbenches</a>
+      <a href="#directory" class="sub-pill"><i class="fas fa-table-cells" style="color:var(--c2)"></i> All 15 Workbenches</a>
       <a href="#arcade" class="sub-pill"><i class="fas fa-gamepad" style="color:#f472b6"></i> Crew Arcade</a>
       <a href="#repos" class="sub-pill"><i class="fab fa-github" style="color:#34d399"></i> Open-Source Utilities</a>
     </div>
@@ -434,6 +434,63 @@
         <div class="lab-actions">
           <a href="tdms-plotter.html" class="btn btn-primary" style="background:linear-gradient(135deg,#38bdf8,#a78bfa)"><i class="fas fa-folder-open"></i> Launch TDMS Scope</a>
           <a href="https://github.com/kiran10299/LabVIEW-Python-AI-Bridge" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Bridge</a>
+        </div>
+      </div>
+
+      <!-- 13. LabVIEW Diff Studio v7 (Zero-License Browser .vi Diff & Grep) -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(16,185,129,.48);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(6,95,70,.36))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(16,185,129,.18);color:#6ee7b7;border-color:rgba(16,185,129,.45)"><i class="fas fa-code-compare"></i> LABVIEW DIFF STUDIO v7</span>
+          <span class="iso-badge zone-a">2-VI BROWSER DIFF + GREP</span>
+        </div>
+        <h3>LabVIEW Diff Studio v7 &mdash; Binary <code>.vi</code> Diff &amp; Analyzer</h3>
+        <p class="lab-desc">Drop one or two real <code>.vi</code>/<code>.ctl</code> files directly in your browser to diff SubVIs, SCPI/VISA strings, and <code>BDHb</code>/<code>FPHb</code> chunks, plus watch the 47s walkthrough &amp; SVG reports.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">2-VI Browser Diff</span>
+          <span class="tag v">SVG Flowcharts</span>
+          <span class="tag">VI Analyzer + Grep</span>
+        </div>
+        <div class="lab-actions">
+          <a href="labview-diff.html" class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#0ea5e9)"><i class="fas fa-play-circle"></i> Launch LabVIEW Diff</a>
+          <a href="https://github.com/kiran10299/LabVIEW-Diff-Studio" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> Source</a>
+        </div>
+      </div>
+
+      <!-- 14. Debug My Broken ATE Bench (4-Level Fault-Finding Game) -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(244,63,94,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(136,19,55,.32))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(244,63,94,.16);color:#fda4af;border-color:rgba(244,63,94,.4)"><i class="fas fa-bug"></i> FAULT-FINDING ESCAPE ROOM</span>
+          <span class="iso-badge zone-a">4 REAL ATE FAULTS</span>
+        </div>
+        <h3>Debug My Broken ATE Bench (Interactive Game)</h3>
+        <p class="lab-desc">Probe live PLC coils, Modbus node timeouts, Keysight SCPI <code>-113</code> traces, and YOLOv5 oil-bulge metrology to diagnose and fix 4 real industrial test benches.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">5 kV PLC</span>
+          <span class="tag v">Modbus Pool</span>
+          <span class="tag">SCPI &amp; Vision</span>
+        </div>
+        <div class="lab-actions">
+          <a href="bench-debug.html" class="btn btn-primary" style="background:linear-gradient(135deg,#f43f5e,#a855f7)"><i class="fas fa-screwdriver-wrench"></i> Play Debug Game</a>
+          <a href="challenges.html" class="btn btn-ghost"><i class="fas fa-gamepad"></i> 30s Challenges</a>
+        </div>
+      </div>
+
+      <!-- 15. 19-Inch ATE Rack Configurator -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(167,139,250,.42);background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(46,16,101,.34))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.4)"><i class="fas fa-server"></i> 6U RACK BUILDER</span>
+          <span class="iso-badge zone-a">LIVE SVG BUS + SPEC</span>
+        </div>
+        <h3>19-Inch ATE Rack Configurator &amp; Bus Builder</h3>
+        <p class="lab-desc">Snap Keysight PNA-X, FX5U PLC, Yokogawa GM10, NI cDAQ &amp; Vision modules into a 6U chassis to auto-compute power budget, SVG bus diagram &amp; downloadable spec.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">6U Chassis</span>
+          <span class="tag v">SVG Topology</span>
+          <span class="tag">.txt Spec Export</span>
+        </div>
+        <div class="lab-actions">
+          <a href="rack-builder.html" class="btn btn-primary"><i class="fas fa-sliders"></i> Open Rack Builder</a>
+          <a href="services.html" class="btn btn-ghost"><i class="fas fa-briefcase"></i> Scope Estimator</a>
         </div>
       </div>
     </div>
