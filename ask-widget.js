@@ -54,7 +54,7 @@
     [/isro|rf|pna/i, "For ISRO SAC, Kiran engineered a non-blocking LabVIEW Queued State Machine driving Keysight PNA-X, MXG, spectrum analyzer & rotary positioners over SCPI/GPIB for automated antenna sweeps. See cases.html."],
     [/5\s?kv|tata|plc|safety/i, "For Tata Power's 5 kV transformer bay, he united Yokogawa & Motwani meters under a unified HAL with Mitsubishi FX5U PLC hardware safety interlocks — zero bypasses! Try plc-ladder.html."],
     [/beta|dost|android|apk/i, "Join Dost.ai v1.16 on Google Play Internal Beta: play.google.com/apps/internaltest/4700090980477932051 (hands-free voice AI, alarms, Vision Cam & Payment-Safe Mode)."],
-    [/resume|hire|contact|email|phone/i, "Email: kiran10299@gmail.com · Phone: +91 74830 55665 · Resume: kiran10299.github.io/KIRAN_SHIVAKUMAR_RESUME.pdf · Services: services.html · Card: card.html."]
+    [/resume|hire|contact|email|phone/i, "Email: kiran10299@gmail.com · Phone: +91 74830 55665 · Resume: kiranshivakumar.com/KIRAN_SHIVAKUMAR_RESUME.pdf · Services: services.html · Card: card.html."]
   ];
 
   function addMsg(txt, cls) {

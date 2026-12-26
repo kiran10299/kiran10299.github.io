@@ -99,7 +99,7 @@
         '</p></div>'
       : '';
 
-    var liveUrl = c.liveUrl || 'https://kiran10299.github.io/';
+    var liveUrl = c.liveUrl || 'https://kiranshivakumar.com/';
     return (
       '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>' +
       esc(c.docRef || 'KS-CERT') +
@@ -178,7 +178,7 @@
       esc(c.title || 'Engineering Report') +
       '</h1><div class="hdr-sub">' +
       esc(c.subtitle || '') +
-      '</div></div><div class="hdr-author"><b>Kiran Shivakumar</b>Application Engineer · Bengaluru<br>kiran10299@gmail.com<br>kiran10299.github.io</div></header>\n' +
+      '</div></div><div class="hdr-author"><b>Kiran Shivakumar</b>Application Engineer · Bengaluru<br>kiran10299@gmail.com<br>kiranshivakumar.com</div></header>\n' +
       '<div class="meta-strip">' +
       metaHtml +
       '</div>\n' +
@@ -321,7 +321,7 @@
           '</div></div><div class="bom-box"><h5>Hardware &amp; Stack</h5><div class="bom-tags">' +
           hwTags +
           '</div></div></div>' +
-          '<div class="hi-box"><small>Architectural Highlight · Live Lab: kiran10299.github.io/' +
+          '<div class="hi-box"><small>Architectural Highlight · Live Lab: kiranshivakumar.com/' +
           esc(p.labUrl || 'labs.html') +
           '</small><p>' +
           esc(p.highlights || '') +
@@ -395,7 +395,7 @@
       ')</div><div class="topbar-btns"><button type="button" class="tb-btn pri" onclick="window.print()">Print / Save Multi-Page PDF</button><button type="button" class="tb-btn" onclick="window.close()">Close</button></div></div>\n' +
       '<section class="sheet"><header class="hdr"><div><div class="hdr-ref">EXECUTIVE ENGINEERING PORTFOLIO PACKET · ' +
       esc(trackLabel || 'ALL DISCIPLINES') +
-      '</div><h1>Kiran Shivakumar</h1><div class="hdr-sub">Application Engineer · LabVIEW ATE, Mixed-Vendor HALs, Computer Vision (YOLOv5 ONNX), and ROS Mobile Robotics</div></div><div class="hdr-author"><b>Bengaluru, India</b>kiran10299@gmail.com<br>+91 74830 55665<br>kiran10299.github.io</div></header>' +
+      '</div><h1>Kiran Shivakumar</h1><div class="hdr-sub">Application Engineer · LabVIEW ATE, Mixed-Vendor HALs, Computer Vision (YOLOv5 ONNX), and ROS Mobile Robotics</div></div><div class="hdr-author"><b>Bengaluru, India</b>kiran10299@gmail.com<br>+91 74830 55665<br>kiranshivakumar.com</div></header>' +
       '<div class="body"><h2 class="sec-h">Verified Track Record</h2>' +
       '<div class="kpi-grid"><div class="kpi"><b>' +
       yrs +
@@ -415,7 +415,7 @@
         })
         .join('') +
       '</tbody></table>' +
-      '<div class="hi-box"><small>Interactive Portfolio &amp; Full 2-Page Resume</small><p>Explore live browser sandboxes at https://kiran10299.github.io/labs.html, run real wear-scar inference at https://kiran10299.github.io/vision.html, or download the 2-page ATS resume at https://kiran10299.github.io/KIRAN_SHIVAKUMAR_RESUME.pdf.</p></div>' +
+      '<div class="hi-box"><small>Interactive Portfolio &amp; Full 2-Page Resume</small><p>Explore live browser sandboxes at https://kiranshivakumar.com/labs.html, run real wear-scar inference at https://kiranshivakumar.com/vision.html, or download the 2-page ATS resume at https://kiranshivakumar.com/KIRAN_SHIVAKUMAR_RESUME.pdf.</p></div>' +
       '</div></section>' +
       pagesHtml +
       '\n</body>\n</html>'

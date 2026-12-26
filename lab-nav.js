@@ -274,7 +274,7 @@
 
   window.openQrModal = function(customUrl, title) {
     ensureQrModal();
-    const url = customUrl || (window.location.protocol.startsWith('http') && !window.location.hostname.includes('127.0.0.1') ? window.location.href : 'https://kiran10299.github.io/' + (window.location.pathname.split('/').pop() || ''));
+    const url = customUrl || (window.location.protocol.startsWith('http') && !window.location.hostname.includes('127.0.0.1') ? window.location.href : 'https://kiranshivakumar.com/' + (window.location.pathname.split('/').pop() || ''));
     document.getElementById('qrModalUrl').textContent = url;
     if (title) document.getElementById('qrModalTitle').textContent = title;
     window.drawQrCanvas(document.getElementById('qrModalCanvas'), url);
@@ -315,7 +315,7 @@
       deferredInstall = null;
       if (out) out.textContent = res.outcome === 'accepted' ? 'Installed to your home screen / desktop!' : 'Install prompt dismissed.';
     } else if (out) {
-      out.textContent = 'Use browser Menu -> "Install app" / "Add to Home Screen" on HTTPS (kiran10299.github.io).';
+      out.textContent = 'Use browser Menu -> "Install app" / "Add to Home Screen" on HTTPS (kiranshivakumar.com).';
     }
   };
 

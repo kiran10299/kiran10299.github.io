@@ -8,13 +8,13 @@
 <meta property="og:title" content="Live YOLOv5 Wear-Scar AI Inspector — Optical Metrology Lab" />
 <meta property="og:description" content="Real trained YOLOv5s neural network (best.pt -> ONNX) running live in your browser with exact Richardson–Lucy deconvolution, CLAHE & 96-ray elliptical RANSAC." />
 <meta property="og:type" content="website" />
-<meta property="og:url" content="https://kiran10299.github.io/vision.html" />
-<meta property="og:image" content="https://kiran10299.github.io/og-vision.png" />
+<meta property="og:url" content="https://kiranshivakumar.com/vision.html" />
+<meta property="og:image" content="https://kiranshivakumar.com/og-vision.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://kiran10299.github.io/og-vision.png" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Live YOLOv5 Wear-Scar AI Inspector","applicationCategory":"ScientificApplication","operatingSystem":"Web Browser (WebAssembly)","url":"https://kiran10299.github.io/vision.html","author":{"@type":"Person","name":"Kiran Shivakumar"},"description":"100% client-side YOLOv5s (best.pt ONNX) tribology wear-scar optical metrology lab with Richardson–Lucy deconvolution and 96-ray RANSAC ellipse fitting matching Python scar_labview2.py within ±0.003 mm."}</script>
+<meta name="twitter:image" content="https://kiranshivakumar.com/og-vision.png" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Live YOLOv5 Wear-Scar AI Inspector","applicationCategory":"ScientificApplication","operatingSystem":"Web Browser (WebAssembly)","url":"https://kiranshivakumar.com/vision.html","author":{"@type":"Person","name":"Kiran Shivakumar"},"description":"100% client-side YOLOv5s (best.pt ONNX) tribology wear-scar optical metrology lab with Richardson–Lucy deconvolution and 96-ray RANSAC ellipse fitting matching Python scar_labview2.py within ±0.003 mm."}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -1881,7 +1881,7 @@ window.exportWearScarA4Report = function() {
     verdict: m ? (pass ? 'PASS' : 'FAIL') : 'NO SCAR DETECTED',
     verdictKind: m ? (pass ? 'pass' : 'fail') : 'warn',
     verdictSub: m ? `Avg Diameter ${m.avgMm.toFixed(3)} mm vs ISO Limit ≤ ${limMm.toFixed(3)} mm` : 'Run inspection on a specimen image',
-    liveUrl: 'https://kiran10299.github.io/vision.html',
+    liveUrl: 'https://kiranshivakumar.com/vision.html',
     meta: [
       { label: 'Specimen / File', value: `${specName} (${origW}×${origH})` },
       { label: 'Neural Engine', value: m?.engine || 'YOLOv5s FP16 ONNX (WASM)' },

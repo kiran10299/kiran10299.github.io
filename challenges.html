@@ -8,9 +8,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="30-Second Engineering Mini-Challenges | Kiran Shivakumar">
 <meta property="og:description" content="Beat the AI at optical metrology, fix a 5 kV PLC interlock in 30s, or steer a 2D LiDAR robot.">
-<meta property="og:url" content="https://kiran10299.github.io/challenges.html">
-<link rel="canonical" href="https://kiran10299.github.io/challenges.html">
-<meta property="og:image" content="https://kiran10299.github.io/og-labs.png">
+<meta property="og:url" content="https://kiranshivakumar.com/challenges.html">
+<link rel="canonical" href="https://kiranshivakumar.com/challenges.html">
+<meta property="og:image" content="https://kiranshivakumar.com/og-labs.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -207,13 +207,13 @@ function renderScoreBar() {
   const tot = (a || 0) + (p || 0) + (l || 0);
   document.getElementById('totalScoreLabel').textContent = `Total Score: ${tot} / 300 pts · ${tot >= 240 ? 'Master Bench Engineer!' : tot >= 120 ? 'Sharp Diagnostics!' : 'Beat the Engineer!'}`;
   document.getElementById('scoreBreakdown').textContent = `AI Metrology: ${a ?? '—'} · 5 kV PLC: ${p ?? '—'} · LiDAR Bot: ${l ?? '—'}`;
-  const msg = `I scored ${tot}/300 on Kiran Shivakumar's 30-second engineering mini-challenges (AI Wear-Scar, 5 kV PLC & 2D LiDAR Bot)! Try to beat me: https://kiran10299.github.io/challenges.html`;
+  const msg = `I scored ${tot}/300 on Kiran Shivakumar's 30-second engineering mini-challenges (AI Wear-Scar, 5 kV PLC & 2D LiDAR Bot)! Try to beat me: https://kiranshivakumar.com/challenges.html`;
   document.getElementById('waShareLink').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
-  document.getElementById('liShareLink').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent('https://kiran10299.github.io/challenges.html');
+  document.getElementById('liShareLink').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent('https://kiranshivakumar.com/challenges.html');
 }
 function copyShareScore() {
   const tot = (scores.ai || 0) + (scores.plc || 0) + (scores.lidar || 0);
-  const msg = `I scored ${tot}/300 on Kiran Shivakumar's 30-second engineering mini-challenges! Can you beat me? https://kiran10299.github.io/challenges.html`;
+  const msg = `I scored ${tot}/300 on Kiran Shivakumar's 30-second engineering mini-challenges! Can you beat me? https://kiranshivakumar.com/challenges.html`;
   navigator.clipboard?.writeText(msg).catch(() => {});
   const old = document.getElementById('totalScoreLabel').textContent;
   document.getElementById('totalScoreLabel').textContent = 'Copied score card to clipboard!';

@@ -1846,7 +1846,7 @@
           <div class="board-card">
             <div class="board-header">
               <div>
-                <div class="board-title">👁️ Live Portfolio Visitor Telemetry (`kiran10299.github.io`)</div>
+                <div class="board-title">👁️ Live Portfolio Visitor Telemetry (`kiranshivakumar.com`)</div>
                 <div style="font-size:0.78rem;color:var(--text-secondary);">
                   Synced live with <code>ntfy.sh/kiran_shivakumar_portfolio_log_99a7</code>
                 </div>
@@ -2249,7 +2249,7 @@
       ],
       memories: [
         { id: 'm-1', topic: 'Owner Profile', content: 'Kiran Shivakumar — Application Engineer (Mechatronics, LabVIEW, QMH/DQMH, Python, ROS, Computer Vision/YOLO) in Bengaluru.', timestamp: 'Pinned' },
-        { id: 'm-2', topic: 'Portfolio Telemetry & Access', content: 'Portfolio: https://kiran10299.github.io/ | Owner Console: Ctrl+Shift+L or ?owner=kiran (authenticated via DOST_SYNC_PIN)', timestamp: 'Pinned' },
+        { id: 'm-2', topic: 'Portfolio Telemetry & Access', content: 'Portfolio: https://kiranshivakumar.com/ | Owner Console: Ctrl+Shift+L or ?owner=kiran (authenticated via DOST_SYNC_PIN)', timestamp: 'Pinned' },
         { id: 'm-3', topic: 'Flagship Deployments', content: '1) Dost.ai Personal Assistant, 2) OmniComm Studio, 3) OpenATE-Engine, 4) EdgeVibe-Pro.', timestamp: 'Pinned' }
       ],
       updates: [
@@ -3751,7 +3751,7 @@
       const activePlugins = DOST_PLUGINS.filter(p => isPluginOn(p.id)).map(p => p.name).join(', ');
       const nowStr = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true, hour: '2-digit', minute: '2-digit', weekday: 'short' });
       const toolGuide = opts.skipToolHint ? '' : `\nTool Directive: If you genuinely need fresh live data before answering (weather in X, convert A to B, molecule X, tech news, github user, dbm X, rc R C, crc bytes), reply ONLY with \`[[TOOL: exact command]]\` on one line; I will execute it and hand you the result.`;
-      const sysPrompt = `You are Dost.ai OS, Kiran Shivakumar's poised, ultra-capable personal AI assistant and 8-layer multi-plugin co-pilot inside his portfolio workspace (https://kiran10299.github.io/).\nStyle: Address Kiran crisply and respectfully — composed, proactive, practical, never verbose fluff. Deliver working code, engineering equations, action plans, or concise drafts directly.${toolGuide}\nContext — Current Time (IST): ${nowStr}\nEnabled Plugins: ${activePlugins}\nActive Tasks:\n${tasksSnap}\nSaved Memory Vault:\n${memSnap}\nBackground: Application & Automation Engineer (NI LabVIEW QMH/DQMH, OpenATE SCPI/VISA, Mitsubishi FX5U PLC safety interlocks, Yokogawa GM10 Modbus TCP, YOLOv5 tribology vision, ROS/SLAM).`;
+      const sysPrompt = `You are Dost.ai OS, Kiran Shivakumar's poised, ultra-capable personal AI assistant and 8-layer multi-plugin co-pilot inside his portfolio workspace (https://kiranshivakumar.com/).\nStyle: Address Kiran crisply and respectfully — composed, proactive, practical, never verbose fluff. Deliver working code, engineering equations, action plans, or concise drafts directly.${toolGuide}\nContext — Current Time (IST): ${nowStr}\nEnabled Plugins: ${activePlugins}\nActive Tasks:\n${tasksSnap}\nSaved Memory Vault:\n${memSnap}\nBackground: Application & Automation Engineer (NI LabVIEW QMH/DQMH, OpenATE SCPI/VISA, Mitsubishi FX5U PLC safety interlocks, Yokogawa GM10 Modbus TCP, YOLOv5 tribology vision, ROS/SLAM).`;
       const imgAttach = opts.image || null;
 
       // Resolve effective provider
@@ -3843,7 +3843,7 @@
             const payload = { model: mdl, messages, temperature: 0.5, max_completion_tokens: 2048 };
             if (isGroq && lowReason && /gpt-oss|qwen/i.test(mdl)) payload.reasoning_effort = 'low';
             const hdrs = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${savedGeminiKey}` };
-            if (isOpenRouter) { hdrs['HTTP-Referer'] = 'https://kiran10299.github.io'; hdrs['X-Title'] = 'Dost.ai OS'; }
+            if (isOpenRouter) { hdrs['HTTP-Referer'] = 'https://kiranshivakumar.com'; hdrs['X-Title'] = 'Dost.ai OS'; }
             const r = await fetch(`${cleanBase}/chat/completions`, { method: 'POST', signal: ac.signal, headers: hdrs, body: JSON.stringify(payload) });
             const d = await r.json();
             return { r, d };
@@ -4273,7 +4273,7 @@
                 }
                 return data;
               }
-              apiErrorNote += '> ⚠️ **Cloudflare Worker Update Required (v2.0 → v2.2):** Your live worker at `dost-ai-proxy.kiran10299.workers.dev` is still on text-only v2.0 and ignored the image. Copy [dost-proxy-worker.js v2.2](https://raw.githubusercontent.com/kiran10299/kiran10299.github.io/master/cloudflare-worker/dost-proxy-worker.js) into Cloudflare Dashboard → **Deploy** (or add a free Gemini/Groq key in **⚙️ Gemini / Setup**) for full AI image vision.\n\n';
+              apiErrorNote += '> ⚠️ **Cloudflare Worker Update Required (v2.0 → v2.2):** Your live worker at `dost-ai-proxy.kiran10299.workers.dev` is still on text-only v2.0 and ignored the image. Copy [dost-proxy-worker.js v2.2](https://raw.githubusercontent.com/kiran10299/kiranshivakumar.com/master/cloudflare-worker/dost-proxy-worker.js) into Cloudflare Dashboard → **Deploy** (or add a free Gemini/Groq key in **⚙️ Gemini / Setup**) for full AI image vision.\n\n';
             }
           }
         } catch {}

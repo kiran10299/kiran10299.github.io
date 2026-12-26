@@ -5,14 +5,14 @@
  * strictly server-side while letting portfolio visitors chat with Dost.ai directly.
  *
  * Security controls baked in:
- *  - CORS allowlist restricted to https://kiran10299.github.io & localhost dev ports
+ *  - CORS allowlist restricted to https://kiranshivakumar.com & localhost dev ports
  *  - Sliding-window per-IP rate limit (25 requests / hour per isolate)
  *  - Input length & history truncation guards
  */
 
 const ALLOWED_ORIGINS = new Set([
-  'https://kiran10299.github.io',
-  'https://www.kiran10299.github.io',
+  'https://kiranshivakumar.com',
+  'https://www.kiranshivakumar.com',
   'http://localhost:8000',
   'http://127.0.0.1:8000'
 ]);
@@ -26,7 +26,7 @@ const memorySyncFallback = new Map();
 function corsHeaders(origin) {
   const allow = ALLOWED_ORIGINS.has(origin) || /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin || '')
     ? origin
-    : 'https://kiran10299.github.io';
+    : 'https://kiranshivakumar.com';
   return {
     'Access-Control-Allow-Origin': allow,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -56,7 +56,7 @@ function buildSystemPrompt(clientState) {
     ? clientState.memories.slice(0, 5).map(m => `- ${String(m.topic || 'Note')}: ${String(m.content || '').slice(0, 140)}`).join('\n')
     : '';
   return [
-    "You are Dost.ai OS, Kiran Shivakumar's poised, ultra-capable personal AI assistant & engineering co-pilot on https://kiran10299.github.io/.",
+    "You are Dost.ai OS, Kiran Shivakumar's poised, ultra-capable personal AI assistant & engineering co-pilot on https://kiranshivakumar.com/.",
     "Kiran is an Application & Automation Engineer specializing in NI LabVIEW (QMH/DQMH), OpenATE/SCPI hardware automation, Mitsubishi FX5U PLC safety interlocks, Yokogawa GM10 Modbus TCP telemetry, YOLOv5 wear-scar vision metrology, and ROS/SLAM.",
     tasks ? `Active User Tasks:\n${tasks}` : '',
     memories ? `User Memory Notes:\n${memories}` : '',

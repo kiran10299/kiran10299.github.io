@@ -227,8 +227,8 @@ window.setRoleFocus = setRoleFocus;
 async function copyRoleFocusLink() {
   const st = document.getElementById('focusCopyStatus');
   const url = curRoleFocus === 'all'
-    ? 'https://kiran10299.github.io/'
-    : `https://kiran10299.github.io/?focus=${encodeURIComponent(curRoleFocus)}`;
+    ? 'https://kiranshivakumar.com/'
+    : `https://kiranshivakumar.com/?focus=${encodeURIComponent(curRoleFocus)}`;
   try {
     await navigator.clipboard.writeText(url);
     if (st) st.textContent = `Copied: ${url}`;
@@ -352,7 +352,7 @@ function buildProjectReportHtml(p) {
   </tr>`).join('');
   const protoTags = (p.protocols || []).map(x => `<span class="bom-tag bus">${esc(x)}</span>`).join('');
   const hwTags = (p.hw || []).map(x => `<span class="bom-tag hw">${esc(x)}</span>`).join('');
-  const liveLabUrl = `https://kiran10299.github.io/${p.labUrl || 'labs.html'}`;
+  const liveLabUrl = `https://kiranshivakumar.com/${p.labUrl || 'labs.html'}`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -443,7 +443,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
       <b>Kiran Shivakumar</b>
       <span>Application Engineer · Bengaluru</span><br>
       <span>kiran10299@gmail.com</span><br>
-      <span>kiran10299.github.io</span>
+      <span>kiranshivakumar.com</span>
     </div>
   </header>
   <div class="meta-strip">
@@ -864,8 +864,8 @@ function analyzeJdMatch() {
 async function copyJdBrief() {
   const txt = (document.getElementById('jdInput')?.value || '').toLowerCase().trim();
   const hits = JD_MATRIX.filter(m => m.keys.some(k => txt.includes(k)));
-  const summary = `Kiran Shivakumar — Engineering Proof Summary (kiran10299.github.io)\n` +
-    hits.map(h => `• ${h.skill}: ${h.proof} [Live: https://kiran10299.github.io/${h.link}]`).join('\n');
+  const summary = `Kiran Shivakumar — Engineering Proof Summary (kiranshivakumar.com)\n` +
+    hits.map(h => `• ${h.skill}: ${h.proof} [Live: https://kiranshivakumar.com/${h.link}]`).join('\n');
   try { await navigator.clipboard.writeText(summary); document.getElementById('jdScoreOut').textContent = 'Copied Proof Brief to clipboard!'; }
   catch { document.getElementById('jdScoreOut').textContent = 'Select text to copy (clipboard restricted).'; }
 }
@@ -1148,7 +1148,7 @@ function trackPortfolioEvent(kind, detail, highPriority = false) {
         fetch(NTFY_ALERTS_URL, {
           method: 'POST',
           headers: { 'Title': `Portfolio Alert: ${kind}`, 'Priority': 'high', 'Tags': 'briefcase,rocket' },
-          body: `${kind}${detail ? ' — ' + detail : ''} (${window.innerWidth <= 768 ? 'Mobile' : 'Desktop'} · kiran10299.github.io)`
+          body: `${kind}${detail ? ' — ' + detail : ''} (${window.innerWidth <= 768 ? 'Mobile' : 'Desktop'} · kiranshivakumar.com)`
         }).catch(() => {});
         fetch(NTFY_LOG_URL, {
           method: 'POST',
@@ -1271,7 +1271,7 @@ async function sendTestRecruiterAlert() {
     await fetch(NTFY_ALERTS_URL, {
       method: 'POST',
       headers: { 'Title': 'Dost.ai Portfolio Test Alert', 'Priority': 'high', 'Tags': 'white_check_mark' },
-      body: 'Recruiter Phone Push Alerts are ACTIVE on kiran10299.github.io!'
+      body: 'Recruiter Phone Push Alerts are ACTIVE on kiranshivakumar.com!'
     });
     if (stEl) stEl.textContent = '✅ Sent push alert to your ntfy topic!';
   } catch (e) {

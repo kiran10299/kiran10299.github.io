@@ -2,70 +2,70 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Kiran Shivakumar — Engineering Blog &amp; Interactive Labs</title>
-    <link>https://kiran10299.github.io/blog.html</link>
+    <link>https://kiranshivakumar.com/blog.html</link>
     <description>Case studies and zero-backend browser workbenches covering LabVIEW Dataflow, Mixed-Vendor ATE HAL, FX5U Safety PLCs, ROS SLAM, and Optical Computer Vision.</description>
     <language>en-us</language>
-    <atom:link href="https://kiran10299.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <atom:link href="https://kiranshivakumar.com/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>Reverse-Engineering LabVIEW .vi Binaries in Python: Diff, Flowcharts &amp; VI Analyzer</title>
-      <link>https://kiran10299.github.io/blog-labview-diff-studio.html</link>
-      <guid>https://kiran10299.github.io/blog-labview-diff-studio.html</guid>
+      <link>https://kiranshivakumar.com/blog-labview-diff-studio.html</link>
+      <guid>https://kiranshivakumar.com/blog-labview-diff-studio.html</guid>
       <pubDate>Wed, 23 Dec 2026 19:20:00 +0530</pubDate>
       <description>Zero-license binary .vi/.ctl diff engine parsing NI RSRC chunks (BDHb, FPHb, VCTP, STRG) in Python with SVG flowcharts, Blast-Radius call graphs, 2s Binary Grep, and NI Snippet pixel-diff.</description>
     </item>
     <item>
       <title>Building a Zero-Backend 3D HIL ATE Rack, WebSerial Bridge &amp; Voice SCPI Bus</title>
-      <link>https://kiran10299.github.io/blog-3d-hil-ate-voice-bus.html</link>
-      <guid>https://kiran10299.github.io/blog-3d-hil-ate-voice-bus.html</guid>
+      <link>https://kiranshivakumar.com/blog-3d-hil-ate-voice-bus.html</link>
+      <guid>https://kiranshivakumar.com/blog-3d-hil-ate-voice-bus.html</guid>
       <pubDate>Thu, 17 Dec 2026 22:30:00 +0530</pubDate>
       <description>Architecture teardown of the 19-inch 6U ATE chassis, BroadcastChannel('ks_hil_bus_v1') SCPI pub/sub, Chrome WebSerial USB hardware bridging, and ntfy SSE Live Interview Mirroring.</description>
     </item>
     <item>
       <title>Architecting Dost.ai OS: Web, Kotlin Android &amp; Cloudflare Edge</title>
-      <link>https://kiran10299.github.io/blog-dost-ai-multi-device-os.html</link>
-      <guid>https://kiran10299.github.io/blog-dost-ai-multi-device-os.html</guid>
+      <link>https://kiranshivakumar.com/blog-dost-ai-multi-device-os.html</link>
+      <guid>https://kiranshivakumar.com/blog-dost-ai-multi-device-os.html</guid>
       <pubDate>Thu, 17 Dec 2026 11:55:00 +0530</pubDate>
       <description>End-to-end architecture case study of Dost.ai Multi-Device OS across Chrome Web OS, Native Kotlin Android APK, Windows Python daemons, Cloudflare Edge Workers, Spotify Connect, and two-way KV memory sync.</description>
     </item>
     <item>
       <title>Live YOLOv5s Wear-Scar ONNX AI Lab &amp; Executive A4 Report Suite</title>
-      <link>https://kiran10299.github.io/vision.html</link>
-      <guid>https://kiran10299.github.io/vision.html</guid>
+      <link>https://kiranshivakumar.com/vision.html</link>
+      <guid>https://kiranshivakumar.com/vision.html</guid>
       <pubDate>Mon, 14 Dec 2026 12:00:00 +0530</pubDate>
       <description>Client-side YOLOv5s (13.8 MB FP16 ONNX) optical wear-scar detector with Richardson–Lucy deconvolution &amp; 96-ray RANSAC achieving ±0.003 mm Python parity, plus unified A4 printable certificates across labs and projects.</description>
     </item>
     <item>
       <title>Wear Scar Detection with YOLO, Python and LabVIEW</title>
-      <link>https://kiran10299.github.io/blog-wear-scar-yolo-labview.html</link>
-      <guid>https://kiran10299.github.io/blog-wear-scar-yolo-labview.html</guid>
+      <link>https://kiranshivakumar.com/blog-wear-scar-yolo-labview.html</link>
+      <guid>https://kiranshivakumar.com/blog-wear-scar-yolo-labview.html</guid>
       <pubDate>Fri, 09 Oct 2026 09:00:00 +0530</pubDate>
       <description>Automating optical wear scar measurement on test specimens using custom YOLOv5 models, background PyQt5 camera daemons, and LabVIEW binary TCP sequencing.</description>
     </item>
     <item>
       <title>Designing a Hardware Abstraction Layer (HAL) for Mixed-Vendor Test Systems</title>
-      <link>https://kiran10299.github.io/blog-hal-mixed-vendor-ate.html</link>
-      <guid>https://kiran10299.github.io/blog-hal-mixed-vendor-ate.html</guid>
+      <link>https://kiranshivakumar.com/blog-hal-mixed-vendor-ate.html</link>
+      <guid>https://kiranshivakumar.com/blog-hal-mixed-vendor-ate.html</guid>
       <pubDate>Thu, 01 Oct 2026 09:00:00 +0530</pubDate>
       <description>Decoupling Keysight, Yokogawa, HIOKI, Anritsu, EXFO, and Modbus PLCs from LabVIEW ATE sequences using modular SCPI/VISA drivers and CI simulation mocks.</description>
     </item>
     <item>
       <title>Building a LabVIEW Dataflow Engine in Vanilla JavaScript</title>
-      <link>https://kiran10299.github.io/blog-labview-dataflow-browser.html</link>
-      <guid>https://kiran10299.github.io/blog-labview-dataflow-browser.html</guid>
+      <link>https://kiranshivakumar.com/blog-labview-dataflow-browser.html</link>
+      <guid>https://kiranshivakumar.com/blog-labview-dataflow-browser.html</guid>
       <pubDate>Wed, 23 Sep 2026 09:00:00 +0530</pubDate>
       <description>Inside the Dataflow Playground runtime: recursive Kahn topological scheduling, Shift Registers, discrete PID anti-windup, and Ctrl+E Front Panel sync.</description>
     </item>
     <item>
       <title>Offline Bench Calculators &amp; Engineering Cheat-Sheet</title>
-      <link>https://kiran10299.github.io/tools.html</link>
-      <guid>https://kiran10299.github.io/tools.html</guid>
+      <link>https://kiranshivakumar.com/tools.html</link>
+      <guid>https://kiranshivakumar.com/tools.html</guid>
       <pubDate>Tue, 08 Dec 2026 12:00:00 +0530</pubDate>
       <description>Zero-backend browser tools for 4-20 mA loop budgets, IEC 60751 PT100 and Type-K conversion, RF dBm/Vrms, Modbus RTU CRC-16 frames, and Nyquist FFT spacing.</description>
     </item>
     <item>
       <title>Interactive Engineering Labs &amp; Virtual HIL Workbench (14 Labs)</title>
-      <link>https://kiran10299.github.io/labs.html</link>
-      <guid>https://kiran10299.github.io/labs.html</guid>
+      <link>https://kiranshivakumar.com/labs.html</link>
+      <guid>https://kiranshivakumar.com/labs.html</guid>
       <pubDate>Tue, 08 Dec 2026 12:00:00 +0530</pubDate>
       <description>Launch 14 live client-side simulators: 3-Bay HIL Rack, FX5U 5 kV PLC Ladder, NI .tdms Scope, OpenATE Sequencer, EdgeVibe FFT, 2D LiDAR SLAM, Vision &amp; Crew Arcade.</description>
     </item>

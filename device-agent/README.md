@@ -78,7 +78,7 @@ immediately controls active playback across every device signed into your Spotif
 ---
 
 ## 6. "Hey Dost" Hands-Free Voice Wakeup & Floating Popup
-- **Android / Any Browser:** Turn on **🎙️ "Hey Dost" Wake: ON** inside Dost.ai (Chrome/Edge), or bookmark **`https://kiran10299.github.io/dost-ai.html?wake=1`** onto your Android home screen (or bind it to Power/Double-Tap in MacroDroid) so Dost pops up listening immediately and opens native apps via Android `intent://` deep links!
+- **Android / Any Browser:** Turn on **🎙️ "Hey Dost" Wake: ON** inside Dost.ai (Chrome/Edge), or bookmark **`https://kiranshivakumar.com/dost-ai.html?wake=1`** onto your Android home screen (or bind it to Power/Double-Tap in MacroDroid) so Dost pops up listening immediately and opens native apps via Android `intent://` deep links!
 - **Windows Always-On Desktop Popup:** Run `python dost_voice_wakeup.py` (uses built-in Windows SAPI Speech Recognition with zero extra pip installs). Say **"Hey Dost"** from anywhere on your PC and it pops up a floating HUD window!
 
 ## 7. Google Antigravity Python SDK (Stateful Agent Loop)

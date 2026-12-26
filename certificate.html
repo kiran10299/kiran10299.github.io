@@ -6,9 +6,9 @@
 <title>Certificate Generator — Kiran Shivakumar Engineering Labs</title>
 <meta name="description" content="Earn and download a personalized PNG certificate for completing Kiran Shivakumar's 30-second engineering mini-challenges (AI Wear-Scar, 5 kV PLC &amp; 2D LiDAR Bot).">
 <meta property="og:title" content="Claim Your Engineering Challenge Certificate | Kiran Shivakumar Labs">
-<meta property="og:url" content="https://kiran10299.github.io/certificate.html">
-<link rel="canonical" href="https://kiran10299.github.io/certificate.html">
-<meta property="og:image" content="https://kiran10299.github.io/og-labs.png">
+<meta property="og:url" content="https://kiranshivakumar.com/certificate.html">
+<link rel="canonical" href="https://kiranshivakumar.com/certificate.html">
+<meta property="og:image" content="https://kiranshivakumar.com/og-labs.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -77,7 +77,7 @@
       </div>
       <button type="button" class="btn btn-primary" onclick="downloadCert()" style="justify-content:center"><i class="fas fa-download"></i> Download PNG Certificate</button>
       <a id="certWa" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:center;border-color:rgba(52,211,153,.45);color:#6ee7b7"><i class="fab fa-whatsapp"></i> Share on WhatsApp</a>
-      <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fkiran10299.github.io%2Fchallenges.html" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:center;border-color:rgba(56,189,248,.45);color:#7dd3fc"><i class="fab fa-linkedin"></i> Post on LinkedIn</a>
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fkiranshivakumar.com%2Fchallenges.html" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content:center;border-color:rgba(56,189,248,.45);color:#7dd3fc"><i class="fab fa-linkedin"></i> Post on LinkedIn</a>
       <a href="guestbook.html" class="btn btn-ghost" style="justify-content:center"><i class="fas fa-trophy"></i> Post Score to Leaderboard &rarr;</a>
     </div>
   </div>
@@ -176,9 +176,9 @@ function drawCert() {
   ctx.fillStyle = '#cbd5e1'; ctx.font = '600 18px "JetBrains Mono", monospace';
   ctx.fillText(`ISSUED: ${today}`, W - 100, 708);
   ctx.fillStyle = '#38bdf8'; ctx.font = '400 16px "JetBrains Mono", monospace';
-  ctx.fillText(`ID: ${certId} · kiran10299.github.io`, W - 100, 736);
+  ctx.fillText(`ID: ${certId} · kiranshivakumar.com`, W - 100, 736);
 
-  const shareTxt = `I just earned a badge (${totalScore > 0 ? totalScore + '/300 pts' : 'Explorer'}) on Kiran Shivakumar's Engineering Labs! Claim yours: https://kiran10299.github.io/certificate.html`;
+  const shareTxt = `I just earned a badge (${totalScore > 0 ? totalScore + '/300 pts' : 'Explorer'}) on Kiran Shivakumar's Engineering Labs! Claim yours: https://kiranshivakumar.com/certificate.html`;
   document.getElementById('certWa').href = 'https://wa.me/?text=' + encodeURIComponent(shareTxt);
 }
 

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kiran10299.github.io/sitemap.xml
+Sitemap: https://kiranshivakumar.com/sitemap.xml

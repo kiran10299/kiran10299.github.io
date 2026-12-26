@@ -1208,7 +1208,7 @@
     ],
     memories: [
       { id: 'm-1', topic: 'Owner Profile', content: 'Kiran Shivakumar — Application Engineer (Mechatronics, LabVIEW, QMH/DQMH, Python, ROS, Computer Vision/YOLO) in Bengaluru.', timestamp: 'Pinned' },
-      { id: 'm-2', topic: 'Portfolio Telemetry & Access', content: 'Portfolio: https://kiran10299.github.io/ | Owner Console: Ctrl+Shift+L or ?owner=kiran (authenticated via DOST_SYNC_PIN)', timestamp: 'Pinned' },
+      { id: 'm-2', topic: 'Portfolio Telemetry & Access', content: 'Portfolio: https://kiranshivakumar.com/ | Owner Console: Ctrl+Shift+L or ?owner=kiran (authenticated via DOST_SYNC_PIN)', timestamp: 'Pinned' },
       { id: 'm-3', topic: 'Flagship Deployments', content: '1) Dost.ai Personal Assistant, 2) OmniComm Studio, 3) OpenATE-Engine, 4) EdgeVibe-Pro.', timestamp: 'Pinned' }
     ],
     updates: []
@@ -2174,7 +2174,7 @@
       window.toggleQuakeCli(false);
     } else if (root === 'neofetch') {
       cliWrite([
-        '        ___         Kiran Shivakumar @ kiran10299.github.io',
+        '        ___         Kiran Shivakumar @ kiranshivakumar.com',
         '     .-/###\\-.      ------------------------------------------',
         '    /  ====   \\     Role     : Application Engineer (5+ Years)',
         '   |__(  o_o )_|    Edu      : B.E. Mechatronics, Bengaluru',
@@ -2358,7 +2358,7 @@
 
   window.copyArcadeScoreCard = function() {
     const rawName = (document.getElementById('arcHandleInput')?.value || 'Explorer').trim().slice(0, 16) || 'Explorer';
-    const summary = `Grand Line Lab Mini-Arcade | Player: ${rawName} | Score: ${arc.score} pts (Max Combo ×${Math.min(5, 1 + Math.floor(arc.maxStreak / 3))}) | Best: ${arc.best} pts | Badges: ${unlockedSet.size}/${ACH_DEFS.length} | https://kiran10299.github.io/labs.html`;
+    const summary = `Grand Line Lab Mini-Arcade | Player: ${rawName} | Score: ${arc.score} pts (Max Combo ×${Math.min(5, 1 + Math.floor(arc.maxStreak / 3))}) | Best: ${arc.best} pts | Badges: ${unlockedSet.size}/${ACH_DEFS.length} | https://kiranshivakumar.com/labs.html`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(summary).then(() => {
         const st = document.getElementById('arcStatus');
@@ -3004,7 +3004,7 @@
   };
 
   window.copyDailyChallengeLink = function() {
-    const url = `https://kiran10299.github.io/labs.html?challenge=${currentRenderedDailyIdx}`;
+    const url = `https://kiranshivakumar.com/labs.html?challenge=${currentRenderedDailyIdx}`;
     const expEl = document.getElementById('dailyFeedback');
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(() => {

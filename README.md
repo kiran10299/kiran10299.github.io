@@ -4,15 +4,15 @@
 
 **LabVIEW ATE · Embedded Fieldbus · Robotics & 2D SLAM · Optical & Biometric Computer Vision**
 
-[![Live Site](https://img.shields.io/badge/Live%20Portfolio-kiran10299.github.io-38bdf8?style=for-the-badge&logo=githubpages&logoColor=white)](https://kiran10299.github.io/)
+[![Live Site](https://img.shields.io/badge/Live%20Portfolio-kiranshivakumar.com-38bdf8?style=for-the-badge&logo=githubpages&logoColor=white)](https://kiranshivakumar.com/)
 [![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-14%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench)
-[![UI Audit CI](https://img.shields.io/github/actions/workflow/status/kiran10299/kiran10299.github.io/ci-audit.yml?branch=master&style=for-the-badge&logo=googlechrome&logoColor=white&label=UI%20Audit%20CI)](https://github.com/kiran10299/kiran10299.github.io/blob/master/.github/workflows/ci-audit.yml)
+[![UI Audit CI](https://img.shields.io/github/actions/workflow/status/kiran10299/kiranshivakumar.com/ci-audit.yml?branch=master&style=for-the-badge&logo=googlechrome&logoColor=white&label=UI%20Audit%20CI)](https://github.com/kiran10299/kiran10299.github.io/blob/master/.github/workflows/ci-audit.yml)
 [![Architecture](https://img.shields.io/badge/Stack-Zero--Backend%20Vanilla%20JS-a78bfa?style=for-the-badge)](#architecture--cross-tab-hil-bus)
 [![Auto PDF](https://img.shields.io/badge/Resume%20PDF-GitHub%20Actions-f59e0b?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/kiran10299/kiran10299.github.io/blob/master/.github/workflows/resume.yml)
 
 <br/>
 
-[![Portfolio Preview](og-preview.png)](https://kiran10299.github.io/)
+[![Portfolio Preview](og-preview.png)](https://kiranshivakumar.com/)
 
 </div>
 
@@ -20,7 +20,7 @@
 
 ## 👋 Overview
 
-Welcome to the source repository for **[kiran10299.github.io](https://kiran10299.github.io/)** — a zero-backend interactive engineering showcase and live simulation workbench built by **Kiran Shivakumar** (*B.E. Mechatronics, Bengaluru* · *Application Engineer at Ducom Aerospace*, formerly *LabVIEW Developer at Access Automation* with **5+ years** across aerospace, nuclear, power, and tribology test systems for organizations such as **ISRO (SAC)**, **NPCIL**, **Tata Power**, and **LG India**).
+Welcome to the source repository for **[kiranshivakumar.com](https://kiranshivakumar.com/)** — a zero-backend interactive engineering showcase and live simulation workbench built by **Kiran Shivakumar** (*B.E. Mechatronics, Bengaluru* · *Application Engineer at Ducom Aerospace*, formerly *LabVIEW Developer at Access Automation* with **5+ years** across aerospace, nuclear, power, and tribology test systems for organizations such as **ISRO (SAC)**, **NPCIL**, **Tata Power**, and **LG India**).
 
 Rather than displaying only static project screenshots, almost every discipline on this site includes a real, inspectable in-browser engineering tool: wire up a LabVIEW block diagram, drive a Bayesian 2D LiDAR SLAM robot, inspect optical wear scars in micrometres, test EAR drowsiness biometrics, or steer a Virtual OS with 21-landmark hand tracking.
 
@@ -32,20 +32,20 @@ All **14 interactive web labs** run directly in your browser with zero server ba
 
 | # | Live Lab | Highlights &amp; Protocols | Source Project / Concept |
 | :-: | :--- | :--- | :--- |
-| 1 | **[Split-Screen Virtual HIL Rack](https://kiran10299.github.io/hil-rack.html)** | Docks **Dataflow Playground**, **2D SLAM**, and **OmniComm** side-by-side over `BroadcastChannel`, plus 1-click **HIL E-Stop**, speed sweep &amp; live pose queries | `hil-rack.html` |
-| 2 | **[19-Inch ATE Hardware Rack Tour](https://kiran10299.github.io/rack-tour.html)** | Clickable 6-unit 2U lab chassis (**Keysight PNA-X**, **OpenATE Stack**, **FX5U 5 kV PLC**, **EdgeVibe/GM10**, **Ducom Vision**, **SLAM Dock**), live SCPI/Modbus probes &amp; Zoro GPIB cable trip | `rack-tour.html` |
-| 3 | **[Dataflow Playground](https://kiran10299.github.io/dataflow.html)** | LabVIEW-style Block Diagram &amp; `Ctrl+E` Front Panel, **While / For / Case / Event / Flat Sequence** structures, **Shift Registers**, **PID + Thermal Plant**, **Mic / WebSerial DAQ**, **3-Mission ATE Debug Lab** (`?mode=challenge`), and **🍝 2014 Spaghetti VI Detox** (`Ctrl+U`) | `dataflow.html` |
-| 4 | **[OpenATE-Engine Test Sequencer](https://kiran10299.github.io/openate.html)** | 8-step **PDU DC-DC Qualification** executive (`E3631A / 34401A / DSO-X 2012A`), editable Low/High limits, **Lab Gremlins** (Floating Ground, Dried Cap, Zoro GPIB Trip), live SCPI HAL log &amp; HTML/CSV reports | [OpenATE-Engine](https://github.com/kiran10299/OpenATE-Engine) |
-| 5 | **[EdgeVibe-Pro FFT &amp; Spectrogram Lab](https://kiran10299.github.io/edgevibe.html)** | **512-pt Radix-2 FFT**, Inferno **Waterfall Spectrogram**, BPFO bearing faults, **ISO 10816-3**, live **Modbus TCP Holding Regs (`40001–40008`)**, opt-in Bearing Audio Synth &amp; **Live Mic FFT** | [EdgeVibe-Pro](https://github.com/kiran10299/EdgeVibe-Pro) |
-| 6 | **[FX5U PLC Ladder &amp; 5 kV Interlock](https://kiran10299.github.io/plc-ladder.html)** | Live-energized **5-rung Mitsubishi FX5U ladder diagram**, editable `TON` precharge timer, **5 kV HV Chamber Twin**, live I/O bit table (`X0–Y2`), and **Intern Door-Bypass Arc Fault** simulator | Tata Power / LG FX5U Interlocks |
-| 7 | **[NI `.tdms` &amp; Big-CSV Oscilloscope](https://kiran10299.github.io/tdms-plotter.html)** | Client-side binary **`TDSm` `.tdms`** &amp; large `.csv` parser, **60 fps LTTB downsampling** across 50k–65k pt traces, dual `Δt / Δy` measurement cursors, Radix-2 FFT overlay &amp; CSV slice export | LabVIEW TDMS &amp; Tribology Logs |
-| 8 | **[OmniComm Studio](https://kiran10299.github.io/omnicomm.html)** | Universal device communicator for **SCPI/VISA**, **RS-232**, **Modbus RTU/TCP**, **TCP/UDP/Telnet**, **CAN Bus 2.0A/B**, **USB/TCP Camera**, CRC-16 calculator, WebSerial, and live HIL bus sniffer | [Universal-Device-Communicator](https://github.com/kiran10299/Universal-Device-Communicator) |
-| 9 | **[2D LiDAR &amp; SLAM Sandbox](https://kiran10299.github.io/slam.html)** | **360° Raycast 2D LiDAR**, **Bayesian Log-Odds Occupancy Grid**, **Frontier Auto-Exploration**, inflated **A\* path planner**, obstacle painter &amp; WASD teleop | [2D-LiDAR-SLAM-Simulator](https://github.com/kiran10299/2D-LiDAR-SLAM-Simulator) |
-| 10 | **[Live YOLOv5 Wear-Scar AI Inspector](https://kiran10299.github.io/vision.html)** | Runs trained **`best.pt` (13.8 MB FP16 ONNX in WASM)** in browser + **Richardson–Lucy optical deconvolution**, **96-ray elliptical RANSAC** oil-bulge rejection, batch folder queue, opt-in webcam &amp; 3-panel PNG export | Ducom Tribology YOLOv5 + LabVIEW |
-| 11 | **[Smart Posture &amp; Drowsiness AI Monitor](https://kiran10299.github.io/posture.html)** | Zero-camera **3D FaceMesh** + `solvePnP` Pitch/Yaw/Roll simulator, **EAR** microsleep &amp; **MAR** yawn detection, **C1–C7 cervical spine load** profile, live oscilloscope &amp; opt-in **MediaPipe FaceLandmarker** webcam mode | [Smart-Posture-Drowsiness-Monitor](https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor) |
-| 12 | **[AI Hand Gesture PC Controller](https://kiran10299.github.io/gesture.html)** | **21-landmark** interactive Virtual Hand &amp; clickable finger kinematics driving a **Virtual Desktop OS** (EMA cursor, pinch click, right-click menu, **yellow-zone Peace-Sign air scroll**, fist drag, volume HUD) + opt-in **MediaPipe HandLandmarker** + **SLAM HIL Bridge** | [AI-Hand-Gesture-Controller](https://github.com/kiran10299/AI-Hand-Gesture-Controller) |
-| 13 | **[AI Trajectory &amp; Speed-Trap Radar](https://kiran10299.github.io/speed-trap.html)** | Euclidean multi-object centroid tracker, draggable calibrated **Gate A / Gate B (`v = Δd/Δt × 3.6`)**, gradient trajectory breadcrumbs, **JET Traffic Heatmap**, live `km/h` histogram, opt-in video/webcam motion tracker &amp; Thousand Sunny easter egg | [AI-Trajectory-Speed-Estimator](https://github.com/kiran10299/AI-Trajectory-Speed-Estimator) |
-| 14 | **[Dost.ai Personal Assistant](https://kiran10299.github.io/dost-ai.html)** | Visual AI assistant, multi-engine web search, interactive signal/FFT oscilloscope, 4–20 mA / Ohm / RC filter calculators, Voice Mic &amp; TTS | [NexusAI-Android-Assistant](https://github.com/kiran10299/NexusAI-Android-Assistant) |
+| 1 | **[Split-Screen Virtual HIL Rack](https://kiranshivakumar.com/hil-rack.html)** | Docks **Dataflow Playground**, **2D SLAM**, and **OmniComm** side-by-side over `BroadcastChannel`, plus 1-click **HIL E-Stop**, speed sweep &amp; live pose queries | `hil-rack.html` |
+| 2 | **[19-Inch ATE Hardware Rack Tour](https://kiranshivakumar.com/rack-tour.html)** | Clickable 6-unit 2U lab chassis (**Keysight PNA-X**, **OpenATE Stack**, **FX5U 5 kV PLC**, **EdgeVibe/GM10**, **Ducom Vision**, **SLAM Dock**), live SCPI/Modbus probes &amp; Zoro GPIB cable trip | `rack-tour.html` |
+| 3 | **[Dataflow Playground](https://kiranshivakumar.com/dataflow.html)** | LabVIEW-style Block Diagram &amp; `Ctrl+E` Front Panel, **While / For / Case / Event / Flat Sequence** structures, **Shift Registers**, **PID + Thermal Plant**, **Mic / WebSerial DAQ**, **3-Mission ATE Debug Lab** (`?mode=challenge`), and **🍝 2014 Spaghetti VI Detox** (`Ctrl+U`) | `dataflow.html` |
+| 4 | **[OpenATE-Engine Test Sequencer](https://kiranshivakumar.com/openate.html)** | 8-step **PDU DC-DC Qualification** executive (`E3631A / 34401A / DSO-X 2012A`), editable Low/High limits, **Lab Gremlins** (Floating Ground, Dried Cap, Zoro GPIB Trip), live SCPI HAL log &amp; HTML/CSV reports | [OpenATE-Engine](https://github.com/kiran10299/OpenATE-Engine) |
+| 5 | **[EdgeVibe-Pro FFT &amp; Spectrogram Lab](https://kiranshivakumar.com/edgevibe.html)** | **512-pt Radix-2 FFT**, Inferno **Waterfall Spectrogram**, BPFO bearing faults, **ISO 10816-3**, live **Modbus TCP Holding Regs (`40001–40008`)**, opt-in Bearing Audio Synth &amp; **Live Mic FFT** | [EdgeVibe-Pro](https://github.com/kiran10299/EdgeVibe-Pro) |
+| 6 | **[FX5U PLC Ladder &amp; 5 kV Interlock](https://kiranshivakumar.com/plc-ladder.html)** | Live-energized **5-rung Mitsubishi FX5U ladder diagram**, editable `TON` precharge timer, **5 kV HV Chamber Twin**, live I/O bit table (`X0–Y2`), and **Intern Door-Bypass Arc Fault** simulator | Tata Power / LG FX5U Interlocks |
+| 7 | **[NI `.tdms` &amp; Big-CSV Oscilloscope](https://kiranshivakumar.com/tdms-plotter.html)** | Client-side binary **`TDSm` `.tdms`** &amp; large `.csv` parser, **60 fps LTTB downsampling** across 50k–65k pt traces, dual `Δt / Δy` measurement cursors, Radix-2 FFT overlay &amp; CSV slice export | LabVIEW TDMS &amp; Tribology Logs |
+| 8 | **[OmniComm Studio](https://kiranshivakumar.com/omnicomm.html)** | Universal device communicator for **SCPI/VISA**, **RS-232**, **Modbus RTU/TCP**, **TCP/UDP/Telnet**, **CAN Bus 2.0A/B**, **USB/TCP Camera**, CRC-16 calculator, WebSerial, and live HIL bus sniffer | [Universal-Device-Communicator](https://github.com/kiran10299/Universal-Device-Communicator) |
+| 9 | **[2D LiDAR &amp; SLAM Sandbox](https://kiranshivakumar.com/slam.html)** | **360° Raycast 2D LiDAR**, **Bayesian Log-Odds Occupancy Grid**, **Frontier Auto-Exploration**, inflated **A\* path planner**, obstacle painter &amp; WASD teleop | [2D-LiDAR-SLAM-Simulator](https://github.com/kiran10299/2D-LiDAR-SLAM-Simulator) |
+| 10 | **[Live YOLOv5 Wear-Scar AI Inspector](https://kiranshivakumar.com/vision.html)** | Runs trained **`best.pt` (13.8 MB FP16 ONNX in WASM)** in browser + **Richardson–Lucy optical deconvolution**, **96-ray elliptical RANSAC** oil-bulge rejection, batch folder queue, opt-in webcam &amp; 3-panel PNG export | Ducom Tribology YOLOv5 + LabVIEW |
+| 11 | **[Smart Posture &amp; Drowsiness AI Monitor](https://kiranshivakumar.com/posture.html)** | Zero-camera **3D FaceMesh** + `solvePnP` Pitch/Yaw/Roll simulator, **EAR** microsleep &amp; **MAR** yawn detection, **C1–C7 cervical spine load** profile, live oscilloscope &amp; opt-in **MediaPipe FaceLandmarker** webcam mode | [Smart-Posture-Drowsiness-Monitor](https://github.com/kiran10299/Smart-Posture-Drowsiness-Monitor) |
+| 12 | **[AI Hand Gesture PC Controller](https://kiranshivakumar.com/gesture.html)** | **21-landmark** interactive Virtual Hand &amp; clickable finger kinematics driving a **Virtual Desktop OS** (EMA cursor, pinch click, right-click menu, **yellow-zone Peace-Sign air scroll**, fist drag, volume HUD) + opt-in **MediaPipe HandLandmarker** + **SLAM HIL Bridge** | [AI-Hand-Gesture-Controller](https://github.com/kiran10299/AI-Hand-Gesture-Controller) |
+| 13 | **[AI Trajectory &amp; Speed-Trap Radar](https://kiranshivakumar.com/speed-trap.html)** | Euclidean multi-object centroid tracker, draggable calibrated **Gate A / Gate B (`v = Δd/Δt × 3.6`)**, gradient trajectory breadcrumbs, **JET Traffic Heatmap**, live `km/h` histogram, opt-in video/webcam motion tracker &amp; Thousand Sunny easter egg | [AI-Trajectory-Speed-Estimator](https://github.com/kiran10299/AI-Trajectory-Speed-Estimator) |
+| 14 | **[Dost.ai Personal Assistant](https://kiranshivakumar.com/dost-ai.html)** | Visual AI assistant, multi-engine web search, interactive signal/FFT oscilloscope, 4–20 mA / Ohm / RC filter calculators, Voice Mic &amp; TTS | [NexusAI-Android-Assistant](https://github.com/kiran10299/NexusAI-Android-Assistant) |
 
 > **Hardware & Visitor Privacy Guarantee:** Webcam (`getUserMedia`), Microphone, WebSerial, synthesized audio alarms, and mobile haptics across all labs (`dataflow.html`, `edgevibe.html`, `vision.html`, `posture.html`, `gesture.html`, `speed-trap.html`) are strictly **opt-in and off by default**. The site collects zero IP/ISP/location telemetry or third-party tracking scripts; contact form submissions route privately only when explicitly sent.
 
@@ -79,9 +79,9 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 
 ## 📖 Engineering Blog &amp; Case Studies
 
-- **[Wear Scar Detection with YOLO, Python and LabVIEW](https://kiran10299.github.io/blog-wear-scar-yolo-labview.html)** — Automating optical tribology wear-scar measurements using YOLOv5, PyQt5 camera daemons, and LabVIEW binary TCP sequencing.
-- **[Designing a Hardware Abstraction Layer (HAL) for Mixed-Vendor Test Systems](https://kiran10299.github.io/blog-hal-mixed-vendor-ate.html)** — Decoupling Keysight, Yokogawa, HIOKI, Anritsu, EXFO, and Modbus PLCs from ATE sequences with simulated CI drivers.
-- **[Building a LabVIEW Dataflow Engine in Vanilla JavaScript](https://kiran10299.github.io/blog-labview-dataflow-browser.html)** — Recursive Kahn topological execution, Shift Registers, discrete PID anti-windup, and `Ctrl+E` Front Panel synchronization.
+- **[Wear Scar Detection with YOLO, Python and LabVIEW](https://kiranshivakumar.com/blog-wear-scar-yolo-labview.html)** — Automating optical tribology wear-scar measurements using YOLOv5, PyQt5 camera daemons, and LabVIEW binary TCP sequencing.
+- **[Designing a Hardware Abstraction Layer (HAL) for Mixed-Vendor Test Systems](https://kiranshivakumar.com/blog-hal-mixed-vendor-ate.html)** — Decoupling Keysight, Yokogawa, HIOKI, Anritsu, EXFO, and Modbus PLCs from ATE sequences with simulated CI drivers.
+- **[Building a LabVIEW Dataflow Engine in Vanilla JavaScript](https://kiranshivakumar.com/blog-labview-dataflow-browser.html)** — Recursive Kahn topological execution, Shift Registers, discrete PID anti-windup, and `Ctrl+E` Front Panel synchronization.
 
 ---
 
@@ -126,7 +126,7 @@ Multiple labs communicate in real time across tabs (or across docked iframes ins
 ## 📁 Repository Map
 
 ```text
-kiran10299.github.io/
+kiranshivakumar.com/
 ├── .github/workflows/resume.yml       # Automated Chrome PDF build action
 ├── .github/workflows/ci-audit.yml     # Automated 19-page Chrome UI, theme & link CI audit
 ├── scripts/ci_audit.py                # Zero-dependency CDP audit runner
@@ -172,7 +172,7 @@ Because `BroadcastChannel`, `WebSerial`, dynamic ES modules, and opt-in webcam t
 
 ```bash
 git clone https://github.com/kiran10299/kiran10299.github.io.git
-cd kiran10299.github.io
+cd kiranshivakumar.com
 python -m http.server 8000
 ```
 
