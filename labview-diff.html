@@ -160,24 +160,35 @@ python server.py   # or double-click Start LabVIEW Diff Studio.bat</pre>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.65rem">
         <div>
           <span class="tag" style="font-size:.68rem;border-color:rgba(52,211,153,.45);color:#6ee7b7">100% CLIENT-SIDE · ZERO UPLOAD</span>
-          <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.25rem;margin:.35rem 0 0">Live Browser <code>.vi</code> / <code>.ctl</code> Binary Inspector &amp; Grep</h3>
+          <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.25rem;margin:.35rem 0 0">Live Browser <code>.vi</code> / <code>.ctl</code> Binary Diff &amp; Grep</h3>
         </div>
-        <button type="button" class="btn btn-ghost" onclick="loadSampleViBinary()" style="padding:.48rem .9rem;font-size:.8rem"><i class="fas fa-vial"></i> Load Sample ATE VI Stream</button>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" onclick="loadSampleTwoViDiff()" style="padding:.48rem .9rem;font-size:.8rem;background:linear-gradient(135deg,#10b981,#0ea5e9)"><i class="fas fa-code-compare"></i> Load Sample 2-VI Diff</button>
+          <button type="button" class="btn btn-ghost" onclick="loadSampleViBinary()" style="padding:.48rem .9rem;font-size:.8rem"><i class="fas fa-vial"></i> Load Single VI</button>
+        </div>
       </div>
       <p style="font-size:.86rem;color:var(--muted);margin-bottom:.9rem">
-        Drop any real LabVIEW <code>.vi</code> or <code>.ctl</code> file below. Your browser scans NI <code>RSRC</code> chunks (<code>BDHb</code>, <code>FPHb</code>, <code>VCTP</code>, <code>STRG</code>, <code>LIvi</code>), inflates zlib streams via <code>DecompressionStream('deflate')</code>, detects SCPI/VISA/Modbus/DLL calls, and lets you grep strings instantly.
+        Drop one <code>.vi</code>/<code>.ctl</code> to inspect &amp; grep, or drop <strong>VI-A (Base)</strong> &amp; <strong>VI-B (Target)</strong> side-by-side to diff SubVIs, SCPI/VISA/Modbus/DLL strings, and NI <code>RSRC</code> chunks (<code>BDHb</code>, <code>FPHb</code>, <code>VCTP</code>, <code>STRG</code>) directly in browser memory.
       </p>
-      <div class="vi-drop" id="viDropZone" onclick="document.getElementById('viFileInput').click()">
-        <input type="file" id="viFileInput" accept=".vi,.ctl,.lvlib,.lvclass" style="display:none">
-        <i class="fas fa-file-import" style="font-size:1.5rem;color:var(--c1);margin-bottom:.35rem"></i>
-        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600">Drop a <code>.vi</code> / <code>.ctl</code> file here or click to browse</div>
-        <div id="viFileStatus" style="font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--muted);margin-top:.25rem">Nothing is uploaded — everything runs in your browser memory.</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.85rem">
+        <div class="vi-drop" id="viDropZoneA" onclick="document.getElementById('viFileInputA').click()">
+          <input type="file" id="viFileInputA" accept=".vi,.ctl,.lvlib,.lvclass" style="display:none">
+          <i class="fas fa-file-import" style="font-size:1.35rem;color:var(--c1);margin-bottom:.3rem"></i>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:600">VI-A (Base / Old) &mdash; Drop or Browse</div>
+          <div id="viFileStatusA" style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);margin-top:.22rem">Single-VI inspect or Base for 2-VI Diff</div>
+        </div>
+        <div class="vi-drop" id="viDropZoneB" onclick="document.getElementById('viFileInputB').click()">
+          <input type="file" id="viFileInputB" accept=".vi,.ctl,.lvlib,.lvclass" style="display:none">
+          <i class="fas fa-code-compare" style="font-size:1.35rem;color:#34d399;margin-bottom:.3rem"></i>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:600">VI-B (Target / New) &mdash; Optional for Diff</div>
+          <div id="viFileStatusB" style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);margin-top:.22rem">Drop second .vi/.ctl to compare VI-A vs VI-B</div>
+        </div>
       </div>
       <div id="viInspectorOut" style="display:none">
         <div class="vi-res-grid">
           <div class="vi-box" id="viSummaryBox"></div>
           <div class="vi-box">
-            <input type="text" class="vi-grep-in" id="viGrepInput" placeholder="Grep extracted strings (e.g. VISA, SCPI, COM4, 502, .vi, .dll)..." oninput="renderViGrep()">
+            <input type="text" class="vi-grep-in" id="viGrepInput" placeholder="Filter / Grep strings or diff (e.g. VISA, SCPI, COM4, 502, .vi, .dll)..." oninput="renderViGrep()">
             <div id="viGrepResults"></div>
           </div>
         </div>
@@ -277,17 +288,22 @@ function renderInspector() {
 }
 renderInspector();
 
-// Zero-backend browser .vi/.ctl RSRC + zlib inspector
-let _viStrings = [];
-const viDrop = document.getElementById('viDropZone');
-const viInput = document.getElementById('viFileInput');
-viDrop.addEventListener('dragover', e => { e.preventDefault(); viDrop.classList.add('drag'); });
-viDrop.addEventListener('dragleave', () => viDrop.classList.remove('drag'));
-viDrop.addEventListener('drop', e => {
-  e.preventDefault(); viDrop.classList.remove('drag');
-  if (e.dataTransfer.files && e.dataTransfer.files[0]) inspectViFile(e.dataTransfer.files[0]);
-});
-viInput.addEventListener('change', e => { if (e.target.files[0]) inspectViFile(e.target.files[0]); });
+// Zero-backend browser .vi/.ctl RSRC + zlib inspector & 2-VI diff
+let _viA = null, _viB = null, _viStrings = [], _viDiffRows = null;
+
+function wireViDrop(zoneId, inputId, slot) {
+  const z = document.getElementById(zoneId);
+  const inp = document.getElementById(inputId);
+  z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('drag'); });
+  z.addEventListener('dragleave', () => z.classList.remove('drag'));
+  z.addEventListener('drop', e => {
+    e.preventDefault(); z.classList.remove('drag');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) readViSlot(slot, e.dataTransfer.files[0]);
+  });
+  inp.addEventListener('change', e => { if (e.target.files[0]) readViSlot(slot, e.target.files[0]); });
+}
+wireViDrop('viDropZoneA', 'viFileInputA', 'A');
+wireViDrop('viDropZoneB', 'viFileInputB', 'B');
 
 function extractStringsFromBytes(bytes) {
   const out = [];
@@ -295,10 +311,7 @@ function extractStringsFromBytes(bytes) {
   for (let i = 0; i < bytes.length; i++) {
     const b = bytes[i];
     if (b >= 32 && b <= 126) cur.push(String.fromCharCode(b));
-    else {
-      if (cur.length >= 4) out.push(cur.join(''));
-      cur = [];
-    }
+    else { if (cur.length >= 4) out.push(cur.join('')); cur = []; }
   }
   if (cur.length >= 4) out.push(cur.join(''));
   return out;
@@ -316,10 +329,8 @@ async function tryInflateZlib(slice) {
   } catch { return null; }
 }
 
-async function inspectViBuffer(name, buf) {
+async function parseViBuffer(name, buf) {
   const u8 = new Uint8Array(buf);
-  const statusEl = document.getElementById('viFileStatus');
-  statusEl.textContent = `Parsing ${name} (${(u8.length/1024).toFixed(1)} KB)...`;
   const isRsrc = u8.length >= 4 && u8[0]===0x52 && u8[1]===0x53 && u8[2]===0x52 && u8[3]===0x43;
   const knownTags = ['BDHb','FPHb','VCTP','STRG','LIvi','LVSR','CONP','BDPW','VERS','ICON','icl8'];
   const rawAscii = new TextDecoder('latin1').decode(u8);
@@ -336,54 +347,120 @@ async function inspectViBuffer(name, buf) {
       }
     }
   }
-  _viStrings = Array.from(seen).filter(s => /[A-Za-z0-9]/.test(s)).slice(0, 2500);
-  const lower = _viStrings.map(s => s.toLowerCase());
+  const strings = Array.from(seen).filter(s => /[A-Za-z0-9]/.test(s)).slice(0, 2500);
+  const lower = strings.map(s => s.toLowerCase());
   const flags = [];
   if (lower.some(s => s.includes('visa') || s.includes('gpib') || s.includes('meas:') || s.includes('*idn?'))) flags.push('SCPI / NI-VISA');
   if (lower.some(s => s.includes('modbus') || s.includes(':502'))) flags.push('Modbus');
   if (lower.some(s => /\bcom\d+\b/.test(s) || s.includes('asrl'))) flags.push('Serial / COM');
   if (lower.some(s => s.includes('.dll'))) flags.push('External DLL');
-  const subvis = _viStrings.filter(s => /\.(vi|ctl)$/i.test(s)).slice(0, 12);
-
-  document.getElementById('viSummaryBox').innerHTML = `
-    <div style="font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--c1);margin-bottom:.45rem">${name} &middot; ${(u8.length/1024).toFixed(1)} KB</div>
-    <div style="font-size:.82rem;line-height:1.6">
-      <b>RSRC Header:</b> ${isRsrc ? 'Valid NI RSRC' : 'Synthetic / Non-RSRC'}<br>
-      <b>Chunks Detected:</b> ${foundTags.length ? foundTags.map(t=>`<code>${t}</code>`).join(' ') : 'N/A'}<br>
-      <b>Decompressed Streams:</b> ${zlibStreams} zlib blocks<br>
-      <b>Extracted Strings:</b> ${_viStrings.length}<br>
-      <b>Protocols / APIs:</b> ${flags.length ? flags.join(', ') : 'General / Pure G'}<br>
-      ${subvis.length ? `<b>Referenced VIs/CTLs:</b><br>${subvis.map(v=>`<code>${v}</code>`).join('<br>')}` : ''}
-    </div>`;
-  document.getElementById('viInspectorOut').style.display = 'block';
-  statusEl.textContent = `Parsed ${name} — ${_viStrings.length} strings ready to grep.`;
-  renderViGrep();
+  const subvis = strings.filter(s => /\.(vi|ctl)$/i.test(s));
+  return { name, size: u8.length, isRsrc, foundTags, zlibStreams, strings, stringSet: new Set(strings), flags, subvis };
 }
 
-function inspectViFile(file) {
+async function handleViSlot(slot, name, buf) {
+  const statusEl = document.getElementById('viFileStatus' + slot);
+  statusEl.textContent = `Parsing ${name}...`;
+  const parsed = await parseViBuffer(name, buf);
+  if (slot === 'A') _viA = parsed; else _viB = parsed;
+  statusEl.textContent = `${parsed.name} (${(parsed.size/1024).toFixed(1)} KB · ${parsed.strings.length} strings)`;
+  renderViState();
+}
+
+function readViSlot(slot, file) {
   const r = new FileReader();
-  r.onload = () => inspectViBuffer(file.name, r.result);
+  r.onload = () => handleViSlot(slot, file.name, r.result);
   r.readAsArrayBuffer(file);
+}
+
+function escHtml(s) { return s.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])); }
+
+function renderViState() {
+  if (!_viA && !_viB) return;
+  document.getElementById('viInspectorOut').style.display = 'block';
+  const sum = document.getElementById('viSummaryBox');
+  if (_viA && _viB) {
+    const added = _viB.strings.filter(s => !_viA.stringSet.has(s));
+    const removed = _viA.strings.filter(s => !_viB.stringSet.has(s));
+    const addSub = added.filter(s => /\.(vi|ctl)$/i.test(s));
+    const remSub = removed.filter(s => /\.(vi|ctl)$/i.test(s));
+    const kbDelta = ((_viB.size - _viA.size) / 1024).toFixed(1);
+    sum.innerHTML = `
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.74rem;color:#34d399;margin-bottom:.45rem">2-VI DIFF: ${escHtml(_viA.name)} &rarr; ${escHtml(_viB.name)}</div>
+      <div style="font-size:.82rem;line-height:1.6">
+        <b>Size Delta:</b> ${(kbDelta >= 0 ? '+' : '') + kbDelta} KB (${(_viA.size/1024).toFixed(1)} &rarr; ${(_viB.size/1024).toFixed(1)} KB)<br>
+        <b>Chunks (A &rarr; B):</b> ${_viA.foundTags.length} &rarr; ${_viB.foundTags.length} NI tags &middot; zlib ${_viA.zlibStreams} &rarr; ${_viB.zlibStreams}<br>
+        <b>String Delta:</b> <span style="color:#34d399">+${added.length} added</span> / <span style="color:#fb7185">-${removed.length} removed</span><br>
+        <b>SubVIs / CTLs Added:</b> ${addSub.length ? addSub.map(v=>`<code>+${escHtml(v)}</code>`).join(' ') : 'None'}<br>
+        <b>SubVIs / CTLs Removed:</b> ${remSub.length ? remSub.map(v=>`<code>-${escHtml(v)}</code>`).join(' ') : 'None'}<br>
+        <b>Protocols (B):</b> ${_viB.flags.length ? _viB.flags.join(', ') : 'General / Pure G'}
+      </div>`;
+    _viDiffRows = [
+      ...added.map(s => ({ k: '+', s })),
+      ...removed.map(s => ({ k: '-', s }))
+    ];
+  } else {
+    const v = _viA || _viB;
+    _viDiffRows = null;
+    _viStrings = v.strings;
+    sum.innerHTML = `
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--c1);margin-bottom:.45rem">${escHtml(v.name)} &middot; ${(v.size/1024).toFixed(1)} KB</div>
+      <div style="font-size:.82rem;line-height:1.6">
+        <b>RSRC Header:</b> ${v.isRsrc ? 'Valid NI RSRC' : 'Synthetic / Non-RSRC'}<br>
+        <b>Chunks Detected:</b> ${v.foundTags.length ? v.foundTags.map(t=>`<code>${t}</code>`).join(' ') : 'N/A'}<br>
+        <b>Decompressed Streams:</b> ${v.zlibStreams} zlib blocks<br>
+        <b>Extracted Strings:</b> ${v.strings.length}<br>
+        <b>Protocols / APIs:</b> ${v.flags.length ? v.flags.join(', ') : 'General / Pure G'}<br>
+        ${v.subvis.length ? `<b>Referenced VIs/CTLs:</b><br>${v.subvis.slice(0,12).map(x=>`<code>${escHtml(x)}</code>`).join('<br>')}` : ''}
+      </div>`;
+  }
+  renderViGrep();
 }
 
 function renderViGrep() {
   const q = (document.getElementById('viGrepInput').value || '').trim().toLowerCase();
+  const out = document.getElementById('viGrepResults');
+  if (_viDiffRows) {
+    const hits = q ? _viDiffRows.filter(r => r.s.toLowerCase().includes(q)) : _viDiffRows;
+    const shown = hits.slice(0, 120);
+    out.innerHTML =
+      `<div style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);margin-bottom:.35rem">${hits.length} diff entries (+ added / - removed)</div>` +
+      shown.map(r => `<div class="vi-str-row" style="color:${r.k==='+'?'#6ee7b7':'#fda4af'}">${r.k} ${escHtml(r.s)}</div>`).join('');
+    return;
+  }
   const hits = q ? _viStrings.filter(s => s.toLowerCase().includes(q)) : _viStrings;
   const shown = hits.slice(0, 120);
-  document.getElementById('viGrepResults').innerHTML =
+  out.innerHTML =
     `<div style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);margin-bottom:.35rem">${hits.length} matches${hits.length>120?' (showing first 120)':''}</div>` +
-    shown.map(s => `<div class="vi-str-row">${s.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</div>`).join('');
+    shown.map(s => `<div class="vi-str-row">${escHtml(s)}</div>`).join('');
 }
 
-function loadSampleViBinary() {
+async function loadSampleViBinary() {
+  _viB = null;
+  document.getElementById('viFileStatusB').textContent = 'Drop second .vi/.ctl to compare VI-A vs VI-B';
   const sampleText = [
     'RSRC','LVSR','BDHb','FPHb','VCTP','STRG','LIvi',
     '*IDN?','MEAS:VOLT:DC?','OUTP ON','GPIB0::12::INSTR','TCPIP0::192.168.10.25::502::SOCKET',
     'COM4','FX5U_Safety_Interlock.vi','Hal_PowerSupply_Write.vi','Limits_5kV_ATE.ctl',
     'State_Init','State_Precharge_TON','State_HV_Sweep','State_Safe_Discharge','kernel32.dll'
   ].join('\0');
-  const bytes = new TextEncoder().encode(sampleText);
-  inspectViBuffer('Sample_5kV_ATE_Main.vi', bytes.buffer);
+  await handleViSlot('A', 'Sample_5kV_ATE_v01.vi', new TextEncoder().encode(sampleText).buffer);
+}
+
+async function loadSampleTwoViDiff() {
+  const a = [
+    'RSRC','LVSR','BDHb','FPHb','VCTP','STRG',
+    '*IDN?','MEAS:VOLT:DC?','COM4','Legacy_Serial_Poll.vi','FX5U_Interlock_v1.vi','Limits_v1.ctl',
+    'State_Init','State_Manual_Ramp','State_Stop'
+  ].join('\0');
+  const b = [
+    'RSRC','LVSR','BDHb','FPHb','VCTP','STRG','LIvi',
+    '*IDN?','MEAS:VOLT:DC?','OUTP ON','TCPIP0::192.168.10.25::502::SOCKET',
+    'HAL_Modbus_AsyncPool.vi','FX5U_Safety_Interlock_v2.vi','Limits_5kV_v2.ctl',
+    'State_Init','State_Precharge_TON','State_HV_Sweep','State_Safe_Discharge'
+  ].join('\0');
+  await handleViSlot('A', 'HFRR_ADV_v01.vi', new TextEncoder().encode(a).buffer);
+  await handleViSlot('B', 'HFRR_ADV_v02.vi', new TextEncoder().encode(b).buffer);
 }
 </script>
 <script src="ask-widget.js" defer></script>
