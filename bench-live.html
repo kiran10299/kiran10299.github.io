@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Live Instrument Bench Console | SCPI &amp; Modbus TCP | Kiran Shivakumar</title>
+<meta name="description" content="Connect your browser to real bench hardware over localhost bench_bridge.py (127.0.0.1:8765) or built-in Keysight 34461A / GM10 Modbus simulator. Live strip chart, alarms & CSV export." />
+<link rel="canonical" href="https://kiranshivakumar.com/bench-live.html" />
+<meta property="og:title" content="Live Instrument Bench Console | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/bench-live.html" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.16);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--c2:#a78bfa;--ok:#34d399;--warn:#facc15;--err:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.55rem .75rem;flex-wrap:wrap;padding:.6rem 1.1rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.58rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#0ea5e9,#10b981);color:#04121a;display:grid;place-items:center;font-weight:800}
+.brand b{font-family:'Space Grotesk';font-size:.98rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.63rem;color:var(--c1)}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:33px;padding:0 .75rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.76rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.ok{background:rgba(52,211,153,.16);border-color:var(--ok);color:#6ee7b7}
+.btn.err{background:rgba(244,63,94,.16);border-color:var(--err);color:#fda4af}
+.btn.primary{background:linear-gradient(135deg,#0891b2,#7c3aed);border:0;color:#fff}
+.spacer{flex:1}
+.pill{padding:3px 9px;border-radius:99px;font-family:'JetBrains Mono';font-size:.66rem;border:1px solid var(--border);background:#070d1a}
+.pill.live{border-color:var(--ok);color:#6ee7b7}
+.pill.sim{border-color:var(--warn);color:#fde047}
+
+main{max-width:1340px;margin:0 auto;padding:1rem 1.1rem 2rem;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:1rem}
+@media(max-width:960px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.ct{font-family:'JetBrains Mono';font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
+@media(max-width:600px){.kgrid{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#060c18;border:1px solid var(--border);border-radius:10px;padding:.55rem .7rem}
+.kpi small{display:block;font-family:'JetBrains Mono';font-size:.6rem;color:var(--muted)}
+.kpi b{font-family:'JetBrains Mono';font-size:1.15rem;color:#fff}
+.kpi.alarm{border-color:var(--err);background:rgba(244,63,94,.12)}
+#chartCv{width:100%;height:260px;background:#040812;border:1px solid rgba(56,189,248,.22);border-radius:10px;display:block}
+.scpi-row{display:flex;gap:.45rem;flex-wrap:wrap}
+.scpi-row input{flex:1;min-width:160px;height:35px;padding:0 .7rem;border-radius:8px;border:1px solid var(--border);background:#040812;font-family:'JetBrains Mono';font-size:.82rem}
+.quick{display:flex;gap:.4rem;flex-wrap:wrap}
+.log{height:210px;overflow-y:auto;background:#040812;border:1px solid var(--border);border-radius:10px;padding:.65rem;font-family:'JetBrains Mono';font-size:.73rem;line-height:1.5;color:#cbd5e1}
+.log .tx{color:#38bdf8}.log .rx{color:#34d399}.log .er{color:#fda4af}.log .sys{color:#facc15}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem}
+@media(max-width:520px){.mgrid{grid-template-columns:repeat(2,1fr)}}
+.mcell{background:#060c18;border:1px solid var(--border);border-radius:9px;padding:.5rem;font-family:'JetBrains Mono'}
+.mcell small{display:block;font-size:.59rem;color:var(--muted)}
+.mcell b{font-size:.98rem;color:#a78bfa}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;font-size:.78rem;color:#cbd5e1}
+.row input[type=number],.row input[type=text]{width:92px;height:30px;padding:0 .5rem;border-radius:7px;border:1px solid var(--border);background:#040812;font-family:'JetBrains Mono';font-size:.76rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic"><i class="fas fa-satellite-dish"></i></div>
+    <div><b>Live Instrument Bench Console</b><small>SCPI · SERIAL · MODBUS TCP · BENCH_BRIDGE.PY</small></div>
+  </div>
+  <span id="connPill" class="pill sim">IN-BROWSER SIM</span>
+  <button type="button" class="btn ok" id="btnPoll"><i class="fas fa-play"></i> Start Logging</button>
+  <button type="button" class="btn" id="btnProbe"><i class="fas fa-plug"></i> Probe 127.0.0.1:8765</button>
+  <button type="button" class="btn" id="btnCsv"><i class="fas fa-file-csv"></i> Export CSV</button>
+  <div class="spacer"></div>
+  <a href="device-agent/README.md" class="btn"><i class="fas fa-book"></i> Bridge Docs</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <section class="card">
+    <div class="ct">
+      <span>Live Dual-Trace Instrument Strip Chart</span>
+      <div class="row">
+        <label>Hi Alarm (V): <input id="hiLim" type="number" step="0.5" value="24.5" /></label>
+        <label>Lo Alarm (V): <input id="loLim" type="number" step="0.5" value="0.0" /></label>
+        <button type="button" class="btn" id="btnClear" style="height:28px;font-size:.7rem">Clear</button>
+      </div>
+    </div>
+    <div class="kgrid">
+      <div class="kpi" id="kVoltCard"><small>DC Voltage (V)</small><b id="kVolt" style="color:var(--c1)">--</b></div>
+      <div class="kpi"><small>DC Current (A)</small><b id="kCurr" style="color:var(--ok)">--</b></div>
+      <div class="kpi"><small>Frequency (Hz)</small><b id="kFreq" style="color:var(--warn)">--</b></div>
+      <div class="kpi"><small>Samples Logged</small><b id="kCount" style="color:var(--c2)">0</b></div>
+    </div>
+    <canvas id="chartCv" width="760" height="260"></canvas>
+    <div class="ct"><span>Modbus TCP Holding Registers (FC 0x03 · GM10)</span><span id="mbStatus">Unit 1 · Addr 40001..40008</span></div>
+    <div class="mgrid" id="mbGrid"></div>
+    <div class="row" style="justify-content:space-between;color:var(--muted);font-size:.74rem">
+      <span>To drive real hardware locally: <code>python device-agent/bench_bridge.py --port 8765</code> (or <code>--sim</code>).</span>
+      <span id="outState">OUTPUT: <b style="color:var(--err)">OFF</b></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="ct"><span>SCPI Command Terminal</span><span>Keysight 34461A / TCP 5025</span></div>
+    <div class="scpi-row">
+      <input id="scpiIn" type="text" value="*IDN?" placeholder="Enter SCPI command..." />
+      <button type="button" class="btn primary" id="btnSend"><i class="fas fa-paper-plane"></i> Send</button>
+    </div>
+    <div class="quick">
+      <button type="button" class="btn" data-cmd="*IDN?">*IDN?</button>
+      <button type="button" class="btn ok" data-cmd="OUTP ON">OUTP ON</button>
+      <button type="button" class="btn err" data-cmd="OUTP OFF">OUTP OFF</button>
+      <button type="button" class="btn" data-cmd="MEAS:VOLT:DC?">MEAS:VOLT:DC?</button>
+      <button type="button" class="btn" data-cmd="MEAS:CURR:DC?">MEAS:CURR:DC?</button>
+      <button type="button" class="btn" data-cmd="SYST:ERR?">SYST:ERR?</button>
+      <button type="button" class="btn" data-cmd="*RST">*RST</button>
+    </div>
+    <div class="log" id="logBox"></div>
+    <div class="ct"><span>Local Bridge Endpoint</span><span id="bridgeVer">Offline (SIM active)</span></div>
+    <div class="row">
+      <label style="flex:1">URL: <input id="bridgeUrl" type="text" value="http://127.0.0.1:8765" style="width:190px" /></label>
+      <button type="button" class="btn" id="btnJson"><i class="fas fa-download"></i> JSON Log</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const cv = document.getElementById('chartCv'), ctx = cv.getContext('2d');
+  const logBox = document.getElementById('logBox'), mbGrid = document.getElementById('mbGrid');
+  let useBridge = false, polling = false, pollTimer = null, simOutOn = false;
+  const startT = performance.now() / 1000;
+  const rows = []; // {ts, v, i, f, regs}
+
+  for (let k = 0; k < 8; k++) {
+    mbGrid.insertAdjacentHTML('beforeend', `<div class="mcell"><small>4000${k+1} (CH${k+1})</small><b id="mb${k}">--</b></div>`);
+  }
+
+  function addLog(cls, tag, msg) {
+    const t = new Date().toLocaleTimeString();
+    const div = document.createElement('div');
+    div.className = cls;
+    div.textContent = `[${t}] ${tag} ${msg}`;
+    logBox.appendChild(div);
+    while (logBox.children.length > 120) logBox.removeChild(logBox.firstChild);
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  function simScpi(cmd) {
+    const c = cmd.trim().toUpperCase(), t = performance.now() / 1000 - startT;
+    if (c === '*IDN?') return 'KEYSIGHT TECHNOLOGIES,34461A,MY57201948,A.03.01 (BROWSER-SIM)';
+    if (c === '*RST') { simOutOn = false; return 'OK'; }
+    if (c === 'OUTP ON') { simOutOn = true; return 'OK'; }
+    if (c === 'OUTP OFF') { simOutOn = false; return 'OK'; }
+    if (c === 'MEAS:VOLT:DC?' || c === 'READ?') return ((simOutOn ? 24.0 : 0.002) + 0.35 * Math.sin(t * 1.4) + (Math.random() - 0.5) * 0.14).toFixed(5);
+    if (c === 'MEAS:CURR:DC?') return ((simOutOn ? 1.42 : 0.0001) + 0.08 * Math.cos(t * 1.1) + (Math.random() - 0.5) * 0.02).toFixed(5);
+    if (c === 'MEAS:FREQ?') return (50.0 + 0.06 * Math.sin(t * 0.7)).toFixed(4);
+    if (c === 'SYST:ERR?') return '+0,"No error"';
+    return `-113,"Undefined header: ${cmd.slice(0, 28)}"`;
+  }
+
+  async function probeBridge() {
+    const url = document.getElementById('bridgeUrl').value.replace(/\/+$/, '');
+    try {
+      const ctrl = new AbortController();
+      const id = setTimeout(() => ctrl.abort(), 900);
+      const r = await fetch(url + '/api/status', { signal: ctrl.signal });
+      clearTimeout(id);
+      const d = await r.json();
+      if (d.ok) {
+        useBridge = true;
+        document.getElementById('connPill').textContent = d.sim ? 'BRIDGE LIVE (SIM)' : 'BRIDGE LIVE (HW)';
+        document.getElementById('connPill').className = 'pill live';
+        document.getElementById('bridgeVer').textContent = `bench_bridge v${d.version} · pyserial=${d.has_pyserial}`;
+        addLog('sys', 'SYS', `Connected to ${url} (sim=${d.sim})`);
+        return true;
+      }
+    } catch {}
+    useBridge = false;
+    document.getElementById('connPill').textContent = 'IN-BROWSER SIM';
+    document.getElementById('connPill').className = 'pill sim';
+    document.getElementById('bridgeVer').textContent = 'Offline (built-in SIM active)';
+    addLog('sys', 'SYS', 'No local bench_bridge.py detected — running built-in Keysight/GM10 simulator.');
+    return false;
+  }
+
+  async function sendScpi(cmd, quiet = false) {
+    if (!quiet) addLog('tx', 'TX>', cmd);
+    const url = document.getElementById('bridgeUrl').value.replace(/\/+$/, '');
+    try {
+      let reply;
+      if (useBridge) {
+        const r = await fetch(url + '/api/scpi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cmd }) });
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error || 'Bridge error');
+        reply = d.reply;
+      } else {
+        reply = simScpi(cmd);
+      }
+      if (cmd.toUpperCase() === 'OUTP ON') { simOutOn = true; document.getElementById('outState').innerHTML = 'OUTPUT: <b style="color:var(--ok)">ON (24 V)</b>'; }
+      if (cmd.toUpperCase() === 'OUTP OFF' || cmd.toUpperCase() === '*RST') { simOutOn = false; document.getElementById('outState').innerHTML = 'OUTPUT: <b style="color:var(--err)">OFF</b>'; }
+      if (!quiet) addLog('rx', 'RX<', reply);
+      return reply;
+    } catch (err) {
+      addLog('er', 'ERR', err.message);
+      return '';
+    }
+  }
+
+  async function readModbus() {
+    const url = document.getElementById('bridgeUrl').value.replace(/\/+$/, '');
+    if (useBridge) {
+      try {
+        const r = await fetch(url + '/api/modbus', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ addr: 0, count: 8 }) });
+        const d = await r.json();
+        if (d.ok && Array.isArray(d.registers)) return d.registers;
+      } catch {}
+    }
+    const t = performance.now() / 1000 - startT;
+    return Array.from({ length: 8 }, (_, k) => Math.round(230 + 35 * Math.sin(t * 0.9 + k * 0.65) + (simOutOn ? 140 : 0)));
+  }
+
+  function drawChart() {
+    const w = cv.width, h = cv.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#040812'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(56,189,248,0.12)'; ctx.lineWidth = 1;
+    for (let y = 0; y <= 4; y++) { const py = 18 + (h - 36) * y / 4; ctx.beginPath(); ctx.moveTo(42, py); ctx.lineTo(w - 14, py); ctx.stroke(); }
+    for (let x = 0; x <= 6; x++) { const px = 42 + (w - 56) * x / 6; ctx.beginPath(); ctx.moveTo(px, 18); ctx.lineTo(px, h - 18); ctx.stroke(); }
+
+    const hi = parseFloat(document.getElementById('hiLim').value) || 24.5;
+    const lo = parseFloat(document.getElementById('loLim').value) || 0;
+    const vMax = 28, vMin = -1, iMax = 2.2;
+    const mapY = (val, min, max) => h - 18 - ((val - min) / (max - min)) * (h - 36);
+
+    // Alarm line
+    ctx.strokeStyle = 'rgba(244,63,94,0.55)'; ctx.setLineDash([5, 4]);
+    const yHi = mapY(hi, vMin, vMax); ctx.beginPath(); ctx.moveTo(42, yHi); ctx.lineTo(w - 14, yHi); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#64748b'; ctx.font = '10px monospace';
+    ctx.fillText('28V', 8, 22); ctx.fillText('14V', 8, h / 2 + 3); ctx.fillText('0V', 14, h - 16);
+    ctx.fillStyle = '#fda4af'; ctx.fillText(`HI ${hi}V`, w - 68, Math.max(14, yHi - 4));
+
+    const view = rows.slice(-90);
+    if (view.length < 2) return;
+    const drawLine = (fn, col) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+      view.forEach((pt, idx) => {
+        const px = 42 + (w - 56) * idx / Math.max(1, view.length - 1);
+        const py = fn(pt);
+        if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    };
+    drawLine(p => mapY(p.v, vMin, vMax), '#22d3ee');
+    drawLine(p => mapY(p.i, 0, iMax), '#34d399');
+  }
+
+  async function sampleOnce() {
+    const [vs, cs, fs, regs] = await Promise.all([
+      sendScpi('MEAS:VOLT:DC?', true),
+      sendScpi('MEAS:CURR:DC?', true),
+      sendScpi('MEAS:FREQ?', true),
+      readModbus()
+    ]);
+    const v = parseFloat(vs) || 0, i = parseFloat(cs) || 0, f = parseFloat(fs) || 50;
+    const hi = parseFloat(document.getElementById('hiLim').value), lo = parseFloat(document.getElementById('loLim').value);
+    const alarm = v > hi || v < lo;
+    document.getElementById('kVolt').textContent = v.toFixed(3);
+    document.getElementById('kCurr').textContent = i.toFixed(3);
+    document.getElementById('kFreq').textContent = f.toFixed(2);
+    document.getElementById('kVoltCard').classList.toggle('alarm', alarm);
+    regs.slice(0, 8).forEach((rv, idx) => { document.getElementById(`mb${idx}`).textContent = rv; });
+    rows.push({ ts: new Date().toISOString(), v, i, f, regs });
+    document.getElementById('kCount').textContent = rows.length;
+    drawChart();
+  }
+
+  function setPolling(on) {
+    polling = on;
+    const btn = document.getElementById('btnPoll');
+    btn.innerHTML = on ? '<i class="fas fa-pause"></i> Stop Logging' : '<i class="fas fa-play"></i> Start Logging';
+    btn.className = on ? 'btn err' : 'btn ok';
+    clearInterval(pollTimer);
+    if (on) { sampleOnce(); pollTimer = setInterval(sampleOnce, 500); }
+  }
+
+  document.getElementById('btnPoll').onclick = () => setPolling(!polling);
+  document.getElementById('btnProbe').onclick = probeBridge;
+  document.getElementById('btnClear').onclick = () => { rows.length = 0; document.getElementById('kCount').textContent = '0'; drawChart(); };
+  document.getElementById('btnSend').onclick = () => sendScpi(document.getElementById('scpiIn').value);
+  document.getElementById('scpiIn').addEventListener('keydown', e => { if (e.key === 'Enter') sendScpi(e.target.value); });
+  document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => { document.getElementById('scpiIn').value = b.dataset.cmd; sendScpi(b.dataset.cmd); });
+  document.getElementById('btnCsv').onclick = () => {
+    const csv = ['timestamp,voltage_v,current_a,freq_hz,reg0,reg1,reg2,reg3'].concat(rows.map(r => `${r.ts},${r.v},${r.i},${r.f},${(r.regs||[]).slice(0,4).join(',')}`)).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'bench_log.csv'; a.click();
+  };
+  document.getElementById('btnJson').onclick = () => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' })); a.download = 'bench_log.json'; a.click();
+  };
+
+  addLog('sys', 'SYS', 'Console ready. Click OUTP ON to energize simulated 24 V rail, or start device-agent/bench_bridge.py locally.');
+  simOutOn = true;
+  document.getElementById('outState').innerHTML = 'OUTPUT: <b style="color:var(--ok)">ON (24 V)</b>';
+  setPolling(true);
+  // Populate 6 initial samples quickly so chart looks alive immediately
+  for (let k = 0; k < 5; k++) sampleOnce();
+})();
+</script>
+</body>
+</html>

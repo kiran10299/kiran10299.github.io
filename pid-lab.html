@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interactive PID &amp; Control-Loop Tuning Lab | Kiran Shivakumar</title>
+<meta name="description" content="Tune Kp, Ki, Kd, inertia, anti-windup, and derivative filtering live on an RF Antenna Gimbal Servo, 5 kV Thermal Chamber, or DC Motor. Real RK2 ODE integration + LabVIEW/ST/Python export." />
+<link rel="canonical" href="https://kiranshivakumar.com/pid-lab.html" />
+<meta property="og:title" content="Interactive PID &amp; Control-Loop Tuning Lab | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/pid-lab.html" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.16);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--c2:#a78bfa;--ok:#34d399;--warn:#facc15;--err:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.55rem .75rem;flex-wrap:wrap;padding:.6rem 1.1rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.58rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#a78bfa,#22d3ee);color:#04121a;display:grid;place-items:center;font-weight:800}
+.brand b{font-family:'Space Grotesk';font-size:.98rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.63rem;color:var(--c1)}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:33px;padding:0 .75rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.76rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.on{background:rgba(34,211,238,.18);border-color:var(--c1);color:#fff}
+.spacer{flex:1}
+main{max-width:1340px;margin:0 auto;padding:1rem 1.1rem 2rem;display:grid;grid-template-columns:330px minmax(0,1fr);gap:1rem}
+@media(max-width:960px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.ct{font-family:'JetBrains Mono';font-size:.67rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);display:flex;justify-content:space-between;align-items:center}
+.ctrl{display:flex;flex-direction:column;gap:3px;font-size:.76rem;color:#cbd5e1}
+.ctrl-r{display:flex;justify-content:space-between}
+.ctrl-r output{font-family:'JetBrains Mono';font-size:.74rem;color:var(--c1)}
+input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
+.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
+@media(max-width:600px){.kgrid{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#060c18;border:1px solid var(--border);border-radius:10px;padding:.55rem .7rem}
+.kpi small{display:block;font-family:'JetBrains Mono';font-size:.59rem;color:var(--muted)}
+.kpi b{font-family:'JetBrains Mono';font-size:1.1rem;color:#fff}
+.plot-row{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:.75rem;align-items:stretch}
+@media(max-width:720px){.plot-row{grid-template-columns:1fr}}
+canvas{background:#040812;border:1px solid rgba(56,189,248,.22);border-radius:10px;display:block}
+#respCv{width:100%;height:285px}
+#plantCv{width:100%;height:285px}
+pre{background:#040812;border:1px solid var(--border);border-radius:10px;padding:.8rem;font-family:'JetBrains Mono';font-size:.74rem;line-height:1.5;color:#cbd5e1;overflow-x:auto}
+.tog{display:flex;gap:.5rem;align-items:center;font-size:.75rem;color:#cbd5e1;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic"><i class="fas fa-wave-square"></i></div>
+    <div><b>PID &amp; Control-Loop Tuning Lab</b><small>REAL RK2 ODE SOLVER · LABVIEW / ST / PYTHON</small></div>
+  </div>
+  <select id="plantSel" class="btn" style="background:#0f172a;border-color:rgba(34,211,238,.45)">
+    <option value="gimbal">RF Gimbal Elevation Servo</option>
+    <option value="thermal">5 kV Thermal Chamber</option>
+    <option value="motor">DC Motor Velocity Loop</option>
+  </select>
+  <button type="button" class="btn" id="btnAutoTune"><i class="fas fa-wand-magic-sparkles"></i> Well-Damped Preset</button>
+  <button type="button" class="btn" id="btnDisturb"><i class="fas fa-bolt"></i> Step Disturbance</button>
+  <div class="spacer"></div>
+  <a href="twin3d.html?model=rf_gimbal" class="btn"><i class="fas fa-cubes"></i> 3D RF Gimbal</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <aside class="card">
+    <div class="ct"><span>PID Controller Gains</span><span>Fixed dt = 10 ms</span></div>
+    <div class="ctrl"><div class="ctrl-r"><span>Proportional (Kp)</span><output id="oKp">8.0</output></div><input id="rKp" type="range" min="0" max="30" step="0.2" value="8.0" /></div>
+    <div class="ctrl"><div class="ctrl-r"><span>Integral (Ki)</span><output id="oKi">2.4</output></div><input id="rKi" type="range" min="0" max="15" step="0.1" value="2.4" /></div>
+    <div class="ctrl"><div class="ctrl-r"><span>Derivative (Kd)</span><output id="oKd">2.6</output></div><input id="rKd" type="range" min="0" max="10" step="0.1" value="2.6" /></div>
+    <div class="ctrl"><div class="ctrl-r"><span>Setpoint Target</span><output id="oSp">45</output></div><input id="rSp" type="range" min="10" max="80" step="1" value="45" /></div>
+    <div class="ctrl"><div class="ctrl-r"><span>Load Inertia / Lag</span><output id="oIn">1.0×</output></div><input id="rIn" type="range" min="0.4" max="2.5" step="0.1" value="1.0" /></div>
+    <label class="tog"><input id="chkAw" type="checkbox" checked /> Anti-Windup Clamp (Actuator ±100%)</label>
+    <label class="tog"><input id="chkDf" type="checkbox" checked /> Derivative Low-Pass Filter (τ = 30 ms)</label>
+    <div class="ct" style="margin-top:4px"><span>Quick Modes</span><span>Try It</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.45rem">
+      <button type="button" class="btn" id="pUnder">Underdamped</button>
+      <button type="button" class="btn" id="pCritical">Critically Damped</button>
+      <button type="button" class="btn" id="pPOnly">P-Only (SSE)</button>
+      <button type="button" class="btn" id="pUnstable">Ringing / Windup</button>
+    </div>
+  </aside>
+
+  <section class="card">
+    <div class="kgrid">
+      <div class="kpi"><small>Overshoot (%)</small><b id="kOs" style="color:var(--warn)">--</b></div>
+      <div class="kpi"><small>Rise Time 10–90% (s)</small><b id="kRise" style="color:var(--c1)">--</b></div>
+      <div class="kpi"><small>Settling ±2% (s)</small><b id="kSettle" style="color:var(--ok)">--</b></div>
+      <div class="kpi"><small>Steady-State Error</small><b id="kSse" style="color:var(--c2)">--</b></div>
+    </div>
+    <div class="plot-row">
+      <canvas id="respCv" width="720" height="285"></canvas>
+      <canvas id="plantCv" width="210" height="285"></canvas>
+    </div>
+    <div class="ct">
+      <span>Generated Controller Code</span>
+      <div style="display:flex;gap:.35rem">
+        <button type="button" class="btn on" data-lang="lv">LabVIEW Formula</button>
+        <button type="button" class="btn" data-lang="st">IEC-61131-3 ST</button>
+        <button type="button" class="btn" data-lang="py">Python</button>
+        <button type="button" class="btn" id="btnCopy"><i class="fas fa-copy"></i> Copy</button>
+      </div>
+    </div>
+    <pre id="codeOut"></pre>
+  </section>
+</main>
+
+<script>
+(() => {
+  const respCv = document.getElementById('respCv'), rCtx = respCv.getContext('2d');
+  const plantCv = document.getElementById('plantCv'), pCtx = plantCv.getContext('2d');
+  let plant = 'gimbal', lang = 'lv', disturbOn = false, simData = [], animIdx = 0;
+
+  const PRESETS = {
+    gimbal:  { kp: 8.0, ki: 2.4, kd: 2.6, sp: 45, unit: '°',   label: 'Elevation (°)',   tEnd: 6.0 },
+    thermal: { kp: 5.4, ki: 0.9, kd: 3.2, sp: 65, unit: '°C',  label: 'Chamber Temp (°C)', tEnd: 12.0 },
+    motor:   { kp: 3.8, ki: 6.2, kd: 0.2, sp: 60, unit: 'RPS', label: 'Shaft Speed (RPS)', tEnd: 6.0 }
+  };
+
+  function getParams() {
+    return {
+      kp: +document.getElementById('rKp').value,
+      ki: +document.getElementById('rKi').value,
+      kd: +document.getElementById('rKd').value,
+      sp: +document.getElementById('rSp').value,
+      iner: +document.getElementById('rIn').value,
+      aw: document.getElementById('chkAw').checked,
+      df: document.getElementById('chkDf').checked
+    };
+  }
+
+  function simulate() {
+    const p = getParams(), cfg = PRESETS[plant];
+    document.getElementById('oKp').textContent = p.kp.toFixed(1);
+    document.getElementById('oKi').textContent = p.ki.toFixed(1);
+    document.getElementById('oKd').textContent = p.kd.toFixed(1);
+    document.getElementById('oSp').textContent = `${p.sp}${cfg.unit}`;
+    document.getElementById('oIn').textContent = `${p.iner.toFixed(1)}×`;
+
+    const dt = 0.01, N = Math.round(cfg.tEnd / dt);
+    let y = 0, dy = 0, integ = 0, prevErr = p.sp, dFilt = 0;
+    const out = [];
+    for (let k = 0; k <= N; k++) {
+      const t = k * dt;
+      const err = p.sp - y;
+      const dRaw = (err - prevErr) / dt;
+      prevErr = err;
+      dFilt = p.df ? dFilt + (dt / 0.03) * (dRaw - dFilt) : dRaw;
+      const integTry = integ + err * dt;
+      let uRaw = p.kp * err + p.ki * integTry + p.kd * dFilt;
+      const u = Math.max(-100, Math.min(100, uRaw));
+      if (!p.aw || u === uRaw) integ = integTry;
+      const dist = disturbOn && t >= cfg.tEnd * 0.55 ? -18 : 0;
+
+      // Plant dynamics (real differential equations integrated with RK2 midpoint step)
+      const f = (y0, dy0) => {
+        if (plant === 'gimbal') {
+          const J = 0.09 * p.iner, b = 0.22;
+          return [dy0, (u * 0.14 + dist * 0.08 - b * dy0) / J];
+        }
+        if (plant === 'thermal') {
+          const tau = 2.6 * p.iner;
+          return [(u * 1.15 + dist * 0.9 - y0) / tau, 0];
+        }
+        const tau = 0.48 * p.iner;
+        return [(u * 0.95 + dist * 0.7 - y0) / tau, 0];
+      };
+      const k1 = f(y, dy);
+      const k2 = f(y + 0.5 * dt * k1[0], dy + 0.5 * dt * k1[1]);
+      y += dt * k2[0];
+      dy += dt * k2[1];
+      out.push({ t, y, u, sp: p.sp });
+    }
+    simData = out;
+    computeMetrics(p, cfg);
+    drawResponse(cfg);
+    updateCode(p);
+    animIdx = 0;
+  }
+
+  function computeMetrics(p, cfg) {
+    let maxY = -1e9, t10 = null, t90 = null, settleT = null;
+    for (const d of simData) {
+      if (d.y > maxY) maxY = d.y;
+      if (t10 === null && d.y >= 0.1 * p.sp) t10 = d.t;
+      if (t90 === null && d.y >= 0.9 * p.sp) t90 = d.t;
+    }
+    const band = Math.max(0.5, 0.02 * p.sp);
+    for (let i = simData.length - 1; i >= 0; i--) {
+      if (Math.abs(simData[i].y - p.sp) > band) { settleT = i < simData.length - 1 ? simData[i + 1].t : null; break; }
+    }
+    const os = Math.max(0, ((maxY - p.sp) / Math.max(1, p.sp)) * 100);
+    const sse = Math.abs(p.sp - simData[simData.length - 1].y);
+    document.getElementById('kOs').textContent = `${os.toFixed(1)}%`;
+    document.getElementById('kOs').style.color = os < 8 ? '#34d399' : os < 25 ? '#facc15' : '#f43f5e';
+    document.getElementById('kRise').textContent = t10 !== null && t90 !== null ? `${(t90 - t10).toFixed(2)}s` : '--';
+    document.getElementById('kSettle').textContent = settleT !== null ? `${settleT.toFixed(2)}s` : '> end';
+    document.getElementById('kSse').textContent = `${sse.toFixed(2)}${cfg.unit}`;
+  }
+
+  function drawResponse(cfg) {
+    const w = respCv.width, h = respCv.height;
+    rCtx.clearRect(0, 0, w, h);
+    rCtx.fillStyle = '#040812'; rCtx.fillRect(0, 0, w, h);
+    const yMax = Math.max(100, ...simData.map(d => d.y * 1.08));
+    const mx = t => 44 + (w - 60) * (t / cfg.tEnd);
+    const my = v => h - 24 - (h - 44) * (Math.max(-10, Math.min(yMax, v)) + 10) / (yMax + 10);
+
+    rCtx.strokeStyle = 'rgba(56,189,248,0.12)'; rCtx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) { const py = 20 + (h - 44) * g / 4; rCtx.beginPath(); rCtx.moveTo(44, py); rCtx.lineTo(w - 16, py); rCtx.stroke(); }
+    // Setpoint dashed
+    rCtx.strokeStyle = 'rgba(250,204,21,0.7)'; rCtx.setLineDash([6, 4]);
+    rCtx.beginPath(); rCtx.moveTo(44, my(simData[0].sp)); rCtx.lineTo(w - 16, my(simData[0].sp)); rCtx.stroke();
+    rCtx.setLineDash([]);
+    // Response curve
+    rCtx.strokeStyle = '#22d3ee'; rCtx.lineWidth = 2.4;
+    rCtx.beginPath();
+    simData.forEach((d, idx) => { const x = mx(d.t), y = my(d.y); if (idx === 0) rCtx.moveTo(x, y); else rCtx.lineTo(x, y); });
+    rCtx.stroke();
+    // Control effort scaled subtly
+    rCtx.strokeStyle = 'rgba(167,139,250,0.45)'; rCtx.lineWidth = 1.4;
+    rCtx.beginPath();
+    simData.forEach((d, idx) => { const x = mx(d.t), y = my(d.u * 0.6); if (idx === 0) rCtx.moveTo(x, y); else rCtx.lineTo(x, y); });
+    rCtx.stroke();
+
+    rCtx.fillStyle = '#94a3b8'; rCtx.font = '10px monospace';
+    rCtx.fillText(cfg.label, 48, 14);
+    rCtx.fillStyle = '#22d3ee'; rCtx.fillText('— PV', w - 150, 14);
+    rCtx.fillStyle = '#facc15'; rCtx.fillText('-- SP', w - 105, 14);
+    rCtx.fillStyle = '#a78bfa'; rCtx.fillText('— u(t)', w - 58, 14);
+    rCtx.fillStyle = '#64748b'; rCtx.fillText('0s', 44, h - 7); rCtx.fillText(`${cfg.tEnd}s`, w - 34, h - 7);
+  }
+
+  function drawPlantFrame() {
+    if (simData.length) {
+      const d = simData[Math.min(simData.length - 1, animIdx)];
+      animIdx = (animIdx + 3) % simData.length;
+      const w = plantCv.width, h = plantCv.height, cx = w * 0.5, cy = h * 0.58;
+      pCtx.clearRect(0, 0, w, h); pCtx.fillStyle = '#040812'; pCtx.fillRect(0, 0, w, h);
+      pCtx.fillStyle = '#94a3b8'; pCtx.font = 'bold 10px monospace'; pCtx.textAlign = 'center';
+      pCtx.fillText('LIVE PLANT VIEW', cx, 20);
+      if (plant === 'gimbal') {
+        pCtx.fillStyle = '#1e293b'; pCtx.fillRect(cx - 32, cy + 16, 64, 16);
+        pCtx.fillRect(cx - 10, cy - 6, 20, 26);
+        const rad = (-d.y * Math.PI) / 180, sr = (-d.sp * Math.PI) / 180;
+        pCtx.strokeStyle = 'rgba(250,204,21,0.5)'; pCtx.setLineDash([4, 3]); pCtx.beginPath(); pCtx.moveTo(cx, cy); pCtx.lineTo(cx + 68 * Math.cos(sr), cy + 68 * Math.sin(sr)); pCtx.stroke(); pCtx.setLineDash([]);
+        pCtx.save(); pCtx.translate(cx, cy); pCtx.rotate(rad);
+        pCtx.strokeStyle = '#a78bfa'; pCtx.lineWidth = 7; pCtx.beginPath(); pCtx.arc(2, 0, 38, -0.9, 0.9); pCtx.stroke();
+        pCtx.strokeStyle = '#f97316'; pCtx.lineWidth = 2; pCtx.beginPath(); pCtx.moveTo(26, -24); pCtx.lineTo(54, 0); pCtx.lineTo(26, 24); pCtx.stroke();
+        pCtx.fillStyle = '#22d3ee'; pCtx.beginPath(); pCtx.arc(56, 0, 5, 0, Math.PI * 2); pCtx.fill();
+        pCtx.restore();
+      } else if (plant === 'thermal') {
+        const frac = Math.max(0, Math.min(1, d.y / 100));
+        pCtx.fillStyle = '#0f172a'; pCtx.fillRect(cx - 48, cy - 82, 96, 130);
+        pCtx.strokeStyle = '#38bdf8'; pCtx.strokeRect(cx - 48, cy - 82, 96, 130);
+        pCtx.fillStyle = `rgb(${Math.round(40+210*frac)},${Math.round(140-90*frac)},${Math.round(230-190*frac)})`;
+        pCtx.fillRect(cx - 40, cy + 40 - frac * 110, 80, frac * 110);
+      } else {
+        const frac = Math.max(0, Math.min(1, d.y / 100));
+        pCtx.strokeStyle = '#1e293b'; pCtx.lineWidth = 10; pCtx.beginPath(); pCtx.arc(cx, cy - 10, 56, 0, Math.PI * 2); pCtx.stroke();
+        const ang = (performance.now() * 0.002 * (0.2 + frac * 3)) % (Math.PI * 2);
+        pCtx.strokeStyle = '#34d399'; pCtx.lineWidth = 5; pCtx.beginPath(); pCtx.moveTo(cx, cy - 10); pCtx.lineTo(cx + 46 * Math.cos(ang), cy - 10 + 46 * Math.sin(ang)); pCtx.stroke();
+      }
+      pCtx.fillStyle = '#e2e8f0'; pCtx.font = 'bold 13px monospace';
+      pCtx.fillText(`PV ${d.y.toFixed(1)}${PRESETS[plant].unit}`, cx, h - 38);
+      pCtx.fillStyle = '#22d3ee'; pCtx.font = '11px monospace';
+      pCtx.fillText(`u = ${d.u.toFixed(0)}% · t=${d.t.toFixed(1)}s`, cx, h - 18);
+    }
+    requestAnimationFrame(drawPlantFrame);
+  }
+
+  function updateCode(p) {
+    const out = document.getElementById('codeOut');
+    if (lang === 'lv') {
+      out.textContent = `// LabVIEW Formula Node (dt = 0.01 s, anti-windup=${p.aw})\nerr = sp - pv;\nd_raw = (err - prev_err) / dt;\nd_filt = ${p.df ? 'd_filt + (dt / 0.03) * (d_raw - d_filt)' : 'd_raw'};\nu_raw = ${p.kp.toFixed(2)} * err + ${p.ki.toFixed(2)} * (integ + err*dt) + ${p.kd.toFixed(2)} * d_filt;\nu = max(-100.0, min(100.0, u_raw));\n${p.aw ? 'if (u == u_raw) { integ = integ + err * dt; }' : 'integ = integ + err * dt;'}\nprev_err = err;`;
+    } else if (lang === 'st') {
+      out.textContent = `(* IEC-61131-3 Structured Text — FX5U / TwinCAT *)\nerr := sp - pv;\ndRaw := (err - prevErr) / 0.01;\n${p.df ? 'dFilt := dFilt + 0.333 * (dRaw - dFilt);' : 'dFilt := dRaw;'}\nuRaw := ${p.kp.toFixed(2)} * err + ${p.ki.toFixed(2)} * (integ + err * 0.01) + ${p.kd.toFixed(2)} * dFilt;\nu := LIMIT(-100.0, uRaw, 100.0);\n${p.aw ? 'IF u = uRaw THEN integ := integ + err * 0.01; END_IF;' : 'integ := integ + err * 0.01;'}\nprevErr := err;`;
+    } else {
+      out.textContent = `def pid_step(sp, pv, state, dt=0.01):\n    err = sp - pv\n    d_raw = (err - state["prev_err"]) / dt\n    d_f = ${p.df ? 'state["d"] + (dt / 0.03) * (d_raw - state["d"])' : 'd_raw'}\n    u_raw = ${p.kp.toFixed(2)}*err + ${p.ki.toFixed(2)}*(state["i"] + err*dt) + ${p.kd.toFixed(2)}*d_f\n    u = max(-100.0, min(100.0, u_raw))\n    ${p.aw ? 'if u == u_raw: state["i"] += err * dt' : 'state["i"] += err * dt'}\n    state["prev_err"], state["d"] = err, d_f\n    return u`;
+    }
+  }
+
+  ['rKp','rKi','rKd','rSp','rIn','chkAw','chkDf'].forEach(id => document.getElementById(id).oninput = simulate);
+  document.getElementById('plantSel').onchange = e => {
+    plant = e.target.value;
+    const c = PRESETS[plant];
+    document.getElementById('rKp').value = c.kp; document.getElementById('rKi').value = c.ki;
+    document.getElementById('rKd').value = c.kd; document.getElementById('rSp').value = c.sp;
+    simulate();
+  };
+  document.getElementById('btnAutoTune').onclick = () => { const c = PRESETS[plant]; document.getElementById('rKp').value = c.kp; document.getElementById('rKi').value = c.ki; document.getElementById('rKd').value = c.kd; simulate(); };
+  document.getElementById('btnDisturb').onclick = () => { disturbOn = !disturbOn; document.getElementById('btnDisturb').classList.toggle('on', disturbOn); simulate(); };
+  document.getElementById('pUnder').onclick = () => { document.getElementById('rKp').value = 18; document.getElementById('rKi').value = 9; document.getElementById('rKd').value = 0.6; simulate(); };
+  document.getElementById('pCritical').onclick = () => { const c = PRESETS[plant]; document.getElementById('rKp').value = c.kp; document.getElementById('rKi').value = c.ki; document.getElementById('rKd').value = c.kd; simulate(); };
+  document.getElementById('pPOnly').onclick = () => { document.getElementById('rKp').value = 6.0; document.getElementById('rKi').value = 0; document.getElementById('rKd').value = 1.0; simulate(); };
+  document.getElementById('pUnstable').onclick = () => { document.getElementById('rKp').value = 24; document.getElementById('rKi').value = 14; document.getElementById('rKd').value = 0; document.getElementById('chkAw').checked = false; simulate(); };
+  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; document.querySelectorAll('[data-lang]').forEach(x => x.classList.toggle('on', x === b)); updateCode(getParams()); });
+  document.getElementById('btnCopy').onclick = () => navigator.clipboard?.writeText(document.getElementById('codeOut').textContent);
+
+  simulate();
+  requestAnimationFrame(drawPlantFrame);
+})();
+</script>
+</body>
+</html>

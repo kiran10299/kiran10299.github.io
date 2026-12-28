@@ -155,8 +155,18 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
       <div class="kgrid">
         <div class="kpi"><small>Dish Aperture</small><b style="color:var(--c1)">Ø108 mm · f=44</b></div>
         <div class="kpi"><small>Boresight El</small><b id="kBore" style="color:var(--ok)">+18°</b></div>
+        <div class="kpi"><small>Gain (η=0.62)</small><b id="kGain" style="color:#facc15">-- dBi</b></div>
+        <div class="kpi"><small>Est. Link SNR</small><b id="kSnr" style="color:#34d399">-- dB</b></div>
       </div>
-      <p class="note">True rigid-body articulation around the real Build123d Z-hub &amp; Y-trunnion pivot (<code>[0, 0, 114] mm</code>) with 3× tripod feed struts.</p>
+      <div class="ctrl" style="margin-top:2px">
+        <div class="ctrl-r"><span>RF Band (Friis Link)</span><select id="rfBand" style="background:#0f172a;border:1px solid var(--border);border-radius:6px;padding:2px 6px;font-family:'JetBrains Mono';font-size:.68rem"><option value="2.2">S-Band 2.2 GHz</option><option value="8.4" selected>X-Band 8.4 GHz</option><option value="12.0">Ku-Band 12 GHz</option><option value="26.5">Ka-Band 26.5 GHz</option></select></div>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center;margin-top:2px">
+        <button type="button" class="btn" id="btnPass" style="flex:1;justify-content:center;height:28px;font-size:.68rem"><i class="fas fa-satellite"></i> LEO Pass Track</button>
+        <button type="button" class="btn" id="btnGeo" style="flex:1;justify-content:center;height:28px;font-size:.68rem"><i class="fas fa-globe"></i> GEO Lock</button>
+      </div>
+      <canvas id="skyPlot" width="260" height="190" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);background:#040812;margin-top:2px"></canvas>
+      <p class="note">True rigid-body articulation around pivot <code>[0, 0, 114] mm</code> + Polar Sky Plot &amp; Friis path loss (<i>d</i> = slant range vs. El, Ø108 mm aperture). Phone Remote joystick steers Az/El live.</p>
     </div>
 
     <div class="grp" id="stressGrp">
@@ -196,29 +206,118 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
   let activeModel = 'tribology';
   let yaw = -0.68, pitch = 0.44, zoom = 1.0, panX = 0, panY = 0, autoOrbit = false, needsDraw = true;
   let explodePct = 0, cutX = 95, stressOn = false, loadN = 120, selectedIdx = -1;
-  let azDeg = 0, elDeg = 18, sweeping = false, sweepT = 0;
+  let azDeg = 0, elDeg = 18, sweeping = false, sweepT = 0, passMode = '', passT = 0, lastPassTs = 0;
   let modelParts = [], allTris = [], lastAutoTs = 0, lastSweepTs = 0;
+  const skyCv = document.getElementById('skyPlot');
+  const skyCtx = skyCv ? skyCv.getContext('2d') : null;
+  const rfBandEl = document.getElementById('rfBand');
+
+  function updateLinkBudget() {
+    if (!rfBandEl) return;
+    const fGHz = parseFloat(rfBandEl.value) || 8.4;
+    const lam = 0.299792458 / fGHz; // wavelength (m)
+    const D = 0.108, eta = 0.62;
+    const Glin = eta * Math.pow((Math.PI * D) / lam, 2);
+    const GdBi = 10 * Math.log10(Glin);
+    // Atmospheric slant range approx for 600 km LEO shell (capped realistically)
+    const elRad = Math.max(0.08, (Math.max(2, elDeg) * Math.PI) / 180);
+    const Re = 6371, h = passMode === 'geo' ? 35786 : 600;
+    const slantKm = Math.sqrt(Math.pow(Re * Math.sin(elRad), 2) + 2 * Re * h + h * h) - Re * Math.sin(elRad);
+    const fspl = 20 * Math.log10(slantKm * 1000) + 20 * Math.log10(fGHz * 1e9) - 147.55;
+    // Reference LEO beacon: EIRP = +42 dBm (GEO: +62 dBm), Rx BW = 2 MHz -> kTB ≈ -111 dBm + 4 dB NF = -107 dBm
+    const eirp = passMode === 'geo' ? 62 : 42;
+    const atmLoss = 0.35 / Math.sin(elRad);
+    const snr = Math.max(-5, Math.min(38, eirp + GdBi - fspl - atmLoss + 107));
+    document.getElementById('kGain').textContent = `${GdBi.toFixed(1)} dBi`;
+    const snrEl = document.getElementById('kSnr');
+    snrEl.textContent = `${elDeg < 2 ? 'LOS' : snr.toFixed(1) + ' dB'}`;
+    snrEl.style.color = elDeg < 2 ? '#f43f5e' : snr >= 10 ? '#34d399' : '#facc15';
+    drawSkyPlot();
+  }
+
+  function drawSkyPlot() {
+    if (!skyCtx) return;
+    const w = skyCv.width, h = skyCv.height, cx = w * 0.5, cy = h * 0.5 + 4, R = Math.min(w, h) * 0.42;
+    skyCtx.clearRect(0, 0, w, h);
+    skyCtx.fillStyle = '#040812'; skyCtx.fillRect(0, 0, w, h);
+    // Concentric elevation rings (0°, 30°, 60°)
+    skyCtx.strokeStyle = 'rgba(56,189,248,0.22)'; skyCtx.lineWidth = 1;
+    [1, 2/3, 1/3].forEach(f => { skyCtx.beginPath(); skyCtx.arc(cx, cy, R * f, 0, Math.PI * 2); skyCtx.stroke(); });
+    // Cardinal lines
+    skyCtx.beginPath();
+    skyCtx.moveTo(cx - R, cy); skyCtx.lineTo(cx + R, cy);
+    skyCtx.moveTo(cx, cy - R); skyCtx.lineTo(cx, cy + R);
+    skyCtx.stroke();
+    skyCtx.fillStyle = '#64748b'; skyCtx.font = 'bold 9px monospace'; skyCtx.textAlign = 'center';
+    skyCtx.fillText('N', cx, cy - R - 4); skyCtx.fillText('S', cx, cy + R + 10);
+    skyCtx.fillText('E', cx + R + 8, cy + 3); skyCtx.fillText('W', cx - R - 8, cy + 3);
+    // Simulated LEO pass arc
+    skyCtx.strokeStyle = 'rgba(250,204,21,0.45)'; skyCtx.setLineDash([4, 3]); skyCtx.lineWidth = 1.5;
+    skyCtx.beginPath();
+    for (let u = 0; u <= 1.001; u += 0.05) {
+      const pAz = (-65 + u * 155) * Math.PI / 180;
+      const pEl = Math.sin(u * Math.PI) * 62;
+      const pr = R * (1 - pEl / 90);
+      const px = cx + pr * Math.sin(pAz), py = cy - pr * Math.cos(pAz);
+      if (u === 0) skyCtx.moveTo(px, py); else skyCtx.lineTo(px, py);
+    }
+    skyCtx.stroke(); skyCtx.setLineDash([]);
+    // Active boresight marker
+    const aRad = (azDeg * Math.PI) / 180;
+    const br = R * Math.max(0.02, Math.min(1.0, (90 - Math.max(0, elDeg)) / 90));
+    const bx = cx + br * Math.sin(aRad), by = cy - br * Math.cos(aRad);
+    skyCtx.strokeStyle = 'rgba(34,211,238,0.65)'; skyCtx.lineWidth = 1.5;
+    skyCtx.beginPath(); skyCtx.moveTo(cx, cy); skyCtx.lineTo(bx, by); skyCtx.stroke();
+    skyCtx.fillStyle = elDeg < 2 ? '#f43f5e' : '#22d3ee';
+    skyCtx.beginPath(); skyCtx.arc(bx, by, 5.5, 0, Math.PI * 2); skyCtx.fill();
+    skyCtx.fillStyle = '#e2e8f0'; skyCtx.textAlign = 'left';
+    skyCtx.fillText(`AZ ${azDeg}° EL ${elDeg}°`, 8, 12);
+    if (passMode) { skyCtx.fillStyle = '#facc15'; skyCtx.textAlign = 'right'; skyCtx.fillText(passMode === 'geo' ? 'GEO LOCK' : 'LEO PASS', w - 8, 12); }
+  }
 
   const markDirty = () => { needsDraw = true; };
 
   window.setGimbal = (az, el) => {
-    sweeping = false;
+    sweeping = false; passMode = '';
     const sw = document.getElementById('btnSweep');
     if (sw) sw.style.borderColor = '';
+    document.getElementById('btnPass').classList.remove('on');
+    document.getElementById('btnGeo').classList.remove('on');
     azDeg = az; elDeg = el;
     document.getElementById('rAz').value = az;
     document.getElementById('rEl').value = el;
     document.getElementById('oAz').textContent = `${az}°`;
     document.getElementById('oEl').textContent = `${el}°`;
     document.getElementById('kBore').textContent = `${el >= 0 ? '+' : ''}${el}°`;
+    updateLinkBudget();
     markDirty();
   };
   window.toggleSweep = () => {
+    passMode = ''; document.getElementById('btnPass').classList.remove('on'); document.getElementById('btnGeo').classList.remove('on');
     sweeping = !sweeping;
     const sw = document.getElementById('btnSweep');
     if (sw) sw.style.borderColor = sweeping ? '#22d3ee' : '';
     markDirty();
   };
+  document.getElementById('btnPass').onclick = () => {
+    sweeping = false; passMode = passMode === 'leo' ? '' : 'leo'; passT = 0;
+    document.getElementById('btnPass').classList.toggle('on', passMode === 'leo');
+    document.getElementById('btnGeo').classList.remove('on');
+    updateLinkBudget(); markDirty();
+  };
+  document.getElementById('btnGeo').onclick = () => {
+    sweeping = false; passMode = passMode === 'geo' ? '' : 'geo';
+    document.getElementById('btnGeo').classList.toggle('on', passMode === 'geo');
+    document.getElementById('btnPass').classList.remove('on');
+    if (passMode === 'geo') {
+      azDeg = -108; elDeg = 42;
+      document.getElementById('rAz').value = azDeg; document.getElementById('rEl').value = elDeg;
+      document.getElementById('oAz').textContent = `${azDeg}°`; document.getElementById('oEl').textContent = `${elDeg}°`;
+      document.getElementById('kBore').textContent = `+${elDeg}°`;
+    }
+    updateLinkBudget(); markDirty();
+  };
+  if (rfBandEl) rfBandEl.onchange = updateLinkBudget;
 
   window.setCam = (y, p, z) => {
     yaw = y; pitch = p; zoom = z || 1.0; panX = 0; panY = 0;
@@ -301,8 +400,9 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
       document.getElementById('btnStress').classList.remove('on');
       document.getElementById('stressLegend').hidden = true;
     }
-    sweeping = false;
+    sweeping = false; passMode = '';
     yaw = cfg.cam[0]; pitch = cfg.cam[1]; zoom = cfg.cam[2]; panX = 0; panY = 0;
+    if (isGimbal) updateLinkBudget();
     const rCutEl = document.getElementById('rCut');
     rCutEl.min = cfg.cutMin; rCutEl.max = cfg.cutMax; rCutEl.value = cfg.cutMax; cutX = cfg.cutMax;
     document.getElementById('oCut').textContent = 'OFF';
@@ -346,8 +446,8 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
 
   document.getElementById('modelSel').onchange = (e) => loadModel(e.target.value);
   const rAz = document.getElementById('rAz'), rEl = document.getElementById('rEl');
-  rAz.oninput = () => { sweeping = false; azDeg = Number(rAz.value); document.getElementById('oAz').textContent = `${azDeg}°`; markDirty(); };
-  rEl.oninput = () => { sweeping = false; elDeg = Number(rEl.value); document.getElementById('oEl').textContent = `${elDeg}°`; document.getElementById('kBore').textContent = `${elDeg >= 0 ? '+' : ''}${elDeg}°`; markDirty(); };
+  rAz.oninput = () => { sweeping = false; passMode = ''; azDeg = Number(rAz.value); document.getElementById('oAz').textContent = `${azDeg}°`; updateLinkBudget(); markDirty(); };
+  rEl.oninput = () => { sweeping = false; passMode = ''; elDeg = Number(rEl.value); document.getElementById('oEl').textContent = `${elDeg}°`; document.getElementById('kBore').textContent = `${elDeg >= 0 ? '+' : ''}${elDeg}°`; updateLinkBudget(); markDirty(); };
   loadModel(new URLSearchParams(location.search).get('model') || 'tribology');
 
   // UI controls
@@ -409,6 +509,19 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
       document.getElementById('oAz').textContent = `${azDeg}°`;
       document.getElementById('oEl').textContent = `${elDeg}°`;
       document.getElementById('kBore').textContent = `${elDeg >= 0 ? '+' : ''}${elDeg}°`;
+      updateLinkBudget();
+      needsDraw = true;
+    }
+    if (passMode === 'leo' && activeModel === 'rf_gimbal' && ts - lastPassTs > 50) {
+      lastPassTs = ts;
+      passT = (passT + 0.009) % 1.0;
+      azDeg = Math.round(-65 + passT * 155);
+      elDeg = Math.round(Math.sin(passT * Math.PI) * 62);
+      rAz.value = azDeg; rEl.value = elDeg;
+      document.getElementById('oAz').textContent = `${azDeg}°`;
+      document.getElementById('oEl').textContent = `${elDeg}°`;
+      document.getElementById('kBore').textContent = `+${elDeg}°`;
+      updateLinkBudget();
       needsDraw = true;
     }
     if (!needsDraw) return;
@@ -544,9 +657,20 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
       room: qRoom, role: 'desktop',
       onMessage: (pkt) => {
         if (pkt.type === 'joystick') {
-          autoOrbit = false;
-          yaw -= (pkt.payload?.x || 0) * 0.09;
-          pitch = Math.max(-1.4, Math.min(1.45, pitch - (pkt.payload?.y || 0) * 0.07));
+          if (activeModel === 'rf_gimbal') {
+            sweeping = false; passMode = '';
+            azDeg = Math.max(-180, Math.min(180, Math.round(azDeg + (pkt.payload?.x || 0) * 5)));
+            elDeg = Math.max(-25, Math.min(65, Math.round(elDeg + (pkt.payload?.y || 0) * 4)));
+            rAz.value = azDeg; rEl.value = elDeg;
+            document.getElementById('oAz').textContent = `${azDeg}°`;
+            document.getElementById('oEl').textContent = `${elDeg}°`;
+            document.getElementById('kBore').textContent = `${elDeg >= 0 ? '+' : ''}${elDeg}°`;
+            updateLinkBudget();
+          } else {
+            autoOrbit = false;
+            yaw -= (pkt.payload?.x || 0) * 0.09;
+            pitch = Math.max(-1.4, Math.min(1.45, pitch - (pkt.payload?.y || 0) * 0.07));
+          }
           markDirty();
         } else if (pkt.type === 'knob' && pkt.payload?.pct !== undefined) {
           explodePct = Math.round(pkt.payload.pct);

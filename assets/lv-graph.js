@@ -17,8 +17,8 @@
       { id: 'PowerSupply_Cfg.ctl',  kind: 'ctl',    x: 105, y: 328, note: 'Strict TypeDef — changing breaks 3 callers!' },
       { id: 'Modbus_GM10_Pool.vi',  kind: 'subvi',  x: 265, y: 332, note: '19-node async Modbus TCP worker pool' },
       { id: 'TDMS_Logger.vi',       kind: 'subvi',  x: 435, y: 330, note: 'Batched streaming NI .tdms writer' },
-      { id: 'Calib_Loop_A.vi',      kind: 'cycle',  x: 595, y: 315, note: 'CIRCULAR DEP with Calib_Loop_B.vi!' },
-      { id: 'Calib_Loop_B.vi',      kind: 'cycle',  x: 615, y: 392, note: 'CIRCULAR DEP with Calib_Loop_A.vi!' },
+      { id: 'Calib_Loop_A.vi',      kind: 'cycle',  x: 610, y: 268, note: 'CIRCULAR DEP with Calib_Loop_B.vi!' },
+      { id: 'Calib_Loop_B.vi',      kind: 'cycle',  x: 625, y: 348, note: 'CIRCULAR DEP with Calib_Loop_A.vi!' },
       { id: 'Legacy_Orphan_2014.vi',kind: 'orphan', x: 130, y: 118, note: 'Dead / unused VI — 0 callers found' }
     ],
     edges: [
