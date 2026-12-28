@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>3D Exploded Mechatronics Twin &amp; Stress Lab | Kiran Shivakumar</title>
-<meta name="description" content="Interactive WebGL2 3D assembly viewer built from real Build123d / OpenCASCADE B-Rep CAD (.STEP): explode assembly, live cross-section slice plane, analytical bending stress heatmap, and real part metrology." />
+<meta name="description" content="Interactive 3D assembly viewer built from real Build123d / OpenCASCADE B-Rep CAD (.STEP): explode assembly, live cross-section slice plane, analytical bending stress heatmap, and real part metrology." />
 <meta property="og:title" content="3D Exploded Mechatronics Twin | Kiran Shivakumar" />
 <meta property="og:url" content="https://kiranshivakumar.com/twin3d.html" />
 <link rel="canonical" href="https://kiranshivakumar.com/twin3d.html" />
@@ -44,13 +44,13 @@ header{
 .shell{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:0;height:calc(100dvh - 58px);min-height:540px}
 @media(max-width:960px){.shell{grid-template-columns:minmax(0,1fr);height:auto}}
 
-.viewport{position:relative;background:radial-gradient(circle at 50% 42%,#101f3d 0%,#050914 78%);min-height:460px;overflow:hidden}
-#glCv{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
-#glCv:active{cursor:grabbing}
+.viewport{position:relative;background:radial-gradient(circle at 50% 42%,#101f3d 0%,#050914 78%);min-height:480px;overflow:hidden}
+#cadCv{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#cadCv:active{cursor:grabbing}
 .hud-tl{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:rgba(6,10,20,.78);border:1px solid rgba(56,189,248,.32);font-family:'JetBrains Mono';font-size:.66rem;color:#bae6fd;backdrop-filter:blur(6px)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:rgba(6,10,20,.82);border:1px solid rgba(56,189,248,.32);font-family:'JetBrains Mono';font-size:.66rem;color:#bae6fd;backdrop-filter:blur(6px)}
 .hud-bl{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none;flex-wrap:wrap}
-.stress-bar{background:rgba(6,10,20,.85);border:1px solid var(--border);border-radius:10px;padding:6px 10px;min-width:210px}
+.stress-bar{background:rgba(6,10,20,.88);border:1px solid var(--border);border-radius:10px;padding:6px 10px;min-width:210px}
 .stress-bar small{display:flex;justify-content:space-between;font-family:'JetBrains Mono';font-size:.62rem;color:#cbd5e1;margin-bottom:4px}
 .sgrad{height:9px;border-radius:99px;background:linear-gradient(90deg,#1d4ed8,#06b6d4,#22c55e,#eab308,#ef4444)}
 
@@ -96,7 +96,7 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
 
 <main class="shell">
   <section class="viewport">
-    <canvas id="glCv"></canvas>
+    <canvas id="cadCv"></canvas>
     <div class="hud-tl">
       <div class="chip"><i class="fas fa-cube"></i> <span id="hudStats">Loading real B-Rep CAD...</span></div>
       <div class="chip" style="border-color:rgba(16,185,129,.4);color:#6ee7b7"><span id="hudSub">Drag to Orbit · Scroll Zoom · Shift-Drag Pan</span></div>
@@ -112,12 +112,12 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
 
   <aside class="side">
     <div class="grp">
-      <div class="gt"><span>Assembly View Controls</span><span>WebGL2</span></div>
+      <div class="gt"><span>Assembly View Controls</span><span>3D B-Rep</span></div>
       <div class="views">
-        <button type="button" onclick="setCam(-0.62,0.48,340)">ISO</button>
-        <button type="button" onclick="setCam(0,0.02,320)">FRONT</button>
-        <button type="button" onclick="setCam(1.57,0.02,320)">SIDE</button>
-        <button type="button" onclick="setCam(0,1.48,340)">TOP</button>
+        <button type="button" onclick="setCam(-0.62,0.45,1.0)">ISO</button>
+        <button type="button" onclick="setCam(0,0.04,1.05)">FRONT</button>
+        <button type="button" onclick="setCam(1.57,0.04,1.05)">SIDE</button>
+        <button type="button" onclick="setCam(0,1.45,0.95)">TOP</button>
       </div>
       <div class="ctrl">
         <div class="ctrl-r"><span>Explode Assembly</span><output id="oExp">0%</output></div>
@@ -155,131 +155,38 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
 <script src="assets/remote-bus.js"></script>
 <script>
 (() => {
-  const cv = document.getElementById('glCv');
-  const gl = cv.getContext('webgl2', { antialias: true, alpha: true }) || cv.getContext('webgl', { antialias: true, alpha: true });
-  if (!gl) {
-    document.getElementById('hudStats').textContent = 'WebGL unavailable on this device';
-    return;
-  }
+  const cv = document.getElementById('cadCv');
+  const ctx = cv.getContext('2d');
 
-  // Shaders with diffuse + specular lighting, cross-section X discard, and stress color ramp
-  const vsSrc = `
-    attribute vec3 aPos;
-    attribute vec3 aNorm;
-    attribute float aStress;
-    uniform mat4 uMVP;
-    uniform vec3 uOffset;
-    varying vec3 vNorm;
-    varying vec3 vWorld;
-    varying float vStress;
-    void main(){
-      vec3 p = aPos + uOffset;
-      vWorld = p;
-      vNorm = aNorm;
-      vStress = aStress;
-      gl_Position = uMVP * vec4(p, 1.0);
-    }`;
-  const fsSrc = `
-    precision mediump float;
-    uniform vec3 uColor;
-    uniform float uCutX;
-    uniform float uUseStress;
-    uniform float uMaxStress;
-    uniform float uSelected;
-    uniform float uDimmed;
-    varying vec3 vNorm;
-    varying vec3 vWorld;
-    varying float vStress;
-    vec3 heat(float t){
-      t = clamp(t, 0.0, 1.0);
-      vec3 c0 = vec3(0.11, 0.31, 0.85);
-      vec3 c1 = vec3(0.02, 0.71, 0.83);
-      vec3 c2 = vec3(0.13, 0.77, 0.37);
-      vec3 c3 = vec3(0.92, 0.70, 0.03);
-      vec3 c4 = vec3(0.94, 0.27, 0.27);
-      if (t < 0.25) return mix(c0, c1, t / 0.25);
-      if (t < 0.50) return mix(c1, c2, (t - 0.25) / 0.25);
-      if (t < 0.75) return mix(c2, c3, (t - 0.50) / 0.25);
-      return mix(c3, c4, (t - 0.75) / 0.25);
-    }
-    void main(){
-      if (vWorld.x > uCutX) discard;
-      vec3 n = normalize(gl_FrontFacing ? vNorm : -vNorm);
-      vec3 l1 = normalize(vec3(0.55, -0.45, 0.85));
-      vec3 l2 = normalize(vec3(-0.65, 0.7, 0.35));
-      float d = 0.28 + 0.62 * max(dot(n, l1), 0.0) + 0.24 * max(dot(n, l2), 0.0);
-      vec3 base = uUseStress > 0.5 ? heat(vStress / max(uMaxStress, 1.0)) : uColor;
-      if (!gl_FrontFacing) base = mix(base, vec3(0.98, 0.72, 0.22), 0.55);
-      if (uSelected > 0.5) base = mix(base, vec3(1.0, 1.0, 1.0), 0.22);
-      if (uDimmed > 0.5) base = mix(base, vec3(0.12, 0.16, 0.24), 0.55);
-      gl_FragColor = vec4(base * d, 1.0);
-    }`;
-
-  function compile(type, src) {
-    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
-    return s;
-  }
-  const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
-  gl.linkProgram(prog);
-  gl.useProgram(prog);
-
-  const locPos = gl.getAttribLocation(prog, 'aPos');
-  const locNorm = gl.getAttribLocation(prog, 'aNorm');
-  const locStress = gl.getAttribLocation(prog, 'aStress');
-  const uMVP = gl.getUniformLocation(prog, 'uMVP');
-  const uOffset = gl.getUniformLocation(prog, 'uOffset');
-  const uColor = gl.getUniformLocation(prog, 'uColor');
-  const uCutX = gl.getUniformLocation(prog, 'uCutX');
-  const uUseStress = gl.getUniformLocation(prog, 'uUseStress');
-  const uMaxStress = gl.getUniformLocation(prog, 'uMaxStress');
-  const uSelected = gl.getUniformLocation(prog, 'uSelected');
-  const uDimmed = gl.getUniformLocation(prog, 'uDimmed');
-
-  // Camera state (Z-up CAD space!)
-  let yaw = -0.62, pitch = 0.48, dist = 340, panX = 0, panY = 0, autoOrbit = true;
+  // Guaranteed-everywhere 3D software B-Rep painter's-algorithm renderer
+  // (works identically on desktop GPUs, mobile Safari, and headless webviews — zero blank frames!)
+  let yaw = -0.68, pitch = 0.44, zoom = 1.0, panX = 0, panY = 0, autoOrbit = true;
   let explodePct = 0, cutX = 95, stressOn = false, loadN = 120, selectedIdx = -1;
-  let modelParts = [], totalCenter = [0, 0, 72];
+  let modelParts = [], allTris = [];
 
-  window.setCam = (y, p, d) => { yaw = y; pitch = p; dist = d; panX = 0; panY = 0; autoOrbit = false; document.getElementById('btnAuto').classList.remove('on'); };
+  window.setCam = (y, p, z) => {
+    yaw = y; pitch = p; zoom = z || 1.0; panX = 0; panY = 0;
+    autoOrbit = false; document.getElementById('btnAuto').classList.remove('on');
+  };
 
-  function mat4Mul(a, b) {
-    const o = new Float32Array(16);
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-      o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
-    }
-    return o;
-  }
-  function perspective(fovy, asp, n, f) {
-    const t = 1 / Math.tan(fovy / 2), o = new Float32Array(16);
-    o[0] = t / asp; o[5] = t; o[10] = (f+n)/(n-f); o[11] = -1; o[14] = (2*f*n)/(n-f);
-    return o;
-  }
-  function lookAt(eye, ctr, up) {
-    const sub = (a,b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
-    const norm = v => { const l = Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l,v[1]/l,v[2]/l]; };
-    const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
-    const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-    const z = norm(sub(eye, ctr)), x = norm(cross(up, z)), y = cross(z, x);
-    return new Float32Array([
-      x[0], y[0], z[0], 0,
-      x[1], y[1], z[1], 0,
-      x[2], y[2], z[2], 0,
-      -dot(x,eye), -dot(y,eye), -dot(z,eye), 1
-    ]);
-  }
   function hexToRgb(hex) {
-    const h = hex.replace('#','');
-    return [parseInt(h.slice(0,2),16)/255, parseInt(h.slice(2,4),16)/255, parseInt(h.slice(4,6),16)/255];
+    const h = hex.replace('#', '');
+    return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+  }
+  function heatRgb(t) {
+    t = Math.max(0, Math.min(1, t));
+    const stops = [[29,78,216],[6,182,212],[34,197,94],[234,179,8],[239,68,68]];
+    const f = t * 4, i = Math.min(3, Math.floor(f)), u = f - i;
+    return [
+      Math.round(stops[i][0] + (stops[i+1][0] - stops[i][0]) * u),
+      Math.round(stops[i][1] + (stops[i+1][1] - stops[i][1]) * u),
+      Math.round(stops[i][2] + (stops[i+1][2] - stops[i][2]) * u)
+    ];
   }
 
   function updateBeamPhysics() {
-    // Cantilever sensor arm (b=44mm, h=16mm, L=74mm from column center -52 to probe +22)
     const L = 0.074, b = 0.044, h = 0.016, E = 68.9e9, Sy = 276e6;
-    const I = (b * Math.pow(h, 3)) / 12;
-    const c = h / 2;
+    const I = (b * Math.pow(h, 3)) / 12, c = h / 2;
     const peakPa = (loadN * L * c) / I;
     const peakMPa = peakPa / 1e6;
     const deflUm = ((loadN * Math.pow(L, 3)) / (3 * E * I)) * 1e6;
@@ -289,54 +196,21 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
     document.getElementById('kFos').style.color = fos >= 2 ? '#34d399' : fos >= 1.2 ? '#facc15' : '#f43f5e';
     document.getElementById('kDefl').textContent = `${deflUm.toFixed(1)} µm`;
     document.getElementById('legMax').textContent = `${peakMPa.toFixed(1)} MPa`;
-    return peakMPa;
   }
 
-  function computeVertexStress(p, x, y, z) {
-    // Normalized [0..1] distribution for Euler-Bernoulli cantilever bending scaled by live load
+  function triStress(p, cx, cy, cz) {
     if (p.stressRole === 'arm') {
-      const mNorm = Math.max(0, Math.min(1, (22 - x) / 74));
-      const yFiber = Math.min(1, Math.abs(z - 124) / 8);
-      return 0.12 + 0.88 * mNorm * (0.45 + 0.55 * yFiber);
+      const mNorm = Math.max(0, Math.min(1, (22 - cx) / 74));
+      const yFiber = Math.min(1, Math.abs(cz - 124) / 8);
+      return 0.14 + 0.86 * mNorm * (0.45 + 0.55 * yFiber);
     }
     if (p.stressRole === 'column') {
-      const zNorm = Math.max(0, Math.min(1, (116 - z) / 102));
-      return 0.10 + 0.58 * zNorm * (x > -48 ? 1.0 : 0.72);
+      const zNorm = Math.max(0, Math.min(1, (116 - cz) / 102));
+      return 0.10 + 0.60 * zNorm * (cx > -48 ? 1.0 : 0.72);
     }
-    if (p.stressRole === 'base') {
-      const d = Math.hypot(x + 52, y);
-      return Math.max(0.02, 0.34 * Math.exp(-d / 55));
-    }
+    if (p.stressRole === 'base') return Math.max(0.02, 0.36 * Math.exp(-Math.hypot(cx + 52, cy) / 55));
     if (p.stressRole === 'bolt') return 0.25;
-    return 0.03;
-  }
-
-  function buildGpuPart(p) {
-    const v = p.v, nTri = v.length / 9;
-    const pos = new Float32Array(nTri * 9);
-    const nrm = new Float32Array(nTri * 9);
-    const str = new Float32Array(nTri * 3);
-    for (let i = 0; i < nTri; i++) {
-      const ax = v[i*9], ay = v[i*9+1], az = v[i*9+2];
-      const bx = v[i*9+3], by = v[i*9+4], bz = v[i*9+5];
-      const cx = v[i*9+6], cy = v[i*9+7], cz = v[i*9+8];
-      const ux = bx-ax, uy = by-ay, uz = bz-az;
-      const vx = cx-ax, vy = cy-ay, vz = cz-az;
-      let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
-      const nl = Math.hypot(nx, ny, nz) || 1;
-      nx /= nl; ny /= nl; nz /= nl;
-      pos[i*9]=ax; pos[i*9+1]=ay; pos[i*9+2]=az;
-      pos[i*9+3]=bx; pos[i*9+4]=by; pos[i*9+5]=bz;
-      pos[i*9+6]=cx; pos[i*9+7]=cy; pos[i*9+8]=cz;
-      for (let k = 0; k < 3; k++) {
-        nrm[i*9+k*3]=nx; nrm[i*9+k*3+1]=ny; nrm[i*9+k*3+2]=nz;
-        str[i*3+k] = computeVertexStress(p, pos[i*9+k*3], pos[i*9+k*3+1], pos[i*9+k*3+2]);
-      }
-    }
-    const bPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bPos); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
-    const bNrm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bNrm); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
-    const bStr = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bStr); gl.bufferData(gl.ARRAY_BUFFER, str, gl.STATIC_DRAW);
-    return { ...p, rgb: hexToRgb(p.color), bPos, bNrm, bStr, vCount: nTri * 3 };
+    return 0.04;
   }
 
   function showPartMeta(idx) {
@@ -356,7 +230,23 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
   fetch('assets/cad/mechatronics_twin.json')
     .then(r => r.json())
     .then(data => {
-      modelParts = data.parts.map(buildGpuPart);
+      modelParts = data.parts.map((p, pIdx) => ({ ...p, pIdx, rgb: hexToRgb(p.color) }));
+      allTris = [];
+      modelParts.forEach(p => {
+        const v = p.v, n = v.length / 9;
+        for (let i = 0; i < n; i++) {
+          const ax = v[i*9], ay = v[i*9+1], az = v[i*9+2];
+          const bx = v[i*9+3], by = v[i*9+4], bz = v[i*9+5];
+          const cx = v[i*9+6], cy = v[i*9+7], cz = v[i*9+8];
+          const ux = bx-ax, uy = by-ay, uz = bz-az;
+          const vx = cx-ax, vy = cy-ay, vz = cz-az;
+          let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+          const nl = Math.hypot(nx, ny, nz) || 1;
+          nx /= nl; ny /= nl; nz /= nl;
+          const mx = (ax+bx+cx)/3, my = (ay+by+cy)/3, mz = (az+bz+cz)/3;
+          allTris.push({ p, ax, ay, az, bx, by, bz, cx, cy, cz, nx, ny, nz, mx, my, mz, s: triStress(p, mx, my, mz) });
+        }
+      });
       document.getElementById('partCount').textContent = modelParts.length;
       document.getElementById('hudStats').textContent = `${modelParts.length} solids · ${data.total_tris.toLocaleString()} tris · ${data.total_mass_g} g · ${data.kernel}`;
       const list = document.getElementById('partList');
@@ -394,56 +284,115 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
   };
   updateBeamPhysics();
 
-  // Pointer orbit / zoom / pan
   let dragging = false, lx = 0, ly = 0;
   cv.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; autoOrbit = false; document.getElementById('btnAuto').classList.remove('on'); cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => {
     if (!dragging) return;
     const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
-    if (e.shiftKey) { panX -= dx * 0.4; panY += dy * 0.4; }
-    else { yaw -= dx * 0.008; pitch = Math.max(-1.45, Math.min(1.5, pitch + dy * 0.008)); }
+    if (e.shiftKey) { panX += dx; panY += dy; }
+    else { yaw -= dx * 0.008; pitch = Math.max(-1.45, Math.min(1.48, pitch + dy * 0.008)); }
   });
   cv.addEventListener('pointerup', () => { dragging = false; });
-  cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(120, Math.min(720, dist + e.deltaY * 0.25)); }, { passive: false });
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.45, Math.min(2.4, zoom - e.deltaY * 0.001)); }, { passive: false });
 
   function render() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
-    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-    gl.viewport(0, 0, w, h);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST);
+    const cw = Math.max(1, cv.clientWidth), ch = Math.max(1, cv.clientHeight);
+    if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) {
+      cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
 
-    if (autoOrbit) yaw += 0.0045;
-    const cx = totalCenter[0] + panX, cy = totalCenter[1], cz = totalCenter[2] + panY;
-    const ex = cx + dist * Math.cos(pitch) * Math.cos(yaw);
-    const ey = cy + dist * Math.cos(pitch) * Math.sin(yaw);
-    const ez = cz + dist * Math.sin(pitch);
-    const vp = mat4Mul(perspective(0.72, w / Math.max(1, h), 5, 2200), lookAt([ex, ey, ez], [cx, cy, cz], [0, 0, 1]));
+    if (autoOrbit) yaw += 0.006;
 
-    gl.uniformMatrix4fv(uMVP, false, vp);
-    gl.uniform1f(uCutX, cutX >= 92 ? 9999 : cutX);
-    gl.uniform1f(uUseStress, stressOn ? 1 : 0);
-    gl.uniform1f(uMaxStress, 1.0);
+    const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+    const cpt = Math.cos(pitch), spt = Math.sin(pitch);
+    const baseScale = Math.min(cw, ch) * 0.0041 * zoom;
+    const camDist = 520;
+    const ox = cw * 0.5 + panX, oy = ch * 0.52 + panY;
+    const cz0 = 76;
 
+    const proj = (x, y, z) => {
+      const zr = z - cz0;
+      const rx = -syw * x + cyw * y;
+      const ry = cyw * x + syw * y;
+      const rz = -spt * ry + cpt * zr;
+      const rd = cpt * ry + spt * zr;
+      const persp = camDist / Math.max(120, camDist - rd);
+      return [ox + rx * baseScale * persp, oy - rz * baseScale * persp, rd];
+    };
+
+    // Subtle CAD floor grid (Z = 0)
+    ctx.strokeStyle = 'rgba(56,189,248,0.13)'; ctx.lineWidth = 1;
+    for (let g = -120; g <= 120; g += 30) {
+      const a = proj(g, -100, 0), b = proj(g, 100, 0);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      const c = proj(-120, g * 0.83, 0), d = proj(120, g * 0.83, 0);
+      ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
+    }
+
+    // Collect visible triangles, depth-sort back-to-front
     const ef = explodePct / 100;
-    modelParts.forEach((p, idx) => {
-      gl.uniform3f(uOffset, p.exp[0]*ef, p.exp[1]*ef, p.exp[2]*ef);
-      gl.uniform3f(uColor, p.rgb[0], p.rgb[1], p.rgb[2]);
-      gl.uniform1f(uSelected, idx === selectedIdx ? 1 : 0);
-      gl.uniform1f(uDimmed, (selectedIdx >= 0 && idx !== selectedIdx) ? 1 : 0);
+    const drawList = [];
+    const l1x = 0.45, l1y = -0.35, l1z = 0.82;
+    const l2x = -0.65, l2y = 0.65, l2z = 0.35;
+    for (let i = 0; i < allTris.length; i++) {
+      const t = allTris[i], p = t.p;
+      const ex = p.exp[0] * ef, ey = p.exp[1] * ef, ez = p.exp[2] * ef;
+      if (cutX < 92 && (t.mx + ex) > cutX) continue;
 
-      gl.bindBuffer(gl.ARRAY_BUFFER, p.bPos); gl.enableVertexAttribArray(locPos); gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, p.bNorm); gl.enableVertexAttribArray(locNorm); gl.vertexAttribPointer(locNorm, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, p.bStr); gl.enableVertexAttribArray(locStress); gl.vertexAttribPointer(locStress, 1, gl.FLOAT, false, 0, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, p.vCount);
+      const pa = proj(t.ax + ex, t.ay + ey, t.az + ez);
+      const pb = proj(t.bx + ex, t.by + ey, t.bz + ez);
+      const pc = proj(t.cx + ex, t.cy + ey, t.cz + ez);
+      const depth = (pa[2] + pb[2] + pc[2]) / 3;
+
+      const dot1 = Math.abs(t.nx * l1x + t.ny * l1y + t.nz * l1z);
+      const dot2 = Math.abs(t.nx * l2x + t.ny * l2y + t.nz * l2z);
+      const shade = 0.30 + 0.56 * dot1 + 0.22 * dot2;
+
+      let rgb = stressOn ? heatRgb(t.s) : p.rgb;
+      if (selectedIdx >= 0) {
+        if (p.pIdx === selectedIdx) rgb = [Math.min(255, rgb[0] + 45), Math.min(255, rgb[1] + 45), Math.min(255, rgb[2] + 45)];
+        else rgb = [Math.round(rgb[0] * 0.32), Math.round(rgb[1] * 0.34), Math.round(rgb[2] * 0.40)];
+      }
+      drawList.push([depth, pa[0], pa[1], pb[0], pb[1], pc[0], pc[1],
+        `rgb(${Math.min(255,Math.round(rgb[0]*shade))},${Math.min(255,Math.round(rgb[1]*shade))},${Math.min(255,Math.round(rgb[2]*shade))})`]);
+    }
+    drawList.sort((a, b) => a[0] - b[0]);
+
+    for (let i = 0; i < drawList.length; i++) {
+      const d = drawList[i];
+      ctx.fillStyle = d[7];
+      ctx.strokeStyle = d[7];
+      ctx.lineWidth = 0.45;
+      ctx.beginPath();
+      ctx.moveTo(d[1], d[2]); ctx.lineTo(d[3], d[4]); ctx.lineTo(d[5], d[6]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Subtle XYZ triad bottom-right inside canvas
+    const tr = [[-120, -90, 0]];
+    const oT = proj(-105, -80, 12);
+    const axes = [
+      [proj(-82, -80, 12), '#ef4444', 'X'],
+      [proj(-105, -57, 12), '#22c55e', 'Y'],
+      [proj(-105, -80, 35), '#38bdf8', 'Z']
+    ];
+    ctx.font = 'bold 11px monospace';
+    axes.forEach(([pt, col, lbl]) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(oT[0], oT[1]); ctx.lineTo(pt[0], pt[1]); ctx.stroke();
+      ctx.fillStyle = col; ctx.fillText(lbl, pt[0] + 3, pt[1] + 3);
     });
+
     requestAnimationFrame(render);
   }
   requestAnimationFrame(render);
 
-  // RemoteBus listener (Phone joystick orbits, knob explodes, E-stop resets!)
+  // RemoteBus listener
   if (window.KSRemoteBus) {
     const qRoom = new URLSearchParams(location.search).get('room') || localStorage.getItem('ks_remote_last_room') || KSRemoteBus.makeRoomCode();
     try { localStorage.setItem('ks_remote_last_room', qRoom); } catch {}

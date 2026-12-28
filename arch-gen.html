@@ -161,7 +161,7 @@ pre.md{background:#040812;border:1px solid var(--border);border-radius:12px;padd
       `Estimated <b>${ch}-channel</b> load fits cleanly in a <b>${rackU}U 19" chassis</b> (~${watts} W AC supply).`
     ];
 
-    return { q, dutItems: dutItems.slice(0,3), safety, safetyLvl, daq: daq.slice(0,3), protos, host, storage, rackU, watts, ch };
+    return { q, dutItems: dutItems.slice(0,3), safety, safetyLvl, daq: daq.slice(0,3), protos, host, storage, rackU, watts, ch, rationale };
   }
 
   function buildSvg(s) {

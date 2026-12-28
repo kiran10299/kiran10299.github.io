@@ -228,14 +228,7 @@ input[type=range]{width:100%;accent-color:var(--c1);height:30px}
     }
   };
 
-  deskBus = KSRemoteBus.connect({
-    room, role: 'desktop',
-    onCloudStatus: (st) => {
-      const el = document.getElementById('cloudStatus');
-      el.textContent = st === 'cloud-live' ? '☁ Cloud Relay LIVE' : '⚡ Local Tab Bus Active';
-      el.classList.toggle('wait', st !== 'cloud-live');
-    },
-    onMessage: (pkt) => {
+  function handleIncoming(pkt) {
       rxCount++;
       document.getElementById('tRx').textContent = rxCount;
       const cs = document.getElementById('connStatus');
@@ -257,7 +250,16 @@ input[type=range]{width:100%;accent-color:var(--c1);height:30px}
       } else if (pkt.type === 'ping') {
         log('[PING] 📡 Signal received from Phone Controller!');
       }
-    }
+  }
+
+  deskBus = KSRemoteBus.connect({
+    room, role: 'desktop',
+    onCloudStatus: (st) => {
+      const el = document.getElementById('cloudStatus');
+      el.textContent = st === 'cloud-live' ? '☁ Cloud Relay LIVE' : '⚡ Local Tab Bus Active';
+      el.classList.toggle('wait', st !== 'cloud-live');
+    },
+    onMessage: handleIncoming
   });
 
   // Desktop Rover Arena Loop
@@ -303,10 +305,12 @@ input[type=range]{width:100%;accent-color:var(--c1);height:30px}
   // Phone Touch Joystick
   const joyPad = document.getElementById('joyPad'), joyKnob = document.getElementById('joyKnob');
   let jActive = false;
-  function sendJoy(nx, ny) {
+  function emitPhone(type, payload) {
     if (!phoneBus) phoneBus = KSRemoteBus.connect({ room, role: 'phone', poll: false });
-    phoneBus.send('joystick', { x: nx, y: ny });
+    const pkt = phoneBus.send(type, payload);
+    handleIncoming(pkt);
   }
+  function sendJoy(nx, ny) { emitPhone('joystick', { x: nx, y: ny }); }
   function updateJoy(e) {
     const r = joyPad.getBoundingClientRect();
     const maxR = r.width / 2 - 34;
@@ -324,18 +328,15 @@ input[type=range]{width:100%;accent-color:var(--c1);height:30px}
   document.getElementById('phKnob').oninput = (e) => {
     const pct = Number(e.target.value);
     document.getElementById('phKnobVal').textContent = `${pct}%`;
-    if (!phoneBus) phoneBus = KSRemoteBus.connect({ room, role: 'phone', poll: false });
-    phoneBus.send('knob', { pct });
+    emitPhone('knob', { pct });
   };
   document.getElementById('phEstop').onclick = () => {
     if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
-    if (!phoneBus) phoneBus = KSRemoteBus.connect({ room, role: 'phone', poll: false });
-    phoneBus.send('estop', { toggled: true });
+    emitPhone('estop', { toggled: true });
   };
   document.getElementById('phPing').onclick = () => {
     if (navigator.vibrate) navigator.vibrate(35);
-    if (!phoneBus) phoneBus = KSRemoteBus.connect({ room, role: 'phone', poll: false });
-    phoneBus.send('ping', { ts: Date.now() });
+    emitPhone('ping', { ts: Date.now() });
   };
 
   if (params.get('mode') === 'phone') switchView('phone');

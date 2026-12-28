@@ -69,7 +69,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(pkt)
         });
-        if (r.status === 404 || r.status === 405 || r.status === 501) {
+        if (r.status === 400 || r.status === 404 || r.status === 405 || r.status === 501) {
           cloudAvailable = false;
           onCloudStatus('local-only');
           return;
@@ -128,7 +128,7 @@
         const r = await fetch(`${WORKER_BASE}/api/remote?room=${encodeURIComponent(room)}&since=${lastSeqTs}`, {
           cache: 'no-store'
         });
-        if (r.status === 404 || r.status === 405 || r.status === 501) {
+        if (r.status === 400 || r.status === 404 || r.status === 405 || r.status === 501) {
           cloudAvailable = false;
           onCloudStatus('local-only');
           return;
