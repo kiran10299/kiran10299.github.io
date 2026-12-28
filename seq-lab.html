@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mini TestStand — Browser ATE Test Sequencer | Kiran Shivakumar</title>
+<meta name="description" content="Zero-backend NI TestStand-style ATE sequencer in the browser: Setup/Main/Cleanup step groups, live SCPI &amp; Modbus TCP execution via bench_bridge.py (or SIM), Cpk/yield batch runs, and HTML/JSON test reports." />
+<link rel="canonical" href="https://kiranshivakumar.com/seq-lab.html" />
+<meta property="og:title" content="Mini TestStand — Browser ATE Test Sequencer | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/seq-lab.html" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.16);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--c2:#a78bfa;--ok:#34d399;--warn:#facc15;--err:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none !important}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.58rem 1.05rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.56rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#22d3ee,#10b981);color:#04121a;display:grid;place-items:center;font-weight:800}
+.brand b{font-family:'Space Grotesk';font-size:.98rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.62rem;color:var(--c1)}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .7rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.75rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.ok{background:rgba(52,211,153,.16);border-color:var(--ok);color:#6ee7b7}
+.btn.err{background:rgba(244,63,94,.16);border-color:var(--err);color:#fda4af}
+.btn.primary{background:linear-gradient(135deg,#0891b2,#7c3aed);border:0;color:#fff}
+.btn.sm{height:26px;padding:0 .48rem;font-size:.68rem;border-radius:7px}
+.spacer{flex:1}
+.pill{padding:3px 9px;border-radius:99px;font-family:'JetBrains Mono';font-size:.65rem;border:1px solid var(--border);background:#070d1a}
+.pill.live{border-color:var(--ok);color:#6ee7b7}
+.pill.sim{border-color:var(--warn);color:#fde047}
+
+main{max-width:1380px;margin:0 auto;padding:1rem 1.05rem 2.2rem;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:1rem;align-items:start}
+@media(max-width:1020px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.95rem;display:flex;flex-direction:column;gap:.75rem}
+.ct{font-family:'JetBrains Mono';font-size:.67rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+
+.toolbar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.toolbar input,.toolbar select{height:30px;padding:0 .5rem;border-radius:7px;border:1px solid var(--border);background:#040812;font-family:'JetBrains Mono';font-size:.74rem}
+.uut-banner{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+@media(max-width:640px){.uut-banner{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#060c18;border:1px solid var(--border);border-radius:10px;padding:.52rem .68rem}
+.kpi small{display:block;font-family:'JetBrains Mono';font-size:.58rem;color:var(--muted)}
+.kpi b{font-family:'JetBrains Mono';font-size:1.05rem;color:#fff}
+
+.grp-hdr{font-family:'JetBrains Mono';font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;padding:.35rem .65rem;border-radius:8px;display:flex;justify-content:space-between;align-items:center;margin-top:.2rem}
+.grp-hdr.setup{background:rgba(56,189,248,.12);color:#7dd3fc;border:1px solid rgba(56,189,248,.28)}
+.grp-hdr.main{background:rgba(167,139,250,.12);color:#ddd6fe;border:1px solid rgba(167,139,250,.28)}
+.grp-hdr.cleanup{background:rgba(250,204,21,.10);color:#fde047;border:1px solid rgba(250,204,21,.28)}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:#040812}
+table{width:100%;border-collapse:collapse;font-size:.74rem;min-width:690px}
+th{font-family:'JetBrains Mono';font-size:.61rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:.48rem .5rem;border-bottom:1px solid var(--border);background:#070d1a}
+td{padding:.42rem .5rem;border-bottom:1px solid rgba(148,163,184,.09);vertical-align:middle}
+tr.running{background:rgba(34,211,238,.10)}
+tr.skipped{opacity:.48}
+td input,td select{height:25px;padding:0 .38rem;border-radius:5px;border:1px solid rgba(148,163,184,.2);background:#0b1222;font-family:'JetBrains Mono';font-size:.7rem}
+td input.num{width:62px}
+td input.cmd{width:128px}
+td input.name{width:142px;font-family:'Inter',sans-serif}
+.st{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:99px;font-family:'JetBrains Mono';font-size:.63rem;font-weight:700;text-transform:uppercase}
+.st.idle{background:rgba(148,163,184,.12);color:#94a3b8}
+.st.run{background:rgba(34,211,238,.18);color:#22d3ee}
+.st.pass{background:rgba(52,211,153,.18);color:#34d399}
+.st.fail{background:rgba(244,63,94,.2);color:#fda4af}
+.st.skip{background:rgba(250,204,21,.14);color:#fde047}
+
+.log{height:185px;overflow-y:auto;background:#040812;border:1px solid var(--border);border-radius:10px;padding:.6rem;font-family:'JetBrains Mono';font-size:.71rem;line-height:1.48;color:#cbd5e1}
+.log .pass{color:#34d399}.log .fail{color:#fda4af}.log .info{color:#38bdf8}.log .warn{color:#facc15}
+#histCv{width:100%;height:175px;background:#040812;border:1px solid rgba(56,189,248,.22);border-radius:10px;display:block}
+.note{font-size:.7rem;color:var(--muted);line-height:1.45}
+.verdict{padding:.65rem .8rem;border-radius:11px;font-family:'Space Grotesk';font-size:1.15rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);background:#060c18}
+.verdict.pass{border-color:var(--ok);background:rgba(52,211,153,.12);color:#6ee7b7}
+.verdict.fail{border-color:var(--err);background:rgba(244,63,94,.14);color:#fda4af}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic"><i class="fas fa-list-check"></i></div>
+    <div><b>Mini TestStand Sequencer</b><small>SETUP · MAIN · CLEANUP · SCPI &amp; MODBUS TCP</small></div>
+  </div>
+  <span id="connPill" class="pill sim">SIM ENGINE</span>
+  <select id="presetSel" class="btn" style="background:#0f172a;border-color:rgba(34,211,238,.45)">
+    <option value="rail24">24 V Rail Bring-Up</option>
+    <option value="isro_rf">ISRO RF Pre-Flight</option>
+    <option value="fault_demo">Fault + Safe Cleanup Demo</option>
+  </select>
+  <button type="button" class="btn ok" id="btnRun"><i class="fas fa-play"></i> Run Sequence</button>
+  <button type="button" class="btn primary" id="btnBatch"><i class="fas fa-repeat"></i> Batch 10× (Cpk)</button>
+  <button type="button" class="btn err" id="btnAbort" hidden><i class="fas fa-stop"></i> Abort</button>
+  <div class="spacer"></div>
+  <a href="bench-live.html" class="btn"><i class="fas fa-satellite-dish"></i> Bench Console</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <section class="card">
+    <div class="ct">
+      <span>Test Sequence Editor (Setup &rarr; Main &rarr; Cleanup)</span>
+      <div class="toolbar">
+        <label style="font-size:.7rem;color:#cbd5e1">UUT S/N: <input id="uutSn" type="text" value="ATE-UUT-0042" style="width:118px" /></label>
+        <label style="font-size:.7rem;color:#cbd5e1;display:flex;align-items:center;gap:4px;cursor:pointer"><input id="chkSof" type="checkbox" checked /> Stop Main on Fail</label>
+        <button type="button" class="btn sm" id="btnAdd">+ Add Step</button>
+        <button type="button" class="btn sm" id="btnProbe"><i class="fas fa-plug"></i> Probe 8765</button>
+      </div>
+    </div>
+
+    <div class="verdict" id="verdictBox">
+      <span>READY &mdash; Click <b>Run Sequence</b> to execute</span>
+      <small id="verdictTime" style="font-family:'JetBrains Mono';font-size:.75rem;color:var(--muted)">0 ms</small>
+    </div>
+
+    <div class="uut-banner">
+      <div class="kpi"><small>Passed Steps</small><b id="kPass" style="color:var(--ok)">0</b></div>
+      <div class="kpi"><small>Failed Steps</small><b id="kFail" style="color:var(--err)">0</b></div>
+      <div class="kpi"><small>Batch Yield (FPY)</small><b id="kYield" style="color:var(--c1)">--</b></div>
+      <div class="kpi"><small>Primary Rail Cpk</small><b id="kCpk" style="color:var(--c2)">--</b></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:66px">Group</th>
+            <th>Step Name</th>
+            <th>Type</th>
+            <th>Cmd / Reg</th>
+            <th>Lo / Match</th>
+            <th>Hi</th>
+            <th>Measured</th>
+            <th>Status</th>
+            <th style="width:82px">Edit</th>
+          </tr>
+        </thead>
+        <tbody id="seqBody"></tbody>
+      </table>
+    </div>
+    <p class="note">Safety rule: <b>Cleanup steps always execute</b> even if a <b>Main</b> step fails or you click <b>Abort</b> — ensuring power rails (`OUTP OFF`) are safely de-energized just like NI TestStand + FX5U interlocks.</p>
+  </section>
+
+  <aside class="card">
+    <div class="ct"><span>Live Distribution &amp; Cpk Histogram</span><span id="histMeta">Run Batch 10×</span></div>
+    <canvas id="histCv" width="380" height="175"></canvas>
+    <div class="ct"><span>Execution Trace Log</span><button type="button" class="btn sm" id="btnClearLog">Clear</button></div>
+    <div class="log" id="logBox"></div>
+    <div class="ct"><span>Export Real Test Reports</span><span>Zero Backend</span></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button type="button" class="btn primary" id="btnHtmlRep" style="flex:1;justify-content:center"><i class="fas fa-file-code"></i> Download HTML Report</button>
+      <button type="button" class="btn" id="btnJsonRep" style="flex:1;justify-content:center"><i class="fas fa-download"></i> JSON Report</button>
+    </div>
+    <p class="note">Bridge mode: runs against <code>http://127.0.0.1:8765</code> (<a href="device-agent/README.md" style="color:var(--c1);text-decoration:underline">bench_bridge.py</a>) when detected, or falls back smoothly to an in-browser Keysight 34461A + Yokogawa GM10 simulator.</p>
+  </aside>
+</main>
+
+<script>
+(() => {
+  const BRIDGE_URL = 'http://127.0.0.1:8765';
+  let useBridge = false, simOutOn = false, running = false, abortFlag = false;
+  let steps = [], lastRun = null, batchVals = [], batchPasses = 0, batchTotal = 0;
+
+  const PRESETS = {
+    rail24: [
+      { id: 1, grp: 'setup',   name: 'Identify DMM',      type: 'scpi_idn',   cmd: '*IDN?',          lo: 'KEYSIGHT', hi: '',     unit: '',  en: true },
+      { id: 2, grp: 'setup',   name: 'Energize 24V Rail', type: 'scpi_cmd',   cmd: 'OUTP ON',        lo: '',         hi: '',     unit: '',  en: true },
+      { id: 3, grp: 'setup',   name: 'Settle Dwell',      type: 'wait_ms',    cmd: '180',            lo: '',         hi: '',     unit: 'ms',en: true },
+      { id: 4, grp: 'main',    name: '24V Bus Voltage',   type: 'scpi_num',   cmd: 'MEAS:VOLT:DC?',  lo: '23.4',     hi: '24.6', unit: 'V', en: true },
+      { id: 5, grp: 'main',    name: 'Load Current',      type: 'scpi_num',   cmd: 'MEAS:CURR:DC?',  lo: '1.15',     hi: '1.70', unit: 'A', en: true },
+      { id: 6, grp: 'main',    name: 'AC Line Freq',      type: 'scpi_num',   cmd: 'MEAS:FREQ?',     lo: '49.7',     hi: '50.3', unit: 'Hz',en: true },
+      { id: 7, grp: 'main',    name: 'GM10 CH1 Register', type: 'modbus_num', cmd: '0',              lo: '2150',     hi: '2500', unit: 'raw',en:true },
+      { id: 8, grp: 'cleanup', name: 'Safe Rail Off',     type: 'scpi_cmd',   cmd: 'OUTP OFF',       lo: '',         hi: '',     unit: '',  en: true }
+    ],
+    isro_rf: [
+      { id: 1, grp: 'setup',   name: 'Instrument ID',     type: 'scpi_idn',   cmd: '*IDN?',          lo: '34461A',   hi: '',     unit: '',  en: true },
+      { id: 2, grp: 'setup',   name: 'Bias Supply ON',    type: 'scpi_cmd',   cmd: 'OUTP ON',        lo: '',         hi: '',     unit: '',  en: true },
+      { id: 3, grp: 'main',    name: 'LNA Bias Rail',     type: 'scpi_num',   cmd: 'MEAS:VOLT:DC?',  lo: '23.6',     hi: '24.4', unit: 'V', en: true },
+      { id: 4, grp: 'main',    name: 'Error Queue Check', type: 'scpi_idn',   cmd: 'SYST:ERR?',      lo: '+0',       hi: '',     unit: '',  en: true },
+      { id: 5, grp: 'main',    name: 'Chassis Temp Reg',  type: 'modbus_num', cmd: '1',              lo: '2100',     hi: '2480', unit: 'raw',en:true },
+      { id: 6, grp: 'cleanup', name: 'De-energize Bias',  type: 'scpi_cmd',   cmd: 'OUTP OFF',       lo: '',         hi: '',     unit: '',  en: true }
+    ],
+    fault_demo: [
+      { id: 1, grp: 'setup',   name: 'Identify DMM',      type: 'scpi_idn',   cmd: '*IDN?',          lo: 'KEYSIGHT', hi: '',     unit: '',  en: true },
+      { id: 2, grp: 'setup',   name: 'Energize 24V Rail', type: 'scpi_cmd',   cmd: 'OUTP ON',        lo: '',         hi: '',     unit: '',  en: true },
+      { id: 3, grp: 'main',    name: 'Strict 24V Limit',  type: 'scpi_num',   cmd: 'MEAS:VOLT:DC?',  lo: '24.9',     hi: '25.5', unit: 'V', en: true },
+      { id: 4, grp: 'main',    name: 'Skipped If Failed', type: 'scpi_num',   cmd: 'MEAS:CURR:DC?',  lo: '1.1',      hi: '1.8',  unit: 'A', en: true },
+      { id: 5, grp: 'cleanup', name: 'ALWAYS Runs Off',   type: 'scpi_cmd',   cmd: 'OUTP OFF',       lo: '',         hi: '',     unit: '',  en: true }
+    ]
+  };
+
+  const logBox = document.getElementById('logBox');
+  const seqBody = document.getElementById('seqBody');
+  const histCv = document.getElementById('histCv'), hCtx = histCv.getContext('2d');
+
+  function log(cls, msg) {
+    const d = document.createElement('div');
+    d.className = cls;
+    d.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    logBox.appendChild(d);
+    while (logBox.children.length > 160) logBox.removeChild(logBox.firstChild);
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  function simScpi(cmd) {
+    const c = cmd.trim().toUpperCase();
+    const g = () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.22; // approx Gaussian
+    if (c === '*IDN?') return 'KEYSIGHT TECHNOLOGIES,34461A,MY57201948,A.03.01 (SIM)';
+    if (c === '*RST') { simOutOn = false; return 'OK'; }
+    if (c === 'OUTP ON') { simOutOn = true; return 'OK'; }
+    if (c === 'OUTP OFF') { simOutOn = false; return 'OK'; }
+    if (c === 'MEAS:VOLT:DC?') return ((simOutOn ? 24.0 : 0.002) + g() * 0.65).toFixed(4);
+    if (c === 'MEAS:CURR:DC?') return ((simOutOn ? 1.42 : 0.0001) + g() * 0.25).toFixed(4);
+    if (c === 'MEAS:FREQ?') return (50.0 + g() * 0.32).toFixed(3);
+    if (c === 'SYST:ERR?') return '+0,"No error"';
+    return `-113,"Undefined header"`;
+  }
+
+  async function probeBridge() {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 850);
+      const r = await fetch(BRIDGE_URL + '/api/status', { signal: ctrl.signal });
+      clearTimeout(t);
+      const d = await r.json();
+      if (d.ok) {
+        useBridge = true;
+        document.getElementById('connPill').textContent = d.sim ? 'BRIDGE (SIM)' : 'BRIDGE LIVE HW';
+        document.getElementById('connPill').className = 'pill live';
+        log('info', `Connected to local bench_bridge v${d.version} (sim=${d.sim})`);
+        return;
+      }
+    } catch {}
+    useBridge = false;
+    document.getElementById('connPill').textContent = 'SIM ENGINE';
+    document.getElementById('connPill').className = 'pill sim';
+    log('warn', 'Local bench_bridge.py not detected — using built-in Keysight/GM10 simulator.');
+  }
+
+  async function execScpi(cmd) {
+    if (useBridge) {
+      const r = await fetch(BRIDGE_URL + '/api/scpi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cmd }) });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || 'SCPI error');
+      return String(d.reply);
+    }
+    await new Promise(res => setTimeout(res, 65));
+    return simScpi(cmd);
+  }
+
+  async function execModbus(addr) {
+    if (useBridge) {
+      const r = await fetch(BRIDGE_URL + '/api/modbus', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ addr: Number(addr) || 0, count: 1 }) });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || 'Modbus error');
+      return Number(d.registers[0]);
+    }
+    await new Promise(res => setTimeout(res, 55));
+    return Math.round(2305 + (Math.random() - 0.5) * 90 + (Number(addr) || 0) * 12);
+  }
+
+  function renderTable() {
+    seqBody.innerHTML = '';
+    const order = { setup: 0, main: 1, cleanup: 2 };
+    steps.sort((a, b) => order[a.grp] - order[b.grp]);
+    let prevGrp = '';
+    steps.forEach((s, idx) => {
+      if (s.grp !== prevGrp) {
+        prevGrp = s.grp;
+        const label = s.grp === 'setup' ? 'SETUP GROUP' : s.grp === 'main' ? 'MAIN TEST GROUP' : 'CLEANUP GROUP (ALWAYS RUNS)';
+        const trH = document.createElement('tr');
+        trH.innerHTML = `<td colspan="9" style="padding:3px 6px"><div class="grp-hdr ${s.grp}"><span>${label}</span><span>${s.grp === 'cleanup' ? 'Safety Guaranteed' : ''}</span></div></td>`;
+        seqBody.appendChild(trH);
+      }
+      const tr = document.createElement('tr');
+      if (s._state === 'run') tr.className = 'running';
+      if (!s.en) tr.className = 'skipped';
+      const stCls = s._state || 'idle';
+      tr.innerHTML = `
+        <td><select data-k="grp" data-i="${idx}"><option value="setup"${s.grp==='setup'?' selected':''}>Setup</option><option value="main"${s.grp==='main'?' selected':''}>Main</option><option value="cleanup"${s.grp==='cleanup'?' selected':''}>Clean</option></select></td>
+        <td><input class="name" data-k="name" data-i="${idx}" value="${esc(s.name)}" /></td>
+        <td><select data-k="type" data-i="${idx}">
+          <option value="scpi_idn"${s.type==='scpi_idn'?' selected':''}>SCPI Match</option>
+          <option value="scpi_num"${s.type==='scpi_num'?' selected':''}>SCPI Limit</option>
+          <option value="scpi_cmd"${s.type==='scpi_cmd'?' selected':''}>SCPI Action</option>
+          <option value="modbus_num"${s.type==='modbus_num'?' selected':''}>Modbus FC03</option>
+          <option value="wait_ms"${s.type==='wait_ms'?' selected':''}>Wait (ms)</option>
+        </select></td>
+        <td><input class="cmd" data-k="cmd" data-i="${idx}" value="${esc(s.cmd)}" /></td>
+        <td><input class="num" data-k="lo" data-i="${idx}" value="${esc(s.lo)}" /></td>
+        <td><input class="num" data-k="hi" data-i="${idx}" value="${esc(s.hi)}" /></td>
+        <td style="font-family:'JetBrains Mono';font-size:.7rem;color:#e2e8f0;white-space:nowrap">${esc(s._meas || '--')}</td>
+        <td><span class="st ${stCls}">${s._state ? s._state.toUpperCase() : 'IDLE'}</span></td>
+        <td style="white-space:nowrap">
+          <button type="button" class="btn sm" data-act="tog" data-i="${idx}" title="Enable/Skip">${s.en?'✓':'○'}</button>
+          <button type="button" class="btn sm" data-act="up" data-i="${idx}" title="Move up">↑</button>
+          <button type="button" class="btn sm" data-act="del" data-i="${idx}" title="Delete">×</button>
+        </td>`;
+      seqBody.appendChild(tr);
+    });
+  }
+
+  function esc(v) { return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+  seqBody.addEventListener('change', e => {
+    const i = +e.target.dataset.i, k = e.target.dataset.k;
+    if (k && steps[i]) { steps[i][k] = e.target.value; if (k === 'grp') renderTable(); }
+  });
+  seqBody.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const i = +b.dataset.i, act = b.dataset.act;
+    if (act === 'del') steps.splice(i, 1);
+    else if (act === 'tog') steps[i].en = !steps[i].en;
+    else if (act === 'up' && i > 0 && steps[i-1].grp === steps[i].grp) [steps[i-1], steps[i]] = [steps[i], steps[i-1]];
+    renderTable();
+  });
+
+  function drawHistogram(lo, hi) {
+    const w = histCv.width, h = histCv.height;
+    hCtx.clearRect(0, 0, w, h); hCtx.fillStyle = '#040812'; hCtx.fillRect(0, 0, w, h);
+    if (!batchVals.length) {
+      hCtx.fillStyle = '#64748b'; hCtx.font = '11px monospace'; hCtx.textAlign = 'center';
+      hCtx.fillText('Click "Batch 10× (Cpk)" to plot distribution', w/2, h/2);
+      return;
+    }
+    const minX = Math.min(lo - 0.3, ...batchVals), maxX = Math.max(hi + 0.3, ...batchVals);
+    const bins = 10, counts = new Array(bins).fill(0);
+    batchVals.forEach(v => {
+      const bi = Math.max(0, Math.min(bins - 1, Math.floor(((v - minX) / Math.max(1e-6, maxX - minX)) * bins)));
+      counts[bi]++;
+    });
+    const maxC = Math.max(1, ...counts), padL = 22, padR = 14, padB = 26, padT = 22;
+    const bw = (w - padL - padR) / bins;
+    counts.forEach((c, bi) => {
+      const bh = ((h - padT - padB) * c) / maxC;
+      const x = padL + bi * bw;
+      const mid = minX + ((bi + 0.5) / bins) * (maxX - minX);
+      hCtx.fillStyle = mid >= lo && mid <= hi ? 'rgba(34,211,238,0.72)' : 'rgba(244,63,94,0.78)';
+      hCtx.fillRect(x + 2, h - padB - bh, bw - 4, bh);
+    });
+    const mx = v => padL + ((v - minX) / Math.max(1e-6, maxX - minX)) * (w - padL - padR);
+    hCtx.strokeStyle = '#facc15'; hCtx.setLineDash([4, 3]); hCtx.lineWidth = 1.5;
+    [lo, hi].forEach(lim => { const lx = mx(lim); hCtx.beginPath(); hCtx.moveTo(lx, padT); hCtx.lineTo(lx, h - padB); hCtx.stroke(); });
+    hCtx.setLineDash([]);
+    hCtx.fillStyle = '#94a3b8'; hCtx.font = '10px monospace'; hCtx.textAlign = 'left';
+    hCtx.fillText(`n=${batchVals.length} · LSL ${lo} · USL ${hi}`, padL, 14);
+    hCtx.fillText(minX.toFixed(2), padL, h - 8);
+    hCtx.textAlign = 'right'; hCtx.fillText(maxX.toFixed(2), w - padR, h - 8);
+  }
+
+  async function runOnce(quiet = false) {
+    if (running && !quiet) return;
+    running = true; abortFlag = false;
+    document.getElementById('btnAbort').hidden = false;
+    document.getElementById('btnRun').disabled = true;
+    const t0 = performance.now(), sof = document.getElementById('chkSof').checked;
+    steps.forEach(s => { s._state = s.en ? 'idle' : 'skip'; s._meas = ''; });
+    renderTable();
+    let passed = 0, failed = 0, mainFailed = false;
+    const results = [];
+
+    for (const s of steps) {
+      if (!s.en) { results.push({ grp: s.grp, name: s.name, status: 'SKIP', meas: '', lo: s.lo, hi: s.hi }); continue; }
+      if (s.grp !== 'cleanup' && (abortFlag || (sof && mainFailed && s.grp === 'main'))) {
+        s._state = 'skip'; s._meas = abortFlag ? 'ABORTED' : 'BYPASSED';
+        results.push({ grp: s.grp, name: s.name, status: 'SKIP', meas: s._meas, lo: s.lo, hi: s.hi });
+        continue;
+      }
+      s._state = 'run'; renderTable();
+      const st0 = performance.now();
+      let ok = true, meas = '';
+      try {
+        if (s.type === 'wait_ms') {
+          const ms = Math.max(0, Math.min(2000, Number(s.cmd) || 0));
+          await new Promise(res => setTimeout(res, quiet ? Math.min(15, ms) : ms));
+          meas = `${ms} ms`;
+        } else if (s.type === 'scpi_cmd') {
+          meas = await execScpi(s.cmd);
+          ok = !meas.startsWith('-');
+        } else if (s.type === 'scpi_idn') {
+          meas = await execScpi(s.cmd);
+          ok = !s.lo || meas.toUpperCase().includes(s.lo.toUpperCase());
+        } else if (s.type === 'scpi_num') {
+          const rep = await execScpi(s.cmd);
+          const v = parseFloat(rep);
+          meas = Number.isFinite(v) ? `${v} ${s.unit || ''}`.trim() : rep;
+          const lo = parseFloat(s.lo), hi = parseFloat(s.hi);
+          ok = Number.isFinite(v) && (Number.isNaN(lo) || v >= lo) && (Number.isNaN(hi) || v <= hi);
+        } else if (s.type === 'modbus_num') {
+          const v = await execModbus(s.cmd);
+          meas = `${v} ${s.unit || ''}`.trim();
+          const lo = parseFloat(s.lo), hi = parseFloat(s.hi);
+          ok = (Number.isNaN(lo) || v >= lo) && (Number.isNaN(hi) || v <= hi);
+        }
+      } catch (err) { ok = false; meas = err.message; }
+
+      s._state = ok ? 'pass' : 'fail';
+      s._meas = meas;
+      if (ok) passed++; else { failed++; if (s.grp === 'main') mainFailed = true; }
+      const dtMs = Math.round(performance.now() - st0);
+      if (!quiet) log(ok ? 'pass' : 'fail', `[${s.grp.toUpperCase()}] ${s.name} -> ${meas} (${ok ? 'PASS' : 'FAIL'}, ${dtMs} ms)`);
+      results.push({ grp: s.grp, name: s.name, cmd: s.cmd, meas, lo: s.lo, hi: s.hi, status: ok ? 'PASS' : 'FAIL', dt_ms: dtMs });
+      renderTable();
+    }
+
+    const totalMs = Math.round(performance.now() - t0);
+    const overall = failed === 0 && !abortFlag ? 'PASS' : 'FAIL';
+    document.getElementById('kPass').textContent = passed;
+    document.getElementById('kFail').textContent = failed;
+    const vbox = document.getElementById('verdictBox');
+    vbox.className = `verdict ${overall.toLowerCase()}`;
+    vbox.querySelector('span').innerHTML = overall === 'PASS' ? `PASS &mdash; ${passed}/${passed+failed} steps passed` : `FAIL &mdash; ${failed} failed (Cleanup executed)`;
+    document.getElementById('verdictTime').textContent = `${totalMs} ms`;
+    lastRun = { uut_sn: document.getElementById('uutSn').value, timestamp: new Date().toISOString(), bridge: useBridge ? 'localhost:8765' : 'browser-sim', verdict: overall, total_ms: totalMs, steps: results };
+
+    // Record primary numeric voltage step for Cpk histogram
+    const vStep = steps.find(x => x.type === 'scpi_num' && x.cmd.toUpperCase().includes('VOLT') && x._meas);
+    if (vStep) {
+      const val = parseFloat(vStep._meas), lo = parseFloat(vStep.lo), hi = parseFloat(vStep.hi);
+      if (Number.isFinite(val)) {
+        batchVals.push(val); batchTotal++; if (overall === 'PASS') batchPasses++;
+        document.getElementById('kYield').textContent = `${Math.round((batchPasses / batchTotal) * 100)}%`;
+        if (batchVals.length >= 2 && Number.isFinite(lo) && Number.isFinite(hi)) {
+          const mean = batchVals.reduce((a, b) => a + b, 0) / batchVals.length;
+          const sd = Math.sqrt(batchVals.reduce((a, b) => a + (b - mean) ** 2, 0) / (batchVals.length - 1)) || 1e-4;
+          const cpk = Math.min((hi - mean) / (3 * sd), (mean - lo) / (3 * sd));
+          document.getElementById('kCpk').textContent = cpk.toFixed(2);
+          document.getElementById('histMeta').textContent = `μ=${mean.toFixed(3)} · σ=${sd.toFixed(3)}`;
+          drawHistogram(lo, hi);
+        }
+      }
+    }
+
+    document.getElementById('btnAbort').hidden = true;
+    document.getElementById('btnRun').disabled = false;
+    running = false;
+    return overall;
+  }
+
+  function downloadFile(name, content, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type }));
+    a.download = name; a.click();
+  }
+
+  document.getElementById('btnRun').onclick = () => runOnce(false);
+  document.getElementById('btnBatch').onclick = async () => {
+    if (running) return;
+    log('info', 'Starting 10× batch repeatability run...');
+    for (let k = 0; k < 10; k++) { await runOnce(true); if (abortFlag) break; }
+    log('info', `Batch finished — FPY=${document.getElementById('kYield').textContent}, Cpk=${document.getElementById('kCpk').textContent}`);
+  };
+  document.getElementById('btnAbort').onclick = () => { abortFlag = true; log('warn', 'ABORT requested — skipping remaining Main steps & running Cleanup!'); };
+  document.getElementById('btnProbe').onclick = probeBridge;
+  document.getElementById('btnClearLog').onclick = () => { logBox.innerHTML = ''; };
+  document.getElementById('btnAdd').onclick = () => {
+    steps.push({ id: Date.now(), grp: 'main', name: 'New Limit Step', type: 'scpi_num', cmd: 'MEAS:VOLT:DC?', lo: '23.0', hi: '25.0', unit: 'V', en: true });
+    renderTable();
+  };
+  document.getElementById('presetSel').onchange = e => {
+    steps = PRESETS[e.target.value].map(x => ({ ...x }));
+    batchVals = []; batchPasses = 0; batchTotal = 0;
+    document.getElementById('kYield').textContent = '--'; document.getElementById('kCpk').textContent = '--';
+    drawHistogram(23.4, 24.6); renderTable();
+    log('info', `Loaded preset: ${e.target.options[e.target.selectedIndex].text}`);
+  };
+  document.getElementById('btnJsonRep').onclick = () => {
+    if (!lastRun) { log('warn', 'Run a sequence first before exporting.'); return; }
+    downloadFile(`${lastRun.uut_sn}_seq_report.json`, JSON.stringify(lastRun, null, 2), 'application/json');
+  };
+  document.getElementById('btnHtmlRep').onclick = () => {
+    if (!lastRun) { log('warn', 'Run a sequence first before exporting.'); return; }
+    const trs = lastRun.steps.map(s => `<tr><td>${s.grp}</td><td>${esc(s.name)}</td><td>${esc(s.cmd||'')}</td><td>${esc(s.lo)} .. ${esc(s.hi)}</td><td><b>${esc(s.meas)}</b></td><td style="color:${s.status==='PASS'?'#059669':s.status==='FAIL'?'#dc2626':'#64748b'}">${s.status}</td></tr>`).join('');
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Test Report ${esc(lastRun.uut_sn)}</title><style>body{font-family:Inter,Arial,sans-serif;padding:28px;color:#0f172a}table{border-collapse:collapse;width:100%;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;font-size:13px}th{background:#f1f5f9}.v{display:inline-block;padding:4px 12px;border-radius:6px;color:#fff;background:${lastRun.verdict==='PASS'?'#059669':'#dc2626'}}</style></head><body><h1>ATE Sequence Test Report <span class="v">${lastRun.verdict}</span></h1><p><b>UUT S/N:</b> ${esc(lastRun.uut_sn)} &nbsp;|&nbsp; <b>Timestamp:</b> ${lastRun.timestamp} &nbsp;|&nbsp; <b>Engine:</b> ${lastRun.bridge} &nbsp;|&nbsp; <b>Cycle Time:</b> ${lastRun.total_ms} ms</p><table><thead><tr><th>Group</th><th>Step</th><th>Command</th><th>Limits</th><th>Measured</th><th>Status</th></tr></thead><tbody>${trs}</tbody></table></body></html>`;
+    downloadFile(`${lastRun.uut_sn}_seq_report.html`, html, 'text/html');
+  };
+
+  steps = PRESETS.rail24.map(x => ({ ...x }));
+  renderTable();
+  drawHistogram(23.4, 24.6);
+  log('info', 'Mini TestStand ready (SIM engine active) — click "Run Sequence", "Batch 10× (Cpk)", or "Probe 8765" if running bench_bridge.py locally.');
+})();
+</script>
+</body>
+</html>

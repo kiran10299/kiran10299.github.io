@@ -1,11 +1,11 @@
 <div align="center">
 
-# ⚡ Kiran Shivakumar — Interactive Engineering Portfolio &amp; 22 Live Browser Labs
+# ⚡ Kiran Shivakumar — Interactive Engineering Portfolio &amp; 25 Live Browser Labs
 
 **LabVIEW ATE · Embedded Fieldbus · 3D Parametric CAD · Robotics &amp; 2D SLAM · Optical &amp; Biometric AI**
 
 [![Live Site](https://img.shields.io/badge/Live%20Portfolio-kiranshivakumar.com-38bdf8?style=for-the-badge&logo=googlepages&logoColor=white)](https://kiranshivakumar.com/)
-[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-22%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench-22-labs)
+[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-25%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench-25-labs)
 [![Play Lab v2](https://img.shields.io/badge/Play%20Lab-RPG%20%2B%20Arcade%20Games-facc15?style=for-the-badge)](#play-lab-v2--grand-line-arcade)
 [![Architecture](https://img.shields.io/badge/Stack-Zero--Backend%20Vanilla%20JS-a78bfa?style=for-the-badge)](#architecture--live-buses)
 [![Auto PDF](https://img.shields.io/badge/Resume%20PDF-GitHub%20Actions-f59e0b?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/kiran10299/kiran10299.github.io/blob/master/.github/workflows/resume.yml)
@@ -26,9 +26,9 @@ Instead of static screenshots alone, every core discipline includes a real, insp
 
 ---
 
-## 🧪 Interactive Browser Workbench (22 Labs)
+## 🧪 Interactive Browser Workbench (25 Labs)
 
-All **22 standalone engineering labs** are committed and synced in this repository and run directly in Chrome/Edge/Safari/mobile with zero server install required:
+All **25 standalone engineering labs** are committed and synced in this repository and run directly in Chrome/Edge/Safari/mobile with zero server install required:
 
 | # | Live Lab | File | What It Does &amp; How to Use It |
 | :-: | :--- | :--- | :--- |
@@ -54,6 +54,9 @@ All **22 standalone engineering labs** are committed and synced in this reposito
 | 20 | **[Pocket Oscilloscope &amp; Live Mic FFT](https://kiranshivakumar.com/scope.html)** | `scope.html` | Real Web Audio API dual-trace oscilloscope with **rising/falling Trigger Lock**, **2048-pt Hann FFT**, **THD %**, musical pitch readout, built-in function generator, PNG capture &amp; **Sonic Echo Chirp** distance ping. |
 | 21 | **[Field Engineer Rush (60s Chaos Game)](https://kiranshivakumar.com/field-rush.html)** | `field-rush.html` | WarioWare-style **8 frantic 5-second emergencies** (5 kV arc flash, dropped COM4, frozen Modbus node, SCPI `-113`, oil-bulge focus, ground torque, client walk-in, filter coffee save) with Web Audio SFX &amp; downloadable **Field Survivor Badge PNG**. |
 | 22 | **[Instant ATE Architecture Generator](https://kiranshivakumar.com/arch-gen.html)** | `arch-gen.html` | Type *any* test problem (e.g., *800 V EV battery*, *ISRO RF sweep*, *automated masala chai*) → generates a **6-tier signal-flow SVG**, Rack-U &amp; power budget, BOM markdown &amp; SVG/PNG export. |
+| 23 | **[Live Instrument Bench Console](https://kiranshivakumar.com/bench-live.html)** | `bench-live.html` | Pairs with localhost `device-agent/bench_bridge.py` (`127.0.0.1:8765`) or built-in Keysight 34461A / GM10 SIM: SCPI terminal, Modbus FC03 register poller, strip chart, alarms &amp; CSV/JSON export. |
+| 24 | **[PID &amp; Control-Loop Tuning Lab](https://kiranshivakumar.com/pid-lab.html)** | `pid-lab.html` | Real RK2 midpoint ODE solver (`dt=10 ms`) for RF Gimbal Servo, 5 kV Thermal Chamber &amp; DC Motor with anti-windup, derivative filter, plant animation &amp; LabVIEW/ST/Python codegen. |
+| 25 | **[Mini TestStand — ATE Test Sequencer](https://kiranshivakumar.com/seq-lab.html)** | `seq-lab.html` | Zero-backend **Setup → Main → Cleanup** sequencer with live SCPI/Modbus execution, safe Cleanup-on-Fail/Abort, batch 10× **Cpk &amp; First-Pass Yield** histogram, and downloadable HTML/JSON test reports. |
 
 > **Plus Bonus Experiences:**
 > - **[LabVIEW Block Diagram Quiz &amp; Cert (`lv-quiz.html`)](https://kiranshivakumar.com/lv-quiz.html)** — 12 visual SVG traps (Junior / Mid / Senior / Full Gauntlet) with explanations &amp; downloadable **LabVIEW Readiness Certificate PNG**.
@@ -94,7 +97,7 @@ Open **[kiranshivakumar.com/fun.html](https://kiranshivakumar.com/fun.html)** fo
 ```text
 kiranshivakumar.com/
 ├── index.html                        # Portfolio home (4-Crew Video Tour, X-Ray Curtain, JD Matcher)
-├── labs.html                         # Directory hub for all 22 standalone browser labs
+├── labs.html                         # Directory hub for all 25 standalone browser labs
 ├── fun.html                          # Play Lab v2 (Grand Line RPG, Drift, Simon, Whack-a-Bug, XP)
 ├── twin3d.html                       # Real Build123d 3D CAD viewer + analytical stress heatmap
 ├── assets/cad/tribology_fixture.step # Real ISO 10303-21 STEP CAD assembly (12 solids)

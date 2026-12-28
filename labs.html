@@ -4,19 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Interactive Engineering Labs &amp; Crew Arcade | Kiran Shivakumar</title>
-<meta name="description" content="Launch 24 zero-backend browser workbenches: 3D CAD Twin + Polar Sky Plot, Live SCPI/Modbus Console, PID Tuning Lab, QR Phone Remote, Mic FFT Scope, LabVIEW Quiz, 2P Bench Race, Diff v7 &amp; SLAM.">
+<meta name="description" content="Launch 25 zero-backend browser workbenches: Mini TestStand Sequencer, 3D CAD Twin + Polar Sky Plot, Live SCPI/Modbus Console, PID Lab, QR Phone Remote, Mic FFT Scope, LabVIEW Quiz, Diff v7 &amp; SLAM.">
 
 <!-- Open Graph / Social -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Interactive Engineering Labs &amp; Crew Arcade | Kiran Shivakumar">
-<meta property="og:description" content="24 client-side LabVIEW, ATE, 3D CAD, PID Control, SCPI/Modbus, PLC, TDMS, Robotics SLAM &amp; Vision browser sandboxes plus Play Lab v2.">
+<meta property="og:description" content="25 client-side LabVIEW, TestStand ATE, 3D CAD, PID Control, SCPI/Modbus, PLC, TDMS, Robotics SLAM &amp; Vision browser sandboxes plus Play Lab v2.">
 <meta property="og:url" content="https://kiranshivakumar.com/labs.html">
 <link rel="canonical" href="https://kiranshivakumar.com/labs.html">
 <meta property="og:site_name" content="Kiran Shivakumar — Engineering Workbench">
 <meta property="og:image" content="https://kiranshivakumar.com/og-labs.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Interactive Engineering Labs &amp; Crew Arcade | Kiran Shivakumar">
-<meta name="twitter:description" content="24 client-side LabVIEW, 3D CAD, PID, SCPI/Modbus, PLC, NI TDMS, SLAM &amp; Vision browser labs + Interview Quiz &amp; Arcade.">
+<meta name="twitter:description" content="25 client-side LabVIEW, TestStand, 3D CAD, PID, SCPI/Modbus, PLC, NI TDMS, SLAM &amp; Vision browser labs + Interview Quiz &amp; Arcade.">
 <meta name="twitter:image" content="https://kiranshivakumar.com/og-labs.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Interactive Engineering Labs & Crew Arcade","url":"https://kiranshivakumar.com/labs.html","author":{"@type":"Person","name":"Kiran Shivakumar"}}</script>
 <link rel="alternate" type="application/rss+xml" title="Kiran Shivakumar Engineering Blog" href="feed.xml">
@@ -63,7 +63,7 @@
 <main id="main-content">
 <header class="sub-hero">
   <div class="sub-hero-inner">
-    <div class="eyebrow">// 24 zero-backend browser workbenches</div>
+    <div class="eyebrow">// 25 zero-backend browser workbenches</div>
     <h1>Interactive <span class="grad">Engineering Labs</span> &amp; Crew Arcade</h1>
     <p class="lead">
       Wire LabVIEW structures, inspect a real <b>Build123d 3D Mechatronics Twin</b>, drive the SLAM rover from your <b>Phone QR Remote</b>, run a <b>Live Mic FFT Scope</b>, survive <b>60s Field Rush</b>, or generate instant <b>ATE Architectures</b> &mdash; 100% client-side.
@@ -71,7 +71,7 @@
     <div class="sub-hero-pills">
       <a href="#hil" class="sub-pill"><i class="fas fa-table-columns" style="color:var(--c1)"></i> Virtual HIL Rack</a>
       <a href="#quest" class="sub-pill"><i class="fas fa-compass" style="color:#facc15"></i> Grand Line Quest</a>
-      <a href="#directory" class="sub-pill"><i class="fas fa-table-cells" style="color:var(--c2)"></i> All 24 Workbenches</a>
+      <a href="#directory" class="sub-pill"><i class="fas fa-table-cells" style="color:var(--c2)"></i> All 25 Workbenches</a>
       <a href="#arcade" class="sub-pill"><i class="fas fa-gamepad" style="color:#f472b6"></i> Crew Arcade</a>
       <a href="#repos" class="sub-pill"><i class="fab fa-github" style="color:#34d399"></i> Open-Source Utilities</a>
     </div>
@@ -654,6 +654,24 @@
         </div>
         <div class="lab-actions">
           <a href="pid-lab.html" class="btn btn-primary" style="background:linear-gradient(135deg,#a78bfa,#22d3ee)"><i class="fas fa-sliders"></i> Tune Loop</a>
+        </div>
+      </div>
+
+      <!-- 25. Mini TestStand — Browser ATE Test Sequencer -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(52,211,153,.52);background:linear-gradient(135deg,rgba(15,23,42,.94),rgba(6,78,59,.4))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(52,211,153,.18);color:#6ee7b7;border-color:rgba(52,211,153,.52)"><i class="fas fa-list-check"></i> NEW · TESTSTAND-STYLE</span>
+          <span class="iso-badge zone-a">SETUP / MAIN / CLEANUP</span>
+        </div>
+        <h3>Mini TestStand — ATE Test Sequencer</h3>
+        <p class="lab-desc">Build &amp; run <b>Setup &rarr; Main &rarr; Cleanup</b> sequences live against <code>bench_bridge.py</code> or built-in Keysight/GM10 SIM. Batch 10&times; <b>Cpk &amp; First-Pass Yield</b> histogram + HTML/JSON report export.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">Cpk / Yield</span>
+          <span class="tag v">Safe Cleanup</span>
+          <span class="tag">HTML Report</span>
+        </div>
+        <div class="lab-actions">
+          <a href="seq-lab.html" class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#0891b2)"><i class="fas fa-play"></i> Open Sequencer</a>
         </div>
       </div>
     </div>
