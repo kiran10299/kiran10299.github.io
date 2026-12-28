@@ -764,7 +764,10 @@ const CMD_ITEMS = [
   { kind: 'Executive', title: '⚡ Toggle 60-Second Interviewer Executive View', sub: 'Collapse portfolio into one crisp summary screen with Problem -> Approach -> Result proof cards', action: () => { closeCmdPalette(); toggleQuick60Mode(); } },
   { kind: 'Tour', title: '🧭 Start 15-Second Guided Recruiter Spotlight Tour', sub: 'Walks through Live YOLOv5 AI, ISRO Architecture Report, and Executive Portfolio Packet', action: () => { closeCmdPalette(); startRecruiterTour(); } },
   { kind: 'Story', title: '🧭 About Kiran — Engineering Journey, Now & Interactive Debug Story', sub: 'Oxford Bengaluru -> Access Automation -> Ducom Aerospace + 4-step hardware fault walkthrough', href: 'about.html' },
-  { kind: 'Hub', title: 'Interactive Labs & Crew Arcade Hub (All 14 Labs + Daily Puzzle)', sub: 'Grand Line Quest, 12 Workbenches, 6-Crew Companion, Daily Challenge, Arcade Leaderboard & Poster', href: 'labs.html' },
+  { kind: 'Hub', title: 'Interactive Labs & Crew Arcade Hub (All 15 Labs + Daily Puzzle)', sub: 'Grand Line Quest, 15 Workbenches, 6-Crew Companion, Daily Challenge, Arcade Leaderboard & Poster', href: 'labs.html' },
+  { kind: 'Live Lab', title: 'LabVIEW Diff Studio v7 — Binary .vi Diff, SVG Flowcharts & VI Analyzer', sub: 'Zero-license 2-VI browser diff & grep, 47s walkthrough video, SVG reports & NI LVCompare bridge', href: 'labview-diff.html' },
+  { kind: 'Live Lab', title: 'Debug My Broken ATE Bench — 4-Level Fault-Finding Game', sub: 'Diagnose 5 kV FX5U PLC trips, 19x GM10 Modbus stalls, Keysight SCPI -113 & YOLOv5 oil-bulge QA', href: 'bench-debug.html' },
+  { kind: 'Live Lab', title: '19-Inch 6U ATE Rack Configurator & Bus Builder', sub: 'Snap PNA-X, FX5U PLC, GM10, cDAQ & Vision modules to auto-generate SVG bus topology & .txt spec', href: 'rack-builder.html' },
   { kind: 'Live Lab', title: 'Split-Screen Virtual HIL Rack — Dataflow ↔ SLAM ↔ OmniComm + 5-Step Walkthrough', sub: '3 docked simulators sharing live BroadcastChannel SCPI frames + guided system design tour', href: 'hil-rack.html' },
   { kind: 'Live Lab', title: 'Dataflow Playground — LabVIEW Structures & DSP', sub: 'While/For/Case/Event/Sequence, Shift Registers, Formula Node, Live Mic/Serial DAQ, HIL Bus', href: 'dataflow.html' },
   { kind: 'Live Lab', title: 'PID Thermal Control Loop (Ctrl+E Front Panel)', sub: 'Closed-loop PID + anti-windup + 1st-order plant + dual BD/FP sync', href: 'dataflow.html?preset=pid_loop&view=fp' },
@@ -1624,7 +1627,7 @@ window.triggerCrewReaction = function (kind) {
     coffee: ['☕ Hot Filter Coffee Boost!', '☕ Silk Board Stops, Kiran Never!'],
     zoro:   ['⚔️ Zero Lost Signals Inside HAL!', '⚔️ 5 kV Safety Interlocks Armed!'],
     berries:['💰 ±0.003 mm ONNX Parity!', '🧭 85% Faster Vision QA!'],
-    suuper: ['⭐ SUUUUPER Macha · 14 Labs!', '🤖 Dost.ai + Crew Synced!']
+    suuper: ['⭐ SUUUUPER Macha · 15 Labs!', '🤖 Dost.ai + Crew Synced!']
   };
   const arr = (locQuips && locQuips[kind]) || fallback[kind] || fallback.suuper;
   const text = arr[crewReactionTotal % arr.length];

@@ -1,7 +1,8 @@
-const CACHE_NAME = 'ks-labs-v51';
+const CACHE_NAME = 'ks-labs-v52';
 const CORE_SHELL = [
   './',
   './index.html',
+  './404.html',
   './portfolio-app.js',
   './report-kit.js',
   './site.css',
