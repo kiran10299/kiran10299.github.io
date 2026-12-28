@@ -87,10 +87,14 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
     <div class="brand-ic"><i class="fas fa-cubes"></i></div>
     <div><b>3D Mechatronics Twin</b><small>REAL BUILD123D / OCCT B-REP · ZERO CDN</small></div>
   </div>
+  <select id="modelSel" class="btn" aria-label="Select 3D CAD assembly" style="background:#0f172a;border-color:rgba(34,211,238,.45);padding-right:.5rem">
+    <option value="tribology">Tribology Sensor Fixture (12 solids)</option>
+    <option value="rf_gimbal">ISRO RF Antenna Gimbal (9 parts)</option>
+  </select>
   <button type="button" class="btn" id="btnExplode"><i class="fas fa-expand-arrows-alt"></i> Explode 100%</button>
   <button type="button" class="btn" id="btnStress"><i class="fas fa-fire-flame-curved"></i> Bending Stress Map</button>
   <button type="button" class="btn" id="btnAuto"><i class="fas fa-sync"></i> Auto-Orbit</button>
-  <a href="assets/cad/tribology_fixture.step" download="tribology_fixture.step" class="btn primary"><i class="fas fa-download"></i> Download .STEP</a>
+  <a id="btnStep" href="assets/cad/tribology_fixture.step" download="tribology_fixture.step" class="btn primary"><i class="fas fa-download"></i> Download .STEP</a>
   <div class="spacer"></div>
   <a href="remote.html" class="btn"><i class="fas fa-mobile-screen-button"></i> Phone Remote</a>
   <a href="labs.html" class="btn">&larr; All Labs</a>
@@ -131,7 +135,30 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
       </div>
     </div>
 
-    <div class="grp">
+    <div class="grp" id="gimbalGrp" hidden>
+      <div class="gt"><span>Dual-Axis Gimbal Kinematics</span><span>Az / El Live</span></div>
+      <div class="ctrl">
+        <div class="ctrl-r"><span>Azimuth (Z-Axis)</span><output id="oAz">0°</output></div>
+        <input type="range" id="rAz" min="-180" max="180" value="0" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-r"><span>Elevation (Pivot Z=114)</span><output id="oEl">18°</output></div>
+        <input type="range" id="rEl" min="-25" max="65" value="18" />
+      </div>
+      <div class="views">
+        <button type="button" onclick="setGimbal(0,0)">STOW</button>
+        <button type="button" onclick="setGimbal(35,28)">TRACK</button>
+        <button type="button" onclick="setGimbal(-45,60)">ZENITH</button>
+        <button type="button" id="btnSweep" onclick="toggleSweep()">SWEEP</button>
+      </div>
+      <div class="kgrid">
+        <div class="kpi"><small>Dish Aperture</small><b style="color:var(--c1)">Ø108 mm · f=44</b></div>
+        <div class="kpi"><small>Boresight El</small><b id="kBore" style="color:var(--ok)">+18°</b></div>
+      </div>
+      <p class="note">True rigid-body articulation around the real Build123d Z-hub &amp; Y-trunnion pivot (<code>[0, 0, 114] mm</code>) with 3× tripod feed struts.</p>
+    </div>
+
+    <div class="grp" id="stressGrp">
       <div class="gt"><span>Analytical Beam Stress Overlay</span><span>Al-6061-T6</span></div>
       <div class="ctrl">
         <div class="ctrl-r"><span>Probe Tip Load (F)</span><output id="oLoad">120 N</output></div>
@@ -161,11 +188,36 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
   const ctx = cv.getContext('2d');
 
   // Fast zero-lag 3D B-Rep renderer: back-face culling, zero redundant strokes, dirty-flag idle CPU=0%
+  const MODELS = {
+    tribology: { json: 'assets/cad/mechatronics_twin.json', step: 'assets/cad/tribology_fixture.step', dl: 'tribology_fixture.step', cz0: 76, cutMax: 95, cutMin: -85, cutOff: 92, cam: [-0.68, 0.44, 1.0] },
+    rf_gimbal: { json: 'assets/cad/rf_gimbal.json', step: 'assets/cad/rf_gimbal.step', dl: 'rf_gimbal.step', cz0: 78, cutMax: 85, cutMin: -70, cutOff: 82, cam: [-0.72, 0.36, 0.94] }
+  };
+  let activeModel = 'tribology';
   let yaw = -0.68, pitch = 0.44, zoom = 1.0, panX = 0, panY = 0, autoOrbit = false, needsDraw = true;
   let explodePct = 0, cutX = 95, stressOn = false, loadN = 120, selectedIdx = -1;
-  let modelParts = [], allTris = [], lastAutoTs = 0;
+  let azDeg = 0, elDeg = 18, sweeping = false, sweepT = 0;
+  let modelParts = [], allTris = [], lastAutoTs = 0, lastSweepTs = 0;
 
   const markDirty = () => { needsDraw = true; };
+
+  window.setGimbal = (az, el) => {
+    sweeping = false;
+    const sw = document.getElementById('btnSweep');
+    if (sw) sw.style.borderColor = '';
+    azDeg = az; elDeg = el;
+    document.getElementById('rAz').value = az;
+    document.getElementById('rEl').value = el;
+    document.getElementById('oAz').textContent = `${az}°`;
+    document.getElementById('oEl').textContent = `${el}°`;
+    document.getElementById('kBore').textContent = `${el >= 0 ? '+' : ''}${el}°`;
+    markDirty();
+  };
+  window.toggleSweep = () => {
+    sweeping = !sweeping;
+    const sw = document.getElementById('btnSweep');
+    if (sw) sw.style.borderColor = sweeping ? '#22d3ee' : '';
+    markDirty();
+  };
 
   window.setCam = (y, p, z) => {
     yaw = y; pitch = p; zoom = z || 1.0; panX = 0; panY = 0;
@@ -232,45 +284,80 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
     markDirty();
   }
 
-  fetch('assets/cad/mechatronics_twin.json')
-    .then(r => r.json())
-    .then(data => {
-      modelParts = data.parts.map((p, pIdx) => ({ ...p, pIdx, rgb: hexToRgb(p.color) }));
-      allTris = [];
-      modelParts.forEach(p => {
-        const v = p.v, n = v.length / 9;
-        for (let i = 0; i < n; i++) {
-          const ax = v[i*9], ay = v[i*9+1], az = v[i*9+2];
-          const bx = v[i*9+3], by = v[i*9+4], bz = v[i*9+5];
-          const cx = v[i*9+6], cy = v[i*9+7], cz = v[i*9+8];
-          const ux = bx-ax, uy = by-ay, uz = bz-az;
-          const vx = cx-ax, vy = cy-ay, vz = cz-az;
-          let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
-          const nl = Math.hypot(nx, ny, nz) || 1;
-          nx /= nl; ny /= nl; nz /= nl;
-          const mx = (ax+bx+cx)/3, my = (ay+by+cy)/3, mz = (az+bz+cz)/3;
-          allTris.push({ p, ax, ay, az, bx, by, bz, cx, cy, cz, nx, ny, nz, mx, my, mz, s: triStress(p, mx, my, mz) });
-        }
+  function loadModel(key) {
+    if (!MODELS[key]) key = 'tribology';
+    activeModel = key;
+    const cfg = MODELS[key];
+    document.getElementById('modelSel').value = key;
+    const btnStep = document.getElementById('btnStep');
+    btnStep.href = cfg.step; btnStep.download = cfg.dl;
+    const isGimbal = key === 'rf_gimbal';
+    document.getElementById('gimbalGrp').hidden = !isGimbal;
+    document.getElementById('stressGrp').hidden = isGimbal;
+    document.getElementById('btnStress').hidden = isGimbal;
+    if (isGimbal && stressOn) {
+      stressOn = false;
+      document.getElementById('btnStress').classList.remove('on');
+      document.getElementById('stressLegend').hidden = true;
+    }
+    sweeping = false;
+    yaw = cfg.cam[0]; pitch = cfg.cam[1]; zoom = cfg.cam[2]; panX = 0; panY = 0;
+    const rCutEl = document.getElementById('rCut');
+    rCutEl.min = cfg.cutMin; rCutEl.max = cfg.cutMax; rCutEl.value = cfg.cutMax; cutX = cfg.cutMax;
+    document.getElementById('oCut').textContent = 'OFF';
+    document.getElementById('hudStats').textContent = 'Loading real B-Rep CAD...';
+
+    fetch(cfg.json)
+      .then(r => r.json())
+      .then(data => {
+        modelParts = data.parts.map((p, pIdx) => ({ ...p, pIdx, rgb: hexToRgb(p.color) }));
+        allTris = [];
+        modelParts.forEach(p => {
+          const v = p.v, n = v.length / 9;
+          for (let i = 0; i < n; i++) {
+            const ax = v[i*9], ay = v[i*9+1], az = v[i*9+2];
+            const bx = v[i*9+3], by = v[i*9+4], bz = v[i*9+5];
+            const cx = v[i*9+6], cy = v[i*9+7], cz = v[i*9+8];
+            const ux = bx-ax, uy = by-ay, uz = bz-az;
+            const vx = cx-ax, vy = cy-ay, vz = cz-az;
+            let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+            const nl = Math.hypot(nx, ny, nz) || 1;
+            nx /= nl; ny /= nl; nz /= nl;
+            const mx = (ax+bx+cx)/3, my = (ay+by+cy)/3, mz = (az+bz+cz)/3;
+            allTris.push({ p, ax, ay, az, bx, by, bz, cx, cy, cz, nx, ny, nz, mx, my, mz, s: triStress(p, mx, my, mz) });
+          }
+        });
+        document.getElementById('partCount').textContent = modelParts.length;
+        document.getElementById('hudStats').textContent = `${modelParts.length} solids · ${data.total_tris.toLocaleString()} tris · ${data.total_mass_g} g · ${data.kernel}`;
+        const list = document.getElementById('partList');
+        list.innerHTML = '';
+        modelParts.forEach((p, idx) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'pitem';
+          b.innerHTML = `<span class="pdot" style="background:${p.color}"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</span><small style="font-family:JetBrains Mono;color:#64748b">${p.mass_g}g</small>`;
+          b.onclick = () => showPartMeta(selectedIdx === idx ? -1 : idx);
+          list.appendChild(b);
+        });
+        showPartMeta(-1);
+        markDirty();
       });
-      document.getElementById('partCount').textContent = modelParts.length;
-      document.getElementById('hudStats').textContent = `${modelParts.length} solids · ${data.total_tris.toLocaleString()} tris · ${data.total_mass_g} g · ${data.kernel}`;
-      const list = document.getElementById('partList');
-      list.innerHTML = '';
-      modelParts.forEach((p, idx) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'pitem';
-        b.innerHTML = `<span class="pdot" style="background:${p.color}"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</span><small style="font-family:JetBrains Mono;color:#64748b">${p.mass_g}g</small>`;
-        b.onclick = () => showPartMeta(selectedIdx === idx ? -1 : idx);
-        list.appendChild(b);
-      });
-      showPartMeta(-1);
-      markDirty();
-    });
+  }
+
+  document.getElementById('modelSel').onchange = (e) => loadModel(e.target.value);
+  const rAz = document.getElementById('rAz'), rEl = document.getElementById('rEl');
+  rAz.oninput = () => { sweeping = false; azDeg = Number(rAz.value); document.getElementById('oAz').textContent = `${azDeg}°`; markDirty(); };
+  rEl.oninput = () => { sweeping = false; elDeg = Number(rEl.value); document.getElementById('oEl').textContent = `${elDeg}°`; document.getElementById('kBore').textContent = `${elDeg >= 0 ? '+' : ''}${elDeg}°`; markDirty(); };
+  loadModel(new URLSearchParams(location.search).get('model') || 'tribology');
 
   // UI controls
   const rExp = document.getElementById('rExp'), rCut = document.getElementById('rCut'), rLoad = document.getElementById('rLoad');
   rExp.oninput = () => { explodePct = Number(rExp.value); document.getElementById('oExp').textContent = `${explodePct}%`; markDirty(); };
-  rCut.oninput = () => { cutX = Number(rCut.value); document.getElementById('oCut').textContent = cutX >= 92 ? 'OFF' : `X < ${cutX} mm`; markDirty(); };
+  rCut.oninput = () => {
+    cutX = Number(rCut.value);
+    const offVal = MODELS[activeModel].cutOff;
+    document.getElementById('oCut').textContent = cutX >= offVal ? 'OFF' : `X < ${cutX} mm`;
+    markDirty();
+  };
   rLoad.oninput = () => { loadN = Number(rLoad.value); document.getElementById('oLoad').textContent = `${loadN} N`; updateBeamPhysics(); markDirty(); };
   document.getElementById('btnExplode').onclick = () => {
     const tgt = explodePct < 50 ? 100 : 0;
@@ -312,6 +399,17 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
       yaw += 0.012;
       needsDraw = true;
     }
+    if (sweeping && activeModel === 'rf_gimbal' && ts - lastSweepTs > 40) {
+      lastSweepTs = ts;
+      sweepT += 0.035;
+      azDeg = Math.round(Math.sin(sweepT) * 75);
+      elDeg = Math.round(22 + Math.cos(sweepT * 0.7) * 26);
+      rAz.value = azDeg; rEl.value = elDeg;
+      document.getElementById('oAz').textContent = `${azDeg}°`;
+      document.getElementById('oEl').textContent = `${elDeg}°`;
+      document.getElementById('kBore').textContent = `${elDeg >= 0 ? '+' : ''}${elDeg}°`;
+      needsDraw = true;
+    }
     if (!needsDraw) return;
     needsDraw = false;
 
@@ -323,12 +421,35 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
 
+    const cfg = MODELS[activeModel];
     const cyw = Math.cos(yaw), syw = Math.sin(yaw);
     const cpt = Math.cos(pitch), spt = Math.sin(pitch);
     const baseScale = Math.min(cw, ch) * 0.0041 * zoom;
     const camDist = 520;
     const ox = cw * 0.5 + panX, oy = ch * 0.52 + panY;
-    const cz0 = 76;
+    const cz0 = cfg.cz0;
+    const azRad = (azDeg * Math.PI) / 180, cAz = Math.cos(azRad), sAz = Math.sin(azRad);
+    const elRad = (-elDeg * Math.PI) / 180, cEl = Math.cos(elRad), sEl = Math.sin(elRad);
+    const isGimbal = activeModel === 'rf_gimbal';
+    const xformPt = (x, y, z, kin) => {
+      if (!isGimbal || !kin || kin === 'static') return [x, y, z];
+      if (kin === 'elevation') {
+        const dz = z - 114.0;
+        const x1 = x * cEl + dz * sEl;
+        const z1 = -x * sEl + dz * cEl + 114.0;
+        x = x1; z = z1;
+      }
+      return [x * cAz - y * sAz, x * sAz + y * cAz, z];
+    };
+    const xformNrm = (nx, ny, nz, kin) => {
+      if (!isGimbal || !kin || kin === 'static') return [nx, ny, nz];
+      if (kin === 'elevation') {
+        const x1 = nx * cEl + nz * sEl;
+        const z1 = -nx * sEl + nz * cEl;
+        nx = x1; nz = z1;
+      }
+      return [nx * cAz - ny * sAz, nx * sAz + ny * cAz, nz];
+    };
 
     const proj = (x, y, z) => {
       const zr = z - cz0;
@@ -353,24 +474,28 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
 
     // Fast back-face culled draw list (eliminates ~50% of triangles before sort!)
     const ef = explodePct / 100;
-    const useCut = cutX < 92;
+    const useCut = cutX < cfg.cutOff;
     const drawList = [];
     const l1x = 0.45, l1y = -0.35, l1z = 0.82;
     const l2x = -0.65, l2y = 0.65, l2z = 0.35;
     for (let i = 0; i < allTris.length; i++) {
-      const t = allTris[i], p = t.p;
+      const t = allTris[i], p = t.p, kin = p.kinematic;
       const ex = p.exp[0] * ef, ey = p.exp[1] * ef, ez = p.exp[2] * ef;
-      if (useCut && (t.mx + ex) > cutX) continue;
+      const va = xformPt(t.ax + ex, t.ay + ey, t.az + ez, kin);
+      const vb = xformPt(t.bx + ex, t.by + ey, t.bz + ez, kin);
+      const vc = xformPt(t.cx + ex, t.cy + ey, t.cz + ez, kin);
+      if (useCut && ((va[0]+vb[0]+vc[0]) * 0.3333) > cutX) continue;
 
-      const pa = proj(t.ax + ex, t.ay + ey, t.az + ez);
-      const pb = proj(t.bx + ex, t.by + ey, t.bz + ez);
-      const pc = proj(t.cx + ex, t.cy + ey, t.cz + ez);
+      const pa = proj(va[0], va[1], va[2]);
+      const pb = proj(vb[0], vb[1], vb[2]);
+      const pc = proj(vc[0], vc[1], vc[2]);
       // Fast 2D screen-space back-face cull when not slicing
       if (!useCut && ((pb[0]-pa[0])*(pc[1]-pa[1]) - (pb[1]-pa[1])*(pc[0]-pa[0])) > 0) continue;
 
       const depth = (pa[2] + pb[2] + pc[2]) * 0.3333;
-      const dot1 = Math.abs(t.nx * l1x + t.ny * l1y + t.nz * l1z);
-      const dot2 = Math.abs(t.nx * l2x + t.ny * l2y + t.nz * l2z);
+      const rn = xformNrm(t.nx, t.ny, t.nz, kin);
+      const dot1 = Math.abs(rn[0] * l1x + rn[1] * l1y + rn[2] * l1z);
+      const dot2 = Math.abs(rn[0] * l2x + rn[1] * l2y + rn[2] * l2z);
       const shade = 0.30 + 0.56 * dot1 + 0.22 * dot2;
 
       let rgb = stressOn ? heatRgb(t.s) : p.rgb;

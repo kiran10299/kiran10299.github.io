@@ -1,10 +1,11 @@
-const CACHE_NAME = 'ks-labs-v64';
+const CACHE_NAME = 'ks-labs-v65';
 const CORE_SHELL = [
   './',
   './index.html',
   './lv-quiz.html',
   './bench-race.html',
   './assets/voice-nav.js',
+  './assets/lv-graph.js',
   './remote.html',
   './twin3d.html',
   './scope.html',
@@ -13,6 +14,7 @@ const CORE_SHELL = [
   './assets/remote-bus.js',
   './assets/xray-curtain.js',
   './assets/cad/mechatronics_twin.json',
+  './assets/cad/rf_gimbal.json',
   './404.html',
   './portfolio-app.js',
   './report-kit.js',
