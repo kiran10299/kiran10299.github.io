@@ -224,10 +224,11 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
     const Re = 6371, h = passMode === 'geo' ? 35786 : 600;
     const slantKm = Math.sqrt(Math.pow(Re * Math.sin(elRad), 2) + 2 * Re * h + h * h) - Re * Math.sin(elRad);
     const fspl = 20 * Math.log10(slantKm * 1000) + 20 * Math.log10(fGHz * 1e9) - 147.55;
-    // Reference LEO beacon: EIRP = +42 dBm (GEO: +62 dBm), Rx BW = 2 MHz -> kTB ≈ -111 dBm + 4 dB NF = -107 dBm
+    // Narrowband TT&C telemetry link (BW = 10 kHz: kTB = -134 dBm + 4 dB NF = -130 dBm noise floor)
+    // Reference CubeSat/LEO EIRP = +42 dBm (GEO: +62 dBm)
     const eirp = passMode === 'geo' ? 62 : 42;
     const atmLoss = 0.35 / Math.sin(elRad);
-    const snr = Math.max(-5, Math.min(38, eirp + GdBi - fspl - atmLoss + 107));
+    const snr = Math.max(-5, Math.min(38, eirp + GdBi - fspl - atmLoss + 130));
     document.getElementById('kGain').textContent = `${GdBi.toFixed(1)} dBi`;
     const snrEl = document.getElementById('kSnr');
     snrEl.textContent = `${elDeg < 2 ? 'LOS' : snr.toFixed(1) + ' dB'}`;
