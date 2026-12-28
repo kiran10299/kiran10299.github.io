@@ -1,7 +1,10 @@
-const CACHE_NAME = 'ks-labs-v62';
+const CACHE_NAME = 'ks-labs-v63';
 const CORE_SHELL = [
   './',
   './index.html',
+  './lv-quiz.html',
+  './bench-race.html',
+  './assets/voice-nav.js',
   './remote.html',
   './twin3d.html',
   './scope.html',

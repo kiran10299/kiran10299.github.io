@@ -2,7 +2,9 @@
   'use strict';
 
   const LAB_LIST = [
-    { href: 'labs.html', label: '🎛️ All 20 Labs · Arcade Hub' },
+    { href: 'labs.html', label: '🎛️ All 22 Labs · Arcade Hub' },
+    { href: 'lv-quiz.html', label: '🧪 LabVIEW Quiz & Certificate' },
+    { href: 'bench-race.html', label: '🏁 Live 2P Bench Race Arena' },
     { href: 'remote.html', label: '📱 Phone → Desktop QR Remote' },
     { href: 'twin3d.html', label: '🧊 3D Exploded Mechatronics Twin' },
     { href: 'scope.html', label: '〰️ Pocket Oscilloscope & FFT' },

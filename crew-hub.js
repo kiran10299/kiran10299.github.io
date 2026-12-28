@@ -943,7 +943,7 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = '#7dd3fc';
     ctx.font = 'bold 11px "JetBrains Mono", monospace';
-    ctx.fillText('KIRAN SHIVAKUMAR · KIRAN10299.GITHUB.IO/LABS.HTML', W * 0.5, H - 48);
+    ctx.fillText('KIRAN SHIVAKUMAR · KIRANSHIVAKUMAR.COM/LABS.HTML', W * 0.5, H - 48);
   }
 
   /* -------------------- 4. WANTED POSTER CANVAS GENERATOR -------------------- */
@@ -1045,7 +1045,7 @@
     ctx.textAlign = 'center';
     ctx.font = 'italic 12px Georgia, serif';
     ctx.fillStyle = '#5c4024';
-    ctx.fillText('MARINE ATE DIVISION · KIRAN10299.GITHUB.IO', W * 0.5, H - 28);
+    ctx.fillText('MARINE ATE DIVISION · KIRANSHIVAKUMAR.COM', W * 0.5, H - 28);
 
     // Grand Line Commissioning Crisis Quest Emperor Wax Seal
     if (isQuestComplete()) {
@@ -1754,9 +1754,9 @@
 
     if (q.includes('tour') || q.includes('coolest') || q.includes('best') || q.includes('recommend') || q.includes('lab') || q.includes('demo') || q.includes('help') || q.includes('hi') || q.includes('hello')) {
       setBotSpeaker('luffy');
-      const msg = 'Yo nakama! Welcome to Kiran\'s zero-backend Engineering Playground! Three fastest ways to have fun: explore all 14 labs in the Lab Hub, dock 3 simulators in the Split-Screen HIL Rack, or exorcise the 2014 Intern Spaghetti VI!';
+      const msg = 'Yo nakama! Welcome to Kiran\'s zero-backend Engineering Playground! Three fastest ways to have fun: explore all 22 labs in the Lab Hub, dock 3 simulators in the Split-Screen HIL Rack, or exorcise the 2014 Intern Spaghetti VI!';
       appendBotMessage('bot', 'luffy', msg, [
-        { label: '🧪 All 14 Labs Hub', href: 'labs.html' },
+        { label: '🧪 All 22 Labs Hub', href: 'labs.html' },
         { label: '🎛️ 3-Bay HIL Rack', href: 'hil-rack.html' },
         { label: '🍝 2014 Spaghetti VI Detox', href: 'dataflow.html?preset=spaghetti' },
         { label: '🔍 Ctrl+K Command Palette', fn: () => { if (window.openCmdPalette) openCmdPalette('search'); else window.location.href = 'index.html'; } }
@@ -3104,9 +3104,9 @@
     appendBotMessage(
       'bot',
       'luffy',
-      'Yo! Welcome to Kiran\'s Hardware, LabVIEW, Robotics & AI Playground! Ask me for a 30s tour, explore all 14 labs in the Lab Hub, or say "play a game" for Luffy vs Broken Run Arrows!',
+      'Yo! Welcome to Kiran\'s Hardware, LabVIEW, Robotics & AI Playground! Ask me for a 30s tour, explore all 22 labs in the Lab Hub, or say "play a game" for Luffy vs Broken Run Arrows!',
       [
-        { label: '🧪 All 14 Labs Hub', href: 'labs.html' },
+        { label: '🧪 All 22 Labs Hub', href: 'labs.html' },
         { label: '🎛️ 3-Bay HIL Rack', href: 'hil-rack.html' },
         { label: '🎮 Play Mini-Arcade', fn: () => window.openLuffyArcade() },
         { label: '💻 Drop CLI (`)', fn: () => window.toggleQuakeCli(true) },

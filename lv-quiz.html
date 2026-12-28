@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LabVIEW Block Diagram Quiz &amp; Interview Trainer | Kiran Shivakumar</title>
+<meta name="description" content="Test your LabVIEW &amp; ATE debugging instincts across 12 real-world visual SVG block diagram traps (Race Conditions, Shift Registers, VISA Term Char, 5 kV PLC Safety, DQMH) and earn a downloadable Readiness Certificate PNG." />
+<meta property="og:title" content="LabVIEW Block Diagram Quiz & Interview Trainer | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/lv-quiz.html" />
+<link rel="canonical" href="https://kiranshivakumar.com/lv-quiz.html" />
+<meta property="og:image" content="https://kiranshivakumar.com/assets/og-lv-quiz.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kiranshivakumar.com/assets/og-lv-quiz.png" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#060a14;--card:#0c1428;--border:rgba(148,163,184,.2);--text:#e8edf7;--muted:#94a3b8;--c1:#22d3ee;--ok:#34d399;--err:#f43f5e;--gold:#facc15}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 80% 0%,rgba(250,204,21,.1),transparent 42%),var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.65rem 1.1rem;border-bottom:1px solid var(--border);background:rgba(7,11,22,.92);backdrop-filter:blur(10px)}
+.logo{font-family:'Space Grotesk';font-weight:700;font-size:1rem;color:#fff;text-decoration:none}
+.logo span{color:var(--gold)}
+.btn{padding:.42rem .85rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:#e2e8f0;font-size:.78rem;font-weight:600;text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--c1)}
+.btn.primary{background:linear-gradient(135deg,#facc15,#f97316);border:0;color:#0b1120;font-weight:800}
+
+.wrap{max-width:920px;margin:0 auto;padding:1.3rem 1rem 3rem;display:flex;flex-direction:column;gap:1rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.3rem;box-shadow:0 20px 45px rgba(0,0,0,.45)}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+@media(max-width:600px){.hud{grid-template-columns:repeat(2,1fr)}}
+.hk{background:#070d1e;border:1px solid var(--border);border-radius:12px;padding:.58rem .75rem;text-align:center}
+.hk small{display:block;font-family:'JetBrains Mono';font-size:.6rem;color:var(--muted)}
+.hk b{font-family:'JetBrains Mono';font-size:1.05rem;color:#fff}
+
+.tier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.65rem;margin-top:.85rem}
+.tier-btn{padding:1rem;border-radius:14px;border:1.5px solid var(--border);background:#081022;color:#f1f5f9;font-family:'Space Grotesk';font-weight:700;cursor:pointer;text-align:left;transition:.16s}
+.tier-btn:hover{border-color:var(--gold);background:rgba(250,204,21,.1)}
+.tier-btn small{display:block;font-family:'JetBrains Mono';font-size:.68rem;color:var(--muted);margin-top:4px;font-weight:500}
+
+.diag{background:#040812;border:1px solid rgba(56,189,248,.3);border-radius:14px;padding:.65rem;margin:.85rem 0;overflow-x:auto}
+.diag svg{width:100%;min-width:520px;height:auto;display:block}
+.opts{display:grid;grid-template-columns:1fr;gap:.55rem}
+.opt{padding:.82rem 1rem;border-radius:12px;border:1.5px solid var(--border);background:#0a1326;color:#e2e8f0;font-size:.9rem;font-weight:600;cursor:pointer;text-align:left;transition:.14s}
+.opt:hover:not(:disabled){border-color:var(--c1);background:rgba(34,211,238,.12)}
+.opt.ok{border-color:var(--ok);background:rgba(52,211,153,.18);color:#d1fae5}
+.opt.bad{border-color:var(--err);background:rgba(244,63,94,.18);color:#fecaca}
+.exp{margin-top:.85rem;padding:.9rem 1rem;border-radius:12px;border-left:4px solid var(--c1);background:rgba(34,211,238,.08);font-size:.88rem;line-height:1.55}
+</style>
+</head>
+<body>
+<header>
+  <a href="labs.html" class="logo">🧪 LabVIEW <span>Quiz &amp; Trainer</span></a>
+  <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+    <a href="labview-diff.html" class="btn">Diff Studio v7</a>
+    <a href="bench-race.html" class="btn">2P Bench Race</a>
+    <a href="labs.html" class="btn">&larr; All Labs</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hud" id="hud" hidden>
+    <div class="hk"><small>Question</small><b id="hQ">1 / 6</b></div>
+    <div class="hk"><small>Score</small><b id="hScore" style="color:var(--gold)">0</b></div>
+    <div class="hk"><small>Streak</small><b id="hStreak" style="color:var(--ok)">0</b></div>
+    <div class="hk"><small>Tier</small><b id="hTier" style="color:var(--c1)">MID</b></div>
+  </div>
+
+  <section class="card" id="mainCard">
+    <div style="font-family:'JetBrains Mono';font-size:.7rem;color:var(--gold);letter-spacing:.08em">// real-world labview &amp; ate interview trainer</div>
+    <h1 style="font-family:'Space Grotesk';font-size:clamp(1.45rem,3vw,2.1rem);margin:.3rem 0">Spot the Block-Diagram Bug</h1>
+    <p style="color:var(--muted);font-size:.92rem;line-height:1.5">12 authentic industrial &amp; LabVIEW architecture traps drawn as clean SVG diagrams. Pick a difficulty tier to start and earn a downloadable <b>Readiness Certificate PNG</b>.</p>
+    <div class="tier-grid">
+      <button type="button" class="tier-btn" onclick="startQuiz('junior')">🌱 Junior LabVIEW<small>4 foundational traps</small></button>
+      <button type="button" class="tier-btn" onclick="startQuiz('mid')">⚡ Mid ATE Engineer<small>4 DAQ / SCPI / Modbus</small></button>
+      <button type="button" class="tier-btn" onclick="startQuiz('senior')">🔥 Senior Architect<small>4 DQMH / 5 kV / race</small></button>
+      <button type="button" class="tier-btn" onclick="startQuiz('all')" style="border-color:rgba(250,204,21,.5)">🏆 Full Gauntlet (12)<small>All 12 questions · Cert</small></button>
+    </div>
+  </section>
+</main>
+
+<script>
+const QS = [
+  { tier:'junior', title:'Why is the Running Sum resetting to 0 every loop tick?',
+    svg:`<rect x="30" y="20" width="540" height="120" rx="10" fill="#0b152a" stroke="#38bdf8" stroke-width="2"/><text x="45" y="42" fill="#7dd3fc" font-family="monospace" font-size="12">WHILE LOOP (i)</text><rect x="26" y="74" width="12" height="18" fill="#facc15"/><rect x="240" y="64" width="60" height="36" rx="6" fill="#1e293b" stroke="#facc15"/><text x="270" y="87" text-anchor="middle" fill="#fff" font-family="monospace" font-size="16">+</text><line x1="38" y1="83" x2="240" y2="83" stroke="#f97316" stroke-width="3"/><line x1="300" y1="83" x2="510" y2="83" stroke="#f97316" stroke-width="3"/><rect x="562" y="74" width="12" height="18" fill="#facc15"/><text x="430" y="72" fill="#fca5a5" font-family="monospace" font-size="11">Plain Tunnel (no memory!)</text>`,
+    opts:['Replace the plain loop tunnel with a Shift Register','Add a Local Variable inside a Flat Sequence','Increase Wait (ms) from 10 to 500','Change numeric type from DBL to I32'], ans:0,
+    exp:'Plain tunnels pass values out once per iteration without feeding back. A Shift Register carries the previous iteration value cleanly into the next loop cycle.' },
+  { tier:'junior', title:'Why is CPU usage stuck at 100% on an idle UI loop?',
+    svg:`<rect x="30" y="20" width="540" height="115" rx="10" fill="#0b152a" stroke="#f43f5e" stroke-width="2"/><text x="46" y="44" fill="#fda4af" font-family="monospace" font-size="12">WHILE LOOP — NO WAIT / NO EVENT STRUCTURE</text><rect x="190" y="64" width="210" height="38" rx="8" fill="#1e293b" stroke="#94a3b8"/><text x="295" y="88" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="13">Poll Front Panel Button</text><text x="480" y="122" fill="#f43f5e" font-family="monospace" font-size="12">CPU: 100%</text>`,
+    opts:['Turn on Automatic Error Handling','Use an Event Structure or add a Wait (ms) timer inside the loop','Wrap the loop in a Disable Diagram','Switch to Global Variables'], ans:1,
+    exp:'A greedy While Loop with no Event Structure or Wait (ms) spins millions of times per second starving other threads and pegging CPU.' },
+  { tier:'junior', title:'What happens when a SubVI error wire is left unwired?',
+    svg:`<rect x="30" y="20" width="540" height="115" rx="10" fill="#0b152a" stroke="#facc15" stroke-width="2"/><rect x="110" y="54" width="110" height="50" rx="8" fill="#1e293b" stroke="#34d399"/><text x="165" y="84" text-anchor="middle" fill="#fff" font-family="monospace" font-size="12">VISA Read</text><line x1="220" y1="88" x2="255" y2="88" stroke="#facc15" stroke-width="3" stroke-dasharray="4 4"/><text x="275" y="92" fill="#f43f5e" font-family="monospace" font-size="12">✗ DANGLING</text><rect x="395" y="54" width="120" height="50" rx="8" fill="#1e293b" stroke="#38bdf8"/><text x="455" y="84" text-anchor="middle" fill="#fff" font-family="monospace" font-size="12">Log Pass CSV</text>`,
+    opts:['LabVIEW silently ignores it and logs garbage as PASS','LabVIEW automatically stops the PC safely','The compiler turns the wire purple','Nothing — errors never propagate in G'], ans:0,
+    exp:'Unwired error-out terminals swallow hardware timeouts and let downstream VIs log stale/zero readings as false PASS results!' },
+  { tier:'junior', title:'Why does Build Array inside a 24/7 While Loop crash RAM?',
+    svg:`<rect x="30" y="20" width="540" height="115" rx="10" fill="#0b152a" stroke="#a78bfa" stroke-width="2"/><text x="48" y="44" fill="#c4b5fd" font-family="monospace" font-size="12">CONTINUOUS 1 kHz ACQUISITION LOOP</text><rect x="190" y="60" width="220" height="44" rx="8" fill="#1e293b" stroke="#f43f5e"/><text x="300" y="87" text-anchor="middle" fill="#fecaca" font-family="monospace" font-size="12">Build Array → Shift Register</text><text x="435" y="87" fill="#fca5a5" font-family="monospace" font-size="12">RAM ↑↑↑</text>`,
+    opts:['Replace with unbounded Global Variable','Stream to disk (TDMS) or use a fixed-size circular buffer','Add another While Loop right next to it','Rename the VI to _fast.vi'], ans:1,
+    exp:'Repeatedly concatenating onto an unbounded Shift Register forces continuous memory reallocations and eventual Out-of-Memory crash.' },
+  { tier:'mid', title:'VISA Read always times out right after *IDN? — why?',
+    svg:`<rect x="30" y="20" width="540" height="115" rx="10" fill="#0b152a" stroke="#38bdf8" stroke-width="2"/><text x="48" y="48" fill="#7dd3fc" font-family="monospace" font-size="12">TX: "*IDN?" (no \\n termination char!)</text><text x="48" y="82" fill="#fda4af" font-family="monospace" font-size="13">RX: Error -1073807339 — Timeout expired before operation completed</text>`,
+    opts:['Append Line Feed (\\n) & enable VISA termination char','Increase baud rate from 9600 to 921600','Replace Ethernet with HDMI','Disable TCP/IP checksums'], ans:0,
+    exp:'SCPI instruments wait for the message termination character (\\n / 0x0A) before executing and responding. Missing \\n causes classic VISA -1073807339 timeout.' },
+  { tier:'mid', title:'One offline Yokogawa GM10 freezes all 18 healthy loggers!',
+    svg:`<rect x="30" y="20" width="540" height="115" rx="10" fill="#0b152a" stroke="#f43f5e" stroke-width="2"/><text x="48" y="48" fill="#e2e8f0" font-family="monospace" font-size="12">FOR i = 1 TO 19: Modbus_Read(node[i], timeout=12s)</text><rect x="250" y="68" width="120" height="36" rx="8" fill="#7f1d1d" stroke="#ef4444"/><text x="310" y="90" text-anchor="middle" fill="#fecaca" font-family="monospace" font-size="11">Node #14 OFFLINE</text>`,
+    opts:['Run per-node async workers with short timeout + backoff','Set timeout from 12s to 60s','Add a Sequence Structure around the For Loop','Reboot the router every hour'], ans:0,
+    exp:'Sequential blocking polling lets one dead TCP node stall the entire loop for 12 s. Async per-node workers with short socket timeouts isolate faults cleanly.' },
+  { tier:'mid', title:'Keysight PNA-X throws Error -113 Undefined Header:',
+    svg:`<rect x="30" y="20" width="540" height="115" rx="10" fill="#0b152a" stroke="#facc15" stroke-width="2"/><text x="48" y="55" fill="#fde68a" font-family="monospace" font-size="13">Sent: "SET FREQ 2.4GHZ"</text><text x="48" y="90" fill="#fda4af" font-family="monospace" font-size="13">Reply: -113, "Undefined header"</text>`,
+    opts:['Use valid IEEE 488.2 / SCPI colon syntax (SENS:FREQ:STAR ...)','Wrap the string in curly braces {}','Send the same command 3 times faster','Switch from USB to RS-485'], ans:0,
+    exp:'SCPI error -113 always means an invalid command header syntax. Colon-delimited SCPI trees like SENS:FREQ:STAR 2.4GHZ match the instrument grammar.' },
+  { tier:'mid', title:'DAQ analog input readings drift randomly by ±800 mV:',
+    svg:`<rect x="30" y="20" width="540" height="115" rx="10" fill="#0b152a" stroke="#38bdf8" stroke-width="2"/><text x="48" y="52" fill="#e2e8f0" font-family="monospace" font-size="12">Thermocouple / Floating Sensor → AI0+ (Single-Ended RSE)</text><text x="48" y="88" fill="#fca5a5" font-family="monospace" font-size="12">AI_GND: Floating / Unreferenced ✗</text>`,
+    opts:['Configure Differential mode or add bias resistor to ground','Add a bigger CSV buffer','Enable 60 fps plot redraw','Turn off anti-aliasing filter'], ans:0,
+    exp:'Floating sources measured in RSE without a return path drift outside the common-mode range. Differential wiring or bias resistors stabilize the reference.' },
+  { tier:'senior', title:'Two parallel loops read/write the SAME Local Variable:',
+    svg:`<rect x="30" y="20" width="250" height="110" rx="10" fill="#0b152a" stroke="#f43f5e" stroke-width="2"/><text x="50" y="50" fill="#fda4af" font-family="monospace" font-size="12">Loop A: Read → +1 → Write</text><rect x="320" y="20" width="250" height="110" rx="10" fill="#0b152a" stroke="#f43f5e" stroke-width="2"/><text x="340" y="50" fill="#fda4af" font-family="monospace" font-size="12">Loop B: Read → -1 → Write</text><text x="300" y="106" text-anchor="middle" fill="#facc15" font-family="monospace" font-size="12">RACE CONDITION ⚡</text>`,
+    opts:['Use a Queue/Channel, DVR, or Action Engine (FGV)','Add random delays to both loops','Duplicate the control on Tab 2','Make the front panel invisible'], ans:0,
+    exp:'Unprotected read-modify-write via Local Variables creates non-deterministic race conditions. Queues, DVRs, or Functional Global Variables enforce atomic access.' },
+  { tier:'senior', title:'At 5,000 V, the bay door switch is read ONLY in LabVIEW UI:',
+    svg:`<rect x="30" y="20" width="540" height="115" rx="10" fill="#0b152a" stroke="#ef4444" stroke-width="2"/><text x="48" y="55" fill="#fecaca" font-family="monospace" font-size="13">Door Open → PC Polls → Software Writes HV_OFF</text><text x="48" y="92" fill="#facc15" font-family="monospace" font-size="12">What if Windows freezes or updates mid-test? ☠</text>`,
+    opts:['Hardwire dual-channel E-Stop & door lock in PLC safety relay','Run LabVIEW with Admin Priority','Show a red popup dialog','Disable Windows Defender'], ans:0,
+    exp:'Never rely on OS software alone for lethal high-voltage interlocks. Hardware safety relays + FX5U PLC TON precharge latches fail safe independently of the PC.' },
+  { tier:'senior', title:'DQMH: How should a module notify 4 unrelated UI listeners?',
+    svg:`<rect x="30" y="20" width="540" height="115" rx="10" fill="#0b152a" stroke="#34d399" stroke-width="2"/><text x="48" y="58" fill="#6ee7b7" font-family="monospace" font-size="13">DAQ Module (1 Publisher) ──▶ 4 Independent UI Listeners</text>`,
+    opts:['Broadcast Event (1-to-many decoupled)','Hard-coded Request & Wait inside each UI','Global string variable polled at 500 Hz','Write values into a .txt file on Desktop'], ans:0,
+    exp:'DQMH Broadcast Events cleanly decouple 1 publisher to N subscribers without creating circular dependencies or blocking acquisition.' },
+  { tier:'senior', title:'Producer runs at 10 kHz, Consumer logs at 500 Hz — fix?',
+    svg:`<rect x="30" y="20" width="540" height="115" rx="10" fill="#0b152a" stroke="#a78bfa" stroke-width="2"/><text x="48" y="55" fill="#c4b5fd" font-family="monospace" font-size="12">Producer: Enqueue 10,000 samples/s</text><text x="48" y="88" fill="#fda4af" font-family="monospace" font-size="12">Consumer: Dequeue 1 sample/tick → Queue grows forever!</text>`,
+    opts:['Flush/batch-read blocks into streaming TDMS write','Use Notifier instead of Queue (drops 95% silently)','Add Wait(100ms) inside Producer','Set Queue size to 1'], ans:0,
+    exp:'Batching queued waveforms (e.g. N=1000 samples per write) slashes TDMS disk overhead by 100× and keeps queue backlog near zero.' }
+];
+
+let deck = [], idx = 0, score = 0, streak = 0, activeTier = 'all', locked = false;
+
+window.startQuiz = (tier) => {
+  activeTier = tier;
+  deck = tier === 'all' ? [...QS] : QS.filter(q => q.tier === tier);
+  idx = 0; score = 0; streak = 0; locked = false;
+  document.getElementById('hud').hidden = false;
+  renderQ();
+};
+
+function renderQ() {
+  if (idx >= deck.length) { showResult(); return; }
+  locked = false;
+  const q = deck[idx];
+  document.getElementById('hQ').textContent = `${idx + 1} / ${deck.length}`;
+  document.getElementById('hScore').textContent = score;
+  document.getElementById('hStreak').textContent = streak;
+  document.getElementById('hTier').textContent = activeTier.toUpperCase();
+  document.getElementById('mainCard').innerHTML = `
+    <div style="font-family:'JetBrains Mono';font-size:.7rem;color:var(--c1);text-transform:uppercase">${q.tier} trap &middot; question ${idx+1}</div>
+    <h2 style="font-family:'Space Grotesk';font-size:1.35rem;margin:.3rem 0">${q.title}</h2>
+    <div class="diag"><svg viewBox="0 0 600 155">${q.svg}</svg></div>
+    <div class="opts">${q.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}" onclick="pick(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>
+    <div id="expBox"></div>`;
+}
+
+window.pick = (i) => {
+  if (locked) return; locked = true;
+  const q = deck[idx], ok = i === q.ans;
+  if (ok) { score += 100; streak += 1; } else streak = 0;
+  document.querySelectorAll('.opt').forEach((b, bi) => {
+    b.disabled = true;
+    if (bi === q.ans) b.classList.add('ok');
+    else if (bi === i && !ok) b.classList.add('bad');
+  });
+  document.getElementById('hScore').textContent = score;
+  document.getElementById('hStreak').textContent = streak;
+  document.getElementById('expBox').innerHTML = `<div class="exp"><b>${ok ? '✅ Nailed it!' : '❌ Classic trap!'}</b> ${q.exp}<div style="margin-top:.7rem"><button type="button" class="btn primary" onclick="idx++;renderQ()">${idx+1<deck.length?'Next Trap →':'See Readiness Score →'}</button></div></div>`;
+};
+
+function showResult() {
+  const maxS = deck.length * 100, pct = Math.round((score / maxS) * 100);
+  const rank = pct >= 90 ? 'Principal LabVIEW Architect' : pct >= 70 ? 'Senior ATE Engineer' : pct >= 50 ? 'Solid LabVIEW Developer' : 'Rising Test Engineer';
+  document.getElementById('mainCard').innerHTML = `
+    <div style="text-align:center;display:flex;flex-direction:column;gap:.8rem;align-items:center">
+      <div style="font-size:3rem">${pct>=70?'🏆':'🧪'}</div>
+      <h2 style="font-family:'Space Grotesk';font-size:1.8rem">${score} / ${maxS} (${pct}%)</h2>
+      <div style="color:#fde047;font-family:'JetBrains Mono';font-size:.95rem">${rank}</div>
+      <input id="certName" placeholder="Your Name for Certificate" value="LABVIEW ENGINEER" style="padding:.6rem .9rem;border-radius:10px;border:1px solid var(--border);background:#060c1a;color:#fff;text-align:center;font-weight:600;max-width:280px;width:100%" />
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center">
+        <button type="button" class="btn primary" onclick="dlCert('${rank}',${pct})">⬇ Download Certificate PNG</button>
+        <button type="button" class="btn" onclick="startQuiz('${activeTier}')">↻ Retry Tier</button>
+        <button type="button" class="btn" onclick="location.reload()">Pick Another Tier</button>
+      </div>
+    </div>`;
+}
+
+window.dlCert = (rank, pct) => {
+  const name = (document.getElementById('certName')?.value || 'LABVIEW ENGINEER').toUpperCase().slice(0, 26);
+  const c = document.createElement('canvas'); c.width = 960; c.height = 560;
+  const x = c.getContext('2d');
+  x.fillStyle = '#070b18'; x.fillRect(0, 0, 960, 560);
+  x.strokeStyle = '#facc15'; x.lineWidth = 6; x.strokeRect(24, 24, 912, 512);
+  x.strokeStyle = '#22d3ee'; x.lineWidth = 2; x.strokeRect(38, 38, 884, 484);
+  x.textAlign = 'center';
+  x.fillStyle = '#facc15'; x.font = 'bold 22px monospace'; x.fillText('LABVIEW & ATE READINESS CERTIFICATE', 480, 108);
+  x.fillStyle = '#94a3b8'; x.font = '20px sans-serif'; x.fillText('AWARDED TO', 480, 166);
+  x.fillStyle = '#ffffff'; x.font = 'bold 52px sans-serif'; x.fillText(name, 480, 236);
+  x.fillStyle = '#38bdf8'; x.font = 'bold 30px monospace'; x.fillText(`${rank}  ·  ${pct}%`, 480, 314);
+  x.fillStyle = '#cbd5e1'; x.font = '20px sans-serif'; x.fillText(`Completed ${activeTier.toUpperCase()} Track · ${new Date().toLocaleDateString()}`, 480, 384);
+  x.fillStyle = '#6ee7b7'; x.font = 'bold 18px monospace'; x.fillText('Verified at kiranshivakumar.com/lv-quiz.html', 480, 472);
+  const a = document.createElement('a'); a.download = 'labview-readiness-certificate.png'; a.href = c.toDataURL('image/png'); a.click();
+};
+</script>
+</body>
+</html>
