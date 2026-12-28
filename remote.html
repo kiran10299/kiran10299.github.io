@@ -82,7 +82,8 @@ input[type=range]{width:100%;accent-color:var(--c1);height:30px}
   <section class="card" style="text-align:center">
     <h2>Scan QR on Your Phone</h2>
     <p class="muted">Opens a live wireless Joystick + Gain Knob + 5 kV E-Stop paired to this room. Works across tabs instantly &amp; across devices via Cloudflare Worker KV.</p>
-    <div class="qr-box"><canvas id="qrCv" width="210" height="210"></canvas></div>
+    <div class="qr-box"><canvas id="qrCv" width="246" height="246"></canvas></div>
+    <div style="margin:-4px 0 8px"><a id="qrDirectLink" href="#" target="_blank" rel="noopener" style="font-family:'JetBrains Mono',monospace;font-size:.66rem;color:#7dd3fc;word-break:break-all;text-decoration:underline">Open Controller Link</a></div>
     <div class="room-pill" id="roomCodeLbl">ATE-1024</div>
     <div style="margin:.7rem 0;display:flex;gap:.45rem;justify-content:center;flex-wrap:wrap">
       <button type="button" class="btn" id="btnOpenSim">↗ Open Controller Tab</button>
@@ -171,11 +172,11 @@ input[type=range]{width:100%;accent-color:var(--c1);height:30px}
     for (let i = 9; i < 15; i++) sf(14 - i, 8, (fmt >> (14 - i)) & 1);
     for (let i = 0; i <= 7; i++) sf(8, N - 1 - i, (fmt >> i) & 1);
     for (let i = 0; i <= 6; i++) sf(N - 1 - i, 8, (fmt >> (14 - i)) & 1);
-    let bi = 0; const tot = all.length * 8;
+    let bi = 0; const tot = all.length * 8; let upward = true;
     for (let c = N - 1; c > 0; c -= 2) {
       if (c === 6) c--;
       for (let s = 0; s < N; s++) {
-        const r = ((Math.floor((N - 1 - c) / 2)) % 2 === 0) ? N - 1 - s : s;
+        const r = upward ? (N - 1 - s) : s;
         for (let k = 0; k < 2; k++) {
           const cc = c - k;
           if (!fn[r][cc]) {
@@ -184,16 +185,18 @@ input[type=range]{width:100%;accent-color:var(--c1);height:30px}
           }
         }
       }
+      upward = !upward;
     }
     return m;
   }
   function drawQr(canvas, url) {
-    const m = makeQr(url), N = m.length, pad = 2, ctx = canvas.getContext('2d');
-    const sc = Math.floor(canvas.width / (N + pad * 2));
-    const off = Math.floor((canvas.width - sc * N) / 2);
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#070b16';
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (m[r][c] === 1) ctx.fillRect(off + c * sc, off + r * sc, sc, sc);
+    const m = makeQr(url), N = m.length, pad = 4, total = N + pad * 2, ctx = canvas.getContext('2d');
+    const sc = Math.max(4, Math.floor(canvas.width / total));
+    const dim = total * sc, off = Math.floor((canvas.width - dim) / 2);
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000000';
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (m[r][c] === 1) ctx.fillRect(off + (c + pad) * sc, off + (r + pad) * sc, sc, sc);
   }
 
   const params = new URLSearchParams(location.search);
@@ -203,6 +206,8 @@ input[type=range]{width:100%;accent-color:var(--c1);height:30px}
 
   document.getElementById('roomCodeLbl').textContent = room;
   document.getElementById('phRoomLbl').textContent = `ROOM: ${room}`;
+  const dLink = document.getElementById('qrDirectLink');
+  if (dLink) { dLink.href = phoneUrl; dLink.textContent = phoneUrl.replace(/^https?:\/\//, ''); }
   drawQr(document.getElementById('qrCv'), phoneUrl);
   document.getElementById('btnOpenSim').onclick = () => window.open(phoneUrl, '_blank', 'width=430,height=780');
   document.getElementById('btnCopyUrl').onclick = () => navigator.clipboard?.writeText(phoneUrl).then(() => log('[UI] Controller link copied!'));

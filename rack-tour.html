@@ -629,7 +629,10 @@ footer{
     ctx.restore();
   }
 
+  let lastRackFrameTs = 0;
   function render3dRack(ts, forceDraw = false) {
+    if (!forceDraw && (ts - lastRackFrameTs) < 33) { requestAnimationFrame(render3dRack); return; }
+    lastRackFrameTs = ts;
     if (viewMode === '3d' && (!document.hidden || forceDraw) && rCv && rCtx) {
       const tNow = ts / 1000;
       if (autoOrbit && !dragActive) {
