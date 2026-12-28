@@ -1627,7 +1627,7 @@ window.triggerCrewReaction = function (kind) {
     coffee: ['☕ Hot Filter Coffee Boost!', '☕ Silk Board Stops, Kiran Never!'],
     zoro:   ['⚔️ Zero Lost Signals Inside HAL!', '⚔️ 5 kV Safety Interlocks Armed!'],
     berries:['💰 ±0.003 mm ONNX Parity!', '🧭 85% Faster Vision QA!'],
-    suuper: ['⭐ SUUUUPER Macha · 15 Labs!', '🤖 Dost.ai + Crew Synced!']
+    suuper: ['⭐ SUUUUPER · 15 Labs!', '🤖 Dost.ai + Diff Studio Synced!']
   };
   const arr = (locQuips && locQuips[kind]) || fallback[kind] || fallback.suuper;
   const text = arr[crewReactionTotal % arr.length];

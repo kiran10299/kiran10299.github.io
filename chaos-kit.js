@@ -93,7 +93,7 @@
       contactTitle: 'Let\'s build over <span class="grad">filter coffee</span>',
       tag: "Bengaluru-Powered Mechatronics Dev",
       tourEyebrow: "// namma bengaluru edition · full peak-hour speed",
-      tourTitle: "Watch the Portfolio, Macha (Zero Traffic Inside)",
+      tourTitle: "Watch the Portfolio (Zero Traffic Inside)",
       tourHint: "No auto rejections here — pick a lane and cruise straight to the demos.",
       branchLabels: {
         full: "Full Ring Road (2m16s)",
@@ -104,23 +104,23 @@
       crewLabels: {
         luffy: ["Luffy", "Namma Bengaluru"],
         zoro: ["Zoro", "Tighter Than Majestic"],
-        nami: ["Nami", "85% Fast ROI Guru"],
-        franky: ["Franky", "SUUUPER Macha!"]
+        nami: ["Nami", "85% Fast ROI"],
+        franky: ["Franky", "SUUUPER · 15 Labs!"]
       },
-      reactLabel: "Macha React:",
+      reactLabel: "Quick React:",
       reactions: {
         coffee: "Hot Filter Coffee!",
         zoro: "Zero Signal Jam!",
-        berries: "Full Paisa Vasool!",
-        suuper: "SUUUPER Macha!"
+        berries: "Full Value!",
+        suuper: "SUUUPER!"
       },
       tourCaptions: [
-        [0, 22.3, "Namaskara macha! Welcome to Kiran's portfolio — runs smoother than Indiranagar at 6 AM before autos wake up."],
-        [22.3, 58.7, "Real industrial rigs for ISRO, NPCIL, Tata Power & Ducom — 5 kV safety locks tighter than Silk Board junction!"],
-        [58.7, 80.0, "Live YOLOv5 vision right in your browser — 85% faster QA, zero server waiting, pure full-value engineering."],
-        [80.0, 107.0, "14 interactive labs running straight in Chrome: HIL rack, FX5U PLC, TDMS plotter, and SLAM bot — all zero-install!"],
-        [107.0, 119.0, "Dost.ai OS spans phone, web, and desktop — synced faster than Swiggy Instamart at midnight."],
-        [119.0, 999, "Done scrolling? Match your JD right here or grab filter coffee and ping Kiran on LinkedIn!"]
+        [0, 12.6, "Namaskara! Welcome to Kiran's portfolio — runs smoother than Indiranagar at 6 AM before traffic starts."],
+        [12.6, 37.9, "Real industrial rigs for ISRO, NPCIL, Tata Power & Ducom — 5 kV safety locks tighter than Silk Board junction!"],
+        [37.9, 57.5, "Live YOLOv5 vision right in your browser — 85% faster QA, zero server waiting, pure engineering value."],
+        [57.5, 81.0, "15 interactive labs running straight in Chrome: HIL rack, FX5U PLC, LabVIEW Diff v7, Debug Game & SLAM bot!"],
+        [81.0, 95.0, "Dost.ai OS spans phone, web, and desktop — synced effortlessly across devices with Cloudflare Edge KV."],
+        [95.0, 999, "Done scrolling? Match your JD right here or grab filter coffee and ping Kiran on LinkedIn!"]
       ]
     },
     pirate: {
