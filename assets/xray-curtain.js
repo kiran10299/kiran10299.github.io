@@ -98,10 +98,12 @@
       .xr-snap:hover,.xr-snap.active{background:#facc15;color:#0b1120;border-color:#facc15}
       .xr-tab{padding:.42rem .88rem;border-radius:99px;border:1px solid var(--border,rgba(148,163,184,.22));background:rgba(15,23,42,.65);color:var(--muted,#94a3b8);font:600 .78rem 'Space Grotesk',sans-serif;cursor:pointer;transition:.16s}
       .xr-tab.active,.xr-tab:hover{border-color:#22d3ee;color:#fff;background:rgba(34,211,238,.16)}
+      .xr-stage-outer{position:relative}
       .xr-stage{position:relative;border-radius:20px;overflow:hidden;border:1.5px solid rgba(56,189,248,.35);min-height:245px;user-select:none;touch-action:none;cursor:ew-resize;box-shadow:0 22px 48px -18px rgba(0,0,0,.6)}
-      .xr-layer{position:absolute;inset:0;padding:1.45rem 2.3rem;display:flex;flex-direction:column;justify-content:center;gap:.65rem}
+      .xr-layer{position:absolute;inset:0;padding:1.45rem 2.5rem;display:flex;flex-direction:column;justify-content:center;gap:.65rem}
       .xr-exec{background:linear-gradient(135deg,#071122,#0f2042);color:#f1f5f9}
-      .xr-war{background:repeating-linear-gradient(-45deg,#1b1208,#1b1208 14px,#22170a 14px,#22170a 28px);color:#fef3c7;clip-path:inset(0 0 0 var(--xr-pos,100%))}
+      .xr-war{background:repeating-linear-gradient(-45deg,#1b1208,#1b1208 14px,#22170a 14px,#22170a 28px);color:#fef3c7;clip-path:inset(0 0 0 var(--xr-pos,100%));transition:clip-path .18s ease}
+      .xr-stage.dragging .xr-war,.xr-stage.dragging .xr-handle{transition:none}
       .xr-badge{display:inline-flex;align-self:flex-start;padding:.22rem .62rem;border-radius:99px;font:700 .66rem 'JetBrains Mono',monospace;letter-spacing:.08em}
       .xr-exec .xr-badge{background:rgba(34,211,238,.16);color:#67e8f9;border:1px solid rgba(34,211,238,.4)}
       .xr-war .xr-badge{background:rgba(250,204,21,.16);color:#fde047;border:1px solid rgba(250,204,21,.45)}
@@ -109,8 +111,8 @@
       .xr-list{padding-left:1.1rem;font-size:.89rem;line-height:1.62;max-width:660px}
       .xr-file{font-family:'JetBrains Mono',monospace;font-size:.73rem;color:#fca5a5;opacity:.92}
       .xr-stain{position:absolute;right:48px;bottom:22px;width:96px;height:96px;border-radius:50%;border:6px solid rgba(180,83,9,.28);pointer-events:none}
-      .xr-handle{position:absolute;top:0;bottom:0;left:var(--xr-pos,100%);width:4px;background:#facc15;box-shadow:0 0 18px rgba(250,204,21,.8);z-index:5;pointer-events:none;transform:translateX(-50%)}
-      .xr-knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:#0b1222;border:2.5px solid #facc15;color:#facc15;display:grid;place-items:center;font:700 .88rem 'JetBrains Mono',monospace;box-shadow:0 8px 22px rgba(0,0,0,.65)}
+      .xr-handle{position:absolute;top:0;bottom:0;left:var(--xr-pos,100%);width:4px;background:#facc15;box-shadow:0 0 18px rgba(250,204,21,.8);z-index:8;pointer-events:none;transform:translateX(-50%);transition:left .18s ease}
+      .xr-knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#0b1222;border:2.5px solid #facc15;color:#facc15;display:grid;place-items:center;font:700 .86rem 'JetBrains Mono',monospace;box-shadow:0 8px 22px rgba(0,0,0,.65)}
       .xr-hint{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted,#94a3b8);margin-top:.55rem;text-align:center}
       @media(max-width:640px){.xr-stage{min-height:290px}.xr-layer{padding:1.1rem 1.85rem}.xr-list{font-size:.82rem}}
     `;
@@ -135,15 +137,18 @@
             <button type="button" class="xr-snap" data-p="0">2 AM Story</button>
           </div>
         </div>
-        <div class="xr-stage" id="xrStage" tabindex="0" aria-label="Drag left or right to compare Executive View and 2 AM War Story" style="--xr-pos:${pct}%">
-          <div class="xr-layer xr-exec" id="xrExec"></div>
-          <div class="xr-layer xr-war" id="xrWar"><div class="xr-stain"></div></div>
-          <div class="xr-handle"><div class="xr-knob">⇆</div></div>
+        <div class="xr-stage-outer">
+          <div class="xr-stage" id="xrStage" tabindex="0" aria-label="Drag left or right to compare Executive View and 2 AM War Story" style="--xr-pos:${pct}%">
+            <div class="xr-layer xr-exec" id="xrExec"></div>
+            <div class="xr-layer xr-war" id="xrWar"><div class="xr-stain"></div></div>
+          </div>
+          <div class="xr-handle" id="xrHandle" style="--xr-pos:${pct}%"><div class="xr-knob">⇆</div></div>
         </div>
         <div class="xr-hint">Drag handle full 0%&ndash;100% (or tap <b>Executive</b> / <b>50/50</b> / <b>2 AM Story</b> or press &larr; / &rarr;)</div>
       </div>`;
 
     const stage = root.querySelector('#xrStage');
+    const handle = root.querySelector('#xrHandle');
     const execEl = root.querySelector('#xrExec');
     const warEl = root.querySelector('#xrWar');
 
@@ -163,8 +168,10 @@
     }
 
     function setPos(next) {
-      pct = Math.max(0, Math.min(100, next));
+      pct = Math.max(0, Math.min(100, Number(next)));
+      if (isNaN(pct)) pct = 100;
       stage.style.setProperty('--xr-pos', `${pct}%`);
+      if (handle) handle.style.setProperty('--xr-pos', `${pct}%`);
       root.querySelectorAll('.xr-snap').forEach(b => {
         b.classList.toggle('active', Math.abs(Number(b.dataset.p) - pct) < 1);
       });
@@ -176,15 +183,25 @@
       const raw = ((clientX - r.left) / r.width) * 100;
       setPos(raw <= 3 ? 0 : raw >= 97 ? 100 : raw);
     };
-    stage.addEventListener('pointerdown', e => { drag = true; stage.setPointerCapture(e.pointerId); moveAt(e.clientX); });
+    stage.addEventListener('pointerdown', e => {
+      drag = true; stage.classList.add('dragging');
+      try { stage.setPointerCapture(e.pointerId); } catch {}
+      moveAt(e.clientX);
+    });
     stage.addEventListener('pointermove', e => { if (drag) moveAt(e.clientX); });
-    stage.addEventListener('pointerup', () => { drag = false; });
+    const stopDrag = () => { drag = false; stage.classList.remove('dragging'); };
+    stage.addEventListener('pointerup', stopDrag);
+    stage.addEventListener('pointercancel', stopDrag);
     stage.addEventListener('keydown', e => {
       if (e.key === 'ArrowLeft') setPos(pct - 10);
       if (e.key === 'ArrowRight') setPos(pct + 10);
     });
-    root.querySelectorAll('.xr-tab').forEach(b => b.onclick = () => { idx = Number(b.dataset.i); renderStory(); });
-    root.querySelectorAll('.xr-snap').forEach(b => b.onclick = () => setPos(Number(b.dataset.p)));
+    root.addEventListener('click', e => {
+      const tab = e.target.closest('.xr-tab');
+      if (tab) { e.stopPropagation(); idx = Number(tab.dataset.i); renderStory(); return; }
+      const snap = e.target.closest('.xr-snap');
+      if (snap) { e.stopPropagation(); setPos(Number(snap.dataset.p)); return; }
+    });
     renderStory();
     setPos(100);
   }
