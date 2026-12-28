@@ -45,7 +45,7 @@
     <li><a href="#about">About</a></li>
     <li><a href="#experience">Experience</a></li>
     <li><a href="#projects">Projects</a></li>
-    <li><a href="labs.html" class="nav-labs-link">Interactive Labs <span class="nav-labs-badge">15</span></a></li>
+    <li><a href="labs.html" class="nav-labs-link">Interactive Labs <span class="nav-labs-badge">20</span></a></li>
     <li><a href="blog.html">Blog</a></li>
     <li><a href="#skills">Skills</a></li>
     <li><a href="#contact">Contact</a></li>
@@ -330,6 +330,14 @@
       </div>
     </div>
     <div class="grid" id="clientGrid"></div>
+    <div class="reveal" style="margin-top:2.2rem">
+      <div class="eyebrow" style="margin-bottom:.25rem">// executive view &harr; honest 2 am war story</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem;margin-bottom:.25rem">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.25rem;margin:0">Slide the X-Ray Curtain on Real Deployments</h3>
+        <a href="cases.html" style="font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--c1)">Full Before&rarr;After Deck &rarr;</a>
+      </div>
+      <div id="xrayCurtainRoot"></div>
+    </div>
   </div>
 </section>
 
@@ -342,7 +350,7 @@
         <h2 class="title reveal" id="labsTitle" style="margin-bottom:0">Featured Interactive Labs</h2>
       </div>
       <a href="labs.html" class="sec-head-link reveal">
-        Explore All 15 Labs &amp; Crew Arcade &rarr;
+        Explore All 20 Labs &amp; Crew Arcade &rarr;
       </a>
     </div>
 
@@ -507,7 +515,7 @@
       </div>
       <div class="portal-cta-actions">
         <a href="labs.html" class="btn btn-primary" style="padding:.72rem 1.25rem;font-size:.9rem">
-          <i class="fas fa-flask"></i> Explore All 15 Interactive Labs &rarr;
+          <i class="fas fa-flask"></i> Explore All 20 Interactive Labs &rarr;
         </a>
         <a href="rack-tour.html" class="btn btn-ghost" style="padding:.68rem 1rem;font-size:.86rem">
           <i class="fas fa-server"></i> 19-Inch ATE Rack Tour
@@ -958,7 +966,7 @@
     <span class="health-chip" title="No analytics, IP, or ISP logging anywhere on this site"><i class="fas fa-shield-halved"></i> Zero-Tracking Static Site</span>
     <span class="footer-links">
       <a href="about.html">Journey &amp; Debug Story</a>
-      <a href="labs.html">Interactive Labs (14)</a>
+      <a href="labs.html">Interactive Labs (20)</a>
       <a href="tools.html">Bench Tools</a>
       <a href="blog.html">Engineering Blog</a>
       <a href="resume.html">Resume</a>
@@ -1206,6 +1214,7 @@
 </div>
 
 <script src="report-kit.js" defer></script>
+<script src="assets/xray-curtain.js?v=56" defer></script>
 <script src="portfolio-app.js?v=55" defer></script>
 <script src="lab-nav.js?v=55" defer></script>
 <script src="crew-hub.js?v=55" defer></script>

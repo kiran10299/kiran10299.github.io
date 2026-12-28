@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Instant ATE System Architecture Generator | Kiran Shivakumar</title>
+<meta name="description" content="Describe any test rig or automation problem — instantly generates a zoomable LabVIEW-style ATE architecture SVG with Sensors, Safety PLC, DAQ, Protocol Bus, Host UI, Rack-U budget, and downloadable spec!" />
+<meta property="og:title" content="Instant ATE System Architecture Generator | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/arch-gen.html" />
+<link rel="canonical" href="https://kiranshivakumar.com/arch-gen.html" />
+<meta property="og:image" content="https://kiranshivakumar.com/og-labs.png" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#060a14;--panel:#0c1428;--border:rgba(148,163,184,.2);--text:#e8edf7;--muted:#8fa0b8;--c1:#22d3ee;--c2:#a78bfa;--ok:#34d399;--gold:#facc15;--err:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.65rem 1.1rem;border-bottom:1px solid var(--border);background:rgba(7,11,22,.92);backdrop-filter:blur(10px)}
+.logo{font-family:'Space Grotesk';font-weight:700;font-size:1rem;color:#fff;text-decoration:none}
+.logo span{color:var(--c1)}
+.btn{padding:.42rem .8rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:#e2e8f0;font-size:.77rem;font-weight:600;text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--c1)}
+.btn.primary{background:linear-gradient(135deg,#0891b2,#7c3aed);border:0;color:#fff}
+
+.wrap{max-width:1280px;margin:0 auto;padding:1.25rem;display:flex;flex-direction:column;gap:1rem}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:1.15rem}
+.input-row{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:.7rem}
+.input-row input{flex:1;min-width:240px;padding:.76rem 1rem;border-radius:12px;border:1px solid rgba(56,189,248,.4);background:#050a16;color:#fff;font-size:.94rem;outline:none}
+.presets{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.72rem}
+.preset{padding:.32rem .68rem;border-radius:99px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:#cbd5e1;font-size:.74rem;cursor:pointer}
+.preset:hover{border-color:var(--c1);color:#fff;background:rgba(34,211,238,.12)}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+.st{background:#070d1e;border:1px solid var(--border);border-radius:12px;padding:.7rem .85rem}
+.st small{display:block;font-family:'JetBrains Mono';font-size:.63rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.st b{font-family:'JetBrains Mono';font-size:1.05rem;color:#fff}
+
+.svg-box{background:#040812;border:1px solid rgba(56,189,248,.28);border-radius:14px;overflow-x:auto;padding:.65rem}
+.svg-box svg{width:100%;min-width:860px;height:auto;display:block}
+.spec-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:1rem}
+@media(max-width:860px){.spec-grid{grid-template-columns:1fr}}
+pre.md{background:#040812;border:1px solid var(--border);border-radius:12px;padding:.85rem;font-family:'JetBrains Mono';font-size:.73rem;color:#bae6fd;overflow-x:auto;line-height:1.5;max-height:240px}
+</style>
+</head>
+<body>
+<header>
+  <a href="labs.html" class="logo">🧩 ATE <span>Architecture Generator</span></a>
+  <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+    <a href="rack-builder.html" class="btn">6U Rack Builder</a>
+    <a href="labs.html" class="btn">&larr; All Labs</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div style="font-family:'JetBrains Mono';font-size:.7rem;color:var(--c1);letter-spacing:.08em">// describe any hardware test problem → instant system architecture</div>
+    <h1 style="font-family:'Space Grotesk';font-size:clamp(1.35rem,3vw,1.9rem);margin:.25rem 0">Turn Any Test Rig Idea Into a Live <span style="color:var(--c1)">Block Diagram</span></h1>
+    <div class="input-row">
+      <input id="promptIn" type="text" placeholder="e.g. Test 12 EV battery modules at 800 V with thermal runaway safety..." value="Test 12 EV battery modules at 800 V with CAN BMS & thermal runaway safety" />
+      <button type="button" class="btn primary" id="btnGen">⚡ Generate Architecture</button>
+    </div>
+    <div class="presets">
+      <button type="button" class="preset" data-p="Test 12 EV battery modules at 800 V with CAN BMS & thermal runaway safety">🔋 800 V EV Battery ATE</button>
+      <button type="button" class="preset" data-p="ISRO satellite RF antenna sweep from 1 to 40 GHz with rotary azimuth positioner">🛰️ ISRO RF Sweep</button>
+      <button type="button" class="preset" data-p="5 kV power transformer dielectric IR, turns ratio & door interlock bench">⚡ 5 kV Transformer Bench</button>
+      <button type="button" class="preset" data-p="Automate masala chai brewing with K-type thermocouple, milk level vision camera & stepper stirrer">☕ Masala Chai Rig</button>
+      <button type="button" class="preset" data-p="19-channel chemical plant logger over Modbus TCP with 24/7 alarms">🏭 19× Plant Modbus Pool</button>
+      <button type="button" class="preset" data-p="Autonomous warehouse AGV robot with 360 LiDAR SLAM and obstacle E-Stop">🤖 Warehouse SLAM AGV</button>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="st"><small>Recommended Arch</small><b id="sArch" style="color:var(--c1)">DQMH + HAL</b></div>
+    <div class="st"><small>Est. Rack / Power</small><b id="sRack" style="color:var(--gold)">6U · 680 W</b></div>
+    <div class="st"><small>Safety Tier</small><b id="sSafe" style="color:var(--err)">Cat-3 HV Interlock</b></div>
+    <div class="st"><small>Protocol Bus</small><b id="sProto" style="color:var(--ok)">CAN / SCPI / Modbus</b></div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.5rem">
+      <h2 style="font-family:'Space Grotesk';font-size:1rem">Generated System Signal-Flow Diagram</h2>
+      <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+        <button type="button" class="btn" id="btnDlSvg">⬇ Export SVG</button>
+        <button type="button" class="btn" id="btnDlPng">⬇ Export PNG</button>
+        <button type="button" class="btn" id="btnCopyMd">📋 Copy Spec Markdown</button>
+      </div>
+    </div>
+    <div class="svg-box" id="svgBox"></div>
+  </section>
+
+  <section class="spec-grid">
+    <div class="card">
+      <h2 style="font-family:'Space Grotesk';font-size:.98rem;margin-bottom:.5rem">Engineering Spec &amp; BOM Estimate</h2>
+      <pre class="md" id="mdOut"></pre>
+    </div>
+    <div class="card">
+      <h2 style="font-family:'Space Grotesk';font-size:.98rem;margin-bottom:.5rem">Why This Architecture Works</h2>
+      <ul id="rationaleList" style="padding-left:1.1rem;color:#cbd5e1;font-size:.86rem;line-height:1.65"></ul>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let lastSvgStr = '', lastMdStr = '';
+
+  function analyzePrompt(q) {
+    const t = q.toLowerCase();
+    const isHV = /\b([5-9]\d{2}|[1-9]\d{3}|kv|800|400|high volt|dielectric|transformer|ir)\b/.test(t);
+    const isRF = /\b(rf|ghz|mhz|antenna|pna|s-param|satellite|isro|spectrum|radar)\b/.test(t);
+    const isVision = /\b(cam|vision|yolo|microscop|optical|wear|inspect|image|milk|level)\b/.test(t);
+    const isMotion = /\b(robot|agv|slam|lidar|motor|stepper|positioner|rotary|gimbal|servo|stirrer)\b/.test(t);
+    const isModbus = /\b(modbus|plc|plant|gm10|logger|channel|temp|thermocouple|chai|brew|oven|thermal)\b/.test(t);
+    const isCAN = /\b(ev|battery|bms|can|automotive|cell|pack)\b/.test(t);
+
+    const chMatch = t.match(/(\d+)\s*(?:ch|channel|module|node|cell|x\b)/);
+    const ch = chMatch ? parseInt(chMatch[1], 10) : (isModbus ? 16 : isCAN ? 12 : 4);
+
+    const dutItems = [];
+    if (isHV) dutItems.push('HV DUT / Winding / Pack', 'HV Isolation Shunt');
+    if (isRF) dutItems.push('RF Antenna / DUT', 'Azimuth / El. Stage');
+    if (isVision) dutItems.push('USB3 / GigE Macro Cam', 'Ring LED Illumination');
+    if (isModbus || /temp|thermo|chai/.test(t)) dutItems.push('K-Type Thermocouples', 'RTD / Flow Probes');
+    if (isCAN) dutItems.push('BMS Slave Modules', 'Pack Current Shunt');
+    if (isMotion) dutItems.push('Brushless / Stepper Drive', 'Encoders / 2D LiDAR');
+    if (!dutItems.length) dutItems.push('Unit Under Test (DUT)', 'Analog & Digital Sensors');
+
+    const safety = isHV ? 'FX5U PLC + Dual E-Stop' : isMotion ? 'Safe-Torque-Off + LiDAR Stop' : isCAN ? 'Thermal Cutoff Relay' : 'Watchdog & Soft Limits';
+    const safetyLvl = isHV ? 'Cat-3 HV Interlock' : (isCAN || isMotion) ? 'SIL-2 Motion/Thermal' : 'Standard Lab Guard';
+
+    const daq = [];
+    if (isRF) daq.push('Keysight PNA-X / MXG');
+    if (isHV) daq.push('5 kV IR & Power Meter');
+    if (isCAN) daq.push('NI-XNET CAN 2.0B / FD');
+    if (isModbus) daq.push('Yokogawa GM10 / cDAQ');
+    if (isVision) daq.push('Frame Grabber / DirectShow');
+    if (isMotion) daq.push('Motion Controller / IMU');
+    if (!daq.length) daq.push('NI cDAQ / Keysight DMM');
+
+    const protos = [];
+    if (isRF || isHV) protos.push('SCPI / VISA');
+    if (isModbus || isHV) protos.push('Modbus TCP');
+    if (isCAN) protos.push('CAN 2.0B');
+    if (isVision) protos.push('GigE / USB3');
+    if (isMotion) protos.push('ROS2 / Serial');
+    if (!protos.length) protos.push('SCPI / Serial');
+
+    const host = isVision ? 'LabVIEW QMH + ONNX Vision' : isMotion ? 'ROS2 + DQMH Telemetry' : (isRF || isHV) ? 'LabVIEW DQMH + HAL' : 'LabVIEW QMH + Python';
+    const storage = isHV || isRF ? 'NI TDMS + Compliance PDF' : 'SQLite + CSV + Live UI';
+    const rackU = Math.min(12, Math.max(3, 2 + daq.length + (isHV ? 2 : 0) + (isRF ? 2 : 0)));
+    const watts = 180 + daq.length * 140 + (isHV ? 350 : 0) + (isMotion ? 160 : 0);
+
+    const rationale = [
+      `Isolated <b>${esc(host)}</b> separates UI loops from deterministic hardware timing so zero panels freeze.`,
+      `<b>${esc(safety)}</b> enforces hardware-level fault cutoffs (${esc(safetyLvl)}) independent of PC software.`,
+      `Unified <b>${esc(protos.join(' / '))}</b> Hardware Abstraction Layer (HAL) lets you swap instruments without rewriting test sequences.`,
+      `Estimated <b>${ch}-channel</b> load fits cleanly in a <b>${rackU}U 19" chassis</b> (~${watts} W AC supply).`
+    ];
+
+    return { q, dutItems: dutItems.slice(0,3), safety, safetyLvl, daq: daq.slice(0,3), protos, host, storage, rackU, watts, ch };
+  }
+
+  function buildSvg(s) {
+    const cols = [
+      { x: 24,  w: 170, title: '1. DUT & SENSORS', color: '#38bdf8', items: s.dutItems },
+      { x: 224, w: 158, title: '2. SAFETY & COND', color: '#f43f5e', items: [s.safety, 'Galvanic Isolation', 'EMI / TVS Guard'] },
+      { x: 412, w: 180, title: '3. DAQ & GEAR',    color: '#a78bfa', items: s.daq.concat(s.daq.length < 2 ? ['PSU Programmable'] : []) },
+      { x: 622, w: 145, title: '4. PROTOCOL BUS',  color: '#facc15', items: s.protos.slice(0, 3) },
+      { x: 797, w: 170, title: '5. HOST SOFTWARE', color: '#34d399', items: [s.host, 'State Machine', 'Alarm Manager'] },
+      { x: 997, w: 145, title: '6. REPORT & LOG',  color: '#fb923c', items: [s.storage, 'Pass / Fail QA', 'CSV / Trace'] }
+    ];
+    let g = '';
+    for (let i = 0; i < cols.length - 1; i++) {
+      const x1 = cols[i].x + cols[i].w, x2 = cols[i+1].x;
+      g += `<line x1="${x1}" y1="158" x2="${x2}" y2="158" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 4"/>
+            <polygon points="${x2-1},${158} ${x2-9},${153} ${x2-9},${163}" fill="#38bdf8"/>`;
+    }
+    cols.forEach(c => {
+      g += `<rect x="${c.x}" y="58" width="${c.w}" height="202" rx="14" fill="#0b152a" stroke="${c.color}" stroke-width="2"/>
+            <rect x="${c.x}" y="58" width="${c.w}" height="32" rx="12" fill="${c.color}" fill-opacity="0.18"/>
+            <text x="${c.x + c.w/2}" y="79" text-anchor="middle" fill="${c.color}" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">${esc(c.title)}</text>`;
+      c.items.forEach((it, idx) => {
+        const y = 104 + idx * 46;
+        g += `<rect x="${c.x + 12}" y="${y}" width="${c.w - 24}" height="34" rx="8" fill="#060c1a" stroke="rgba(148,163,184,0.35)"/>
+              <text x="${c.x + c.w/2}" y="${y + 21}" text-anchor="middle" fill="#f1f5f9" font-family="Inter,sans-serif" font-size="11.5" font-weight="600">${esc(it)}</text>`;
+      });
+    });
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1166 294" width="1166" height="294">
+      <rect width="1166" height="294" rx="12" fill="#040812"/>
+      <text x="24" y="34" fill="#f8fafc" font-family="Space Grotesk,sans-serif" font-size="16" font-weight="700">ATE Architecture · ${esc(s.q.slice(0, 72))}</text>
+      <text x="1142" y="34" text-anchor="end" fill="#64748b" font-family="JetBrains Mono,monospace" font-size="11">kiranshivakumar.com/arch-gen.html</text>
+      ${g}
+      <text x="24" y="281" fill="#64748b" font-family="JetBrains Mono,monospace" font-size="11">Rack: ${s.rackU}U 19" · Est Power: ${s.watts} W · Channels: ${s.ch} · Safety: ${esc(s.safetyLvl)}</text>
+    </svg>`;
+  }
+
+  function render() {
+    const q = document.getElementById('promptIn').value.trim() || 'Automated multi-channel sensor test bench';
+    const s = analyzePrompt(q);
+    document.getElementById('sArch').textContent = s.host.replace('LabVIEW ', '');
+    document.getElementById('sRack').textContent = `${s.rackU}U · ${s.watts} W`;
+    document.getElementById('sSafe').textContent = s.safetyLvl;
+    document.getElementById('sProto').textContent = s.protos.slice(0, 3).join(' / ');
+    lastSvgStr = buildSvg(s);
+    document.getElementById('svgBox').innerHTML = lastSvgStr;
+    document.getElementById('rationaleList').innerHTML = s.rationale.map(r => `<li>${r}</li>`).join('');
+    lastMdStr = `# ATE Architecture Spec\n**Goal:** ${s.q}\n\n- **Architecture:** ${s.host}\n- **Chassis:** ${s.rackU}U 19-Inch Rack (~${s.watts} W)\n- **Safety:** ${s.safetyLvl} (${s.safety})\n- **Protocols:** ${s.protos.join(', ')}\n- **Channels:** ${s.ch}\n- **Storage:** ${s.storage}\n\n## Core Hardware Stack\n${s.daq.map(d => `- ${d}`).join('\n')}\n${s.dutItems.map(d => `- ${d}`).join('\n')}`;
+    document.getElementById('mdOut').textContent = lastMdStr;
+  }
+
+  document.getElementById('btnGen').onclick = render;
+  document.getElementById('promptIn').addEventListener('keydown', e => { if (e.key === 'Enter') render(); });
+  document.querySelectorAll('.preset').forEach(b => b.onclick = () => { document.getElementById('promptIn').value = b.dataset.p; render(); });
+  document.getElementById('btnDlSvg').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lastSvgStr], { type: 'image/svg+xml' }));
+    a.download = 'ate-architecture.svg'; a.click();
+  };
+  document.getElementById('btnDlPng').onclick = () => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = 1166; c.height = 294;
+      c.getContext('2d').drawImage(img, 0, 0);
+      const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'ate-architecture.png'; a.click();
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(lastSvgStr);
+  };
+  document.getElementById('btnCopyMd').onclick = () => navigator.clipboard?.writeText(lastMdStr);
+  render();
+})();
+</script>
+</body>
+</html>

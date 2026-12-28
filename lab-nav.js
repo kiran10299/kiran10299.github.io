@@ -2,7 +2,12 @@
   'use strict';
 
   const LAB_LIST = [
-    { href: 'labs.html', label: '🎛️ All 14 Labs · Arcade Hub' },
+    { href: 'labs.html', label: '🎛️ All 20 Labs · Arcade Hub' },
+    { href: 'remote.html', label: '📱 Phone → Desktop QR Remote' },
+    { href: 'twin3d.html', label: '🧊 3D Exploded Mechatronics Twin' },
+    { href: 'scope.html', label: '〰️ Pocket Oscilloscope & FFT' },
+    { href: 'field-rush.html', label: '⚡ Field Engineer Rush (60s)' },
+    { href: 'arch-gen.html', label: '🧩 ATE Architecture Generator' },
     { href: 'tools.html', label: '🧮 Bench Calculators & Tools' },
     { href: 'index.html', label: '🏠 Portfolio Home' },
     { href: 'hil-rack.html', label: '🎛️ Split-Screen HIL Rack' },

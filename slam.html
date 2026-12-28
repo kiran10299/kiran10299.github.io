@@ -745,6 +745,28 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 </script>
+<script src="assets/remote-bus.js"></script>
 <script src="lab-nav.js"></script>
+<script>
+(() => {
+  if (!window.KSRemoteBus) return;
+  const rm = new URLSearchParams(location.search).get('room') || localStorage.getItem('ks_remote_last_room') || 'ATE-1024';
+  KSRemoteBus.connect({
+    room: rm, role: 'desktop',
+    onMessage: (pkt) => {
+      if (pkt.type === 'joystick' && typeof robot !== 'undefined') {
+        const vx = Number(pkt.payload?.x || 0), vy = Number(pkt.payload?.y || 0);
+        if (Math.hypot(vx, vy) > 0.1) {
+          robot.x = Math.max(20, Math.min(typeof W !== 'undefined' ? W - 20 : 600, robot.x + vx * 6));
+          robot.y = Math.max(20, Math.min(typeof H !== 'undefined' ? H - 20 : 450, robot.y + vy * 6));
+          robot.theta = Math.atan2(vy, vx);
+        }
+      } else if (pkt.type === 'estop' && typeof paused !== 'undefined') {
+        paused = !paused;
+      }
+    }
+  });
+})();
+</script>
 </body>
 </html>

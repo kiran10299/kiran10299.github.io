@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pocket Oscilloscope &amp; Live Mic FFT Analyzer | Kiran Shivakumar</title>
+<meta name="description" content="Real-time Web Audio dual-trace oscilloscope, rising-edge trigger lock, Hann-window FFT spectrum analyzer, THD %, musical pitch detector, and sonic echo chirp ruler — 100% in your browser." />
+<meta property="og:title" content="Pocket Oscilloscope & Live Mic FFT Analyzer | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/scope.html" />
+<link rel="canonical" href="https://kiranshivakumar.com/scope.html" />
+<meta property="og:image" content="https://kiranshivakumar.com/og-labs.png" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+<style>
+:root{
+  --bg:#060a14;--panel:#0b1222;--panel2:#10192e;--border:rgba(148,163,184,.16);
+  --text:#e8edf7;--muted:#8b97b0;--ch1:#22d3ee;--ch2:#facc15;--fft:#a78bfa;--ok:#34d399;--err:#f43f5e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,select,input{font:inherit;color:inherit}
+
+header{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.5rem .75rem;flex-wrap:wrap;
+  padding:.58rem 1rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);
+}
+.brand{display:flex;align-items:center;gap:.6rem;margin-right:.4rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#22d3ee,#a78bfa);color:#050811;display:grid;place-items:center;font-weight:800}
+.brand b{font-family:'Space Grotesk';font-size:1rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.66rem;color:var(--ch1)}
+.btn{
+  display:inline-flex;align-items:center;gap:.38rem;height:34px;padding:0 .76rem;border-radius:9px;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.78rem;font-weight:600;
+  cursor:pointer;transition:.16s;white-space:nowrap;
+}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.live{border-color:var(--ok);background:rgba(52,211,153,.18);color:#6ee7b7}
+.btn.warn{border-color:var(--ch2);background:rgba(250,204,21,.16);color:#fef08a}
+.btn.primary{background:linear-gradient(135deg,#0891b2,#7c3aed);border-color:transparent;color:#fff}
+.spacer{flex:1}
+
+.shell{max-width:1380px;margin:0 auto;padding:1rem;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:1rem}
+@media(max-width:1020px){.shell{grid-template-columns:minmax(0,1fr)}}
+
+.scopes{display:flex;flex-direction:column;gap:.85rem;min-width:0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:.85rem;box-shadow:0 16px 38px rgba(0,0,0,.42)}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.5rem;font-family:'JetBrains Mono';font-size:.72rem;color:var(--muted)}
+.card-hdr b{font-family:'Space Grotesk';font-size:.9rem;color:#fff}
+.pill{padding:2px 8px;border-radius:99px;font-size:.66rem;border:1px solid rgba(34,211,238,.36);background:rgba(34,211,238,.12);color:var(--ch1)}
+.pill.y{border-color:rgba(250,204,21,.36);background:rgba(250,204,21,.12);color:var(--ch2)}
+.pill.p{border-color:rgba(167,139,250,.36);background:rgba(167,139,250,.12);color:var(--fft)}
+
+.cv-wrap{position:relative;width:100%;border-radius:11px;overflow:hidden;border:1px solid rgba(34,211,238,.2);background:#03060e}
+canvas{width:100%;display:block}
+#scopeCv{aspect-ratio:16/6.6;cursor:ns-resize}
+#fftCv{aspect-ratio:16/5.2}
+
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:.58rem .72rem}
+.kpi small{display:block;font-family:'JetBrains Mono';font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.kpi b{font-family:'JetBrains Mono';font-size:1.02rem;color:#fff}
+
+.side{display:flex;flex-direction:column;gap:.85rem;min-width:0}
+.grp{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.85rem;display:flex;flex-direction:column;gap:.65rem}
+.grp-title{font-family:'JetBrains Mono';font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ch1);display:flex;justify-content:space-between}
+.ctrl{display:flex;flex-direction:column;gap:.24rem;font-size:.76rem;color:#cbd5e1}
+.ctrl-row{display:flex;justify-content:space-between;align-items:center}
+.ctrl-row output{font-family:'JetBrains Mono';font-size:.72rem;color:var(--ch1)}
+input[type=range]{width:100%;accent-color:var(--ch1);cursor:pointer}
+select.sel{width:100%;padding:.42rem .6rem;border-radius:8px;border:1px solid var(--border);background:#070c18;font-size:.78rem}
+.seg{display:flex;gap:.28rem;flex-wrap:wrap}
+.seg button{flex:1;min-width:56px;padding:.34rem .45rem;border-radius:7px;border:1px solid var(--border);background:rgba(255,255,255,.03);font-family:'JetBrains Mono';font-size:.68rem;font-weight:600;cursor:pointer}
+.seg button.active{background:rgba(34,211,238,.2);border-color:var(--ch1);color:#fff}
+.seg button.act-y{background:rgba(250,204,21,.2);border-color:var(--ch2);color:#fef08a}
+
+.sonar-out{font-family:'JetBrains Mono';font-size:.72rem;background:#050914;border:1px solid var(--border);border-radius:9px;padding:.55rem .65rem;color:#a7f3d0;line-height:1.45}
+.hint{font-size:.73rem;color:var(--muted);line-height:1.48}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,16px);opacity:0;padding:.55rem 1rem;border-radius:999px;background:#0b1326;border:1px solid var(--ch1);font-family:'JetBrains Mono';font-size:.74rem;color:#e0f2fe;pointer-events:none;transition:.2s;z-index:80}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{max-width:1380px;margin:0 auto;padding:.75rem 1rem 1.4rem;color:var(--muted);font-family:'JetBrains Mono';font-size:.68rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic"><i class="fas fa-wave-square"></i></div>
+    <div><b>Pocket Oscilloscope &amp; FFT</b><small>REAL WEB AUDIO · ZERO BACKEND</small></div>
+  </div>
+  <button type="button" class="btn primary" id="btnMic"><i class="fas fa-microphone"></i> Use Live Mic</button>
+  <button type="button" class="btn" id="btnSim"><i class="fas fa-wave-square"></i> Test Generator</button>
+  <button type="button" class="btn" id="btnHold"><i class="fas fa-pause"></i> Hold</button>
+  <button type="button" class="btn" id="btnToneOut"><i class="fas fa-volume-high"></i> Tone Out</button>
+  <button type="button" class="btn warn" id="btnChirp"><i class="fas fa-satellite-dish"></i> Sonic Echo Ping</button>
+  <button type="button" class="btn" id="btnShot"><i class="fas fa-camera"></i> Capture PNG</button>
+  <div class="spacer"></div>
+  <a href="remote.html" class="btn"><i class="fas fa-mobile-screen-button"></i> Phone Remote</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main class="shell">
+  <div class="scopes">
+    <div class="kpis">
+      <div class="kpi"><small>Peak Freq</small><b id="kFreq" style="color:var(--ch1)">440.0 Hz</b></div>
+      <div class="kpi"><small>Pitch / Note</small><b id="kNote" style="color:var(--ch2)">A4 (+0¢)</b></div>
+      <div class="kpi"><small>RMS Level</small><b id="kRms">0.354 V</b></div>
+      <div class="kpi"><small>THD Est.</small><b id="kThd" style="color:var(--fft)">1.2%</b></div>
+      <div class="kpi"><small>Source / Trigger</small><b id="kSrc" style="color:var(--ok)">GEN · LOCK</b></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <div><b>Dual-Trace Time-Domain Oscilloscope</b> &middot; <span id="timeScaleLbl">2.0 ms/div</span></div>
+        <div style="display:flex;gap:.35rem;flex-wrap:wrap">
+          <span class="pill">CH1: Live / Mic</span>
+          <span class="pill y">CH2: Ref / Envelope</span>
+          <span class="pill p" id="trigReadout">TRIG: ↑ +0.00</span>
+        </div>
+      </div>
+      <div class="cv-wrap"><canvas id="scopeCv" width="980" height="400"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <div><b>Hann-Window FFT Spectrum Analyzer</b> &middot; 2048-pt Real Spectrum</div>
+        <div style="display:flex;gap:.35rem;flex-wrap:wrap">
+          <span class="pill p">20 Hz &ndash; 10 kHz</span>
+          <span class="pill y" id="harmReadout">2f / 3f markers ON</span>
+        </div>
+      </div>
+      <div class="cv-wrap"><canvas id="fftCv" width="980" height="310"></canvas></div>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="grp">
+      <div class="grp-title"><span>Trigger Control</span><span id="trigState">ARMED</span></div>
+      <div class="seg">
+        <button type="button" class="active" data-trig="auto" onclick="setTrigMode('auto',this)">AUTO</button>
+        <button type="button" data-trig="norm" onclick="setTrigMode('norm',this)">NORM</button>
+        <button type="button" data-trig="single" onclick="setTrigMode('single',this)">SINGLE</button>
+      </div>
+      <div class="seg">
+        <button type="button" class="act-y" id="btnSlopeUp" onclick="setSlope(1)">↑ Rising</button>
+        <button type="button" id="btnSlopeDn" onclick="setSlope(-1)">↓ Falling</button>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><span>Trigger Level (or drag canvas)</span><output id="oTrig">+0.00</output></div>
+        <input type="range" id="rTrig" min="-0.85" max="0.85" step="0.01" value="0" />
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="grp-title"><span>Horizontal &amp; Vertical</span><span>10&times;8 Grid</span></div>
+      <div class="ctrl">
+        <div class="ctrl-row"><span>Timebase (Window)</span><output id="oTime">20 ms</output></div>
+        <input type="range" id="rTime" min="4" max="60" step="1" value="20" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><span>CH1 Gain</span><output id="oGain">1.0&times;</output></div>
+        <input type="range" id="rGain" min="0.4" max="6.0" step="0.1" value="1.0" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><span>Show CH2 Ref / Harmonic Overlay</span><input type="checkbox" id="chkCh2" checked /></div>
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="grp-title"><span>Built-In Function Generator</span><span>No Mic Needed</span></div>
+      <select class="sel" id="selWave">
+        <option value="sine">Clean Sine (A4 Calibration)</option>
+        <option value="dual">Dual-Tone Beat (f + 1.5f)</option>
+        <option value="square">Square (Odd Harmonics)</option>
+        <option value="saw">Sawtooth (All Harmonics)</option>
+        <option value="am">AM Modulated Carrier</option>
+        <option value="bearing">Bearing Fault Impulses</option>
+      </select>
+      <div class="ctrl">
+        <div class="ctrl-row"><span>Frequency</span><output id="oFreq">440 Hz</output></div>
+        <input type="range" id="rFreq" min="80" max="2400" step="1" value="440" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><span>Noise Floor</span><output id="oNoise">2%</output></div>
+        <input type="range" id="rNoise" min="0" max="35" step="1" value="2" />
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="grp-title"><span>Sonic Echo Chirp Ruler</span><span>Acoustic Ping</span></div>
+      <div class="sonar-out" id="sonarOut">Press <b>Sonic Echo Ping</b> with Live Mic active (or in Gen mode for simulated bounce demo) to measure round-trip reflection timing (~343 m/s).</div>
+      <p class="hint">Tip: whistle, clap, snap fingers, or hum next to your mic — watch real harmonics &amp; pitch lock instantly. Connect <b>Phone Remote</b> (`ATE-…`) to tweak frequency from across the room!</p>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <span>© <span id="yr">2026</span> Kiran Shivakumar · Pocket Oscilloscope &amp; FFT Analyzer (100% Client-Side Web Audio API)</span>
+  <span>Remote Room: <b id="remoteRoomLbl" style="color:var(--ch1)">--</b></span>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="assets/remote-bus.js"></script>
+<script>
+(() => {
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const scopeCv = document.getElementById('scopeCv'), sctx = scopeCv.getContext('2d');
+  const fftCv = document.getElementById('fftCv'), fctx = fftCv.getContext('2d');
+  const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+  let audioCtx = null, analyser = null, micStream = null, srcMode = 'gen';
+  let hold = false, slope = 1, trigMode = 'auto', trigLevel = 0, singleArmed = true;
+  let sampleRate = 48000, phase = 0;
+  let timeData = new Float32Array(2048);
+  let ch2Data = new Float32Array(2048);
+  let freqDb = new Float32Array(1024);
+  let toneOsc = null, toneGain = null;
+
+  const rTrig = document.getElementById('rTrig'), rTime = document.getElementById('rTime');
+  const rGain = document.getElementById('rGain'), rFreq = document.getElementById('rFreq');
+  const rNoise = document.getElementById('rNoise'), selWave = document.getElementById('selWave');
+  const chkCh2 = document.getElementById('chkCh2');
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(window.__sToast); window.__sToast = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  window.setTrigMode = (m, btn) => {
+    trigMode = m; singleArmed = true;
+    document.querySelectorAll('[data-trig]').forEach(b => b.classList.toggle('active', b === btn));
+    document.getElementById('trigState').textContent = m === 'single' ? 'ARMED (1-SHOT)' : m.toUpperCase();
+  };
+  window.setSlope = (s) => {
+    slope = s;
+    document.getElementById('btnSlopeUp').className = s > 0 ? 'act-y' : '';
+    document.getElementById('btnSlopeDn').className = s < 0 ? 'act-y' : '';
+  };
+
+  function syncLabels() {
+    trigLevel = parseFloat(rTrig.value);
+    document.getElementById('oTrig').textContent = (trigLevel >= 0 ? '+' : '') + trigLevel.toFixed(2);
+    document.getElementById('trigReadout').textContent = `TRIG: ${slope > 0 ? '↑' : '↓'} ${(trigLevel >= 0 ? '+' : '') + trigLevel.toFixed(2)}`;
+    const ms = parseFloat(rTime.value);
+    document.getElementById('oTime').textContent = `${ms} ms`;
+    document.getElementById('timeScaleLbl').textContent = `${(ms / 10).toFixed(1)} ms/div`;
+    document.getElementById('oGain').textContent = `${parseFloat(rGain.value).toFixed(1)}×`;
+    document.getElementById('oFreq').textContent = `${rFreq.value} Hz`;
+    document.getElementById('oNoise').textContent = `${rNoise.value}%`;
+  }
+  [rTrig, rTime, rGain, rFreq, rNoise].forEach(el => el.addEventListener('input', () => {
+    syncLabels();
+    if (toneOsc && audioCtx) toneOsc.frequency.setTargetAtTime(parseFloat(rFreq.value), audioCtx.currentTime, 0.02);
+  }));
+  syncLabels();
+
+  // Drag directly on scope canvas to move trigger level
+  let draggingTrig = false;
+  scopeCv.addEventListener('pointerdown', (e) => { draggingTrig = true; setTrigFromEv(e); });
+  addEventListener('pointermove', (e) => { if (draggingTrig) setTrigFromEv(e); });
+  addEventListener('pointerup', () => { draggingTrig = false; });
+  function setTrigFromEv(e) {
+    const rect = scopeCv.getBoundingClientRect();
+    const yNorm = 1 - 2 * ((e.clientY - rect.top) / rect.height);
+    rTrig.value = Math.max(-0.85, Math.min(0.85, yNorm)).toFixed(2);
+    syncLabels();
+  }
+
+  async function enableMic() {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microphone API unavailable');
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      await audioCtx.resume();
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      const micNode = audioCtx.createMediaStreamSource(micStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.55;
+      micNode.connect(analyser);
+      sampleRate = audioCtx.sampleRate;
+      srcMode = 'mic';
+      document.getElementById('btnMic').classList.add('live');
+      document.getElementById('btnSim').classList.remove('live');
+      toast('Live microphone connected! Whistle, clap, or hum.');
+    } catch (err) {
+      toast('Mic blocked/unavailable — using Test Generator (' + (err?.message || 'permission') + ')');
+      disableMic();
+    }
+  }
+  function disableMic() {
+    if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+    srcMode = 'gen';
+    sampleRate = 48000;
+    document.getElementById('btnMic').classList.remove('live');
+    document.getElementById('btnSim').classList.add('live');
+  }
+  document.getElementById('btnMic').onclick = () => srcMode === 'mic' ? disableMic() : enableMic();
+  document.getElementById('btnSim').onclick = disableMic;
+  document.getElementById('btnSim').classList.add('live');
+
+  document.getElementById('btnHold').onclick = () => {
+    hold = !hold;
+    document.getElementById('btnHold').classList.toggle('warn', hold);
+    document.getElementById('btnHold').innerHTML = hold ? '<i class="fas fa-play"></i> Resume' : '<i class="fas fa-pause"></i> Hold';
+  };
+
+  document.getElementById('btnToneOut').onclick = async () => {
+    if (toneOsc) {
+      try { toneOsc.stop(); } catch {}
+      toneOsc = null; toneGain = null;
+      document.getElementById('btnToneOut').classList.remove('live');
+      return;
+    }
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      await audioCtx.resume();
+      toneOsc = audioCtx.createOscillator();
+      toneGain = audioCtx.createGain();
+      const wt = selWave.value;
+      toneOsc.type = (wt === 'square' || wt === 'sawtooth' || wt === 'saw') ? (wt === 'saw' ? 'sawtooth' : wt) : 'sine';
+      toneOsc.frequency.value = parseFloat(rFreq.value);
+      toneGain.gain.value = 0.08;
+      toneOsc.connect(toneGain).connect(audioCtx.destination);
+      toneOsc.start();
+      document.getElementById('btnToneOut').classList.add('live');
+      toast(`Tone out ON (${rFreq.value} Hz) — keep speakers gentle`);
+    } catch { toast('Audio output unavailable'); }
+  };
+
+  document.getElementById('btnChirp').onclick = async () => {
+    const out = document.getElementById('sonarOut');
+    if (srcMode !== 'mic' || !audioCtx) {
+      const simDist = (0.65 + Math.random() * 1.15);
+      const simMs = (simDist * 2 / 343) * 1000;
+      out.innerHTML = `🔊 <b>Simulated Demo Bounce:</b> Δt = <b>${simMs.toFixed(2)} ms</b> → est. target <b>${simDist.toFixed(2)} m</b><br><span style="color:#94a3b8">Enable Live Mic for real acoustic chirp timing!</span>`;
+      toast('Simulated chirp bounce plotted (enable Mic for real echo)');
+      return;
+    }
+    try {
+      await audioCtx.resume();
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      const t0 = audioCtx.currentTime;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1800, t0);
+      osc.frequency.exponentialRampToValueAtTime(5200, t0 + 0.025);
+      g.gain.setValueAtTime(0.001, t0);
+      g.gain.linearRampToValueAtTime(0.22, t0 + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.03);
+      osc.connect(g).connect(audioCtx.destination);
+      osc.start(t0); osc.stop(t0 + 0.035);
+      out.innerHTML = '📡 Chirp emitted (1.8→5.2 kHz)... listening for echo peak!';
+      setTimeout(() => {
+        if (!analyser) return;
+        const buf = new Float32Array(2048);
+        analyser.getFloatTimeDomainData(buf);
+        let peakIdx = 0, peakVal = 0;
+        for (let i = 180; i < buf.length - 1; i++) {
+          const a = Math.abs(buf[i]);
+          if (a > peakVal) { peakVal = a; peakIdx = i; }
+        }
+        const dtMs = (peakIdx / sampleRate) * 1000;
+        const distM = (dtMs / 1000) * 343 / 2;
+        out.innerHTML = `✅ <b>Echo Peak:</b> idx=${peakIdx} · Δt = <b>${dtMs.toFixed(2)} ms</b> → ~<b>${distM.toFixed(2)} m</b><br><span style="color:#94a3b8">Peak amp: ${peakVal.toFixed(3)} · c = 343 m/s</span>`;
+      }, 65);
+    } catch { out.textContent = 'Chirp failed — check audio permission.'; }
+  };
+
+  document.getElementById('btnShot').onclick = () => {
+    const out = document.createElement('canvas');
+    out.width = 980; out.height = 730;
+    const ox = out.getContext('2d');
+    ox.fillStyle = '#060a14'; ox.fillRect(0, 0, out.width, out.height);
+    ox.drawImage(scopeCv, 0, 10, 980, 390);
+    ox.drawImage(fftCv, 0, 415, 980, 305);
+    ox.fillStyle = '#e2e8f0'; ox.font = 'bold 14px monospace';
+    ox.fillText(`kiranshivakumar.com/scope.html  |  Peak ${document.getElementById('kFreq').textContent}  |  THD ${document.getElementById('kThd').textContent}`, 16, 30);
+    const a = document.createElement('a');
+    a.download = 'pocket-scope-capture.png'; a.href = out.toDataURL('image/png'); a.click();
+  };
+
+  // Compact radix-2 real FFT for generator mode (2048 pts)
+  function computeHannSpectrum(samples) {
+    const N = 1024;
+    const re = new Float32Array(N), im = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const w = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (N - 1)));
+      re[i] = samples[i] * w;
+    }
+    // Bit-reversal
+    for (let i = 1, j = 0; i < N; i++) {
+      let bit = N >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { const t = re[i]; re[i] = re[j]; re[j] = t; }
+    }
+    for (let len = 2; len <= N; len <<= 1) {
+      const ang = -2 * Math.PI / len;
+      const wlr = Math.cos(ang), wli = Math.sin(ang);
+      for (let i = 0; i < N; i += len) {
+        let wr = 1, wi = 0;
+        for (let j = 0; j < len / 2; j++) {
+          const ur = re[i + j], ui = im[i + j];
+          const vr = re[i + j + len / 2] * wr - im[i + j + len / 2] * wi;
+          const vi = re[i + j + len / 2] * wi + im[i + j + len / 2] * wr;
+          re[i + j] = ur + vr; im[i + j] = ui + vi;
+          re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi;
+          const nw = wr * wlr - wi * wli; wi = wr * wli + wi * wlr; wr = nw;
+        }
+      }
+    }
+    for (let i = 0; i < N / 2; i++) {
+      const mag = Math.hypot(re[i], im[i]) / (N * 0.25);
+      freqDb[i] = Math.max(-96, 20 * Math.log10(Math.max(mag, 1e-6)));
+    }
+    return { bins: N / 2, binHz: sampleRate / N };
+  }
+
+  function genSamples(dtSec) {
+    const f = parseFloat(rFreq.value);
+    const nAmp = parseFloat(rNoise.value) / 100;
+    const mode = selWave.value;
+    phase += f * dtSec;
+    if (phase > 1e5) phase -= 1e5;
+    for (let i = 0; i < timeData.length; i++) {
+      const t = i / sampleRate;
+      const ph = phase + f * t;
+      let v = 0, v2 = 0;
+      if (mode === 'sine') {
+        v = 0.55 * Math.sin(2 * Math.PI * ph);
+        v2 = 0.35 * Math.cos(2 * Math.PI * ph);
+      } else if (mode === 'dual') {
+        v = 0.35 * Math.sin(2 * Math.PI * ph) + 0.28 * Math.sin(2 * Math.PI * ph * 1.5);
+        v2 = 0.32 * Math.sin(2 * Math.PI * ph * 0.5);
+      } else if (mode === 'square') {
+        v = 0.45 * (Math.sin(2 * Math.PI * ph) >= 0 ? 1 : -1);
+        v2 = 0.38 * Math.sin(2 * Math.PI * ph);
+      } else if (mode === 'saw') {
+        v = 0.48 * (2 * (ph - Math.floor(0.5 + ph)));
+        v2 = 0.32 * Math.sin(2 * Math.PI * ph);
+      } else if (mode === 'am') {
+        const env = 0.55 + 0.4 * Math.sin(2 * Math.PI * ph * 0.12);
+        v = 0.55 * env * Math.sin(2 * Math.PI * ph);
+        v2 = 0.42 * env;
+      } else {
+        const imp = (ph * 0.15) % 1;
+        const burst = imp < 0.08 ? Math.exp(-imp * 70) * Math.sin(2 * Math.PI * ph * 3.5) : 0;
+        v = 0.18 * Math.sin(2 * Math.PI * ph * 0.35) + 0.68 * burst;
+        v2 = 0.55 * Math.exp(-imp * 40);
+      }
+      timeData[i] = v + (Math.random() - 0.5) * 2 * nAmp;
+      ch2Data[i] = v2;
+    }
+  }
+
+  function findTrigger(buf, gain) {
+    const start = 16, end = Math.min(buf.length - 640, 1200);
+    for (let i = start; i < end; i++) {
+      const a = buf[i - 1] * gain, b = buf[i] * gain;
+      if (slope > 0 && a < trigLevel && b >= trigLevel) return i;
+      if (slope < 0 && a > trigLevel && b <= trigLevel) return i;
+    }
+    return -1;
+  }
+
+  function drawGrid(ctx, w, h, cols, rows) {
+    ctx.fillStyle = '#03060e'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(56,189,248,.11)'; ctx.lineWidth = 1;
+    for (let c = 1; c < cols; c++) {
+      const x = (w / cols) * c; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let r = 1; r < rows; r++) {
+      const y = (h / rows) * r; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(56,189,248,.28)';
+    ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+  }
+
+  let lastTs = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000); lastTs = now;
+    if (!hold && !(trigMode === 'single' && !singleArmed)) {
+      let specInfo;
+      if (srcMode === 'mic' && analyser) {
+        analyser.getFloatTimeDomainData(timeData);
+        analyser.getFloatFrequencyData(freqDb);
+        // Compute smoothed envelope for CH2
+        let env = 0;
+        for (let i = 0; i < timeData.length; i++) {
+          env = env * 0.96 + Math.abs(timeData[i]) * 0.04;
+          ch2Data[i] = env * 2.2;
+        }
+        specInfo = { bins: analyser.frequencyBinCount, binHz: sampleRate / analyser.fftSize };
+      } else {
+        genSamples(dt);
+        specInfo = computeHannSpectrum(timeData);
+      }
+
+      const gain = parseFloat(rGain.value);
+      const winMs = parseFloat(rTime.value);
+      const winSamples = Math.min(timeData.length - 64, Math.max(96, Math.round((winMs / 1000) * sampleRate)));
+      const trigIdx = findTrigger(timeData, gain);
+      const locked = trigIdx >= 0;
+      if (locked && trigMode === 'single') {
+        singleArmed = false;
+        document.getElementById('trigState').textContent = 'CAPTURED';
+      }
+      const startIdx = locked ? trigIdx : (trigMode === 'auto' ? 0 : -1);
+
+      // Metrics: RMS
+      let sumSq = 0;
+      for (let i = 0; i < winSamples; i++) sumSq += timeData[i] * timeData[i];
+      const rms = Math.sqrt(sumSq / winSamples);
+      document.getElementById('kRms').textContent = `${rms.toFixed(3)} V`;
+      document.getElementById('kSrc').textContent = `${srcMode === 'mic' ? 'MIC' : 'GEN'} · ${locked ? 'LOCK' : 'FREE'}`;
+
+      // Peak Frequency & THD
+      let pBin = 2, pDb = -120;
+      const maxBin = Math.min(specInfo.bins - 1, Math.floor(10000 / specInfo.binHz));
+      for (let b = 2; b < maxBin; b++) {
+        if (freqDb[b] > pDb) { pDb = freqDb[b]; pBin = b; }
+      }
+      const peakHz = pBin * specInfo.binHz;
+      document.getElementById('kFreq').textContent = peakHz >= 1000 ? `${(peakHz / 1000).toFixed(2)} kHz` : `${peakHz.toFixed(1)} Hz`;
+      if (peakHz > 25 && pDb > -65) {
+        const midi = 69 + 12 * Math.log2(peakHz / 440);
+        const rMidi = Math.round(midi);
+        const cents = Math.round((midi - rMidi) * 100);
+        const note = NOTES[((rMidi % 12) + 12) % 12] + (Math.floor(rMidi / 12) - 1);
+        document.getElementById('kNote').textContent = `${note} (${cents >= 0 ? '+' : ''}${cents}¢)`;
+        // Harmonics 2f..5f THD estimate
+        const f1Lin = Math.pow(10, pDb / 20);
+        let hSq = 0;
+        for (let k = 2; k <= 5; k++) {
+          const hb = Math.round(pBin * k);
+          if (hb < specInfo.bins - 1) {
+            const hPeak = Math.max(freqDb[hb - 1], freqDb[hb], freqDb[hb + 1]);
+            if (hPeak > -80) hSq += Math.pow(10, hPeak / 10);
+          }
+        }
+        const thd = Math.min(99.9, (Math.sqrt(hSq) / Math.max(f1Lin, 1e-6)) * 100);
+        document.getElementById('kThd').textContent = `${thd.toFixed(1)}%`;
+      }
+
+      // Draw Oscilloscope
+      const w = scopeCv.width, h = scopeCv.height;
+      drawGrid(sctx, w, h, 10, 8);
+      // Trigger level dashed line
+      const ty = h / 2 - trigLevel * (h / 2);
+      sctx.save();
+      sctx.setLineDash([6, 6]); sctx.strokeStyle = 'rgba(250,204,21,.55)';
+      sctx.beginPath(); sctx.moveTo(0, ty); sctx.lineTo(w, ty); sctx.stroke();
+      sctx.restore();
+      sctx.fillStyle = '#facc15'; sctx.font = 'bold 11px monospace';
+      sctx.fillText('T', 6, Math.max(14, Math.min(h - 6, ty - 4)));
+
+      if (startIdx >= 0) {
+        if (chkCh2.checked) {
+          sctx.strokeStyle = 'rgba(250,204,21,.68)'; sctx.lineWidth = 1.8;
+          sctx.beginPath();
+          for (let i = 0; i < winSamples; i++) {
+            const x = (i / (winSamples - 1)) * w;
+            const y = h / 2 - ch2Data[startIdx + i] * gain * (h * 0.42);
+            if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+          }
+          sctx.stroke();
+        }
+        sctx.strokeStyle = '#22d3ee'; sctx.lineWidth = 2.4;
+        sctx.shadowColor = '#22d3ee'; sctx.shadowBlur = 7;
+        sctx.beginPath();
+        for (let i = 0; i < winSamples; i++) {
+          const x = (i / (winSamples - 1)) * w;
+          const y = h / 2 - timeData[startIdx + i] * gain * (h * 0.42);
+          if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+        }
+        sctx.stroke();
+        sctx.shadowBlur = 0;
+      }
+
+      // Draw FFT Spectrum (0..6 kHz clean view)
+      const fw = fftCv.width, fh = fftCv.height;
+      drawGrid(fctx, fw, fh, 10, 6);
+      const maxDispHz = 6000;
+      const dispBins = Math.min(specInfo.bins, Math.floor(maxDispHz / specInfo.binHz));
+      const grad = fctx.createLinearGradient(0, 0, 0, fh);
+      grad.addColorStop(0, 'rgba(167,139,250,.95)');
+      grad.addColorStop(0.55, 'rgba(34,211,238,.65)');
+      grad.addColorStop(1, 'rgba(34,211,238,.08)');
+      fctx.beginPath(); fctx.moveTo(0, fh);
+      for (let b = 0; b < dispBins; b++) {
+        const x = (b / dispBins) * fw;
+        const db = Math.max(-96, Math.min(0, freqDb[b]));
+        const y = fh - ((db + 96) / 96) * (fh - 16);
+        fctx.lineTo(x, y);
+      }
+      fctx.lineTo(fw, fh); fctx.closePath();
+      fctx.fillStyle = grad; fctx.fill();
+      fctx.strokeStyle = '#c4b5fd'; fctx.lineWidth = 2; fctx.stroke();
+
+      // Harmonic markers 1f, 2f, 3f
+      fctx.font = 'bold 11px monospace';
+      for (let k = 1; k <= 3; k++) {
+        const hz = peakHz * k;
+        if (hz > 25 && hz < maxDispHz && pDb > -65) {
+          const hx = (hz / maxDispHz) * fw;
+          fctx.strokeStyle = k === 1 ? 'rgba(250,204,21,.75)' : 'rgba(250,204,21,.3)';
+          fctx.beginPath(); fctx.moveTo(hx, 0); fctx.lineTo(hx, fh); fctx.stroke();
+          fctx.fillStyle = '#fde047';
+          fctx.fillText(k === 1 ? `f1 ${Math.round(hz)}Hz` : `${k}f`, Math.min(fw - 68, hx + 4), 16 + (k - 1) * 14);
+        }
+      }
+      // Freq axis ticks
+      fctx.fillStyle = '#64748b';
+      for (let hz = 1000; hz < maxDispHz; hz += 1000) {
+        fctx.fillText(`${hz / 1000}k`, (hz / maxDispHz) * fw - 10, fh - 6);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // RemoteBus listener so Phone Remote can tweak frequency / hold / E-stop!
+  if (window.KSRemoteBus) {
+    const qRoom = new URLSearchParams(location.search).get('room') || localStorage.getItem('ks_remote_last_room') || KSRemoteBus.makeRoomCode();
+    try { localStorage.setItem('ks_remote_last_room', qRoom); } catch {}
+    document.getElementById('remoteRoomLbl').textContent = qRoom;
+    KSRemoteBus.connect({
+      room: qRoom,
+      role: 'desktop',
+      onMessage: (pkt) => {
+        if (pkt.type === 'knob' && pkt.payload?.pct !== undefined) {
+          const f = Math.round(80 + (pkt.payload.pct / 100) * 2000);
+          rFreq.value = f; syncLabels();
+        } else if (pkt.type === 'estop') {
+          hold = !hold;
+          document.getElementById('btnHold').classList.toggle('warn', hold);
+          toast(hold ? '📱 Remote E-STOP: Trace FROZEN' : '📱 Remote Reset: Running');
+        }
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

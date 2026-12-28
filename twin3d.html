@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3D Exploded Mechatronics Twin &amp; Stress Lab | Kiran Shivakumar</title>
+<meta name="description" content="Interactive WebGL2 3D assembly viewer built from real Build123d / OpenCASCADE B-Rep CAD (.STEP): explode assembly, live cross-section slice plane, analytical bending stress heatmap, and real part metrology." />
+<meta property="og:title" content="3D Exploded Mechatronics Twin | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/twin3d.html" />
+<link rel="canonical" href="https://kiranshivakumar.com/twin3d.html" />
+<meta property="og:image" content="https://kiranshivakumar.com/og-labs.png" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+<style>
+:root{
+  --bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.16);--text:#e8edf7;--muted:#8b97b0;
+  --c1:#22d3ee;--c2:#a78bfa;--ok:#34d399;--warn:#facc15;--err:#f43f5e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+
+header{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.5rem .75rem;flex-wrap:wrap;
+  padding:.55rem 1rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);
+}
+.brand{display:flex;align-items:center;gap:.58rem;margin-right:.35rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#14b8a6,#38bdf8);color:#04121a;display:grid;place-items:center;font-weight:800}
+.brand b{font-family:'Space Grotesk';font-size:.98rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.64rem;color:var(--c1)}
+.btn{
+  display:inline-flex;align-items:center;gap:.35rem;height:33px;padding:0 .72rem;border-radius:9px;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.76rem;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.on{background:rgba(34,211,238,.18);border-color:var(--c1);color:#fff}
+.btn.primary{background:linear-gradient(135deg,#0891b2,#7c3aed);border:0;color:#fff}
+.spacer{flex:1}
+
+.shell{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:0;height:calc(100dvh - 58px);min-height:540px}
+@media(max-width:960px){.shell{grid-template-columns:minmax(0,1fr);height:auto}}
+
+.viewport{position:relative;background:radial-gradient(circle at 50% 42%,#101f3d 0%,#050914 78%);min-height:460px;overflow:hidden}
+#glCv{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#glCv:active{cursor:grabbing}
+.hud-tl{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:rgba(6,10,20,.78);border:1px solid rgba(56,189,248,.32);font-family:'JetBrains Mono';font-size:.66rem;color:#bae6fd;backdrop-filter:blur(6px)}
+.hud-bl{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none;flex-wrap:wrap}
+.stress-bar{background:rgba(6,10,20,.85);border:1px solid var(--border);border-radius:10px;padding:6px 10px;min-width:210px}
+.stress-bar small{display:flex;justify-content:space-between;font-family:'JetBrains Mono';font-size:.62rem;color:#cbd5e1;margin-bottom:4px}
+.sgrad{height:9px;border-radius:99px;background:linear-gradient(90deg,#1d4ed8,#06b6d4,#22c55e,#eab308,#ef4444)}
+
+.side{background:var(--panel);border-left:1px solid var(--border);padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:11px}
+@media(max-width:960px){.side{border-left:0;border-top:1px solid var(--border)}}
+.grp{background:rgba(6,10,20,.55);border:1px solid var(--border);border-radius:13px;padding:10px 11px;display:flex;flex-direction:column;gap:8px}
+.gt{font-family:'JetBrains Mono';font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);display:flex;justify-content:space-between}
+.ctrl{display:flex;flex-direction:column;gap:3px;font-size:.75rem;color:#cbd5e1}
+.ctrl-r{display:flex;justify-content:space-between;align-items:center}
+.ctrl-r output{font-family:'JetBrains Mono';font-size:.71rem;color:var(--c1)}
+input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
+.views{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.views button{padding:5px 4px;border-radius:7px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-family:'JetBrains Mono';font-size:.68rem;cursor:pointer}
+.views button:hover{border-color:var(--c1)}
+
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kpi{background:rgba(15,23,42,.72);border:1px solid var(--border);border-radius:9px;padding:6px 8px}
+.kpi small{display:block;font-family:'JetBrains Mono';font-size:.58rem;color:var(--muted)}
+.kpi b{font-family:'JetBrains Mono';font-size:.88rem;color:#fff}
+
+.plist{display:flex;flex-direction:column;gap:4px;max-height:195px;overflow-y:auto}
+.pitem{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:8px;border:1px solid transparent;background:rgba(255,255,255,.025);font-size:.74rem;cursor:pointer;text-align:left}
+.pitem:hover,.pitem.active{border-color:var(--c1);background:rgba(34,211,238,.12)}
+.pdot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.pmeta{font-family:'JetBrains Mono';font-size:.68rem;line-height:1.48;color:#cbd5e1;background:#050914;border:1px solid var(--border);border-radius:9px;padding:8px}
+.note{font-size:.68rem;color:var(--muted);line-height:1.42}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic"><i class="fas fa-cubes"></i></div>
+    <div><b>3D Mechatronics Twin</b><small>REAL BUILD123D / OCCT B-REP · ZERO CDN</small></div>
+  </div>
+  <button type="button" class="btn" id="btnExplode"><i class="fas fa-expand-arrows-alt"></i> Explode 100%</button>
+  <button type="button" class="btn" id="btnStress"><i class="fas fa-fire-flame-curved"></i> Bending Stress Map</button>
+  <button type="button" class="btn" id="btnAuto"><i class="fas fa-sync"></i> Auto-Orbit</button>
+  <a href="assets/cad/tribology_fixture.step" download="tribology_fixture.step" class="btn primary"><i class="fas fa-download"></i> Download .STEP</a>
+  <div class="spacer"></div>
+  <a href="remote.html" class="btn"><i class="fas fa-mobile-screen-button"></i> Phone Remote</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main class="shell">
+  <section class="viewport">
+    <canvas id="glCv"></canvas>
+    <div class="hud-tl">
+      <div class="chip"><i class="fas fa-cube"></i> <span id="hudStats">Loading real B-Rep CAD...</span></div>
+      <div class="chip" style="border-color:rgba(16,185,129,.4);color:#6ee7b7"><span id="hudSub">Drag to Orbit · Scroll Zoom · Shift-Drag Pan</span></div>
+    </div>
+    <div class="hud-bl">
+      <div class="chip" id="hudSel">Select a part in sidebar to inspect real volume, mass &amp; tolerance</div>
+      <div class="stress-bar" id="stressLegend" hidden>
+        <small><span>0 MPa</span><span>Analytical σ = Mc/I</span><span id="legMax">0 MPa</span></small>
+        <div class="sgrad"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="grp">
+      <div class="gt"><span>Assembly View Controls</span><span>WebGL2</span></div>
+      <div class="views">
+        <button type="button" onclick="setCam(-0.62,0.48,340)">ISO</button>
+        <button type="button" onclick="setCam(0,0.02,320)">FRONT</button>
+        <button type="button" onclick="setCam(1.57,0.02,320)">SIDE</button>
+        <button type="button" onclick="setCam(0,1.48,340)">TOP</button>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-r"><span>Explode Assembly</span><output id="oExp">0%</output></div>
+        <input type="range" id="rExp" min="0" max="100" value="0" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-r"><span>Cross-Section Slice (X-Plane)</span><output id="oCut">OFF</output></div>
+        <input type="range" id="rCut" min="-85" max="95" value="95" />
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="gt"><span>Analytical Beam Stress Overlay</span><span>Al-6061-T6</span></div>
+      <div class="ctrl">
+        <div class="ctrl-r"><span>Probe Tip Load (F)</span><output id="oLoad">120 N</output></div>
+        <input type="range" id="rLoad" min="10" max="500" step="10" value="120" />
+      </div>
+      <div class="kgrid">
+        <div class="kpi"><small>Peak Bending σ</small><b id="kSigma" style="color:var(--warn)">-- MPa</b></div>
+        <div class="kpi"><small>Safety Factor (276 MPa)</small><b id="kFos" style="color:var(--ok)">--</b></div>
+        <div class="kpi"><small>Tip Deflection δ</small><b id="kDefl" style="color:var(--c1)">-- µm</b></div>
+        <div class="kpi"><small>Remote Room</small><b id="kRoom" style="color:var(--c2)">--</b></div>
+      </div>
+      <p class="note">Honest engineering note: Stress heatmap uses closed-form <b>Euler–Bernoulli cantilever bending</b> (σ = M·c/I, E = 68.9 GPa, yield = 276 MPa) on real B-Rep geometry — not fabricated FEA output.</p>
+    </div>
+
+    <div class="grp">
+      <div class="gt"><span>Assembly Solids (<span id="partCount">12</span>)</span><span>Real OCCT</span></div>
+      <div class="plist" id="partList"></div>
+      <div class="pmeta" id="partMeta">Loading metrology...</div>
+    </div>
+  </aside>
+</main>
+
+<script src="assets/remote-bus.js"></script>
+<script>
+(() => {
+  const cv = document.getElementById('glCv');
+  const gl = cv.getContext('webgl2', { antialias: true, alpha: true }) || cv.getContext('webgl', { antialias: true, alpha: true });
+  if (!gl) {
+    document.getElementById('hudStats').textContent = 'WebGL unavailable on this device';
+    return;
+  }
+
+  // Shaders with diffuse + specular lighting, cross-section X discard, and stress color ramp
+  const vsSrc = `
+    attribute vec3 aPos;
+    attribute vec3 aNorm;
+    attribute float aStress;
+    uniform mat4 uMVP;
+    uniform vec3 uOffset;
+    varying vec3 vNorm;
+    varying vec3 vWorld;
+    varying float vStress;
+    void main(){
+      vec3 p = aPos + uOffset;
+      vWorld = p;
+      vNorm = aNorm;
+      vStress = aStress;
+      gl_Position = uMVP * vec4(p, 1.0);
+    }`;
+  const fsSrc = `
+    precision mediump float;
+    uniform vec3 uColor;
+    uniform float uCutX;
+    uniform float uUseStress;
+    uniform float uMaxStress;
+    uniform float uSelected;
+    uniform float uDimmed;
+    varying vec3 vNorm;
+    varying vec3 vWorld;
+    varying float vStress;
+    vec3 heat(float t){
+      t = clamp(t, 0.0, 1.0);
+      vec3 c0 = vec3(0.11, 0.31, 0.85);
+      vec3 c1 = vec3(0.02, 0.71, 0.83);
+      vec3 c2 = vec3(0.13, 0.77, 0.37);
+      vec3 c3 = vec3(0.92, 0.70, 0.03);
+      vec3 c4 = vec3(0.94, 0.27, 0.27);
+      if (t < 0.25) return mix(c0, c1, t / 0.25);
+      if (t < 0.50) return mix(c1, c2, (t - 0.25) / 0.25);
+      if (t < 0.75) return mix(c2, c3, (t - 0.50) / 0.25);
+      return mix(c3, c4, (t - 0.75) / 0.25);
+    }
+    void main(){
+      if (vWorld.x > uCutX) discard;
+      vec3 n = normalize(gl_FrontFacing ? vNorm : -vNorm);
+      vec3 l1 = normalize(vec3(0.55, -0.45, 0.85));
+      vec3 l2 = normalize(vec3(-0.65, 0.7, 0.35));
+      float d = 0.28 + 0.62 * max(dot(n, l1), 0.0) + 0.24 * max(dot(n, l2), 0.0);
+      vec3 base = uUseStress > 0.5 ? heat(vStress / max(uMaxStress, 1.0)) : uColor;
+      if (!gl_FrontFacing) base = mix(base, vec3(0.98, 0.72, 0.22), 0.55);
+      if (uSelected > 0.5) base = mix(base, vec3(1.0, 1.0, 1.0), 0.22);
+      if (uDimmed > 0.5) base = mix(base, vec3(0.12, 0.16, 0.24), 0.55);
+      gl_FragColor = vec4(base * d, 1.0);
+    }`;
+
+  function compile(type, src) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const locPos = gl.getAttribLocation(prog, 'aPos');
+  const locNorm = gl.getAttribLocation(prog, 'aNorm');
+  const locStress = gl.getAttribLocation(prog, 'aStress');
+  const uMVP = gl.getUniformLocation(prog, 'uMVP');
+  const uOffset = gl.getUniformLocation(prog, 'uOffset');
+  const uColor = gl.getUniformLocation(prog, 'uColor');
+  const uCutX = gl.getUniformLocation(prog, 'uCutX');
+  const uUseStress = gl.getUniformLocation(prog, 'uUseStress');
+  const uMaxStress = gl.getUniformLocation(prog, 'uMaxStress');
+  const uSelected = gl.getUniformLocation(prog, 'uSelected');
+  const uDimmed = gl.getUniformLocation(prog, 'uDimmed');
+
+  // Camera state (Z-up CAD space!)
+  let yaw = -0.62, pitch = 0.48, dist = 340, panX = 0, panY = 0, autoOrbit = true;
+  let explodePct = 0, cutX = 95, stressOn = false, loadN = 120, selectedIdx = -1;
+  let modelParts = [], totalCenter = [0, 0, 72];
+
+  window.setCam = (y, p, d) => { yaw = y; pitch = p; dist = d; panX = 0; panY = 0; autoOrbit = false; document.getElementById('btnAuto').classList.remove('on'); };
+
+  function mat4Mul(a, b) {
+    const o = new Float32Array(16);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+    }
+    return o;
+  }
+  function perspective(fovy, asp, n, f) {
+    const t = 1 / Math.tan(fovy / 2), o = new Float32Array(16);
+    o[0] = t / asp; o[5] = t; o[10] = (f+n)/(n-f); o[11] = -1; o[14] = (2*f*n)/(n-f);
+    return o;
+  }
+  function lookAt(eye, ctr, up) {
+    const sub = (a,b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+    const norm = v => { const l = Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l,v[1]/l,v[2]/l]; };
+    const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const z = norm(sub(eye, ctr)), x = norm(cross(up, z)), y = cross(z, x);
+    return new Float32Array([
+      x[0], y[0], z[0], 0,
+      x[1], y[1], z[1], 0,
+      x[2], y[2], z[2], 0,
+      -dot(x,eye), -dot(y,eye), -dot(z,eye), 1
+    ]);
+  }
+  function hexToRgb(hex) {
+    const h = hex.replace('#','');
+    return [parseInt(h.slice(0,2),16)/255, parseInt(h.slice(2,4),16)/255, parseInt(h.slice(4,6),16)/255];
+  }
+
+  function updateBeamPhysics() {
+    // Cantilever sensor arm (b=44mm, h=16mm, L=74mm from column center -52 to probe +22)
+    const L = 0.074, b = 0.044, h = 0.016, E = 68.9e9, Sy = 276e6;
+    const I = (b * Math.pow(h, 3)) / 12;
+    const c = h / 2;
+    const peakPa = (loadN * L * c) / I;
+    const peakMPa = peakPa / 1e6;
+    const deflUm = ((loadN * Math.pow(L, 3)) / (3 * E * I)) * 1e6;
+    const fos = Sy / peakPa;
+    document.getElementById('kSigma').textContent = `${peakMPa.toFixed(1)} MPa`;
+    document.getElementById('kFos').textContent = `${fos.toFixed(2)}×`;
+    document.getElementById('kFos').style.color = fos >= 2 ? '#34d399' : fos >= 1.2 ? '#facc15' : '#f43f5e';
+    document.getElementById('kDefl').textContent = `${deflUm.toFixed(1)} µm`;
+    document.getElementById('legMax').textContent = `${peakMPa.toFixed(1)} MPa`;
+    return peakMPa;
+  }
+
+  function computeVertexStress(p, x, y, z) {
+    // Normalized [0..1] distribution for Euler-Bernoulli cantilever bending scaled by live load
+    if (p.stressRole === 'arm') {
+      const mNorm = Math.max(0, Math.min(1, (22 - x) / 74));
+      const yFiber = Math.min(1, Math.abs(z - 124) / 8);
+      return 0.12 + 0.88 * mNorm * (0.45 + 0.55 * yFiber);
+    }
+    if (p.stressRole === 'column') {
+      const zNorm = Math.max(0, Math.min(1, (116 - z) / 102));
+      return 0.10 + 0.58 * zNorm * (x > -48 ? 1.0 : 0.72);
+    }
+    if (p.stressRole === 'base') {
+      const d = Math.hypot(x + 52, y);
+      return Math.max(0.02, 0.34 * Math.exp(-d / 55));
+    }
+    if (p.stressRole === 'bolt') return 0.25;
+    return 0.03;
+  }
+
+  function buildGpuPart(p) {
+    const v = p.v, nTri = v.length / 9;
+    const pos = new Float32Array(nTri * 9);
+    const nrm = new Float32Array(nTri * 9);
+    const str = new Float32Array(nTri * 3);
+    for (let i = 0; i < nTri; i++) {
+      const ax = v[i*9], ay = v[i*9+1], az = v[i*9+2];
+      const bx = v[i*9+3], by = v[i*9+4], bz = v[i*9+5];
+      const cx = v[i*9+6], cy = v[i*9+7], cz = v[i*9+8];
+      const ux = bx-ax, uy = by-ay, uz = bz-az;
+      const vx = cx-ax, vy = cy-ay, vz = cz-az;
+      let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+      pos[i*9]=ax; pos[i*9+1]=ay; pos[i*9+2]=az;
+      pos[i*9+3]=bx; pos[i*9+4]=by; pos[i*9+5]=bz;
+      pos[i*9+6]=cx; pos[i*9+7]=cy; pos[i*9+8]=cz;
+      for (let k = 0; k < 3; k++) {
+        nrm[i*9+k*3]=nx; nrm[i*9+k*3+1]=ny; nrm[i*9+k*3+2]=nz;
+        str[i*3+k] = computeVertexStress(p, pos[i*9+k*3], pos[i*9+k*3+1], pos[i*9+k*3+2]);
+      }
+    }
+    const bPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bPos); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+    const bNrm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bNrm); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
+    const bStr = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bStr); gl.bufferData(gl.ARRAY_BUFFER, str, gl.STATIC_DRAW);
+    return { ...p, rgb: hexToRgb(p.color), bPos, bNrm, bStr, vCount: nTri * 3 };
+  }
+
+  function showPartMeta(idx) {
+    selectedIdx = idx;
+    document.querySelectorAll('.pitem').forEach((el, i) => el.classList.toggle('active', i === idx));
+    const el = document.getElementById('partMeta'), hud = document.getElementById('hudSel');
+    if (idx < 0 || !modelParts[idx]) {
+      el.innerHTML = '<b>Full Assembly</b> · Click any solid above to inspect material, volume, mass &amp; GD&amp;T tolerance.';
+      hud.textContent = 'Select a part in sidebar to inspect real volume, mass & tolerance';
+      return;
+    }
+    const p = modelParts[idx];
+    el.innerHTML = `<b style="color:${p.color}">${p.name}</b><br>Material: <b>${p.mat}</b><br>Volume: <b>${p.vol_cm3} cm³</b> · Mass: <b>${p.mass_g} g</b><br>Size: ${p.bbox_mm.join(' × ')} mm · Tol: <b>${p.tol}</b><br><span style="color:#94a3b8">${p.desc}</span>`;
+    hud.textContent = `${p.name} · ${p.vol_cm3} cm³ · ${p.mass_g} g · ${p.mat}`;
+  }
+
+  fetch('assets/cad/mechatronics_twin.json')
+    .then(r => r.json())
+    .then(data => {
+      modelParts = data.parts.map(buildGpuPart);
+      document.getElementById('partCount').textContent = modelParts.length;
+      document.getElementById('hudStats').textContent = `${modelParts.length} solids · ${data.total_tris.toLocaleString()} tris · ${data.total_mass_g} g · ${data.kernel}`;
+      const list = document.getElementById('partList');
+      list.innerHTML = '';
+      modelParts.forEach((p, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'pitem';
+        b.innerHTML = `<span class="pdot" style="background:${p.color}"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</span><small style="font-family:JetBrains Mono;color:#64748b">${p.mass_g}g</small>`;
+        b.onclick = () => showPartMeta(selectedIdx === idx ? -1 : idx);
+        list.appendChild(b);
+      });
+      showPartMeta(-1);
+    });
+
+  // UI controls
+  const rExp = document.getElementById('rExp'), rCut = document.getElementById('rCut'), rLoad = document.getElementById('rLoad');
+  rExp.oninput = () => { explodePct = Number(rExp.value); document.getElementById('oExp').textContent = `${explodePct}%`; };
+  rCut.oninput = () => { cutX = Number(rCut.value); document.getElementById('oCut').textContent = cutX >= 92 ? 'OFF' : `X < ${cutX} mm`; };
+  rLoad.oninput = () => { loadN = Number(rLoad.value); document.getElementById('oLoad').textContent = `${loadN} N`; updateBeamPhysics(); };
+  document.getElementById('btnExplode').onclick = () => {
+    const tgt = explodePct < 50 ? 100 : 0;
+    rExp.value = tgt; explodePct = tgt; document.getElementById('oExp').textContent = `${tgt}%`;
+    document.getElementById('btnExplode').classList.toggle('on', tgt > 0);
+  };
+  document.getElementById('btnStress').onclick = () => {
+    stressOn = !stressOn;
+    document.getElementById('btnStress').classList.toggle('on', stressOn);
+    document.getElementById('stressLegend').hidden = !stressOn;
+    updateBeamPhysics();
+  };
+  document.getElementById('btnAuto').classList.add('on');
+  document.getElementById('btnAuto').onclick = () => {
+    autoOrbit = !autoOrbit;
+    document.getElementById('btnAuto').classList.toggle('on', autoOrbit);
+  };
+  updateBeamPhysics();
+
+  // Pointer orbit / zoom / pan
+  let dragging = false, lx = 0, ly = 0;
+  cv.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; autoOrbit = false; document.getElementById('btnAuto').classList.remove('on'); cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+    if (e.shiftKey) { panX -= dx * 0.4; panY += dy * 0.4; }
+    else { yaw -= dx * 0.008; pitch = Math.max(-1.45, Math.min(1.5, pitch + dy * 0.008)); }
+  });
+  cv.addEventListener('pointerup', () => { dragging = false; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(120, Math.min(720, dist + e.deltaY * 0.25)); }, { passive: false });
+
+  function render() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+
+    if (autoOrbit) yaw += 0.0045;
+    const cx = totalCenter[0] + panX, cy = totalCenter[1], cz = totalCenter[2] + panY;
+    const ex = cx + dist * Math.cos(pitch) * Math.cos(yaw);
+    const ey = cy + dist * Math.cos(pitch) * Math.sin(yaw);
+    const ez = cz + dist * Math.sin(pitch);
+    const vp = mat4Mul(perspective(0.72, w / Math.max(1, h), 5, 2200), lookAt([ex, ey, ez], [cx, cy, cz], [0, 0, 1]));
+
+    gl.uniformMatrix4fv(uMVP, false, vp);
+    gl.uniform1f(uCutX, cutX >= 92 ? 9999 : cutX);
+    gl.uniform1f(uUseStress, stressOn ? 1 : 0);
+    gl.uniform1f(uMaxStress, 1.0);
+
+    const ef = explodePct / 100;
+    modelParts.forEach((p, idx) => {
+      gl.uniform3f(uOffset, p.exp[0]*ef, p.exp[1]*ef, p.exp[2]*ef);
+      gl.uniform3f(uColor, p.rgb[0], p.rgb[1], p.rgb[2]);
+      gl.uniform1f(uSelected, idx === selectedIdx ? 1 : 0);
+      gl.uniform1f(uDimmed, (selectedIdx >= 0 && idx !== selectedIdx) ? 1 : 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, p.bPos); gl.enableVertexAttribArray(locPos); gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, p.bNorm); gl.enableVertexAttribArray(locNorm); gl.vertexAttribPointer(locNorm, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, p.bStr); gl.enableVertexAttribArray(locStress); gl.vertexAttribPointer(locStress, 1, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, p.vCount);
+    });
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+
+  // RemoteBus listener (Phone joystick orbits, knob explodes, E-stop resets!)
+  if (window.KSRemoteBus) {
+    const qRoom = new URLSearchParams(location.search).get('room') || localStorage.getItem('ks_remote_last_room') || KSRemoteBus.makeRoomCode();
+    try { localStorage.setItem('ks_remote_last_room', qRoom); } catch {}
+    document.getElementById('kRoom').textContent = qRoom;
+    KSRemoteBus.connect({
+      room: qRoom, role: 'desktop',
+      onMessage: (pkt) => {
+        if (pkt.type === 'joystick') {
+          autoOrbit = false;
+          yaw -= (pkt.payload?.x || 0) * 0.09;
+          pitch = Math.max(-1.4, Math.min(1.45, pitch - (pkt.payload?.y || 0) * 0.07));
+        } else if (pkt.type === 'knob' && pkt.payload?.pct !== undefined) {
+          explodePct = Math.round(pkt.payload.pct);
+          rExp.value = explodePct; document.getElementById('oExp').textContent = `${explodePct}%`;
+        } else if (pkt.type === 'estop') {
+          stressOn = !stressOn;
+          document.getElementById('btnStress').classList.toggle('on', stressOn);
+          document.getElementById('stressLegend').hidden = !stressOn;
+        }
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

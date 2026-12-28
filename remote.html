@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Phone → Desktop Wireless Portfolio Remote | Kiran Shivakumar</title>
+<meta name="description" content="Scan a QR code with your phone to turn it into a real wireless joystick, rotary dial, and E-Stop mushroom button that drives the 2D SLAM rover, 3D Mechatronics Twin, or Pocket Oscilloscope live!" />
+<meta property="og:title" content="Phone → Desktop Wireless Remote Controller | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/remote.html" />
+<link rel="canonical" href="https://kiranshivakumar.com/remote.html" />
+<meta property="og:image" content="https://kiranshivakumar.com/og-labs.png" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#060913;--card:#0c1428;--border:rgba(148,163,184,.2);--text:#f1f5f9;--muted:#94a3b8;--c1:#22d3ee;--ok:#34d399;--err:#ef4444;--gold:#facc15}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background:radial-gradient(circle at 18% 0%,rgba(34,211,238,.12),transparent 42%),var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.65rem 1rem;border-bottom:1px solid var(--border);background:rgba(7,11,22,.9)}
+.logo{font-family:'Space Grotesk';font-weight:700;font-size:1rem;color:#fff;text-decoration:none}
+.logo span{color:var(--c1)}
+.btn{padding:.42rem .8rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:#e2e8f0;font-size:.77rem;font-weight:600;text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--c1)}
+.btn.active{background:rgba(34,211,238,.2);border-color:var(--c1);color:#fff}
+
+.main{max-width:1180px;margin:0 auto;padding:1.2rem;display:grid;grid-template-columns:340px minmax(0,1fr);gap:1.1rem}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.15rem;box-shadow:0 20px 48px rgba(0,0,0,.48)}
+.card h2{font-family:'Space Grotesk';font-size:1.1rem;margin-bottom:.35rem}
+.muted{font-size:.82rem;color:var(--muted);line-height:1.48}
+
+.qr-box{background:#fff;padding:14px;border-radius:16px;display:inline-flex;margin:.85rem auto;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.room-pill{font-family:'JetBrains Mono';font-size:1.45rem;font-weight:700;color:var(--gold);letter-spacing:.08em;text-align:center;background:#060c1a;border:1px solid rgba(250,204,21,.4);border-radius:12px;padding:.45rem .8rem}
+.status{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-family:'JetBrains Mono';font-size:.69rem;background:rgba(16,185,129,.14);border:1px solid rgba(52,211,153,.4);color:#6ee7b7}
+.status.wait{background:rgba(250,204,21,.12);border-color:rgba(250,204,21,.4);color:#fde047}
+
+/* Desktop Live Rover & Telemetry Arena */
+#arenaCv{width:100%;aspect-ratio:16/9;background:#040812;border-radius:14px;border:1px solid rgba(34,211,238,.25);display:block;margin:.7rem 0}
+.trow{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
+@media(max-width:640px){.trow{grid-template-columns:repeat(2,1fr)}}
+.tk{background:#060c1a;border:1px solid var(--border);border-radius:10px;padding:.55rem .7rem;text-align:center}
+.tk small{display:block;font-family:'JetBrains Mono';font-size:.6rem;color:var(--muted)}
+.tk b{font-family:'JetBrains Mono';font-size:1rem;color:var(--c1)}
+
+/* Phone Touch Controller UI */
+.phone-ui{max-width:430px;margin:.8rem auto;padding:1rem;display:flex;flex-direction:column;gap:1.1rem;align-items:center}
+.joy-pad{
+  width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,#102042,#060b18);
+  border:2px solid rgba(34,211,238,.45);position:relative;touch-action:none;box-shadow:inset 0 0 36px rgba(34,211,238,.18);
+}
+.joy-knob{
+  width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#67e8f9,#0284c7);
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 8px 24px rgba(34,211,238,.45);pointer-events:none;
+}
+.estop-big{
+  width:154px;height:154px;border-radius:50%;border:7px solid #fecaca;
+  background:radial-gradient(circle at 32% 28%,#ff5f5f,#991b1b);color:#fff;font-family:'Space Grotesk';
+  font-size:1.2rem;font-weight:700;cursor:pointer;box-shadow:0 0 38px rgba(239,68,68,.55);
+}
+.estop-big:active{transform:scale(.92)}
+.slider-wrap{width:100%;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:.95rem}
+input[type=range]{width:100%;accent-color:var(--c1);height:30px}
+.log{font-family:'JetBrains Mono';font-size:.69rem;color:#93c5fd;background:#040812;border:1px solid var(--border);border-radius:10px;padding:.55rem .7rem;height:104px;overflow-y:auto;line-height:1.45;width:100%}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <a href="labs.html" class="logo">📱 QR <span>Remote Controller</span></a>
+  <div style="display:flex;gap:.45rem;flex-wrap:wrap;align-items:center">
+    <button type="button" class="btn active" id="modeDesk" onclick="switchView('desktop')">🖥 Desktop Receiver</button>
+    <button type="button" class="btn" id="modePhone" onclick="switchView('phone')">📱 Phone Controller</button>
+    <a href="twin3d.html" class="btn">3D Twin</a>
+    <a href="scope.html" class="btn">Scope FFT</a>
+    <a href="labs.html" class="btn">&larr; All Labs</a>
+  </div>
+</header>
+
+<!-- DESKTOP RECEIVER -->
+<main class="main" id="desktopView">
+  <section class="card" style="text-align:center">
+    <h2>Scan QR on Your Phone</h2>
+    <p class="muted">Opens a live wireless Joystick + Gain Knob + 5 kV E-Stop paired to this room. Works across tabs instantly &amp; across devices via Cloudflare Worker KV.</p>
+    <div class="qr-box"><canvas id="qrCv" width="210" height="210"></canvas></div>
+    <div class="room-pill" id="roomCodeLbl">ATE-1024</div>
+    <div style="margin:.7rem 0;display:flex;gap:.45rem;justify-content:center;flex-wrap:wrap">
+      <button type="button" class="btn" id="btnOpenSim">↗ Open Controller Tab</button>
+      <button type="button" class="btn" id="btnCopyUrl">📋 Copy Link</button>
+    </div>
+    <div style="display:flex;justify-content:center;gap:.45rem;flex-wrap:wrap">
+      <span class="status wait" id="connStatus">● Waiting for input</span>
+      <span class="status" id="cloudStatus">☁ Checking relay</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+      <h2>Live Driven Rover &amp; Telemetry Bus</h2>
+      <span class="muted">Also drives open <a href="twin3d.html" style="color:var(--c1)">3D Twin</a> &amp; <a href="scope.html" style="color:var(--c1)">Pocket Scope</a> tabs!</span>
+    </div>
+    <canvas id="arenaCv" width="760" height="420"></canvas>
+    <div class="trow">
+      <div class="tk"><small>Joystick (X, Y)</small><b id="tJoy">0.00, 0.00</b></div>
+      <div class="tk"><small>Rotary Dial</small><b id="tKnob">50%</b></div>
+      <div class="tk"><small>Safety State</small><b id="tSafe" style="color:var(--ok)">ARMED</b></div>
+      <div class="tk"><small>Packets Rx</small><b id="tRx">0</b></div>
+    </div>
+    <div class="log" id="rxLog" style="margin-top:.75rem">[SYS] Room initialized. Scan QR or click "Open Controller Tab" to test zero-latency driving!</div>
+  </section>
+</main>
+
+<!-- PHONE TOUCH CONTROLLER -->
+<main class="phone-ui hidden" id="phoneView">
+  <div style="text-align:center">
+    <span class="status" id="phRoomLbl">ROOM: ATE-1024</span>
+    <p class="muted" style="margin-top:.45rem">Drag joystick to drive rover / orbit 3D Twin · Slide dial to explode / sweep frequency · Slam E-Stop!</p>
+  </div>
+  <div class="joy-pad" id="joyPad"><div class="joy-knob" id="joyKnob"></div></div>
+  <div class="slider-wrap">
+    <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono';font-size:.75rem;margin-bottom:.3rem">
+      <span>ROTARY GAIN / EXPLODE / FREQ</span><b id="phKnobVal" style="color:var(--c1)">50%</b>
+    </div>
+    <input type="range" id="phKnob" min="0" max="100" value="50" />
+  </div>
+  <button type="button" class="estop-big" id="phEstop">E-STOP<br><small style="font-size:.66rem;font-weight:500">TAP TO TRIP</small></button>
+  <button type="button" class="btn" id="phPing" style="width:100%;padding:.65rem">📡 Send Ping Test</button>
+</main>
+
+<script src="assets/remote-bus.js"></script>
+<script>
+(() => {
+  // Compact ISO/IEC 18004 QR Code Renderer (Versions 2-5 EC-L Mask 0 — zero CDN!)
+  const GF_EXP = new Uint8Array(512), GF_LOG = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; }
+  for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+  const gfMul = (a, b) => a && b ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0;
+  function rsEncode(data, ecLen) {
+    let poly = [1];
+    for (let i = 0; i < ecLen; i++) {
+      const n = new Array(poly.length + 1).fill(0), f = GF_EXP[i];
+      for (let j = 0; j < poly.length; j++) { n[j] ^= poly[j]; n[j + 1] ^= gfMul(poly[j], f); }
+      poly = n;
+    }
+    const w = new Uint8Array(data.length + ecLen); w.set(data);
+    for (let i = 0; i < data.length; i++) if (w[i]) for (let j = 0; j < poly.length; j++) w[i + j] ^= gfMul(poly[j], w[i]);
+    return w.slice(data.length);
+  }
+  function makeQr(text) {
+    const enc = new TextEncoder().encode(text).slice(0, 106);
+    const V = [{s:25,c:34,e:10},{s:29,c:55,e:15},{s:33,c:80,e:20},{s:37,c:108,e:26}].find(v => enc.length + 2 <= v.c) || {s:37,c:108,e:26};
+    const bits = [], push = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+    push(4, 4); push(enc.length, 8); enc.forEach(b => push(b, 8));
+    for (let i = 0; i < 4 && bits.length < V.c * 8; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    for (let t = 0; bits.length < V.c * 8; t++) push(t % 2 ? 0x11 : 0xEC, 8);
+    const db = new Uint8Array(V.c);
+    for (let i = 0; i < V.c; i++) { let by = 0; for (let b = 0; b < 8; b++) by = (by << 1) | bits[i * 8 + b]; db[i] = by; }
+    const all = new Uint8Array(V.c + V.e); all.set(db); all.set(rsEncode(db, V.e), V.c);
+    const N = V.s, m = Array.from({length:N}, () => new Int8Array(N).fill(-1)), fn = Array.from({length:N}, () => new Uint8Array(N));
+    const sf = (r, c, v) => { if (r >= 0 && c >= 0 && r < N && c < N) { m[r][c] = v; fn[r][c] = 1; } };
+    const finder = (r0, c0) => { for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) sf(r0+r, c0+c, (r===-1||r===7||c===-1||c===7)?0:(r===0||r===6||c===0||c===6||(r>=2&&r<=4&&c>=2&&c<=4))?1:0); };
+    finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+    for (let i = 8; i < N - 8; i++) { sf(6, i, i % 2 === 0 ? 1 : 0); sf(i, 6, i % 2 === 0 ? 1 : 0); }
+    const ap = N - 7;
+    for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) sf(ap+r, ap+c, (Math.abs(r)===2||Math.abs(c)===2||(r===0&&c===0))?1:0);
+    sf(N - 8, 8, 1);
+    const fmt = 0x77C4;
+    for (let i = 0; i <= 5; i++) sf(8, i, (fmt >> (14 - i)) & 1);
+    sf(8, 7, (fmt >> 8) & 1); sf(8, 8, (fmt >> 7) & 1); sf(7, 8, (fmt >> 6) & 1);
+    for (let i = 9; i < 15; i++) sf(14 - i, 8, (fmt >> (14 - i)) & 1);
+    for (let i = 0; i <= 7; i++) sf(8, N - 1 - i, (fmt >> i) & 1);
+    for (let i = 0; i <= 6; i++) sf(N - 1 - i, 8, (fmt >> (14 - i)) & 1);
+    let bi = 0; const tot = all.length * 8;
+    for (let c = N - 1; c > 0; c -= 2) {
+      if (c === 6) c--;
+      for (let s = 0; s < N; s++) {
+        const r = ((Math.floor((N - 1 - c) / 2)) % 2 === 0) ? N - 1 - s : s;
+        for (let k = 0; k < 2; k++) {
+          const cc = c - k;
+          if (!fn[r][cc]) {
+            const bit = bi < tot ? (all[bi >> 3] >> (7 - (bi & 7))) & 1 : 0; bi++;
+            m[r][cc] = bit ^ (((r + cc) % 2 === 0) ? 1 : 0);
+          }
+        }
+      }
+    }
+    return m;
+  }
+  function drawQr(canvas, url) {
+    const m = makeQr(url), N = m.length, pad = 2, ctx = canvas.getContext('2d');
+    const sc = Math.floor(canvas.width / (N + pad * 2));
+    const off = Math.floor((canvas.width - sc * N) / 2);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#070b16';
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (m[r][c] === 1) ctx.fillRect(off + c * sc, off + r * sc, sc, sc);
+  }
+
+  const params = new URLSearchParams(location.search);
+  const room = KSRemoteBus.sanitizeRoom(params.get('room') || localStorage.getItem('ks_remote_last_room') || KSRemoteBus.makeRoomCode());
+  try { localStorage.setItem('ks_remote_last_room', room); } catch {}
+  const phoneUrl = `${location.origin}${location.pathname}?mode=phone&room=${encodeURIComponent(room)}`;
+
+  document.getElementById('roomCodeLbl').textContent = room;
+  document.getElementById('phRoomLbl').textContent = `ROOM: ${room}`;
+  drawQr(document.getElementById('qrCv'), phoneUrl);
+  document.getElementById('btnOpenSim').onclick = () => window.open(phoneUrl, '_blank', 'width=430,height=780');
+  document.getElementById('btnCopyUrl').onclick = () => navigator.clipboard?.writeText(phoneUrl).then(() => log('[UI] Controller link copied!'));
+
+  let deskBus = null, phoneBus = null, rxCount = 0;
+  let rover = { x: 380, y: 210, vx: 0, vy: 0, ang: 0, knob: 50, estop: false };
+
+  function log(msg) {
+    const el = document.getElementById('rxLog');
+    if (!el) return;
+    const d = document.createElement('div'); d.textContent = `${new Date().toLocaleTimeString().slice(0,8)} ${msg}`;
+    el.prepend(d); while (el.children.length > 24) el.lastChild.remove();
+  }
+
+  window.switchView = (mode) => {
+    const isPh = mode === 'phone';
+    document.getElementById('desktopView').classList.toggle('hidden', isPh);
+    document.getElementById('phoneView').classList.toggle('hidden', !isPh);
+    document.getElementById('modeDesk').classList.toggle('active', !isPh);
+    document.getElementById('modePhone').classList.toggle('active', isPh);
+    if (isPh && !phoneBus) {
+      phoneBus = KSRemoteBus.connect({ room, role: 'phone', poll: false });
+    }
+  };
+
+  deskBus = KSRemoteBus.connect({
+    room, role: 'desktop',
+    onCloudStatus: (st) => {
+      const el = document.getElementById('cloudStatus');
+      el.textContent = st === 'cloud-live' ? '☁ Cloud Relay LIVE' : '⚡ Local Tab Bus Active';
+      el.classList.toggle('wait', st !== 'cloud-live');
+    },
+    onMessage: (pkt) => {
+      rxCount++;
+      document.getElementById('tRx').textContent = rxCount;
+      const cs = document.getElementById('connStatus');
+      cs.textContent = '● Controller CONNECTED'; cs.classList.remove('wait');
+      if (pkt.type === 'joystick') {
+        const x = Number(pkt.payload?.x || 0), y = Number(pkt.payload?.y || 0);
+        rover.vx = x; rover.vy = y;
+        document.getElementById('tJoy').textContent = `${x.toFixed(2)}, ${y.toFixed(2)}`;
+      } else if (pkt.type === 'knob') {
+        rover.knob = Math.round(Number(pkt.payload?.pct ?? 50));
+        document.getElementById('tKnob').textContent = `${rover.knob}%`;
+      } else if (pkt.type === 'estop') {
+        rover.estop = !rover.estop;
+        rover.vx = 0; rover.vy = 0;
+        const sf = document.getElementById('tSafe');
+        sf.textContent = rover.estop ? 'TRIPPED!' : 'ARMED';
+        sf.style.color = rover.estop ? '#f43f5e' : '#34d399';
+        log(rover.estop ? '[SAFETY] 🛑 REMOTE E-STOP TRIPPED!' : '[SAFETY] ✅ Safety Reset — Armed');
+      } else if (pkt.type === 'ping') {
+        log('[PING] 📡 Signal received from Phone Controller!');
+      }
+    }
+  });
+
+  // Desktop Rover Arena Loop
+  const cv = document.getElementById('arenaCv'), ctx = cv.getContext('2d');
+  const trail = [];
+  function drawArena() {
+    if (!rover.estop) {
+      const spd = 2.0 + (rover.knob / 100) * 5.0;
+      rover.x = Math.max(26, Math.min(cv.width - 26, rover.x + rover.vx * spd));
+      rover.y = Math.max(26, Math.min(cv.height - 26, rover.y + rover.vy * spd));
+      if (Math.hypot(rover.vx, rover.vy) > 0.08) {
+        rover.ang = Math.atan2(rover.vy, rover.vx);
+        trail.push([rover.x, rover.y]); if (trail.length > 90) trail.shift();
+      }
+    }
+    ctx.fillStyle = '#040812'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.strokeStyle = 'rgba(34,211,238,.09)'; ctx.lineWidth = 1;
+    for (let x = 0; x < cv.width; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
+    for (let y = 0; y < cv.height; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
+    if (trail.length > 1) {
+      ctx.strokeStyle = 'rgba(34,211,238,.45)'; ctx.lineWidth = 3; ctx.beginPath();
+      trail.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+    }
+    // LiDAR scan ring sized by knob
+    const scanR = 46 + (rover.knob / 100) * 85;
+    ctx.strokeStyle = rover.estop ? 'rgba(244,63,94,.45)' : 'rgba(52,211,153,.35)';
+    ctx.beginPath(); ctx.arc(rover.x, rover.y, scanR, 0, Math.PI * 2); ctx.stroke();
+    // Rover body
+    ctx.save(); ctx.translate(rover.x, rover.y); ctx.rotate(rover.ang);
+    ctx.fillStyle = rover.estop ? '#ef4444' : '#22d3ee';
+    ctx.beginPath(); ctx.roundRect(-18, -13, 36, 26, 7); ctx.fill();
+    ctx.fillStyle = '#04121a'; ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(4, -7); ctx.lineTo(4, 7); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    if (rover.estop) {
+      ctx.fillStyle = 'rgba(239,68,68,.2)'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#fecaca'; ctx.font = 'bold 28px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('E-STOP TRIPPED — TAP E-STOP TO RESET', cv.width / 2, cv.height / 2); ctx.textAlign = 'left';
+    }
+    requestAnimationFrame(drawArena);
+  }
+  requestAnimationFrame(drawArena);
+
+  // Phone Touch Joystick
+  const joyPad = document.getElementById('joyPad'), joyKnob = document.getElementById('joyKnob');
+  let jActive = false;
+  function sendJoy(nx, ny) {
+    if (!phoneBus) phoneBus = KSRemoteBus.connect({ room, role: 'phone', poll: false });
+    phoneBus.send('joystick', { x: nx, y: ny });
+  }
+  function updateJoy(e) {
+    const r = joyPad.getBoundingClientRect();
+    const maxR = r.width / 2 - 34;
+    let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const d = Math.hypot(dx, dy);
+    if (d > maxR) { dx = dx / d * maxR; dy = dy / d * maxR; }
+    joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    sendJoy(+(dx / maxR).toFixed(2), +(dy / maxR).toFixed(2));
+  }
+  joyPad.addEventListener('pointerdown', e => { jActive = true; joyPad.setPointerCapture(e.pointerId); updateJoy(e); });
+  joyPad.addEventListener('pointermove', e => { if (jActive) updateJoy(e); });
+  const stopJoy = () => { if (!jActive) return; jActive = false; joyKnob.style.transform = 'translate(-50%,-50%)'; sendJoy(0, 0); };
+  joyPad.addEventListener('pointerup', stopJoy); joyPad.addEventListener('pointercancel', stopJoy);
+
+  document.getElementById('phKnob').oninput = (e) => {
+    const pct = Number(e.target.value);
+    document.getElementById('phKnobVal').textContent = `${pct}%`;
+    if (!phoneBus) phoneBus = KSRemoteBus.connect({ room, role: 'phone', poll: false });
+    phoneBus.send('knob', { pct });
+  };
+  document.getElementById('phEstop').onclick = () => {
+    if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+    if (!phoneBus) phoneBus = KSRemoteBus.connect({ room, role: 'phone', poll: false });
+    phoneBus.send('estop', { toggled: true });
+  };
+  document.getElementById('phPing').onclick = () => {
+    if (navigator.vibrate) navigator.vibrate(35);
+    if (!phoneBus) phoneBus = KSRemoteBus.connect({ room, role: 'phone', poll: false });
+    phoneBus.send('ping', { ts: Date.now() });
+  };
+
+  if (params.get('mode') === 'phone') switchView('phone');
+})();
+</script>
+</body>
+</html>

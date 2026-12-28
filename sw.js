@@ -1,7 +1,15 @@
-const CACHE_NAME = 'ks-labs-v55';
+const CACHE_NAME = 'ks-labs-v56';
 const CORE_SHELL = [
   './',
   './index.html',
+  './remote.html',
+  './twin3d.html',
+  './scope.html',
+  './field-rush.html',
+  './arch-gen.html',
+  './assets/remote-bus.js',
+  './assets/xray-curtain.js',
+  './assets/cad/mechatronics_twin.json',
   './404.html',
   './portfolio-app.js',
   './report-kit.js',

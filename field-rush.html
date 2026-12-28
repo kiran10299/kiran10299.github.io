@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Field Engineer Rush — 60s Chaos Micro-Game | Kiran Shivakumar</title>
+<meta name="description" content="Survive 60 seconds of frantic 5-second industrial emergencies: 5 kV arc flashes, dropped COM4 cables, Modbus timeouts, oil-bulge vision blur, and SCPI -113 errors! Earn a shareable Field Survivor badge." />
+<meta property="og:title" content="Field Engineer Rush — 60s Chaos Micro-Game | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/field-rush.html" />
+<link rel="canonical" href="https://kiranshivakumar.com/field-rush.html" />
+<meta property="og:image" content="https://kiranshivakumar.com/og-labs.png" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#060913;--card:#0e1629;--border:rgba(148,163,184,.2);--text:#f1f5f9;--muted:#94a3b8;
+  --c1:#22d3ee;--c2:#f43f5e;--ok:#34d399;--gold:#facc15;--purp:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+html,body{min-height:100vh;background:radial-gradient(circle at 20% 0%,rgba(244,63,94,.16),transparent 42%),radial-gradient(circle at 85% 95%,rgba(34,211,238,.14),transparent 42%),var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.68rem 1.2rem;border-bottom:1px solid var(--border);background:rgba(6,9,19,.86);backdrop-filter:blur(10px)}
+.logo{font-family:'Space Grotesk';font-weight:700;font-size:1rem;color:#fff;text-decoration:none}
+.logo span{color:var(--c2)}
+.hbtns{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+.hbtn{padding:.36rem .74rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:#e2e8f0;font-size:.76rem;font-weight:600;text-decoration:none;cursor:pointer}
+.hbtn:hover{border-color:var(--c1);color:#fff}
+
+.wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.2rem;gap:.9rem}
+.hud{width:100%;max-width:680px;display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
+.hk{background:rgba(14,22,41,.9);border:1px solid var(--border);border-radius:12px;padding:.55rem .7rem;text-align:center}
+.hk small{display:block;font-family:'JetBrains Mono';font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.hk b{font-family:'JetBrains Mono';font-size:1.12rem;color:#fff}
+
+.stage{
+  width:100%;max-width:680px;min-height:420px;background:var(--card);border:2px solid rgba(56,189,248,.32);
+  border-radius:24px;padding:1.2rem;display:flex;flex-direction:column;justify-content:space-between;
+  position:relative;overflow:hidden;box-shadow:0 28px 65px rgba(0,0,0,.6);
+}
+.stage.shake{animation:shk .22s linear 2}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.stage.win-flash{box-shadow:0 0 0 3px var(--ok),0 28px 65px rgba(16,185,129,.28)}
+.stage.bad-flash{box-shadow:0 0 0 3px var(--c2),0 28px 65px rgba(244,63,94,.38)}
+
+.bar-wrap{width:100%;height:12px;background:#060b16;border-radius:999px;overflow:hidden;border:1px solid var(--border)}
+.bar-fill{height:100%;width:100%;background:linear-gradient(90deg,#10b981,#facc15,#f43f5e);transform-origin:left center;transition:width .05s linear}
+
+.prompt{text-align:center;font-family:'Space Grotesk';font-size:clamp(1.3rem,3.6vw,1.9rem);line-height:1.18;margin:.5rem 0}
+.sub{text-align:center;font-family:'JetBrains Mono';font-size:.76rem;color:var(--muted)}
+.arena{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:245px;margin:.6rem 0;border-radius:16px;background:rgba(5,9,19,.68);border:1px dashed rgba(148,163,184,.22);padding:1rem;overflow:hidden}
+
+.cta-big{
+  padding:.95rem 2.1rem;border-radius:16px;border:0;font-family:'Space Grotesk';font-size:1.12rem;font-weight:700;
+  color:#050811;background:linear-gradient(135deg,#facc15,#fb923c);cursor:pointer;box-shadow:0 12px 30px rgba(250,204,21,.34);
+  transition:transform .14s;
+}
+.cta-big:hover{transform:translateY(-2px) scale(1.02)}
+.cta-sec{padding:.75rem 1.35rem;border-radius:12px;border:1px solid var(--c1);background:rgba(34,211,238,.12);color:#e0f2fe;font-weight:700;cursor:pointer}
+
+.estop-btn{
+  position:absolute;width:128px;height:128px;border-radius:50%;border:6px solid #fca5a5;
+  background:radial-gradient(circle at 32% 28%,#ff6b6b,#b91c1c);color:#fff;font-family:'Space Grotesk';
+  font-weight:700;font-size:1.05rem;cursor:pointer;box-shadow:0 0 36px rgba(244,63,94,.65);
+  display:flex;align-items:center;justify-content:center;text-align:center;
+}
+.estop-btn:active{transform:scale(.92)}
+
+.mb-grid{display:grid;grid-template-columns:repeat(5,minmax(46px,66px));gap:8px}
+.mb-cell{height:48px;border-radius:10px;border:1px solid rgba(52,211,153,.4);background:rgba(16,185,129,.14);color:#6ee7b7;font-family:'JetBrains Mono';font-size:.72rem;font-weight:700;cursor:pointer}
+.mb-cell.dead{background:rgba(244,63,94,.28);border-color:#f43f5e;color:#fff;animation:bk .22s infinite alternate}
+@keyframes bk{from{opacity:.55}to{opacity:1;transform:scale(1.05)}}
+
+.scpi-opts{display:flex;flex-direction:column;gap:.55rem;width:100%;max-width:440px}
+.scpi-opt{padding:.72rem 1rem;border-radius:11px;border:1px solid var(--border);background:#0f1930;color:#e2e8f0;font-family:'JetBrains Mono';font-size:.9rem;font-weight:700;cursor:pointer;text-align:left}
+.scpi-opt:hover{border-color:var(--c1);background:rgba(34,211,238,.12)}
+
+.torque-btn{
+  width:140px;height:140px;border-radius:50%;border:6px solid #38bdf8;background:#0e1b33;color:#e0f2fe;
+  font-family:'JetBrains Mono';font-size:1rem;font-weight:700;cursor:pointer;transition:transform .08s;
+}
+.torque-btn:active{transform:scale(.9)}
+
+.usb-plug,.usb-sock{
+  position:absolute;padding:.72rem 1rem;border-radius:12px;font-family:'JetBrains Mono';font-weight:700;font-size:.82rem;display:flex;align-items:center;gap:.45rem;
+}
+.usb-plug{background:#1d4ed8;border:2px solid #93c5fd;color:#fff;cursor:grab;touch-action:none;z-index:5}
+.usb-sock{background:#052e16;border:2px dashed #34d399;color:#6ee7b7}
+
+.coffee-cup{position:absolute;font-size:3rem;cursor:pointer;transition:transform .08s;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+.coffee-cup:active{transform:scale(.85)}
+.banner-pop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-size:2.3rem;font-weight:700;background:rgba(5,9,19,.82);z-index:20;pointer-events:none}
+.banner-pop.ok{color:#6ee7b7}
+.banner-pop.bad{color:#fda4af}
+</style>
+</head>
+<body>
+<header>
+  <a href="labs.html" class="logo">⚡ Field Engineer <span>Rush</span></a>
+  <div class="hbtns">
+    <button type="button" class="hbtn" id="btnSfx">🔊 SFX ON</button>
+    <a href="bench-debug.html" class="hbtn">4-Level Debug Game</a>
+    <a href="labs.html" class="hbtn">&larr; All Labs</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hud">
+    <div class="hk"><small>Score</small><b id="hScore" style="color:var(--gold)">0</b></div>
+    <div class="hk"><small>Combo</small><b id="hCombo" style="color:var(--c1)">&times;1</b></div>
+    <div class="hk"><small>Lives</small><b id="hLives" style="color:var(--c2)">❤️❤️❤️</b></div>
+    <div class="hk"><small>Best</small><b id="hBest" style="color:var(--ok)">0</b></div>
+  </div>
+
+  <section class="stage" id="stage">
+    <div>
+      <div class="bar-wrap"><div class="bar-fill" id="timerBar"></div></div>
+      <div class="prompt" id="promptTxt">Survive 60s of Real ATE Chaos!</div>
+      <div class="sub" id="subTxt">5-second hardware emergencies · rising speed · shareable survivor badge</div>
+    </div>
+
+    <div class="arena" id="arena">
+      <div style="text-align:center;display:flex;flex-direction:column;gap:1rem;align-items:center">
+        <div style="font-size:3rem">🔥 🔌 ⚡ ☕</div>
+        <p style="max-width:440px;color:#cbd5e1;font-size:.92rem;line-height:1.5">
+          8 rapid-fire bench emergencies: <b>5 kV Arc Flash</b>, <b>Modbus Timeout</b>, <b>Dropped COM4</b>, <b>SCPI -113</b>, <b>Oil-Bulge Focus</b>, <b>Loose Ground</b>, <b>Client Walks In</b> &amp; <b>Hot Filter Coffee</b>!
+        </p>
+        <button type="button" class="cta-big" id="btnStart">▶ START SHIFT</button>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono';font-size:.7rem;color:var(--muted)">
+      <span id="roundLbl">SHIFT READY</span>
+      <span id="speedLbl">SPEED 1.0&times;</span>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  let sfxOn = true, actx = null;
+  function beep(freq, dur, type = 'sine', gain = 0.09) {
+    if (!sfxOn) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.value = gain;
+      o.connect(g).connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch {}
+  }
+  const sfxWin = () => { beep(520, .07, 'triangle', .1); setTimeout(() => beep(780, .11, 'triangle', .1), 65); };
+  const sfxFail = () => { beep(190, .16, 'sawtooth', .1); setTimeout(() => beep(130, .2, 'sawtooth', .1), 110); };
+  const sfxClack = () => beep(120, .04, 'square', .06);
+
+  document.getElementById('btnSfx').onclick = () => {
+    sfxOn = !sfxOn;
+    document.getElementById('btnSfx').textContent = sfxOn ? '🔊 SFX ON' : '🔇 SFX OFF';
+  };
+
+  const BEST_KEY = 'ks_field_rush_best';
+  let best = 0;
+  try { best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch {}
+  document.getElementById('hBest').textContent = best;
+
+  let score = 0, combo = 1, lives = 3, round = 0, speed = 1.0, active = false;
+  let roundTimer = null, rafId = 0, lastRoundId = '';
+
+  const stage = document.getElementById('stage'), arena = document.getElementById('arena');
+  const promptTxt = document.getElementById('promptTxt'), subTxt = document.getElementById('subTxt');
+  const timerBar = document.getElementById('timerBar');
+
+  function updateHud() {
+    document.getElementById('hScore').textContent = score;
+    document.getElementById('hCombo').textContent = `×${combo}`;
+    document.getElementById('hLives').textContent = lives > 0 ? '❤️'.repeat(lives) : '💀';
+    document.getElementById('hBest').textContent = best;
+    document.getElementById('roundLbl').textContent = active ? `INCIDENT #${round}` : 'SHIFT ENDED';
+    document.getElementById('speedLbl').textContent = `SPEED ${speed.toFixed(1)}×`;
+  }
+
+  function finishRound(ok, label) {
+    if (!active) return;
+    cancelAnimationFrame(rafId); clearTimeout(roundTimer);
+    if (ok) {
+      score += 100 * combo;
+      combo = Math.min(8, combo + 1);
+      sfxWin();
+      stage.classList.add('win-flash');
+    } else {
+      lives -= 1; combo = 1;
+      sfxFail();
+      stage.classList.add('bad-flash', 'shake');
+    }
+    if (score > best) { best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch {} }
+    updateHud();
+
+    const pop = document.createElement('div');
+    pop.className = `banner-pop ${ok ? 'ok' : 'bad'}`;
+    pop.textContent = label || (ok ? '✅ FIXED!' : '💥 MAGIC SMOKE!');
+    arena.appendChild(pop);
+
+    setTimeout(() => {
+      stage.classList.remove('win-flash', 'bad-flash', 'shake');
+      if (lives <= 0 || round >= 14) showEndScreen();
+      else nextRound();
+    }, 680);
+  }
+
+  function runCountdown(baseMs, onExpire) {
+    const dur = Math.max(2400, baseMs / speed);
+    const t0 = performance.now();
+    const tick = (now) => {
+      const rem = Math.max(0, 1 - (now - t0) / dur);
+      timerBar.style.width = `${rem * 100}%`;
+      if (rem > 0) rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    roundTimer = setTimeout(onExpire, dur);
+  }
+
+  const GAMES = [
+    {
+      id: 'estop', title: '5 kV ARC FLASH!', sub: 'SLAM the moving Red E-Stop!', ms: 4600,
+      run(done) {
+        const b = document.createElement('button');
+        b.className = 'estop-btn'; b.textContent = 'E-STOP\n5 kV';
+        let x = 20, y = 20, vx = 2.4 * speed, vy = 1.8 * speed;
+        arena.appendChild(b);
+        const mv = setInterval(() => {
+          const maxX = Math.max(10, arena.clientWidth - 134);
+          const maxY = Math.max(10, arena.clientHeight - 134);
+          x += vx; y += vy;
+          if (x < 4 || x > maxX) vx = -vx;
+          if (y < 4 || y > maxY) vy = -vy;
+          b.style.left = `${x}px`; b.style.top = `${y}px`;
+        }, 16);
+        b.onclick = () => { clearInterval(mv); done(true, '🛑 SAFE! 0V'); };
+        runCountdown(this.ms, () => { clearInterval(mv); done(false, '⚡ TRIPPED!'); });
+      }
+    },
+    {
+      id: 'modbus', title: 'MODBUS NODE FROZEN!', sub: 'Tap the blinking offline GM10!', ms: 4800,
+      run(done) {
+        const grid = document.createElement('div');
+        grid.className = 'mb-grid';
+        const dead = Math.floor(Math.random() * 19);
+        for (let i = 0; i < 19; i++) {
+          const c = document.createElement('button');
+          c.className = 'mb-cell' + (i === dead ? ' dead' : '');
+          c.textContent = `N${String(i + 1).padStart(2, '0')}`;
+          c.onclick = () => done(i === dead, i === dead ? `✅ N${i + 1} RESET!` : '❌ WRONG NODE!');
+          grid.appendChild(c);
+        }
+        arena.appendChild(grid);
+        runCountdown(this.ms, () => done(false, '⏱ TIMEOUT!'));
+      }
+    },
+    {
+      id: 'scpi', title: 'KEYSIGHT -113 ERROR!', sub: 'Pick the ONE valid SCPI command!', ms: 5000,
+      run(done) {
+        const sets = [
+          { ok: 'MEAS:VOLT:DC?', bad: ['MEASURE_V?', 'VOLT==READ'] },
+          { ok: '*IDN?', bad: ['GET:IDN!', 'ID?QUERY'] },
+          { ok: 'OUTP ON', bad: ['POWER=TRUE', 'OUTPUT.START'] },
+          { ok: 'SENS:FREQ:STAR 1GHz', bad: ['SET FREQ 1G', 'FREQ:=1GHZ'] }
+        ];
+        const s = sets[Math.floor(Math.random() * sets.length)];
+        const opts = [s.ok, ...s.bad].sort(() => Math.random() - 0.5);
+        const box = document.createElement('div'); box.className = 'scpi-opts';
+        opts.forEach(txt => {
+          const b = document.createElement('button');
+          b.className = 'scpi-opt'; b.textContent = `> ${txt}`;
+          b.onclick = () => done(txt === s.ok, txt === s.ok ? '📡 ACK +0,"No err"' : '❌ -113 UNDEF HDR');
+          box.appendChild(b);
+        });
+        arena.appendChild(box);
+        runCountdown(this.ms, () => done(false, '⏱ BUS STALLED!'));
+      }
+    },
+    {
+      id: 'torque', title: 'LOOSE GROUND LUG!', sub: 'Tap 5× to torque to 1.2 N·m!', ms: 4600,
+      run(done) {
+        let hits = 0;
+        const b = document.createElement('button');
+        b.className = 'torque-btn'; b.textContent = '0.0 / 1.2\nN·m';
+        b.onclick = () => {
+          hits++; sfxClack();
+          b.style.transform = `rotate(${hits * 54}deg)`;
+          b.textContent = `${(hits * 0.24).toFixed(2)} / 1.2\nN·m`;
+          if (hits >= 5) done(true, '🔧 TORQUED!');
+        };
+        arena.appendChild(b);
+        runCountdown(this.ms, () => done(false, '⚡ FLOATING GND!'));
+      }
+    },
+    {
+      id: 'focus', title: 'OIL BULGE BLUR!', sub: 'Slide focus until scar hits 0.190 mm!', ms: 5200,
+      run(done) {
+        const tgt = 50 + Math.floor(Math.random() * 34 - 17);
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'width:100%;max-width:420px;text-align:center;display:flex;flex-direction:column;gap:.8rem;align-items:center';
+        const ring = document.createElement('div');
+        ring.style.cssText = 'width:92px;height:92px;border-radius:50%;border:6px solid #22d3ee;background:radial-gradient(circle,#94a3b8,#0f172a);filter:blur(7px);transition:.05s';
+        const sl = document.createElement('input');
+        sl.type = 'range'; sl.min = 0; sl.max = 100; sl.value = tgt > 50 ? 12 : 88;
+        sl.style.cssText = 'width:100%;accent-color:#22d3ee';
+        sl.oninput = () => {
+          const err = Math.abs(Number(sl.value) - tgt);
+          ring.style.filter = `blur(${Math.max(0, err * 0.16)}px)`;
+          ring.style.borderColor = err <= 4 ? '#34d399' : '#22d3ee';
+          if (err <= 4) done(true, '🎯 96-RAY LOCK!');
+        };
+        wrap.append(ring, sl); arena.appendChild(wrap);
+        runCountdown(this.ms, () => done(false, '📷 OUT OF FOCUS!'));
+      }
+    },
+    {
+      id: 'usb', title: 'COM4 DROPPED!', sub: 'Tap PLUG then SOCKET (or drag plug)!', ms: 5000,
+      run(done) {
+        const plug = document.createElement('div');
+        plug.className = 'usb-plug'; plug.textContent = '🔌 COM4';
+        plug.style.left = '24px'; plug.style.top = '88px';
+        const sock = document.createElement('div');
+        sock.className = 'usb-sock'; sock.textContent = '▭ PORT';
+        sock.style.right = '24px'; sock.style.top = '88px';
+        arena.append(sock, plug);
+        let drag = false, ox = 0, oy = 0, selected = false;
+        plug.onpointerdown = (e) => { drag = true; selected = true; ox = e.offsetX; oy = e.offsetY; plug.style.borderColor = '#facc15'; };
+        sock.onclick = () => { if (selected) done(true, '🔌 COM4 LINKED!'); };
+        const mv = (e) => {
+          if (!drag) return;
+          const ar = arena.getBoundingClientRect();
+          const nx = Math.max(4, Math.min(ar.width - 110, e.clientX - ar.left - ox));
+          const ny = Math.max(4, Math.min(ar.height - 46, e.clientY - ar.top - oy));
+          plug.style.left = `${nx}px`; plug.style.top = `${ny}px`;
+          const pr = plug.getBoundingClientRect(), sr = sock.getBoundingClientRect();
+          if (Math.hypot(pr.left - sr.left, pr.top - sr.top) < 58) {
+            drag = false; cleanup(); done(true, '🔌 COM4 LINKED!');
+          }
+        };
+        const up = () => { drag = false; };
+        const cleanup = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+        addEventListener('pointermove', mv); addEventListener('pointerup', up);
+        runCountdown(this.ms, () => { cleanup(); done(false, '❌ SERIAL LOST!'); });
+      }
+    },
+    {
+      id: 'boss', title: 'CLIENT WALKS IN!', sub: 'Hide the debug log before they see it!', ms: 4200,
+      run(done) {
+        const box = document.createElement('div');
+        box.style.cssText = 'width:100%;max-width:440px;background:#030711;border:1px solid #f43f5e;border-radius:10px;padding:.7rem;font-family:JetBrains Mono,monospace;font-size:.7rem;color:#fca5a5;position:relative';
+        box.innerHTML = '<div>[ERR] TODO: fix magic offset 42</div><div>[WARN] coffee_level = 0.0%</div><div>[DBG] please_work_final_v9.vi</div>';
+        const min = document.createElement('button');
+        min.textContent = '— HIDE NOW';
+        min.style.cssText = 'margin-top:.65rem;padding:.55rem 1.1rem;border-radius:8px;border:0;background:#34d399;color:#052e16;font-weight:800;cursor:pointer';
+        min.onclick = () => done(true, '😎 CLEAN DEMO!');
+        box.appendChild(min); arena.appendChild(box);
+        runCountdown(this.ms, () => done(false, '😬 CLIENT SAW IT!'));
+      }
+    },
+    {
+      id: 'coffee', title: 'CATCH FILTER COFFEE!', sub: 'Tap the falling cup before it spills!', ms: 4200,
+      run(done) {
+        const cup = document.createElement('div');
+        cup.className = 'coffee-cup'; cup.textContent = '☕';
+        let x = 22 + Math.random() * 62, y = -8;
+        cup.style.left = `${x}%`; cup.style.top = `${y}%`;
+        arena.appendChild(cup);
+        const drop = setInterval(() => {
+          y += 1.65 * speed;
+          cup.style.top = `${y}%`;
+          if (y > 88) { clearInterval(drop); done(false, '☕ SPILLED!'); }
+        }, 28);
+        cup.onclick = () => { clearInterval(drop); done(true, '☕ CAFFEINE +100!'); };
+        runCountdown(this.ms, () => { clearInterval(drop); done(false, '☕ COLD COFFEE!'); });
+      }
+    }
+  ];
+
+  function nextRound() {
+    round += 1;
+    speed = 1.0 + Math.floor((round - 1) / 3) * 0.16;
+    arena.innerHTML = '';
+    const pool = GAMES.filter(g => g.id !== lastRoundId);
+    const g = pool[Math.floor(Math.random() * pool.length)];
+    lastRoundId = g.id;
+    promptTxt.textContent = g.title;
+    subTxt.textContent = g.sub;
+    updateHud();
+    g.run((ok, lbl) => finishRound(ok, lbl));
+  }
+
+  function downloadBadge(rank) {
+    const c = document.createElement('canvas'); c.width = 900; c.height = 540;
+    const x = c.getContext('2d');
+    const bg = x.createLinearGradient(0, 0, 900, 540);
+    bg.addColorStop(0, '#070b18'); bg.addColorStop(1, '#1e1b4b');
+    x.fillStyle = bg; x.fillRect(0, 0, 900, 540);
+    x.strokeStyle = '#22d3ee'; x.lineWidth = 6; x.strokeRect(24, 24, 852, 492);
+    x.fillStyle = '#facc15'; x.font = 'bold 24px monospace';
+    x.fillText('CERTIFIED FIELD SURVIVOR BADGE', 64, 96);
+    x.fillStyle = '#ffffff'; x.font = 'bold 54px sans-serif';
+    x.fillText(rank, 64, 182);
+    x.fillStyle = '#38bdf8'; x.font = 'bold 88px monospace';
+    x.fillText(`${score} PTS`, 64, 300);
+    x.fillStyle = '#cbd5e1'; x.font = '26px sans-serif';
+    x.fillText(`Survived ${round} industrial emergencies · Best: ${best} PTS`, 64, 376);
+    x.fillStyle = '#6ee7b7'; x.font = 'bold 22px monospace';
+    x.fillText('Play at kiranshivakumar.com/field-rush.html', 64, 466);
+    const a = document.createElement('a');
+    a.download = 'field-engineer-survivor-badge.png'; a.href = c.toDataURL('image/png'); a.click();
+  }
+
+  function showEndScreen() {
+    active = false; timerBar.style.width = '0%';
+    const rank = score >= 2800 ? 'Principal ATE Legend' : score >= 1400 ? 'Senior Bench Ninja' : score >= 600 ? 'Calm Field Engineer' : 'Apprentice Intern';
+    promptTxt.textContent = lives > 0 ? '🏆 SHIFT COMPLETE!' : '💥 BREAKER TRIPPED!';
+    subTxt.textContent = `Rank: ${rank}`;
+    updateHud();
+    arena.innerHTML = `<div style="text-align:center;display:flex;flex-direction:column;gap:.85rem;align-items:center">
+      <div style="font-size:2.6rem">${lives > 0 ? '🏆' : '🛠️'}</div>
+      <div style="font-family:'JetBrains Mono';font-size:1.85rem;color:#facc15">${score} PTS</div>
+      <div style="color:#cbd5e1;font-size:.9rem">Rank: <b>${rank}</b> &middot; Best: <b>${best} PTS</b></div>
+      <div style="display:flex;gap:.65rem;flex-wrap:wrap;justify-content:center">
+        <button type="button" class="cta-big" id="btnReplay">↻ Play Again</button>
+        <button type="button" class="cta-sec" id="btnBadge">⬇ Download Badge PNG</button>
+      </div>
+    </div>`;
+    document.getElementById('btnReplay').onclick = startGame;
+    document.getElementById('btnBadge').onclick = () => downloadBadge(rank);
+  }
+
+  function startGame() {
+    score = 0; combo = 1; lives = 3; round = 0; speed = 1.0; active = true; lastRoundId = '';
+    nextRound();
+  }
+  document.getElementById('btnStart').onclick = startGame;
+  updateHud();
+})();
+</script>
+</body>
+</html>

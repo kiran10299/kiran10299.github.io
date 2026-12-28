@@ -81,6 +81,12 @@
       </div>
       <button type="button" class="btn btn-ghost" onclick="moveSlide(1)">Next Case &rarr;</button>
     </div>
+
+    <div style="margin-top:2.8rem;padding-top:1.8rem;border-top:1px solid var(--border)">
+      <div class="eyebrow">// drag to reveal what actually happened at 2 am</div>
+      <h2 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(1.35rem,2.6vw,1.8rem);margin-bottom:.35rem">Executive Diagram &harr; <span class="grad">2 AM War Story</span></h2>
+      <div id="xrayCurtainRoot"></div>
+    </div>
   </div>
 </section>
 </main>
@@ -195,6 +201,7 @@ function moveSlide(delta) { cur = (cur + delta + SLIDES.length) % SLIDES.length;
 window.addEventListener('keydown', e => { if (e.key === 'ArrowRight') moveSlide(1); if (e.key === 'ArrowLeft') moveSlide(-1); });
 renderSlide();
 </script>
+<script src="assets/xray-curtain.js?v=56" defer></script>
 <script src="ask-widget.js" defer></script>
 </body>
 </html>

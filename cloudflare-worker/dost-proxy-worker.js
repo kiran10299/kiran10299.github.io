@@ -525,36 +525,7 @@ export default {
       return new Response(null, { status: 204, headers });
     }
     if (reqUrl.pathname.endsWith('/api/guestbook')) {
-      if (reqUrl.pathname.endsWith('/api/poll')) {
-      const kv = env.DOST_SYNC_KV && typeof env.DOST_SYNC_KV.get === 'function' ? env.DOST_SYNC_KV : null;
-      const key = 'portfolio_poll_v1';
-      let data = { counts: { ros2: 42, lv_ci: 58, webgpu: 37, opcua: 29 }, vi_inspected: 312 };
-      if (kv) {
-        const raw = await kv.get(key);
-        if (raw) try { data = JSON.parse(raw); } catch {}
-      }
       if (request.method === 'GET') {
-        return new Response(JSON.stringify({ ok: true, ...data }), { status: 200, headers });
-      }
-      if (request.method === 'POST') {
-        const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-        if (!checkRateLimit(ip)) {
-          return new Response(JSON.stringify({ ok: false, error: 'Rate limit reached.' }), { status: 429, headers });
-        }
-        try {
-          const body = await request.json();
-          if (body?.option && data.counts[body.option] !== undefined) {
-            data.counts[body.option] = (data.counts[body.option] || 0) + 1;
-            if (kv) await kv.put(key, JSON.stringify(data));
-          }
-          return new Response(JSON.stringify({ ok: true, ...data }), { status: 200, headers });
-        } catch (err) {
-          return new Response(JSON.stringify({ ok: false, error: err?.message || 'Poll error' }), { status: 400, headers });
-        }
-      }
-      return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers });
-    }
-    if (request.method === 'GET') {
         const gb = await handleGuestbook(request, env);
         return new Response(JSON.stringify(gb.payload), { status: gb.status, headers });
       }
@@ -568,6 +539,50 @@ export default {
           return new Response(JSON.stringify(gb.payload), { status: gb.status, headers });
         } catch (err) {
           return new Response(JSON.stringify({ ok: false, error: err?.message || 'Guestbook error' }), { status: 400, headers });
+        }
+      }
+      return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers });
+    }
+    if (reqUrl.pathname.endsWith('/api/remote')) {
+      const kv = env.DOST_SYNC_KV && typeof env.DOST_SYNC_KV.get === 'function' ? env.DOST_SYNC_KV : null;
+      const room = String(reqUrl.searchParams.get('room') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12);
+      if (!room) return new Response(JSON.stringify({ ok: false, error: 'Missing room code' }), { status: 400, headers });
+      const key = `remote_room_${room}`;
+      if (request.method === 'GET') {
+        const since = Number(reqUrl.searchParams.get('since') || '0');
+        let raw = kv ? await kv.get(key) : memorySyncFallback.get(key);
+        let events = [];
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            events = Array.isArray(parsed) ? parsed.filter(e => Number(e?.ts || 0) > since) : [];
+          } catch {}
+        }
+        return new Response(JSON.stringify({ ok: true, room, events, ts: Date.now() }), { status: 200, headers });
+      }
+      if (request.method === 'POST') {
+        try {
+          const pkt = await request.json();
+          const entry = {
+            id: String(pkt?.id || '').slice(0, 24),
+            room,
+            sender: pkt?.sender === 'phone' ? 'phone' : 'desktop',
+            type: String(pkt?.type || 'ping').slice(0, 24),
+            payload: pkt?.payload && typeof pkt.payload === 'object' ? pkt.payload : {},
+            ts: Date.now()
+          };
+          let prev = [];
+          const raw = kv ? await kv.get(key) : memorySyncFallback.get(key);
+          if (raw) { try { prev = JSON.parse(raw); } catch { prev = []; } }
+          if (!Array.isArray(prev)) prev = [];
+          prev.push(entry);
+          if (prev.length > 20) prev = prev.slice(-20);
+          const serialized = JSON.stringify(prev);
+          if (kv) await kv.put(key, serialized, { expirationTtl: 1800 });
+          else memorySyncFallback.set(key, serialized);
+          return new Response(JSON.stringify({ ok: true, room, ts: entry.ts }), { status: 200, headers });
+        } catch (err) {
+          return new Response(JSON.stringify({ ok: false, error: err?.message || 'Remote relay error' }), { status: 400, headers });
         }
       }
       return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers });
