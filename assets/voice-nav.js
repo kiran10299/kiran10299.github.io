@@ -56,7 +56,10 @@
     b.title = 'Voice Navigation — Say "Open 3D twin", "LabVIEW quiz", "Show ISRO"...';
     b.setAttribute('aria-label', 'Voice Navigation');
     b.textContent = '🎙️';
-    b.style.cssText = 'position:fixed;left:16px;bottom:72px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(34,211,238,.55);background:rgba(9,16,32,.92);color:#e2e8f0;font-size:1.15rem;cursor:pointer;z-index:44;box-shadow:0 10px 26px rgba(0,0,0,.5);display:grid;place-items:center;transition:.16s';
+    const isMob = window.innerWidth <= 640;
+    b.style.cssText = isMob
+      ? 'position:fixed;left:10px;bottom:14px;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(34,211,238,.55);background:rgba(9,16,32,.92);color:#e2e8f0;font-size:1rem;cursor:pointer;z-index:44;box-shadow:0 8px 20px rgba(0,0,0,.55);display:grid;place-items:center;opacity:.92'
+      : 'position:fixed;left:16px;bottom:72px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(34,211,238,.55);background:rgba(9,16,32,.92);color:#e2e8f0;font-size:1.15rem;cursor:pointer;z-index:44;box-shadow:0 10px 26px rgba(0,0,0,.5);display:grid;place-items:center;transition:.16s';
     b.onclick = () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {

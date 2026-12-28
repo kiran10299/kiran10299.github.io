@@ -80,7 +80,7 @@
 
   /* Grand Line RPG Map & Battle */
   .rpg-map-wrap{background:linear-gradient(180deg,#061a33,#072c4a);border:1px solid rgba(56,189,248,.35);border-radius:14px;padding:8px;overflow-x:auto}
-  .rpg-map-wrap svg{width:100%;min-width:600px;height:auto;display:block}
+  .rpg-map-wrap svg{width:100%;min-width:0;height:auto;display:block}
   .rpg-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   @media(max-width:600px){.rpg-stats{grid-template-columns:repeat(2,1fr)}}
   .rkpi{background:#050b18;border:1px solid var(--border);border-radius:10px;padding:7px 9px;font-family:'JetBrains Mono',monospace}
@@ -92,8 +92,9 @@
   .inv-chip{padding:4px 9px;border-radius:8px;background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.36);font:600 .72rem 'JetBrains Mono',monospace;color:#fde68a}
   .rpg-story{background:#050c1b;border:1px solid rgba(56,189,248,.25);border-radius:12px;padding:13px 14px;font-size:.92rem;line-height:1.58;min-height:92px}
   .rpg-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
-  .rpg-choices button{text-align:left;padding:10px 13px;border-radius:11px;background:rgba(15,29,56,.92);border-color:rgba(56,189,248,.38);font-weight:600}
-  .rpg-choices button:hover{border-color:#facc15;background:rgba(250,204,21,.15);color:#fff}
+  .rpg-choices button:not(.gold-btn){text-align:left;padding:10px 13px;border-radius:11px;background:rgba(15,29,56,.92);border-color:rgba(56,189,248,.38);font-weight:600}
+  .rpg-choices button.gold-btn{text-align:center;padding:12px 18px;border-radius:12px;font-weight:800;font-size:.95rem;box-shadow:0 10px 24px rgba(250,204,21,.28)}
+  .rpg-choices button:not(.gold-btn):hover{border-color:#facc15;background:rgba(250,204,21,.15);color:#fff}
 
   /* Simon 4-Quadrant Relay */
   .simon-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:290px;margin:2px auto;width:100%}

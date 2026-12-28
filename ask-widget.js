@@ -4,7 +4,7 @@
   const WORKER = 'https://dost-ai-proxy.kiran10299.workers.dev';
   const style = document.createElement('style');
   style.textContent = `
-    #askWidgetRoot{position:fixed;right:18px;bottom:18px;z-index:9900;font-family:'Inter',system-ui,sans-serif}
+    #askWidgetRoot{position:fixed;right:18px;bottom:94px;z-index:9900;font-family:'Inter',system-ui,sans-serif}
     .ask-fab{display:inline-flex;align-items:center;gap:.48rem;padding:.68rem 1.05rem;border-radius:99px;border:1px solid rgba(56,189,248,.55);background:linear-gradient(120deg,#0e7490,#4f46e5);color:#fff;font-weight:600;font-size:.84rem;box-shadow:0 14px 36px rgba(0,0,0,.48);cursor:pointer}
     .ask-fab:hover{transform:translateY(-2px)}
     .ask-panel{position:absolute;right:0;bottom:54px;width:min(350px,calc(100vw - 32px));max-height:460px;background:#0b1326;color:#e8edf7;border:1px solid rgba(56,189,248,.45);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.68);display:none;flex-direction:column;overflow:hidden}
