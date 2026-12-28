@@ -191,7 +191,7 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
   // Fast zero-lag 3D B-Rep renderer: back-face culling, zero redundant strokes, dirty-flag idle CPU=0%
   const MODELS = {
     tribology: { json: 'assets/cad/mechatronics_twin.json', step: 'assets/cad/tribology_fixture.step', dl: 'tribology_fixture.step', cz0: 76, cutMax: 95, cutMin: -85, cutOff: 92, cam: [-0.68, 0.44, 1.0] },
-    rf_gimbal: { json: 'assets/cad/rf_gimbal.json', step: 'assets/cad/rf_gimbal.step', dl: 'rf_gimbal.step', cz0: 78, cutMax: 85, cutMin: -70, cutOff: 82, cam: [-0.72, 0.36, 0.94] }
+    rf_gimbal: { json: 'assets/cad/rf_gimbal.json?v=67', step: 'assets/cad/rf_gimbal.step', dl: 'rf_gimbal.step', cz0: 78, cutMax: 85, cutMin: -70, cutOff: 82, cam: [-0.72, 0.36, 0.94] }
   };
   let activeModel = 'tribology';
   let yaw = -0.68, pitch = 0.44, zoom = 1.0, panX = 0, panY = 0, autoOrbit = false, needsDraw = true;
