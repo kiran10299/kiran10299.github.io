@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 <script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=55">
 </head>
 <body>
 <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -533,10 +533,10 @@
     <div class="video-tour-card glass reveal">
       <div class="video-branch-row">
         <div class="video-branch-pills" id="videoBranchBar" role="group" aria-label="Choose how to watch">
-          <button type="button" class="video-branch-btn active" data-branch="full" onclick="setVideoBranch('full', true)">&#x1F9ED; Full Crew Tour (2m16s)</button>
+          <button type="button" class="video-branch-btn active" data-branch="full" onclick="setVideoBranch('full', true)">&#x1F9ED; Full Crew Tour (3m01s)</button>
           <button type="button" class="video-branch-btn" data-branch="recruiter" onclick="setVideoBranch('recruiter', true)">&#x1F3AF; Recruiter Fast-Track (~1m)</button>
           <button type="button" class="video-branch-btn" data-branch="engineer" onclick="setVideoBranch('engineer', true)">&#x2699; Engineer Deep-Dive (~1m)</button>
-          <button type="button" class="video-branch-btn" data-branch="fun" onclick="setVideoBranch('fun', true)">&#x1F3AE; Just Here for Fun (~45s)</button>
+          <button type="button" class="video-branch-btn" data-branch="fun" onclick="setVideoBranch('fun', true)">&#x1F3AE; Just Here for Fun (~1m)</button>
         </div>
         <div class="video-lang-controls">
           <div class="video-lang-bar" id="videoLangBar" role="group" aria-label="Video language switcher">
@@ -547,20 +547,22 @@
           </div>
           <button type="button" class="video-cc-btn active" id="videoCcBtn" onclick="toggleVideoCaptions()" aria-pressed="true" title="Toggle live subtitles">CC</button>
           <button type="button" class="video-cc-btn active" id="videoMuteBtn" onclick="toggleVideoAudioMute()" aria-pressed="false" title="Mute / Unmute video audio">&#x1F50A;</button>
+          <button type="button" class="video-cc-btn" id="videoSpeedBtn" onclick="toggleVideoPlaybackSpeed()" title="Toggle playback speed">1&times;</button>
           <span class="video-branch-status" id="videoBranchStatus">Full Crew Tour &middot; 4 Guides Active</span>
         </div>
       </div>
 
       <div class="video-tour-frame" id="videoTourStage">
-        <video id="portfolioTourVideo" controls preload="none" playsinline poster="og-video-tour.png">
-          <source src="portfolio-tour.mp4" type="video/mp4">
-          <track kind="captions" srclang="en" label="English" src="assets/tour/sub-en.vtt">
-          <track kind="captions" srclang="hi" label="हिन्दी" src="assets/tour/sub-hi.vtt">
-          <track kind="captions" srclang="kn" label="ಕನ್ನಡ" src="assets/tour/sub-kn.vtt">
-          <track kind="captions" srclang="ta" label="தமிழ்" src="assets/tour/sub-ta.vtt">
+        <video id="portfolioTourVideo" controls preload="none" playsinline poster="og-video-tour.png?v=55">
+          <source src="portfolio-tour.mp4?v=55" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="assets/tour/sub-en.vtt?v=55">
+          <track kind="captions" srclang="hi" label="हिन्दी" src="assets/tour/sub-hi.vtt?v=55">
+          <track kind="captions" srclang="kn" label="ಕನ್ನಡ" src="assets/tour/sub-kn.vtt?v=55">
+          <track kind="captions" srclang="ta" label="தமிழ்" src="assets/tour/sub-ta.vtt?v=55">
           Your browser does not support embedded HTML5 video.
         </video>
         <audio id="portfolioTourAudio" preload="none"></audio>
+        <button type="button" class="video-avatar-hitbox" id="videoAvatarHitbox" onclick="triggerActiveSpeakerEasterEgg()" title="High-five the active crew guide!" aria-label="High-five the active crew guide"></button>
         <div class="video-burst-layer" id="videoBurstLayer" aria-hidden="true"></div>
         <div class="video-hotspot-dock" id="videoHotspotDock" aria-live="polite"></div>
         <div class="video-sub-dock" id="videoSubDock" aria-live="polite" hidden></div>
@@ -569,9 +571,9 @@
           <div class="video-end-kicker" id="videoEndKicker">&#x2620;&#xFE0F; STRAW-HAT CREW TOUR COMPLETE</div>
           <h3 id="videoEndHeading">Jump Straight Into Any Live System</h3>
           <div class="video-end-grid">
-            <a href="labs.html" class="video-end-tile"><i class="fas fa-flask"></i><b>Explore All 15 Labs</b><small>Dataflow &middot; HIL &middot; SLAM &middot; PLC</small></a>
+            <a href="labs.html" class="video-end-tile"><i class="fas fa-flask"></i><b>Explore All 15 Labs</b><small>Diff v7 &middot; Dataflow &middot; HIL &middot; SLAM</small></a>
             <a href="vision.html" class="video-end-tile"><i class="fas fa-crosshairs"></i><b>Live YOLOv5s AI</b><small>96-Ray RANSAC in Browser</small></a>
-            <a href="dost-ai.html" class="video-end-tile"><i class="fas fa-terminal"></i><b>Launch Dost.ai OS</b><small>Web + Android v1.8 + Edge KV</small></a>
+            <a href="dost-ai.html" class="video-end-tile"><i class="fas fa-terminal"></i><b>Launch Dost.ai OS</b><small>Web + Android v1.16 + Edge KV</small></a>
             <button type="button" class="video-end-tile" onclick="hideVideoEndScreen();openCmdPalette('jd')"><i class="fas fa-bullseye"></i><b>Match Your JD (?fit=1)</b><small>Instant Fit Score &amp; Pitch</small></button>
             <a href="KIRAN_SHIVAKUMAR_RESUME.pdf" class="video-end-tile" download="KIRAN SHIVAKUMAR RESUME.pdf"><i class="fas fa-file-arrow-down"></i><b>2-Page Resume PDF</b><small>Updated &amp; ATS-Synced</small></a>
             <button type="button" class="video-end-tile hi" onclick="hideVideoEndScreen();playPortfolioTour(0)"><i class="fas fa-rotate-right"></i><b>Replay Crew Cinema</b><small>Start Over or Switch Path</small></button>
@@ -581,38 +583,39 @@
 
       <div class="video-crew-row" id="videoCrewSelector" role="group" aria-label="Jump to crew member segment">
         <button type="button" class="video-crew-btn active" data-crew="luffy" data-start="0" onclick="jumpToCrewMember('luffy')">
-          <img src="assets/crew/crew-luffy.png" alt="Luffy" width="44" height="44">
+          <img src="assets/crew/crew-luffy.png?v=55" alt="Luffy" width="44" height="44">
           <div><b>Luffy</b><small>Host &amp; Bengaluru</small></div>
         </button>
-        <button type="button" class="video-crew-btn" data-crew="zoro" data-start="22.3" onclick="jumpToCrewMember('zoro')">
-          <img src="assets/crew/crew-zoro.png" alt="Zoro" width="44" height="44">
+        <button type="button" class="video-crew-btn" data-crew="zoro" data-start="29.548" onclick="jumpToCrewMember('zoro')">
+          <img src="assets/crew/crew-zoro.png?v=55" alt="Zoro" width="44" height="44">
           <div><b>Zoro</b><small>ISRO &amp; 5 kV PLC</small></div>
         </button>
-        <button type="button" class="video-crew-btn" data-crew="nami" data-start="58.725" onclick="jumpToCrewMember('nami')">
-          <img src="assets/crew/crew-nami.png" alt="Nami" width="44" height="44">
+        <button type="button" class="video-crew-btn" data-crew="nami" data-start="77.21" onclick="jumpToCrewMember('nami')">
+          <img src="assets/crew/crew-nami.png?v=55" alt="Nami" width="44" height="44">
           <div><b>Nami</b><small>YOLOv5 &amp; ROI</small></div>
         </button>
-        <button type="button" class="video-crew-btn" data-crew="franky" data-start="79.986" onclick="jumpToCrewMember('franky')">
-          <img src="assets/crew/crew-franky.png" alt="Franky" width="44" height="44">
-          <div><b>Franky</b><small>14 Labs &amp; Dost.ai</small></div>
+        <button type="button" class="video-crew-btn" data-crew="franky" data-start="105.604" onclick="jumpToCrewMember('franky')">
+          <img src="assets/crew/crew-franky.png?v=55" alt="Franky" width="44" height="44">
+          <div><b>Franky</b><small>15 Labs &amp; Dost.ai</small></div>
         </button>
       </div>
 
       <div class="video-chapters" id="videoTourChapters" role="group" aria-label="Video tour chapters">
         <button type="button" class="video-chap-btn active" data-start="0" onclick="playPortfolioTour(0)">01 &middot; Bengaluru Intro <span>0:00</span></button>
-        <button type="button" class="video-chap-btn" data-start="22.3" onclick="playPortfolioTour(22.3)">02 &middot; Client ATE &amp; 5 kV <span>0:22</span></button>
-        <button type="button" class="video-chap-btn" data-start="58.725" onclick="playPortfolioTour(58.725)">03 &middot; Live YOLOv5 AI <span>0:59</span></button>
-        <button type="button" class="video-chap-btn" data-start="70.1" onclick="playPortfolioTour(70.1)">04 &middot; 15 Labs &amp; Diff v7 <span>1:10</span></button>
-        <button type="button" class="video-chap-btn" data-start="93.7" onclick="playPortfolioTour(93.7)">05 &middot; Dost.ai OS <span>1:34</span></button>
-        <button type="button" class="video-chap-btn" data-start="103.5" onclick="playPortfolioTour(103.5)">06 &middot; Blogs &amp; JD Fit <span>1:44</span></button>
+        <button type="button" class="video-chap-btn" data-start="29.548" onclick="playPortfolioTour(29.548)">02 &middot; Client ATE &amp; 5 kV <span>0:30</span></button>
+        <button type="button" class="video-chap-btn" data-start="77.21" onclick="playPortfolioTour(77.21)">03 &middot; Live YOLOv5 AI <span>1:17</span></button>
+        <button type="button" class="video-chap-btn" data-start="105.604" onclick="playPortfolioTour(105.604)">04 &middot; 15 Labs &amp; Diff v7 <span>1:46</span></button>
+        <button type="button" class="video-chap-btn" data-start="147.58" onclick="playPortfolioTour(147.58)">05 &middot; Dost.ai OS <span>2:28</span></button>
+        <button type="button" class="video-chap-btn" data-start="162.169" onclick="playPortfolioTour(162.169)">06 &middot; Blogs &amp; JD Fit <span>2:42</span></button>
       </div>
 
       <div class="video-reaction-bar" id="videoReactionBar" role="group" aria-label="Launch crew reactions">
         <span class="vr-label" id="videoReactionsLabel"><i class="fas fa-sparkles"></i> Tap to react:</span>
         <button type="button" class="vr-btn" data-react="coffee" onclick="triggerCrewReaction('coffee')">&#x2615; Filter Coffee!</button>
-        <button type="button" class="vr-btn" data-react="zoro" onclick="triggerCrewReaction('zoro')">&#x2694;&#xFE0F; Not Lost HAL!</button>
+        <button type="button" class="vr-btn" data-react="zoro" onclick="triggerCrewReaction('zoro')">&#x2694;&#xFE0F; Clean HAL!</button>
         <button type="button" class="vr-btn" data-react="berries" onclick="triggerCrewReaction('berries')">&#x1F4B0; 85% Faster AI!</button>
-        <button type="button" class="vr-btn" data-react="suuper" onclick="triggerCrewReaction('suuper')">&#x2B50; SUUUPER &middot; 15 Labs!</button>
+        <button type="button" class="vr-btn" data-react="suuper" onclick="triggerCrewReaction('suuper')">&#x2B50; SUUUPER 15 Labs!</button>
+        <button type="button" class="vr-btn vr-btn-g5" data-react="gear5" onclick="triggerCrewReaction('gear5')">&#x26A1; Gear 5 Spark!</button>
         <span class="vr-count" id="videoReactionCount">0 reactions</span>
       </div>
 
@@ -1203,11 +1206,11 @@
 </div>
 
 <script src="report-kit.js" defer></script>
-<script src="portfolio-app.js" defer></script>
-<script src="lab-nav.js" defer></script>
-<script src="crew-hub.js" defer></script>
-<script src="recruiter-studio.js" defer></script>
-<script src="ask-widget.js" defer></script>
-<script src="chaos-kit.js" defer></script>
+<script src="portfolio-app.js?v=55" defer></script>
+<script src="lab-nav.js?v=55" defer></script>
+<script src="crew-hub.js?v=55" defer></script>
+<script src="recruiter-studio.js?v=55" defer></script>
+<script src="ask-widget.js?v=55" defer></script>
+<script src="chaos-kit.js?v=55" defer></script>
 </body>
 </html>

@@ -22,31 +22,32 @@
       tourTitle: "Executive Walkthrough &amp; Live Systems Overview",
       tourHint: "Select a track, language, or chapter below for a concise engineering briefing.",
       branchLabels: {
-        full: "Full Walkthrough (2m16s)",
+        full: "Full Walkthrough (3m01s)",
         recruiter: "Executive Summary (~1m)",
         engineer: "Technical Architecture (~1m)",
-        fun: "Highlights Reel (~45s)"
+        fun: "Highlights Reel (~1m)"
       },
       crewLabels: {
         luffy: ["Chapter 1", "Profile & Bengaluru"],
         zoro: ["Chapter 2", "ISRO & PLC Safety"],
         nami: ["Chapter 3", "AI Vision & ROI"],
-        franky: ["Chapter 4", "14 Labs & Systems"]
+        franky: ["Chapter 4", "15 Labs & Systems"]
       },
       reactLabel: "Key Takeaways:",
       reactions: {
         coffee: "End-to-End Delivery",
         zoro: "5 kV Safety Interlocks",
         berries: "85% Faster Vision QA",
-        suuper: "14 Interactive Labs"
+        suuper: "15 Interactive Labs",
+        gear5: "Full Stack Impact"
       },
       tourCaptions: [
-        [0, 22.3, "Overview: Kiran Shivakumar is a Mechatronics & Automation Engineer based in Bengaluru with 5+ years delivering LabVIEW ATE and AI systems."],
-        [22.3, 58.7, "Client Delivery: Engineered automated test systems for ISRO (SAC), NPCIL, Tata Power, and Ducom with deterministic 5 kV PLC safety interlocks."],
-        [58.7, 80.0, "AI & Vision: Deployed client-side YOLOv5 ONNX wear-scar metrology achieving ±0.003 mm parity and 85% faster QA inspection throughput."],
-        [80.0, 107.0, "Interactive Portfolio: 14 zero-install browser labs covering HIL racks, FX5U PLC ladder logic, TDMS telemetry, and 2D LiDAR SLAM."],
-        [107.0, 119.0, "Ecosystem: Unified multi-device AI assistant (Dost.ai Web, Kotlin Android v1.16, and Dost-Desktop-Core v2.1) with edge KV sync."],
-        [119.0, 999, "Next Steps: Match your job description instantly, review the technical blog, or download the updated 2-page PDF resume."]
+        [0, 29.55, "Overview: Kiran Shivakumar is a Mechatronics & Automation Engineer based in Bengaluru with 5+ years delivering LabVIEW ATE and AI systems."],
+        [29.55, 77.21, "Client Delivery: Engineered automated test systems for ISRO (SAC), NPCIL, Tata Power, and Ducom with deterministic 5 kV PLC safety interlocks."],
+        [77.21, 105.6, "AI & Vision: Deployed client-side YOLOv5 ONNX wear-scar metrology achieving ±0.003 mm parity and 85% faster QA inspection throughput."],
+        [105.6, 147.58, "Interactive Portfolio: 15 zero-install browser labs covering LabVIEW Diff v7, HIL racks, FX5U PLC ladder logic, Debug Game, and 2D LiDAR SLAM."],
+        [147.58, 162.17, "Ecosystem: Unified multi-device AI assistant (Dost.ai Web, Kotlin Android v1.16, and Dost-Desktop-Core v2.1) with edge KV sync."],
+        [162.17, 999, "Next Steps: Match your job description instantly, review all 6 technical blogs, or download the updated 2-page PDF resume."]
       ]
     },
     honest: {
@@ -59,10 +60,10 @@
       tourTitle: "How Everything Actually Survived Production",
       tourHint: "Disclaimer: occasional caffeine, stubborn multimeter cables, and real working code.",
       branchLabels: {
-        full: "Whole Story (2m16s)",
+        full: "Whole Story (3m01s)",
         recruiter: "TL;DR Hire Me (~1m)",
         engineer: "Nerdy Confession (~1m)",
-        fun: "Fun Chaos Cut (~45s)"
+        fun: "Fun Chaos Cut (~1m)"
       },
       crewLabels: {
         luffy: ["Intro", "Why I Built This"],
@@ -75,15 +76,16 @@
         coffee: "2 AM Filter Coffee",
         zoro: "Zero Smoke Escaped",
         berries: "±0.003 mm After Tears",
-        suuper: "Too Many Side Quests"
+        suuper: "15 Side Quests!",
+        gear5: "Gear 5 Caffeine!"
       },
       tourCaptions: [
-        [0, 22.3, "Real talk: I build hardware-to-AI software in Bengaluru and accidentally made 14 browser labs instead of resting."],
-        [22.3, 58.7, "ISRO, Tata Power & Ducom trusted me with real rigs — mostly because I obsessively verify 5 kV interlocks before hitting Run."],
-        [58.7, 80.0, "Getting PyTorch YOLOv5 into a 13.8 MB browser ONNX model hurt my soul, but ±0.003 mm parity felt incredible."],
-        [80.0, 107.0, "Yes, I simulated a whole HIL rack, PLC, and LiDAR robot in JS just so you didn't have to install anything."],
-        [107.0, 119.0, "Dost.ai started as a weekend experiment and somehow grew Android, Web, Cloudflare Worker, and Desktop engines."],
-        [119.0, 999, "Still reading? Drop your JD in the matcher or grab the PDF — promise I write cleaner code than jokes."]
+        [0, 29.55, "Real talk: I build hardware-to-AI software in Bengaluru and accidentally made 15 browser labs instead of resting."],
+        [29.55, 77.21, "ISRO, Tata Power & Ducom trusted me with real rigs — mostly because I obsessively verify 5 kV interlocks before hitting Run."],
+        [77.21, 105.6, "Getting PyTorch YOLOv5 into a 13.8 MB browser ONNX model hurt my soul, but ±0.003 mm parity felt incredible."],
+        [105.6, 147.58, "Yes, I built LabVIEW Diff v7, a 6U rack configurator, a fault-finding game, and a LiDAR robot in JS with zero install."],
+        [147.58, 162.17, "Dost.ai started as a weekend experiment and somehow grew Android, Web, Cloudflare Worker, and Desktop engines."],
+        [162.17, 999, "Still reading? Drop your JD in the matcher or grab the PDF — promise I write cleaner code than jokes."]
       ]
     },
     blr: {
@@ -96,10 +98,10 @@
       tourTitle: "Watch the Portfolio (Zero Traffic Inside)",
       tourHint: "No auto rejections here — pick a lane and cruise straight to the demos.",
       branchLabels: {
-        full: "Full Ring Road (2m16s)",
+        full: "Full Ring Road (3m01s)",
         recruiter: "Express Flyover (~1m)",
         engineer: "Outer Ring Nerd (~1m)",
-        fun: "Filter Coffee Cut (~45s)"
+        fun: "Filter Coffee Cut (~1m)"
       },
       crewLabels: {
         luffy: ["Luffy", "Namma Bengaluru"],
@@ -112,15 +114,16 @@
         coffee: "Hot Filter Coffee!",
         zoro: "Zero Signal Jam!",
         berries: "Full Value!",
-        suuper: "SUUUPER!"
+        suuper: "SUUUPER 15 Labs!",
+        gear5: "Gear 5 Boost!"
       },
       tourCaptions: [
-        [0, 12.6, "Namaskara! Welcome to Kiran's portfolio — runs smoother than Indiranagar at 6 AM before traffic starts."],
-        [12.6, 37.9, "Real industrial rigs for ISRO, NPCIL, Tata Power & Ducom — 5 kV safety locks tighter than Silk Board junction!"],
-        [37.9, 57.5, "Live YOLOv5 vision right in your browser — 85% faster QA, zero server waiting, pure engineering value."],
-        [57.5, 81.0, "15 interactive labs running straight in Chrome: HIL rack, FX5U PLC, LabVIEW Diff v7, Debug Game & SLAM bot!"],
-        [81.0, 95.0, "Dost.ai OS spans phone, web, and desktop — synced effortlessly across devices with Cloudflare Edge KV."],
-        [95.0, 999, "Done scrolling? Match your JD right here or grab filter coffee and ping Kiran on LinkedIn!"]
+        [0, 29.55, "Namaskara! Welcome to Kiran's portfolio — runs smoother than Indiranagar at 6 AM before traffic starts."],
+        [29.55, 77.21, "Real industrial rigs for ISRO, NPCIL, Tata Power & Ducom — 5 kV safety locks tighter than Silk Board junction!"],
+        [77.21, 105.6, "Live YOLOv5 vision right in your browser — 85% faster QA, zero server waiting, pure engineering value."],
+        [105.6, 147.58, "15 interactive labs running straight in Chrome: LabVIEW Diff v7, HIL rack, FX5U PLC, Debug Game & SLAM bot!"],
+        [147.58, 162.17, "Dost.ai OS spans phone, web, and desktop — synced effortlessly across devices with Cloudflare Edge KV."],
+        [162.17, 999, "Done scrolling? Match your JD right here or grab filter coffee and ping Kiran on LinkedIn!"]
       ]
     },
     pirate: {
@@ -133,31 +136,32 @@
       tourTitle: "Meet the Crew &amp; Watch the Portfolio",
       tourHint: "Pick a path, switch language, or tap live crew reactions inside the video.",
       branchLabels: {
-        full: "Full Crew Tour (2m16s)",
+        full: "Full Crew Tour (3m01s)",
         recruiter: "Recruiter Fast-Track (~1m)",
         engineer: "Engineer Deep-Dive (~1m)",
-        fun: "Just Here for Fun (~45s)"
+        fun: "Just Here for Fun (~1m)"
       },
       crewLabels: {
         luffy: ["Luffy", "Host & Bengaluru"],
         zoro: ["Zoro", "ISRO & 5 kV PLC"],
         nami: ["Nami", "YOLOv5 & ROI"],
-        franky: ["Franky", "14 Labs & Dost.ai"]
+        franky: ["Franky", "15 Labs & Dost.ai"]
       },
       reactLabel: "Tap to react:",
       reactions: {
         coffee: "Meat & Coffee Boost!",
         zoro: "Not Lost in HAL!",
         berries: "85% More Berries!",
-        suuper: "SUUUUPER Nakama!"
+        suuper: "SUUUUPER 15 Labs!",
+        gear5: "Gear 5 Awakening!"
       },
       tourCaptions: [
-        [0, 22.3, "SHISHISHI! Welcome aboard the Grand Line of Mechatronics — Captain Kiran built this whole fleet in Bengaluru!"],
-        [22.3, 58.7, "Zoro reports: zero lost signals at ISRO, Tata Power & Ducom — 5 kV safety locks ready for battle!"],
-        [58.7, 80.0, "Nami charts the treasure: browser YOLOv5 ONNX hits ±0.003 mm parity and cuts inspection time by 85%!"],
-        [80.0, 107.0, "Franky yells SUUUPER! 14 live browser labs — HIL racks, PLC ladders, TDMS graphs & SLAM robots!"],
-        [107.0, 119.0, "Dost.ai connects Web, Kotlin Android & Windows Desktop via the Cloudflare edge fleet bus!"],
-        [119.0, 999, "Adventure complete, nakama! Download the resume bounty sheet or visit fun.html for 16 chaotic toys!"]
+        [0, 29.55, "SHISHISHI! Welcome aboard the Grand Line of Mechatronics — Captain Kiran built this whole fleet in Bengaluru!"],
+        [29.55, 77.21, "Zoro reports: zero lost signals at ISRO, Tata Power & Ducom — 5 kV safety locks ready for battle!"],
+        [77.21, 105.6, "Nami charts the treasure: browser YOLOv5 ONNX hits ±0.003 mm parity and cuts inspection time by 85%!"],
+        [105.6, 147.58, "Franky yells SUUUPER! 15 live browser labs — Diff v7, HIL racks, PLC ladders, Debug Game & SLAM robots!"],
+        [147.58, 162.17, "Dost.ai connects Web, Kotlin Android & Windows Desktop via the Cloudflare edge fleet bus!"],
+        [162.17, 999, "Adventure complete, nakama! Download the resume bounty sheet or visit fun.html for 16 chaotic toys!"]
       ]
     }
   };

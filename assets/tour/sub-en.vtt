@@ -1,32 +1,89 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:07.730
-Welcome! Skip the long scroll — let's tour Kiran Shivakumar's engineering portfolio from Bengaluru.
+1
+00:00:00.000 --> 00:00:07.621
+Namaskara, everyone! Skipping the long scroll? Sit back — let us take you on a live tour!
 
-00:00:07.730 --> 00:00:15.720
-Just like Bengaluru's morning filter coffee keeps the city moving, Kiran's LabVIEW & Python code never blocks.
+2
+00:00:07.621 --> 00:00:13.579
+We're the Straw-Hat crew, welcoming you from Bengaluru into Kiran Shivakumar's engineering world.
 
-00:00:15.720 --> 00:00:32.580
-5+ years, 7+ turnkey ATE systems for ISRO SAC, Tata Power, NPCIL, GACL, LG India, Oman Fiber & Ducom Aerospace.
+3
+00:00:13.579 --> 00:00:21.477
+Morning filter coffee at Vidhana Soudha or Silk Board traffic — Kiran's non-blocking code runs right on time!
 
-00:00:32.580 --> 00:00:45.220
-From Keysight PNA-X RF sweeps over SCPI/GPIB to Mitsubishi FX5U 5 kV safety interlocks & 19-node Modbus pools.
+4
+00:00:21.477 --> 00:00:29.348
+Over to you, Zoro — show the industrial hardware benches, and don't lose your way near Indiranagar!
 
-00:00:45.220 --> 00:00:57.190
-Click Live Vision AI: Kiran's custom YOLOv5s + 96-ray RANSAC metrology runs in your browser via WebAssembly!
+5
+00:00:29.548 --> 00:00:37.173
+Not a chance, Captain! Nobody loses their way inside Kiran's clean Hardware Abstraction Layer.
 
-00:00:57.190 --> 00:01:07.340
-Achieving ±0.003 mm parity with Python and 85% faster optical wear-scar inspection.
+6
+00:00:37.173 --> 00:00:47.890
+5+ years and 7+ turnkey ATE systems delivered for ISRO SAC, Tata Power, NPCIL & GACL —
 
-00:01:07.340 --> 00:01:23.180
-Super! Explore 15 zero-backend labs: LabVIEW Dataflow, 3-Bay HIL Rack, 5 kV PLC, 2D SLAM & LabVIEW Diff Studio v7.
+7
+00:00:47.890 --> 00:00:54.797
+Along with production test benches for LG India, Oman Fiber Optics & Ducom Aerospace!
 
-00:01:23.180 --> 00:01:33.060
-Plus the 4-level Debug My Broken ATE Bench game & 6U 19-Inch Rack Configurator with live SVG bus diagrams!
+8
+00:00:54.797 --> 00:01:08.481
+Three-sword LabVIEW architecture (QMH, DQMH, HAL) — from Keysight PNA-X RF to 5 kV FX5U PLC safety!
 
-00:01:33.060 --> 00:01:43.410
-Plus Dost.ai OS — syncing Web, Windows Desktop Core, Cloudflare Edge KV & a signed Kotlin Android assistant app.
+9
+00:01:08.481 --> 00:01:17.010
+Even a rubber captain respects 5,000 volts of hardware interlocks! Nami, show the AI metrics.
 
-00:01:43.410 --> 00:01:57.210
-Engineering blogs, instant JD Matcher & crisp 2-page PDF resume are live at kiranshivakumar.com — tap any hotspot!
+10
+00:01:17.210 --> 00:01:24.924
+Gladly! In engineering, every second counts — click Live Vision AI on screen right now.
 
+11
+00:01:24.924 --> 00:01:33.993
+Kiran's custom YOLOv5s + 96-ray RANSAC runs in browser WebAssembly with zero cloud server costs!
+
+12
+00:01:33.993 --> 00:01:45.404
+±0.003 mm parity and 85% faster wear-scar checks — pure engineering value! Franky, power up the labs!
+
+13
+00:01:45.604 --> 00:01:53.519
+SUUUUPER welcome, friends! Explore 15 zero-backend interactive engineering labs right in your browser!
+
+14
+00:01:53.519 --> 00:02:01.404
+Compare binary VIs & SVG flowcharts in LabVIEW Diff Studio v7, or wire a live Dataflow IDE...
+
+15
+00:02:01.404 --> 00:02:08.466
+Dock three simulators on the Virtual HIL Rack, or build a custom 6U 19-inch test chassis...
+
+16
+00:02:08.466 --> 00:02:17.633
+Solve 4 real hardware faults in Debug My Broken ATE Bench and test 5 kV FX5U PLC interlocks...
+
+17
+00:02:17.633 --> 00:02:22.766
+Inspect live SCPI & Modbus packets inside OmniComm Studio...
+
+18
+00:02:22.766 --> 00:02:27.380
+And pilot an autonomous 360° 2D LiDAR SLAM rover!
+
+19
+00:02:27.580 --> 00:02:36.118
+Plus Dost.ai OS — syncing Web, Windows Desktop Core, Cloudflare Edge KV & signed Android APK!
+
+20
+00:02:36.118 --> 00:02:41.969
+Complete with voice wake, bench calculators, and the interactive Straw-Hat Crew Arcade!
+
+21
+00:02:42.169 --> 00:02:49.598
+Plus 6 deep-dive architecture blogs, an instant JD Matcher, and a crisp 2-page PDF resume!
+
+22
+00:02:49.798 --> 00:02:58.790
+Everything is live at kiranshivakumar.com! Tap any hotspot on screen and dive right in — dhanyavaadagalu!

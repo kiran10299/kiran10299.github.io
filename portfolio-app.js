@@ -1298,31 +1298,34 @@ addEventListener('keydown', (e) => {
 
 /* Interactive Straw-Hat Crew Cinema v3 — 4-Language Audio + Live Unicode Karaoke */
 let CREW_BRANCHES = {
-  full:      { label: 'Full Crew Tour · 4 Guides Active', segments: [[0.0, 136.263]] },
-  recruiter: { label: 'Recruiter Fast-Track', segments: [[0.0, 10.664], [27.788, 79.826], [118.943, 136.263]] },
-  engineer:  { label: 'Engineer Deep-Dive', segments: [[22.3, 51.933], [63.924, 79.826], [85.378, 114.654]] },
-  fun:       { label: 'Just Here for Fun', segments: [[0.0, 22.14], [51.933, 58.565], [106.955, 118.783], [125.251, 136.263]] }
+  full:      { label: 'Full Crew Tour · 4 Guides Active', segments: [[0.0, 180.79]] },
+  recruiter: { label: 'Recruiter Fast-Track', segments: [[0.0, 13.579], [37.173, 105.404], [162.169, 180.79]] },
+  engineer:  { label: 'Engineer Deep-Dive', segments: [[29.548, 68.481], [84.924, 105.404], [113.519, 156.118]] },
+  fun:       { label: 'Just Here for Fun', segments: [[0.0, 29.348], [68.481, 77.01], [147.58, 161.969], [169.798, 180.79]] }
 };
 let CREW_TURN_SPEAKERS = [
   { start: 0.0, crew: 'luffy' },
-  { start: 22.3, crew: 'zoro' },
-  { start: 58.725, crew: 'nami' },
-  { start: 79.986, crew: 'franky' },
-  { start: 118.943, crew: 'nami' },
-  { start: 125.251, crew: 'luffy' }
+  { start: 29.548, crew: 'zoro' },
+  { start: 77.21, crew: 'nami' },
+  { start: 105.604, crew: 'franky' },
+  { start: 147.58, crew: 'franky' },
+  { start: 162.169, crew: 'nami' },
+  { start: 169.798, crew: 'luffy' }
 ];
-let CREW_JUMPS = { luffy: 0.0, zoro: 22.3, nami: 58.725, franky: 79.986 };
+let CREW_JUMPS = { luffy: 0.0, zoro: 29.548, nami: 77.21, franky: 105.604 };
 let CREW_HOTSPOTS = [
-  { start: 0.0, end: 22.14, label: 'Play Grand Line Quest →', href: 'labs.html#quest', accent: '#facc15' },
-  { start: 22.3, end: 41.19, label: 'Inspect 9 Client Systems →', href: '#projects', accent: '#10b981' },
-  { start: 41.2, end: 58.57, label: 'Test FX5U 5 kV Interlock →', href: 'plc-ladder.html', accent: '#10b981' },
-  { start: 58.73, end: 79.83, label: 'Run Live YOLOv5s AI →', href: 'vision.html', accent: '#fb923c' },
-  { start: 79.99, end: 94.32, label: 'Wire LabVIEW IDE & HIL →', href: 'hil-rack.html', accent: '#38bdf8' },
-  { start: 94.37, end: 106.8, label: 'Drive 2D LiDAR SLAM →', href: 'slam.html', accent: '#a78bfa' },
-  { start: 106.96, end: 118.78, label: 'Launch Dost.ai OS →', href: 'dost-ai.html', accent: '#22d3ee' },
-  { start: 118.94, end: 136.26, label: 'Match Your JD (?fit=1) →', href: '#projects', js: "openCmdPalette('jd')", accent: '#facc15' }
+  { start: 0.0, end: 29.35, label: 'Play Grand Line Quest →', href: 'labs.html#quest', accent: '#facc15' },
+  { start: 29.55, end: 54.8, label: 'Inspect 9 Client Systems →', href: '#projects', accent: '#10b981' },
+  { start: 54.8, end: 77.01, label: 'Test FX5U 5 kV Interlock →', href: 'plc-ladder.html', accent: '#10b981', href2: 'rack-builder.html', label2: 'Build 6U Rack →' },
+  { start: 77.21, end: 105.4, label: 'Run Live YOLOv5s AI →', href: 'vision.html', accent: '#fb923c', href2: 'blog-wear-scar-yolo-labview.html', label2: 'Read YOLO Case Study →' },
+  { start: 105.6, end: 128.42, label: 'Launch LabVIEW Diff v7 →', href: 'labview-diff.html', accent: '#38bdf8', href2: 'hil-rack.html', label2: '3-Bay HIL Rack →' },
+  { start: 128.47, end: 147.38, label: 'Play Debug ATE Game →', href: 'bench-debug.html', accent: '#a78bfa', href2: 'slam.html', label2: 'Drive 2D SLAM →' },
+  { start: 147.58, end: 161.97, label: 'Launch Dost.ai OS →', href: 'dost-ai.html', accent: '#22d3ee' },
+  { start: 162.17, end: 180.79, label: 'Match Your JD (?fit=1) →', href: '#projects', js: "openCmdPalette('jd')", accent: '#facc15', href2: 'KIRAN_SHIVAKUMAR_RESUME.pdf', label2: 'Resume PDF →' }
 ];
 const SPEAKER_ACCENT = { luffy: '#facc15', zoro: '#10b981', nami: '#fb923c', franky: '#22d3ee' };
+const TOUR_SPEEDS = [1.0, 1.25, 1.5];
+let tourSpeedIdx = 0;
 
 let tourI18nData = null;
 let activeVideoBranch = 'full';
@@ -1360,7 +1363,7 @@ function syncAudioTrackState(shouldPlay) {
   isInternalVideoMute = true;
   vid.muted = true;
   setTimeout(() => { isInternalVideoMute = false; }, 120);
-  const srcRel = `assets/tour/tour-${lg}.mp3`;
+  const srcRel = `assets/tour/tour-${lg}.mp3?v=55`;
   const applyAudTime = () => {
     try {
       const tgt = vid.currentTime || 0;
@@ -1448,15 +1451,19 @@ function updateActiveHighlights(t) {
   const dock = document.getElementById('videoHotspotDock');
   if (dock) {
     const hit = CREW_HOTSPOTS.find(h => t >= h.start && t <= h.end);
-    const key = hit ? `${currentLang}:${hit.label}` : '';
+    const key = hit ? `${currentLang}:${hit.label}:${hit.label2 || ''}` : '';
     if (key !== lastHotspotKey) {
       lastHotspotKey = key;
       if (!hit) {
         dock.innerHTML = '';
-      } else if (hit.js) {
-        dock.innerHTML = `<button type="button" class="video-hotspot-pill" style="--hs-accent:${hit.accent}" onclick="${hit.js}">${esc(hit.label)}</button>`;
       } else {
-        dock.innerHTML = `<a href="${hit.href}" class="video-hotspot-pill" style="--hs-accent:${hit.accent}">${esc(hit.label)}</a>`;
+        const primary = hit.js
+          ? `<button type="button" class="video-hotspot-pill" style="--hs-accent:${hit.accent}" onclick="${hit.js}">${esc(hit.label)}</button>`
+          : `<a href="${hit.href}" class="video-hotspot-pill" style="--hs-accent:${hit.accent}">${esc(hit.label)}</a>`;
+        const secondary = (hit.href2 && hit.label2)
+          ? `<a href="${hit.href2}" class="video-hotspot-pill secondary" style="--hs-accent:${hit.accent}">${esc(hit.label2)}</a>`
+          : '';
+        dock.innerHTML = primary + secondary;
       }
     }
   }
@@ -1618,16 +1625,46 @@ window.setVideoBranch = function (branchId, autoPlay) {
   }
 };
 
+window.toggleVideoPlaybackSpeed = function () {
+  const vid = document.getElementById('portfolioTourVideo');
+  const aud = document.getElementById('portfolioTourAudio');
+  const btn = document.getElementById('videoSpeedBtn');
+  tourSpeedIdx = (tourSpeedIdx + 1) % TOUR_SPEEDS.length;
+  const rate = TOUR_SPEEDS[tourSpeedIdx];
+  if (vid) vid.playbackRate = rate;
+  if (aud) aud.playbackRate = rate;
+  if (btn) {
+    btn.textContent = `${rate === 1 ? '1' : rate}×`;
+    btn.classList.toggle('active', rate !== 1);
+  }
+};
+
+window.triggerActiveSpeakerEasterEgg = function () {
+  const vid = document.getElementById('portfolioTourVideo');
+  const t = vid ? (vid.currentTime || 0) : 0;
+  let spk = 'luffy';
+  for (const turn of CREW_TURN_SPEAKERS) {
+    if (t >= turn.start - 0.1) spk = turn.crew;
+  }
+  const map = { luffy: 'coffee', zoro: 'zoro', nami: 'berries', franky: 'suuper' };
+  const reactKind = map[spk] || 'gear5';
+  window.triggerCrewReaction(reactKind);
+  if (spk === 'luffy' && crewReactionTotal % 2 === 0) {
+    window.triggerCrewReaction('gear5');
+  }
+};
+
 window.triggerCrewReaction = function (kind) {
   const layer = document.getElementById('videoBurstLayer');
   const cntEl = document.getElementById('videoReactionCount');
   const lg = getActiveVideoLang();
   const locQuips = tourI18nData?.locales?.[lg]?.quips;
   const fallback = {
-    coffee: ['☕ Hot Filter Coffee Boost!', '☕ Silk Board Stops, Kiran Never!'],
+    coffee: ['☕ Hot Filter Coffee Boost!', '☕ Silk Board Slows, Kiran Never!'],
     zoro:   ['⚔️ Zero Lost Signals Inside HAL!', '⚔️ 5 kV Safety Interlocks Armed!'],
     berries:['💰 ±0.003 mm ONNX Parity!', '🧭 85% Faster Vision QA!'],
-    suuper: ['⭐ SUUUUPER · 15 Labs!', '🤖 Dost.ai + Diff Studio Synced!']
+    suuper: ['⭐ SUUUUPER · 15 Live Labs!', '🤖 Dost.ai + Diff Studio Synced!'],
+    gear5:  ['⚡ Gear 5 Awakening · Full Power!', '⚡ 15 Zero-Backend Labs Unleashed!']
   };
   const arr = (locQuips && locQuips[kind]) || fallback[kind] || fallback.suuper;
   const text = arr[crewReactionTotal % arr.length];
@@ -1635,11 +1672,25 @@ window.triggerCrewReaction = function (kind) {
   if (cntEl) cntEl.textContent = `${crewReactionTotal} reaction${crewReactionTotal === 1 ? '' : 's'}`;
   if (!layer) return;
   const pill = document.createElement('div');
-  pill.className = 'video-burst-item';
+  pill.className = kind === 'gear5' ? 'video-burst-item gear5-spark' : 'video-burst-item';
   pill.textContent = text;
   pill.style.left = `${14 + ((crewReactionTotal * 23) % 62)}%`;
   layer.appendChild(pill);
   setTimeout(() => pill.remove(), 2200);
+  if (kind === 'gear5') {
+    const syms = ['⚡', '✨', '★', '✦'];
+    for (let i = 0; i < 8; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'video-burst-spark';
+      sp.textContent = syms[i % syms.length];
+      sp.style.left = `${12 + ((crewReactionTotal * 17 + i * 11) % 74)}%`;
+      sp.style.bottom = `${22 + (i % 3) * 14}%`;
+      sp.style.setProperty('--sx', `${(i % 2 === 0 ? 1 : -1) * (24 + i * 7)}px`);
+      sp.style.setProperty('--sy', `${-55 - (i % 4) * 18}px`);
+      layer.appendChild(sp);
+      setTimeout(() => sp.remove(), 1100);
+    }
+  }
 };
 
 (function initVideoTourSync() {
@@ -1647,7 +1698,7 @@ window.triggerCrewReaction = function (kind) {
   const vid = document.getElementById('portfolioTourVideo');
   const aud = document.getElementById('portfolioTourAudio');
 
-  fetch('assets/tour/tour-i18n.json')
+  fetch('assets/tour/tour-i18n.json?v=55')
     .then(r => (r.ok ? r.json() : null))
     .then(data => {
       if (!data) return;
