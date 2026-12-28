@@ -144,7 +144,7 @@ input[type=range]{width:100%;accent-color:var(--c1);height:30px}
       poly = n;
     }
     const w = new Uint8Array(data.length + ecLen); w.set(data);
-    for (let i = 0; i < data.length; i++) if (w[i]) for (let j = 0; j < poly.length; j++) w[i + j] ^= gfMul(poly[j], w[i]);
+    for (let i = 0; i < data.length; i++) { const f = w[i]; if (f) for (let j = 0; j < poly.length; j++) w[i + j] ^= gfMul(poly[j], f); }
     return w.slice(data.length);
   }
   function makeQr(text) {
