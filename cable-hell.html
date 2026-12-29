@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cable Hell — ATE Rack Wire-Routing &amp; EMI Puzzle | Kiran Shivakumar</title>
+<meta name="description" content="Playable 19-inch ATE rack cable-routing arcade puzzle: route 5 kV HV, RF SMA, RS-485, and 24 V DC wires without EMI crosstalk across 3 industrial levels!" />
+<link rel="canonical" href="https://kiranshivakumar.com/cable-hell.html" />
+<meta property="og:title" content="Cable Hell — ATE Rack Routing Puzzle | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/cable-hell.html" />
+<meta property="og:image" content="https://kiranshivakumar.com/assets/og-cable-hell.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kiranshivakumar.com/assets/og-cable-hell.png" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.16);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--ok:#34d399;--warn:#facc15;--err:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.58rem 1.05rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.56rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#f43f5e,#f59e0b);color:#fff;display:grid;place-items:center;font-weight:800}
+.brand b{font-family:'Space Grotesk';font-size:.98rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.62rem;color:#fda4af}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .7rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.75rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.primary{background:linear-gradient(135deg,#f43f5e,#a855f7);border:0;color:#fff}
+.spacer{flex:1}
+main{max-width:1180px;margin:0 auto;padding:1rem;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:1rem;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{min-width:0;max-width:100%;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.95rem;display:flex;flex-direction:column;gap:.75rem}
+.ct{font-family:'JetBrains Mono';font-size:.67rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);display:flex;justify-content:space-between;align-items:center}
+#gridCv{width:100%;max-width:600px;aspect-ratio:1/1;margin:0 auto;background:#040812;border:2px solid rgba(56,189,248,.28);border-radius:12px;display:block;touch-action:none;cursor:crosshair}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.kpi{background:#060c18;border:1px solid var(--border);border-radius:10px;padding:.55rem .7rem}
+.kpi small{display:block;font-family:'JetBrains Mono';font-size:.58rem;color:var(--muted)}
+.kpi b{font-family:'JetBrains Mono';font-size:1.1rem}
+.legend{display:flex;flex-direction:column;gap:.45rem;font-size:.76rem}
+.leg-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:#060c18;border:1px solid var(--border)}
+.dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.banner{padding:.7rem .85rem;border-radius:10px;border:1px solid var(--border);background:#060c18;font-family:'Space Grotesk';font-size:.98rem;font-weight:700;text-align:center}
+.banner.pass{border-color:var(--ok);background:rgba(52,211,153,.14);color:#6ee7b7}
+.banner.warn{border-color:var(--err);background:rgba(244,63,94,.14);color:#fda4af}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic"><i class="fas fa-bolt"></i></div>
+    <div><b>Cable Hell — EMI Routing Arcade</b><small>19-INCH ATE RACK · ZERO CROSSTALK PUZZLE</small></div>
+  </div>
+  <select id="lvlSel" class="btn" style="background:#0f172a;border-color:rgba(244,63,94,.5)">
+    <option value="0">Lv 1 · ISRO RF Rack (6×6)</option>
+    <option value="1">Lv 2 · Tata 5 kV Panel (7×7)</option>
+    <option value="2">Lv 3 · 2014 Factory Floor (8×8)</option>
+  </select>
+  <button type="button" class="btn" id="btnClear"><i class="fas fa-eraser"></i> Clear Wires</button>
+  <button type="button" class="btn primary" id="btnNext"><i class="fas fa-forward"></i> Next Rack</button>
+  <div class="spacer"></div>
+  <a href="fun.html" class="btn"><i class="fas fa-gamepad"></i> Play Lab</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <section class="card">
+    <div class="ct"><span>Drag Between Matching Ports</span><span id="lvlTip">Keep 5 kV HV away from RF &amp; RS-485!</span></div>
+    <canvas id="gridCv" width="600" height="600"></canvas>
+  </section>
+
+  <aside class="card">
+    <div class="banner" id="statusBanner">Route all cables to pass EMI QA!</div>
+    <div class="kgrid">
+      <div class="kpi"><small>Connected</small><b id="kConn" style="color:var(--c1)">0/3</b></div>
+      <div class="kpi"><small>EMI Crosstalk</small><b id="kEmi" style="color:var(--ok)">0 dB</b></div>
+      <div class="kpi"><small>Wire Length</small><b id="kLen" style="color:var(--warn)">0 u</b></div>
+      <div class="kpi"><small>QA Rating</small><b id="kStars" style="color:#facc15">---</b></div>
+    </div>
+    <div class="ct"><span>Rack Signal Legend</span><span>Rules</span></div>
+    <div class="legend" id="legendBox"></div>
+    <p style="font-size:.73rem;color:var(--muted);line-height:1.45">
+      <b>Pro tip:</b> Click &amp; drag from any colored port to its twin. Paths cannot overlap. If <b style="color:#f43f5e">5 kV HV</b> runs directly beside <b style="color:#22d3ee">RF SMA</b> or <b style="color:#34d399">RS-485</b>, orange sparks appear and add <b>+18 dB EMI penalty</b>!
+    </p>
+  </aside>
+</main>
+
+<script>
+(() => {
+  const cv = document.getElementById('gridCv'), ctx = cv.getContext('2d');
+  const LEVELS = [
+    {
+      n: 6, tip: 'Lv 1: Route 3 signals — keep 5 kV HV separated from RF SMA!',
+      nets: [
+        { id: 'hv',  name: '5 kV HV Rail',  col: '#f43f5e', sens: false, hv: true,  a: [0,0], b: [0,5] },
+        { id: 'rf',  name: 'RF Coax (SMA)', col: '#22d3ee', sens: true,  hv: false, a: [5,0], b: [5,5] },
+        { id: 'dc',  name: '24 V Control',  col: '#facc15', sens: false, hv: false, a: [2,1], b: [3,4] }
+      ]
+    },
+    {
+      n: 7, tip: 'Lv 2: Isolate HV from both RS-485 & RF Coax!',
+      nets: [
+        { id: 'hv',  name: '5 kV HV Rail',  col: '#f43f5e', sens: false, hv: true,  a: [0,0], b: [6,1] },
+        { id: 'rf',  name: 'RF Coax (SMA)', col: '#22d3ee', sens: true,  hv: false, a: [0,6], b: [5,5] },
+        { id: 'rs',  name: 'RS-485 Modbus', col: '#34d399', sens: true,  hv: false, a: [1,4], b: [6,6] },
+        { id: 'dc',  name: '24 V Logic',    col: '#facc15', sens: false, hv: false, a: [2,2], b: [4,2] }
+      ]
+    },
+    {
+      n: 8, tip: 'Lv 3 Boss: 2014 Factory Floor — 5 parallel bundles!',
+      nets: [
+        { id: 'hv',  name: '5 kV HV Bus',   col: '#f43f5e', sens: false, hv: true,  a: [0,0], b: [0,7] },
+        { id: 'rf',  name: 'RF X-Band SMA', col: '#22d3ee', sens: true,  hv: false, a: [7,0], b: [7,6] },
+        { id: 'rs',  name: 'RS-485 Twisted',col: '#34d399', sens: true,  hv: false, a: [4,1], b: [5,7] },
+        { id: 'dc',  name: '24 V PLC Rail', col: '#facc15', sens: false, hv: false, a: [2,2], b: [3,5] },
+        { id: 'syn', name: '10 MHz Sync',   col: '#a78bfa', sens: true,  hv: false, a: [1,5], b: [6,3] }
+      ]
+    }
+  ];
+
+  let lvlIdx = 0, paths = {}, activeNet = null, audioCtx = null;
+
+  function beep(freq, dur = 0.06, type = 'sine') {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.value = 0.06;
+      o.connect(g); g.connect(audioCtx.destination); o.start();
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.stop(audioCtx.currentTime + dur);
+    } catch {}
+  }
+
+  function loadLevel(i) {
+    lvlIdx = i % LEVELS.length;
+    document.getElementById('lvlSel').value = String(lvlIdx);
+    const lv = LEVELS[lvlIdx];
+    paths = {}; activeNet = null;
+    document.getElementById('lvlTip').textContent = lv.tip;
+    document.getElementById('legendBox').innerHTML = lv.nets.map(net =>
+      `<div class="leg-item"><span class="dot" style="background:${net.col}"></span><b style="flex:1">${net.name}</b><small style="font-family:JetBrains Mono;color:${net.hv?'#fda4af':net.sens?'#67e8f9':'#94a3b8'}">${net.hv?'EMI SOURCE':net.sens?'SENSITIVE':'TOLERANT'}</small></div>`
+    ).join('');
+    updateStats(); draw();
+  }
+
+  function cellAt(ev) {
+    const r = cv.getBoundingClientRect(), lv = LEVELS[lvlIdx];
+    const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+    return [Math.max(0, Math.min(lv.n - 1, Math.floor(x * lv.n))), Math.max(0, Math.min(lv.n - 1, Math.floor(y * lv.n)))];
+  }
+
+  function eq(p, q) { return p && q && p[0] === q[0] && p[1] === q[1]; }
+  function occByOther(netId, cell) {
+    const lv = LEVELS[lvlIdx];
+    for (const net of lv.nets) {
+      if (net.id === netId) continue;
+      if (eq(net.a, cell) || eq(net.b, cell)) return true;
+      const ps = paths[net.id] || [];
+      if (ps.some(p => eq(p, cell))) return true;
+    }
+    return false;
+  }
+
+  function computeEmi() {
+    const lv = LEVELS[lvlIdx];
+    const hv = lv.nets.find(x => x.hv);
+    const hvCells = (paths[hv.id] || []).slice();
+    if (!hvCells.length) return { db: 0, sparks: [] };
+    let pairs = 0; const sparks = [];
+    for (const net of lv.nets) {
+      if (!net.sens) continue;
+      for (const s of (paths[net.id] || [])) {
+        for (const h of hvCells) {
+          if (Math.abs(s[0] - h[0]) + Math.abs(s[1] - h[1]) === 1) {
+            pairs++; sparks.push([(s[0] + h[0]) * 0.5, (s[1] + h[1]) * 0.5]);
+          }
+        }
+      }
+    }
+    return { db: pairs * 18, sparks };
+  }
+
+  function updateStats() {
+    const lv = LEVELS[lvlIdx];
+    let conn = 0, len = 0;
+    for (const net of lv.nets) {
+      const p = paths[net.id] || [];
+      len += Math.max(0, p.length - 1);
+      if (p.length >= 2 && ((eq(p[0], net.a) && eq(p[p.length-1], net.b)) || (eq(p[0], net.b) && eq(p[p.length-1], net.a)))) conn++;
+    }
+    const { db } = computeEmi();
+    document.getElementById('kConn').textContent = `${conn}/${lv.nets.length}`;
+    document.getElementById('kEmi').textContent = `${db} dB`;
+    document.getElementById('kEmi').style.color = db === 0 ? '#34d399' : '#f43f5e';
+    document.getElementById('kLen').textContent = `${len} u`;
+    const ban = document.getElementById('statusBanner');
+    if (conn === lv.nets.length) {
+      const stars = db === 0 ? '★★★' : db <= 36 ? '★★☆' : '★☆☆';
+      document.getElementById('kStars').textContent = stars;
+      ban.className = db === 0 ? 'banner pass' : 'banner warn';
+      ban.textContent = db === 0 ? `EMI PASS! ${stars} Rack Approved!` : `Connected — ${db} dB Crosstalk! Reroute HV away.`;
+    } else {
+      document.getElementById('kStars').textContent = '---';
+      ban.className = 'banner';
+      ban.textContent = `Route ${lv.nets.length - conn} remaining cable(s)...`;
+    }
+  }
+
+  function draw() {
+    const lv = LEVELS[lvlIdx], w = cv.width, cs = w / lv.n;
+    ctx.clearRect(0, 0, w, w); ctx.fillStyle = '#040812'; ctx.fillRect(0, 0, w, w);
+
+    // Rack mounting grid
+    ctx.strokeStyle = 'rgba(56,189,248,0.16)'; ctx.lineWidth = 1;
+    for (let i = 0; i <= lv.n; i++) {
+      ctx.beginPath(); ctx.moveTo(i * cs, 0); ctx.lineTo(i * cs, w); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * cs); ctx.lineTo(w, i * cs); ctx.stroke();
+    }
+    // Wires
+    for (const net of lv.nets) {
+      const ps = paths[net.id];
+      if (ps && ps.length >= 2) {
+        ctx.strokeStyle = net.col; ctx.lineWidth = Math.max(10, cs * 0.22);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ps.forEach((p, idx) => {
+          const px = (p[0] + 0.5) * cs, py = (p[1] + 0.5) * cs;
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        // Inner core sheen
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 3; ctx.stroke();
+      }
+    }
+    // Ports
+    for (const net of lv.nets) {
+      [net.a, net.b].forEach(p => {
+        const px = (p[0] + 0.5) * cs, py = (p[1] + 0.5) * cs;
+        ctx.fillStyle = '#0b1222'; ctx.beginPath(); ctx.arc(px, py, cs * 0.32, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = net.col; ctx.beginPath(); ctx.arc(px, py, cs * 0.24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#040812'; ctx.font = `bold ${Math.round(cs * 0.14)}px monospace`; ctx.textAlign = 'center';
+        ctx.fillText(net.id.toUpperCase(), px, py + cs * 0.05);
+      });
+    }
+    // EMI spark markers
+    const { sparks } = computeEmi();
+    sparks.forEach(([sx, sy]) => {
+      const px = (sx + 0.5) * cs, py = (sy + 0.5) * cs;
+      ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⚡', px, py + 4);
+    });
+  }
+
+  cv.addEventListener('pointerdown', e => {
+    const c = cellAt(e), lv = LEVELS[lvlIdx];
+    const hit = lv.nets.find(n => eq(n.a, c) || eq(n.b, c));
+    if (hit) { activeNet = hit; paths[hit.id] = [c]; beep(520, 0.05); cv.setPointerCapture(e.pointerId); updateStats(); draw(); }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!activeNet) return;
+    const c = cellAt(e), ps = paths[activeNet.id];
+    const last = ps[ps.length - 1];
+    if (eq(c, last)) return;
+    // Backtrack
+    if (ps.length >= 2 && eq(c, ps[ps.length - 2])) { ps.pop(); updateStats(); draw(); return; }
+    // Adjacent orthogonal move only
+    if (Math.abs(c[0] - last[0]) + Math.abs(c[1] - last[1]) !== 1) return;
+    if (occByOther(activeNet.id, c) || ps.some(p => eq(p, c))) return;
+    ps.push(c); beep(420 + ps.length * 30, 0.03);
+    if ((eq(c, activeNet.a) || eq(c, activeNet.b)) && ps.length >= 2) { activeNet = null; beep(760, 0.09); }
+    updateStats(); draw();
+  });
+  cv.addEventListener('pointerup', () => { activeNet = null; });
+
+  document.getElementById('lvlSel').onchange = e => loadLevel(+e.target.value);
+  document.getElementById('btnClear').onclick = () => { paths = {}; beep(260, 0.06); updateStats(); draw(); };
+  document.getElementById('btnNext').onclick = () => loadLevel(lvlIdx + 1);
+  loadLevel(0);
+})();
+</script>
+</body>
+</html>

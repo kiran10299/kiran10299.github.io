@@ -1,11 +1,11 @@
 <div align="center">
 
-# ⚡ Kiran Shivakumar — Interactive Engineering Portfolio &amp; 27 Live Browser Labs
+# ⚡ Kiran Shivakumar — Interactive Engineering Portfolio &amp; 30 Live Browser &amp; Arcade Labs
 
 **LabVIEW ATE · Embedded Fieldbus · 3D Parametric CAD · Robotics &amp; 2D SLAM · Optical &amp; Biometric AI**
 
 [![Live Site](https://img.shields.io/badge/Live%20Portfolio-kiranshivakumar.com-38bdf8?style=for-the-badge&logo=googlepages&logoColor=white)](https://kiranshivakumar.com/)
-[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-27%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench-27-labs)
+[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-30%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench-30-labs)
 [![Play Lab v2](https://img.shields.io/badge/Play%20Lab-RPG%20%2B%20Arcade%20Games-facc15?style=for-the-badge)](#play-lab-v2--grand-line-arcade)
 [![Architecture](https://img.shields.io/badge/Stack-Zero--Backend%20Vanilla%20JS-a78bfa?style=for-the-badge)](#architecture--live-buses)
 [![Auto PDF](https://img.shields.io/badge/Resume%20PDF-GitHub%20Actions-f59e0b?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/kiran10299/kiran10299.github.io/blob/master/.github/workflows/resume.yml)
@@ -26,9 +26,9 @@ Instead of static screenshots alone, every core discipline includes a real, insp
 
 ---
 
-## 🧪 Interactive Browser Workbench (27 Labs)
+## 🧪 Interactive Browser Workbench (30 Labs)
 
-All **27 standalone engineering labs** are committed and synced in this repository and run directly in Chrome/Edge/Safari/mobile with zero server install required:
+All **30 standalone engineering &amp; arcade labs** are committed and synced in this repository and run directly in Chrome/Edge/Safari/mobile with zero server install required:
 
 | # | Live Lab | File | What It Does &amp; How to Use It |
 | :-: | :--- | :--- | :--- |
@@ -59,6 +59,9 @@ All **27 standalone engineering labs** are committed and synced in this reposito
 | 25 | **[Mini TestStand — ATE Test Sequencer](https://kiranshivakumar.com/seq-lab.html)** | `seq-lab.html` | Zero-backend **Setup → Main → Cleanup** sequencer with live SCPI/Modbus execution, safe Cleanup-on-Fail/Abort, batch 10× **Cpk &amp; First-Pass Yield** histogram, and downloadable HTML/JSON test reports. |
 | 26 | **[Logic Analyzer &amp; Protocol Decoder](https://kiranshivakumar.com/logic-lab.html)** | `logic-lab.html` | Digital timing diagram &amp; hex-to-waveform encoder decoding **UART 8N1**, **SPI Mode 0**, **I2C ACK/NACK**, and **Modbus RTU CRC-16** with fault injection &amp; timing cursors. |
 | 27 | **[RF Smith Chart &amp; Touchstone Studio](https://kiranshivakumar.com/rf-smith.html)** | `rf-smith.html` | Drop real `.s1p`/`.s2p` VNA files (or X-band patch / coax demos) → interactive **Smith Chart**, S11 return loss, VSWR, impedance `Z = R+jX`, and live **L-section L/C matcher**. |
+| 28 | **[Cable Hell — EMI Routing Arcade](https://kiranshivakumar.com/cable-hell.html)** | `cable-hell.html` | 3-level 19-inch ATE rack cable-routing puzzle: route 5 kV HV, RF SMA, RS-485 &amp; 24 V DC without EMI crosstalk sparks! |
+| 29 | **[SCPI Synth &amp; Relay Beatbox](https://kiranshivakumar.com/scpi-synth.html)** | `scpi-synth.html` | 16-step Web Audio hardware drum machine (5 kV Contactor, Keysight `-113`, Relay Hi-Hat, NEMA Stepper) with live scope &amp; 16-bit `.WAV` export. |
+| 30 | **[Mission Control Room (Launch Sim)](https://kiranshivakumar.com/mission-ctrl.html)** | `mission-ctrl.html` | ISRO-style `T−60 s` terminal countdown arcade: clear random `T−22 s` faults across `PROP / RF-LOCK / AVIONICS / RANGE` for **LIFTOFF**, or slam **ABORT + Pad Deluge**. |
 
 > **Plus Bonus Experiences:**
 > - **[LabVIEW Block Diagram Quiz &amp; Cert (`lv-quiz.html`)](https://kiranshivakumar.com/lv-quiz.html)** — 12 visual SVG traps (Junior / Mid / Senior / Full Gauntlet) with explanations &amp; downloadable **LabVIEW Readiness Certificate PNG**.
@@ -99,7 +102,7 @@ Open **[kiranshivakumar.com/fun.html](https://kiranshivakumar.com/fun.html)** fo
 ```text
 kiranshivakumar.com/
 ├── index.html                        # Portfolio home (4-Crew Video Tour, X-Ray Curtain, JD Matcher)
-├── labs.html                         # Directory hub for all 27 standalone browser labs
+├── labs.html                         # Directory hub for all 30 standalone browser & arcade labs
 ├── fun.html                          # Play Lab v2 (Grand Line RPG, Drift, Simon, Whack-a-Bug, XP)
 ├── twin3d.html                       # Real Build123d 3D CAD viewer + analytical stress heatmap
 ├── assets/cad/tribology_fixture.step # Real ISO 10303-21 STEP CAD assembly (12 solids)

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mission Control Room — T-60s Launch Sim | Kiran Shivakumar</title>
+<meta name="description" content="ISRO/NASA-style interactive T-60s launch countdown &amp; anomaly game: manage GO/NO-GO flight director switches, tank pressure, X-band RF lock, and clear random faults before LIFTOFF!" />
+<link rel="canonical" href="https://kiranshivakumar.com/mission-ctrl.html" />
+<meta property="og:title" content="Mission Control Room — T-60s Launch Sim | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/mission-ctrl.html" />
+<meta property="og:image" content="https://kiranshivakumar.com/assets/og-mission-ctrl.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kiranshivakumar.com/assets/og-mission-ctrl.png" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.16);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--ok:#34d399;--warn:#facc15;--err:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.58rem 1.05rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.56rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;display:grid;place-items:center;font-weight:800}
+.brand b{font-family:'Space Grotesk';font-size:.98rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.62rem;color:#fde047}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .72rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.75rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:rgba(34,211,238,.55)}
+.btn.go{background:rgba(52,211,153,.18);border-color:var(--ok);color:#6ee7b7}
+.btn.abort{background:rgba(244,63,94,.22);border-color:var(--err);color:#fda4af}
+.spacer{flex:1}
+main{max-width:1280px;margin:0 auto;padding:1rem;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr);gap:1rem;align-items:start}
+@media(max-width:920px){main{grid-template-columns:minmax(0,1fr)}}
+.card{min-width:0;max-width:100%;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.95rem;display:flex;flex-direction:column;gap:.75rem}
+.ct{font-family:'JetBrains Mono';font-size:.67rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);display:flex;justify-content:space-between;align-items:center}
+#padCv{width:100%;height:340px;background:#040812;border:1px solid rgba(56,189,248,.22);border-radius:12px;display:block}
+.clock{font-family:'JetBrains Mono';font-size:2.3rem;font-weight:700;text-align:center;letter-spacing:.06em;padding:.55rem;border-radius:11px;background:#040812;border:1px solid var(--border);color:#22d3ee}
+.clock.alert{color:#f43f5e;border-color:#f43f5e;background:rgba(244,63,94,.12)}
+.clock.liftoff{color:#34d399;border-color:#34d399;background:rgba(52,211,153,.12)}
+.sw-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.sw{padding:.65rem;border-radius:10px;border:1px solid var(--border);background:#060c18;cursor:pointer;text-align:left;transition:all .15s}
+.sw b{display:block;font-family:'JetBrains Mono';font-size:.76rem}
+.sw small{font-family:'JetBrains Mono';font-size:.64rem;color:var(--muted)}
+.sw.go{border-color:var(--ok);background:rgba(52,211,153,.12)}.sw.go small{color:#6ee7b7}
+.sw.fault{border-color:var(--err);background:rgba(244,63,94,.18);animation:pulse .55s infinite alternate}.sw.fault small{color:#fda4af}
+@keyframes pulse{from{box-shadow:0 0 0 rgba(244,63,94,0)}to{box-shadow:0 0 14px rgba(244,63,94,.65)}}
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.kpi{background:#060c18;border:1px solid var(--border);border-radius:9px;padding:.5rem .65rem}
+.kpi small{display:block;font-family:'JetBrains Mono';font-size:.58rem;color:var(--muted)}
+.kpi b{font-family:'JetBrains Mono';font-size:1.0rem}
+.log{height:145px;overflow-y:auto;background:#040812;border:1px solid var(--border);border-radius:10px;padding:.6rem;font-family:'JetBrains Mono';font-size:.7rem;line-height:1.45;color:#cbd5e1}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic"><i class="fas fa-rocket"></i></div>
+    <div><b>Mission Control Room</b><small>T−60s LAUNCH SIM · FLIGHT DIRECTOR CONSOLE</small></div>
+  </div>
+  <button type="button" class="btn go" id="btnStart"><i class="fas fa-play"></i> Start Countdown</button>
+  <button type="button" class="btn abort" id="btnAbort"><i class="fas fa-droplet"></i> ABORT + Deluge</button>
+  <button type="button" class="btn" id="btnReset"><i class="fas fa-rotate-left"></i> Reset Pad</button>
+  <div class="spacer"></div>
+  <a href="twin3d.html?model=rf_gimbal" class="btn"><i class="fas fa-satellite-dish"></i> 3D RF Gimbal</a>
+  <a href="fun.html" class="btn">&larr; Play Lab</a>
+</header>
+
+<main>
+  <section class="card">
+    <div class="ct"><span>Pad 39-BLR Live Camera (Simulated)</span><span id="phaseLbl">PRE-LAUNCH STANDBY</span></div>
+    <canvas id="padCv" width="640" height="340"></canvas>
+    <div class="kgrid">
+      <div class="kpi"><small>LOX Pressure</small><b id="kLox" style="color:var(--c1)">42.1 bar</b></div>
+      <div class="kpi"><small>X-Band SNR</small><b id="kSnr" style="color:var(--ok)">16.8 dB</b></div>
+      <div class="kpi"><small>Bus Voltage</small><b id="kBus" style="color:var(--warn)">28.0 V</b></div>
+    </div>
+  </section>
+
+  <aside class="card">
+    <div class="clock" id="clk">T-00:35</div>
+    <div class="ct"><span>Flight Director GO / NO-GO Console</span><span>Click faults to clear!</span></div>
+    <div class="sw-grid" id="swGrid"></div>
+    <div class="ct"><span>Comms Loop Transcript</span><span>LIVE</span></div>
+    <div class="log" id="logBox"></div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  const cv = document.getElementById('padCv'), ctx = cv.getContext('2d');
+  const SUBS = [
+    { id: 'prop', label: 'PROP / LOX',   fix: 'Cycle bleed valve to clear pressure spike!' },
+    { id: 'rf',   label: 'X-BAND LOCK',  fix: 'Re-acquire Ø108mm dish azimuth lock!' },
+    { id: 'avio', label: 'AVIONICS BUS', fix: 'Reset redundant 28 V DC relay!' },
+    { id: 'rng',  label: 'RANGE SAFETY', fix: 'Confirm clear corridor & re-arm!' }
+  ];
+  let state = { prop: 'go', rf: 'go', avio: 'go', rng: 'go' };
+  let tSec = 35, running = false, mode = 'pad', rocketY = 0, timer = null, faultFired = false;
+
+  function log(txt, col = '#cbd5e1') {
+    const d = document.createElement('div'); d.style.color = col;
+    d.textContent = `[T${tSec >= 0 ? '-' : '+'}${String(Math.abs(tSec)).padStart(2,'0')}s] ${txt}`;
+    const box = document.getElementById('logBox'); box.appendChild(d); box.scrollTop = box.scrollHeight;
+  }
+
+  function renderSwitches() {
+    document.getElementById('swGrid').innerHTML = SUBS.map(s => {
+      const st = state[s.id];
+      return `<button type="button" class="sw ${st}" data-id="${s.id}"><b>${s.label}</b><small>${st === 'go' ? '● GO FOR LAUNCH' : '⚠ FAULT — CLICK TO CLEAR'}</small></button>`;
+    }).join('');
+    document.querySelectorAll('.sw').forEach(b => b.onclick = () => {
+      const id = b.dataset.id;
+      if (state[id] === 'fault') { state[id] = 'go'; log(`${id.toUpperCase()} anomaly cleared — BACK TO GO!`, '#34d399'); renderSwitches(); }
+    });
+  }
+
+  function updateClock() {
+    const c = document.getElementById('clk');
+    c.textContent = `T${tSec >= 0 ? '-' : '+'}00:${String(Math.abs(tSec)).padStart(2,'0')}`;
+    const anyFault = Object.values(state).includes('fault');
+    c.className = 'clock' + (anyFault || mode === 'abort' ? ' alert' : mode === 'liftoff' ? ' liftoff' : '');
+  }
+
+  function tick() {
+    tSec--;
+    // Random anomaly at T-22s!
+    if (tSec === 22 && !faultFired && mode === 'pad') {
+      faultFired = true;
+      const pick = SUBS[Math.floor(Math.random() * SUBS.length)];
+      state[pick.id] = 'fault';
+      log(`ANOMALY: ${pick.label} — ${pick.fix}`, '#f43f5e');
+      renderSwitches();
+    }
+    document.getElementById('kLox').textContent = (42.1 + (state.prop === 'fault' ? 9.4 : Math.sin(tSec) * 0.4)).toFixed(1) + ' bar';
+    document.getElementById('kSnr').textContent = (state.rf === 'fault' ? 1.2 : 16.8 + Math.cos(tSec * 0.5) * 0.6).toFixed(1) + ' dB';
+    document.getElementById('kBus').textContent = (state.avio === 'fault' ? 21.4 : 28.0 + Math.sin(tSec * 0.8) * 0.1).toFixed(1) + ' V';
+
+    if (tSec === 0 && mode === 'pad') {
+      const anyFault = Object.values(state).includes('fault');
+      if (anyFault) {
+        mode = 'abort'; clearInterval(timer); running = false;
+        document.getElementById('phaseLbl').textContent = 'AUTO-ABORT — DELUGE ACTIVE';
+        log('HOLD / AUTO-ABORT triggered due to uncleared NO-GO fault!', '#f43f5e');
+      } else {
+        mode = 'liftoff';
+        document.getElementById('phaseLbl').textContent = 'LIFTOFF — CLEAR OF TOWER!';
+        log('MAIN ENGINE START — LIFTOFF!! All systems nominal!', '#34d399');
+      }
+    }
+    if (tSec <= -8) { clearInterval(timer); running = false; }
+    updateClock();
+  }
+
+  function drawPad() {
+    requestAnimationFrame(drawPad);
+    const w = cv.width, h = cv.height;
+    ctx.fillStyle = '#040812'; ctx.fillRect(0, 0, w, h);
+    // Stars
+    ctx.fillStyle = 'rgba(226,232,240,0.45)';
+    for (let i = 0; i < 28; i++) ctx.fillRect((i * 89) % w, (i * 53) % (h * 0.65), 2, 2);
+    // Pad ground & gantry
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(0, h - 38, w, 38);
+    ctx.fillStyle = '#334155'; ctx.fillRect(w * 0.5 - 78, h - 220, 18, 182);
+    if (mode === 'liftoff') rocketY += 2.6;
+    const ry = h - 38 - rocketY;
+    // Rocket body
+    ctx.fillStyle = '#e2e8f0'; ctx.fillRect(w * 0.5 - 18, ry - 140, 36, 140);
+    ctx.fillStyle = '#f97316'; ctx.fillRect(w * 0.5 - 18, ry - 90, 36, 16);
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath(); ctx.moveTo(w * 0.5 - 18, ry - 140); ctx.lineTo(w * 0.5, ry - 184); ctx.lineTo(w * 0.5 + 18, ry - 140); ctx.closePath(); ctx.fill();
+    // Fins
+    ctx.fillStyle = '#64748b';
+    ctx.beginPath(); ctx.moveTo(w * 0.5 - 18, ry - 26); ctx.lineTo(w * 0.5 - 38, ry); ctx.lineTo(w * 0.5 - 18, ry); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w * 0.5 + 18, ry - 26); ctx.lineTo(w * 0.5 + 38, ry); ctx.lineTo(w * 0.5 + 18, ry); ctx.closePath(); ctx.fill();
+    // Plume or Deluge spray
+    if (mode === 'liftoff' || (running && tSec <= 3 && tSec >= 0)) {
+      const f = 55 + Math.random() * 45;
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(w * 0.5 - 16, ry); ctx.lineTo(w * 0.5 + (Math.random() - 0.5) * 10, ry + f); ctx.lineTo(w * 0.5 + 16, ry); ctx.closePath(); ctx.fill();
+    }
+    if (mode === 'abort') {
+      ctx.fillStyle = 'rgba(56,189,248,0.45)';
+      for (let i = 0; i < 24; i++) ctx.fillRect(w * 0.5 - 65 + Math.random() * 130, h - 120 + Math.random() * 82, 4, 24);
+    }
+  }
+
+  function resetPad() {
+    clearInterval(timer); running = false; mode = 'pad'; tSec = 35; rocketY = 0; faultFired = false;
+    state = { prop: 'go', rf: 'go', avio: 'go', rng: 'go' };
+    document.getElementById('phaseLbl').textContent = 'PRE-LAUNCH STANDBY';
+    document.getElementById('logBox').innerHTML = '';
+    log('All 4 subsystems polling GO. Click "Start Countdown" to begin T-35s.', '#38bdf8');
+    renderSwitches(); updateClock();
+  }
+
+  document.getElementById('btnStart').onclick = () => {
+    if (running || mode !== 'pad') return;
+    running = true; document.getElementById('phaseLbl').textContent = 'TERMINAL COUNTDOWN ACTIVE';
+    log('Terminal count resumed — watch for anomalies at T-22s!', '#facc15');
+    timer = setInterval(tick, 1000);
+  };
+  document.getElementById('btnAbort').onclick = () => {
+    clearInterval(timer); running = false; mode = 'abort';
+    document.getElementById('phaseLbl').textContent = 'MANUAL ABORT — PAD DELUGE';
+    log('Manual ABORT — water deluge activated!', '#f43f5e'); updateClock();
+  };
+  document.getElementById('btnReset').onclick = resetPad;
+  resetPad(); drawPad();
+})();
+</script>
+</body>
+</html>
