@@ -50,7 +50,7 @@ All **32 standalone engineering &amp; arcade labs** are committed and synced in 
 | 16 | **[Debug My Broken ATE Bench](https://kiranshivakumar.com/bench-debug.html)** | `bench-debug.html` | Playable **4-level fault-finding escape room**: Tata Power 5 kV coil, GACL 19× GM10 Modbus freeze, ISRO PNA-X `-113` SCPI error, and Ducom oil-bulge focus. |
 | 17 | **[19-Inch ATE Rack Configurator](https://kiranshivakumar.com/rack-builder.html)** | `rack-builder.html` | Drag-and-snap **6U hardware rack builder** auto-generating a live SVG wiring bus diagram, power/U budget &amp; downloadable `.txt` engineering spec. |
 | 18 | **[Phone → Desktop QR Wireless Remote](https://kiranshivakumar.com/remote.html)** | `remote.html` | Offline ISO/IEC 18004 pure-JS QR code (OpenCV verified) turning **any phone into a wireless Joystick, Rotary Dial &amp; 5 kV E-Stop** driving `slam.html`, `twin3d.html`, and `scope.html` across tabs **and across Wi-Fi/5G** via Cloudflare Worker KV (`/api/remote`). |
-| 19 | **[3D Exploded Mechatronics Twin](https://kiranshivakumar.com/twin3d.html)** | `twin3d.html` | Real **12-solid Build123d / OpenCASCADE 7.9.3** tribology fixture (`6,945` tris, `1,536.5 g` real metrology, downloadable **`assets/cad/tribology_fixture.step`**). Zero-CDN back-face-culled 3D viewer (`0%` idle CPU) with **Explode 0–100%**, **X-Plane Slice**, and analytical **Euler–Bernoulli bending stress heatmap** (`σ = M·c/I`). |
+| 19 | **[3D Exploded Mechatronics Twin](https://kiranshivakumar.com/twin3d.html)** | `twin3d.html` | **3 real Build123d / OpenCASCADE 7.9.3 assemblies** with downloadable `.STEP` files: **Tribology Fixture** (`tribology_fixture.step`, 12 solids, analytical Euler–Bernoulli bending stress `σ = M·c/I`), **ISRO-Style Dual-Axis RF Antenna Gimbal** (`rf_gimbal.step`, 9 parts, Az/El kinematics, Polar Sky Plot, LEO/GEO pass &amp; Friis link budget), and **Parallel-Jaw Servo Gripper** (`gripper.step`, 8 parts, jaw stroke &amp; pinch force). Zero-CDN back-face-culled viewer (`0%` idle CPU). |
 | 20 | **[Pocket Oscilloscope &amp; Live Mic FFT](https://kiranshivakumar.com/scope.html)** | `scope.html` | Real Web Audio API dual-trace oscilloscope with **rising/falling Trigger Lock**, **2048-pt Hann FFT**, **THD %**, musical pitch readout, built-in function generator, PNG capture &amp; **Sonic Echo Chirp** distance ping. |
 | 21 | **[Field Engineer Rush (60s Chaos Game)](https://kiranshivakumar.com/field-rush.html)** | `field-rush.html` | WarioWare-style **8 frantic 5-second emergencies** (5 kV arc flash, dropped COM4, frozen Modbus node, SCPI `-113`, oil-bulge focus, ground torque, client walk-in, filter coffee save) with Web Audio SFX &amp; downloadable **Field Survivor Badge PNG**. |
 | 22 | **[Instant ATE Architecture Generator](https://kiranshivakumar.com/arch-gen.html)** | `arch-gen.html` | Type *any* test problem (e.g., *800 V EV battery*, *ISRO RF sweep*, *automated masala chai*) → generates a **6-tier signal-flow SVG**, Rack-U &amp; power budget, BOM markdown &amp; SVG/PNG export. |
@@ -85,6 +85,9 @@ Open **[kiranshivakumar.com/fun.html](https://kiranshivakumar.com/fun.html)** fo
 
 ## ✨ Site-Wide Features
 
+- **Living Portfolio Soul v2 (`assets/living-soul.js`):** Cursor-following SVG companion orb with 9 animated moods (`happy`, `dizzy`, `sleepy`, `curious`, `hurt`, `excited`, `suspicious`, `proud`, `shy`), 12 zero-lag behavioral sensors (scroll speed, slow reading, skipped sections, backtracking, idle, tab-switch, exit-intent, copy, CTA hovers, poking), opt-in Web Audio synth voice chirps, **Visit Diary**, `Witty / Polite / Quiet` toggle, and cross-lab event bridge (`window.ksSoulEvent`).
+- **6-Act Proof-First Reorganization &amp; Right-Edge Chapter Rail (`index.html`):** Single-row hero controls, Guided 3-Path Strip above stats, proof-first ordering (`Projects → Experience → About → 4 Flagship Labs`), clean Corporate mode (hides `#luffyBotFab` by default), and a 6-dot glowing chapter rail (`#ksChapterRail`).
+- **Unified Top Arcade Shelf (`fun.html`):** Features all 7 playable games (`Magic-Smoke Escape`, `LiDAR Bot Sumo`, `SCPI Synth`, `Cable Hell`, `Mission Control`, `Field Rush`, `2P Bench Race`) with saved local high-score medals.
 - **4-Crew Interactive Video Tour (`index.html#portfolioVideoTour`):** `3:01` animated cinema featuring Luffy, Zoro, Nami &amp; Franky with neural voiceovers in **English, Hindi, Kannada &amp; Tamil**, word-by-word karaoke subtitles, speed toggle (`1×/1.25×/1.5×`), clickable active speaker guide, `⚡ Gear 5 Spark!` reactions, and dual on-video hotspots.
 - **Executive ↔ 2 AM War Story X-Ray Curtain (`assets/xray-curtain.js`):** Full `0%–100%` draggable before/after slider on `index.html` &amp; `cases.html` with `Executive` / `50/50` / `2 AM Story` quick-snap pills and keyboard arrows.
 - **Voice-Controlled Navigation (`assets/voice-nav.js`):** Floating **`🎙️`** mic pill on `index.html`, `labs.html`, and `fun.html` (Web Speech API + typed fallback). Say *"Open 3D twin"*, *"LabVIEW quiz"*, *"Bench race"*, *"Show ISRO"*, or *"Match my JD"*.
@@ -106,9 +109,24 @@ kiranshivakumar.com/
 ├── index.html                        # Portfolio home (4-Crew Video Tour, X-Ray Curtain, JD Matcher)
 ├── labs.html                         # Directory hub for all 32 standalone browser & arcade labs
 ├── fun.html                          # Play Lab v2 (Grand Line RPG, Drift, Simon, Whack-a-Bug, XP)
-├── twin3d.html                       # Real Build123d 3D CAD viewer + analytical stress heatmap
+├── twin3d.html                       # 3 real Build123d 3D CAD twins (Tribology, RF Gimbal, Gripper)
 ├── assets/cad/tribology_fixture.step # Real ISO 10303-21 STEP CAD assembly (12 solids)
-├── assets/cad/mechatronics_twin.json # Compact mesh + real OCCT volume/mass metadata
+├── assets/cad/rf_gimbal.step         # Dual-axis RF antenna gimbal STEP (9 parts)
+├── assets/cad/gripper.step           # Parallel-jaw servo gripper STEP (8 parts)
+├── assets/cad/*.json                 # Compact meshes + real OCCT volume/mass metadata
+├── device-agent/bench_bridge.py      # Localhost SCPI/Serial/Modbus TCP HTTP bridge (127.0.0.1:8765)
+├── bench-live.html                   # Live SCPI/Modbus instrument console + strip chart + CSV
+├── pid-lab.html                      # RK2 ODE PID tuning lab + LabVIEW/ST/Python codegen
+├── seq-lab.html                      # Mini TestStand Setup/Main/Cleanup sequencer + Cpk reports
+├── logic-lab.html                    # UART / SPI / I2C / Modbus RTU CRC-16 logic analyzer
+├── rf-smith.html                     # RF Smith Chart & Touchstone .s1p/.s2p L-match studio
+├── cable-hell.html                   # 3-level 19-inch ATE rack EMI cable-routing arcade
+├── scpi-synth.html                   # 16-step low-latency Web Audio beatbox + .WAV export
+├── mission-ctrl.html                 # T-60s Launch Sim with T-22s anomalies & deluge abort
+├── lidar-sumo.html                   # 60 Hz fixed-timestep 1P AI / 2P robot sumo arena
+├── chip-escape.html                  # 90s Magic-Smoke hardware escape room + PNG cert
+├── assets/living-soul.js             # Sentient companion v2 (moods, diary, chirps, cross-lab bridge)
+├── assets/lv-graph.js                # Interactive SubVI & .ctl call-graph / blast-radius explorer
 ├── remote.html                       # OpenCV-verified QR Phone ↔ Desktop remote controller
 ├── assets/remote-bus.js              # BroadcastChannel + Cloudflare Worker KV relay client
 ├── scope.html                        # Live Mic dual-trace oscilloscope, FFT, THD% & echo chirp
@@ -121,8 +139,8 @@ kiranshivakumar.com/
 ├── assets/og-*.png                   # Custom 1200×630 Open Graph preview cards
 ├── assets/kiran-card-qr.png          # OpenCV-verified QR for kiranshivakumar.com/card.html
 ├── cloudflare-worker/dost-proxy-worker.js # Edge AI + KV Sync + /api/remote relay worker
-├── lab-nav.js / sw.js / sitemap.xml  # Cross-lab switcher, PWA cache (ks-labs-v63) & SEO map
-└── resume.html / KIRAN_SHIVAKUMAR_RESUME.pdf
+├── lab-nav.js / sw.js / sitemap.xml  # Cross-lab switcher, PWA cache (ks-labs-v76) & SEO map
+└── resume.html / resume.pdf / KIRAN_SHIVAKUMAR_RESUME.pdf
 ```
 
 ---
