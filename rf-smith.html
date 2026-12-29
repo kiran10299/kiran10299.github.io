@@ -32,8 +32,8 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.5re
 .btn.primary{background:linear-gradient(135deg,#0891b2,#7c3aed);border:0;color:#fff}
 .spacer{flex:1}
 main{max-width:1360px;margin:0 auto;padding:1rem 1.05rem 2rem;display:grid;grid-template-columns:minmax(310px,1fr) minmax(0,1.25fr);gap:1rem;align-items:start}
-@media(max-width:960px){main{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.95rem;display:flex;flex-direction:column;gap:.75rem}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}}
+.card{min-width:0;max-width:100%;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.95rem;display:flex;flex-direction:column;gap:.75rem}
 .ct{font-family:'JetBrains Mono';font-size:.67rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
 #smithCv{width:100%;max-width:460px;aspect-ratio:1/1;margin:0 auto;background:#040812;border:1px solid rgba(56,189,248,.22);border-radius:12px;display:block}
 #s11Cv{width:100%;height:220px;background:#040812;border:1px solid rgba(56,189,248,.22);border-radius:10px;display:block}

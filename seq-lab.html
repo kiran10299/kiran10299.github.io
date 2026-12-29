@@ -40,8 +40,8 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.5re
 .pill.sim{border-color:var(--warn);color:#fde047}
 
 main{max-width:1380px;margin:0 auto;padding:1rem 1.05rem 2.2rem;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:1rem;align-items:start}
-@media(max-width:1020px){main{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.95rem;display:flex;flex-direction:column;gap:.75rem}
+@media(max-width:1020px){main{grid-template-columns:minmax(0,1fr)}}
+.card{min-width:0;max-width:100%;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.95rem;display:flex;flex-direction:column;gap:.75rem}
 .ct{font-family:'JetBrains Mono';font-size:.67rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
 
 .toolbar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
