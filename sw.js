@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ks-labs-v73';
+const CACHE_NAME = 'ks-labs-v74';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const CORE_SHELL = [
   './cable-hell.html',
   './scpi-synth.html',
   './mission-ctrl.html',
+  './lidar-sumo.html',
   './assets/cad/gripper.json',
   './pid-lab.html',
   './assets/voice-nav.js',

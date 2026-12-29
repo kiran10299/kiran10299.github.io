@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LiDAR Bot Sumo — 60 FPS Zero-Latency 2P Arena | Kiran Shivakumar</title>
+<meta name="description" content="Ultra-low-latency 60 FPS robot sumo arcade: battle a smart LiDAR AI or play 2P local (WASD vs Arrows) with raycast LiDAR cones, elastic knockback physics, sparks &amp; best-of-3 rounds!" />
+<link rel="canonical" href="https://kiranshivakumar.com/lidar-sumo.html" />
+<meta property="og:title" content="LiDAR Bot Sumo — 60 FPS 2P Arena | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/lidar-sumo.html" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.16);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--c2:#f43f5e;--ok:#34d399;--warn:#facc15}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.58rem 1.05rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.56rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#22d3ee,#f43f5e);color:#fff;display:grid;place-items:center;font-weight:800}
+.brand b{font-family:'Space Grotesk';font-size:.98rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.62rem;color:var(--c1)}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .72rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.75rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:rgba(34,211,238,.55)}
+.btn.ok{background:rgba(52,211,153,.18);border-color:var(--ok);color:#6ee7b7}
+.spacer{flex:1}
+main{max-width:1180px;margin:0 auto;padding:1rem;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1rem;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{min-width:0;max-width:100%;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.95rem;display:flex;flex-direction:column;gap:.75rem}
+#arenaCv{width:100%;max-width:600px;aspect-ratio:1/1;margin:0 auto;background:#040812;border:2px solid rgba(56,189,248,.28);border-radius:14px;display:block;touch-action:none}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;text-align:center}
+.sbox{background:#060c18;border:1px solid var(--border);border-radius:10px;padding:.65rem}
+.sbox small{font-family:'JetBrains Mono';font-size:.62rem;color:var(--muted);display:block}
+.sbox b{font-family:'Space Grotesk';font-size:2rem}
+.banner{padding:.65rem .8rem;border-radius:10px;border:1px solid var(--border);background:#060c18;font-family:'Space Grotesk';font-weight:700;text-align:center;font-size:.98rem}
+.keys{font-family:'JetBrains Mono';font-size:.7rem;line-height:1.65;color:#cbd5e1;background:#060c18;border:1px solid var(--border);border-radius:10px;padding:.65rem .8rem}
+.touch-pad{display:none;justify-content:center;gap:10px;margin-top:4px}
+@media(hover:none) and (pointer:coarse){.touch-pad{display:flex}}
+.tbtn{width:46px;height:46px;border-radius:10px;border:1px solid var(--border);background:#0f172a;font-weight:700;font-size:1.1rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic"><i class="fas fa-robot"></i></div>
+    <div><b>LiDAR Bot Sumo Arena</b><small>60 FPS · FIXED-TIMESTEP PHYSICS · BEST OF 3</small></div>
+  </div>
+  <select id="modeSel" class="btn" style="background:#0f172a;border-color:rgba(34,211,238,.45)">
+    <option value="ai">1P vs Smart LiDAR AI</option>
+    <option value="2p">2P Local (WASD vs Arrows)</option>
+  </select>
+  <button type="button" class="btn ok" id="btnReset"><i class="fas fa-rotate-left"></i> New Match</button>
+  <div class="spacer"></div>
+  <a href="fun.html" class="btn"><i class="fas fa-gamepad"></i> Play Lab</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <section class="card">
+    <canvas id="arenaCv" width="600" height="600"></canvas>
+    <div class="touch-pad">
+      <button type="button" class="tbtn" data-k="a">⟲</button>
+      <button type="button" class="tbtn" data-k="w">▲</button>
+      <button type="button" class="tbtn" data-k="s">▼</button>
+      <button type="button" class="tbtn" data-k="d">⟳</button>
+    </div>
+  </section>
+
+  <aside class="card">
+    <div class="banner" id="banner">PUSH YOUR RIVAL OUT OF THE RING!</div>
+    <div class="score">
+      <div class="sbox" style="border-color:rgba(34,211,238,.45)"><small>BOT 1 (CYAN)</small><b id="sc1" style="color:var(--c1)">0</b></div>
+      <div class="sbox" style="border-color:rgba(244,63,94,.45)"><small>BOT 2 (RED)</small><b id="sc2" style="color:var(--c2)">0</b></div>
+    </div>
+    <div class="keys">
+      <b style="color:#22d3ee">Bot 1 (P1):</b> <code>W/S</code> Drive · <code>A/D</code> Steer · <code>Shift</code> Boost<br>
+      <b style="color:#f43f5e">Bot 2 (P2):</b> <code>↑/↓</code> Drive · <code>←/→</code> Steer · <code>/</code> Boost<br>
+      <span style="color:#94a3b8">Boost recharges fast — time collisions at full speed to send your rival flying!</span>
+    </div>
+    <div class="keys" id="fpsInfo" style="color:#34d399;text-align:center">Fixed 60 Hz step · Zero alloc loop</div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  const cv = document.getElementById('arenaCv'), ctx = cv.getContext('2d');
+  const CX = 300, CY = 300, RING_R = 250, BOT_R = 24;
+  const keys = Object.create(null);
+  let mode = 'ai', score = [0, 0], roundPause = 0, matchOver = false, audioCtx = null;
+
+  const bots = [
+    { x: 195, y: 300, vx: 0, vy: 0, ang: 0, col: '#22d3ee', boost: 100 },
+    { x: 405, y: 300, vx: 0, vy: 0, ang: Math.PI, col: '#f43f5e', boost: 100 }
+  ];
+  const sparks = []; // lightweight pooled array
+
+  function sfx(freq, dur = 0.08, type = 'triangle', vol = 0.09) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.value = vol;
+      o.connect(g); g.connect(audioCtx.destination); o.start();
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.stop(audioCtx.currentTime + dur);
+    } catch {}
+  }
+
+  function emitSparks(x, y, col, n = 10) {
+    for (let i = 0; i < n; i++) {
+      if (sparks.length > 80) break;
+      const a = Math.random() * Math.PI * 2, spd = 90 + Math.random() * 190;
+      sparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 0.35 + Math.random() * 0.25, col });
+    }
+  }
+
+  function resetRound() {
+    bots[0].x = 195; bots[0].y = 300; bots[0].vx = 0; bots[0].vy = 0; bots[0].ang = 0; bots[0].boost = 100;
+    bots[1].x = 405; bots[1].y = 300; bots[1].vx = 0; bots[1].vy = 0; bots[1].ang = Math.PI; bots[1].boost = 100;
+  }
+  function resetMatch() {
+    score = [0, 0]; matchOver = false; roundPause = 0; sparks.length = 0;
+    document.getElementById('sc1').textContent = '0';
+    document.getElementById('sc2').textContent = '0';
+    document.getElementById('banner').textContent = 'PUSH YOUR RIVAL OUT OF THE RING!';
+    resetRound();
+  }
+
+  function applyCtrl(b, thr, turn, bst, dt) {
+    b.ang += turn * 3.7 * dt;
+    let accel = thr * 520;
+    if (bst && b.boost > 8 && thr !== 0) {
+      accel *= 1.95; b.boost = Math.max(0, b.boost - 120 * dt);
+    } else {
+      b.boost = Math.min(100, b.boost + 34 * dt);
+    }
+    b.vx += Math.cos(b.ang) * accel * dt;
+    b.vy += Math.sin(b.ang) * accel * dt;
+  }
+
+  function stepPhysics(dt) {
+    if (matchOver) return;
+    if (roundPause > 0) { roundPause -= dt; if (roundPause <= 0) { resetRound(); document.getElementById('banner').textContent = 'FIGHT!'; } return; }
+
+    // P1 keyboard (zero input latency — read straight from live key map)
+    const p1Thr = (keys.w ? 1 : 0) - (keys.s ? 1 : 0);
+    const p1Trn = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+    applyCtrl(bots[0], p1Thr, p1Trn, !!keys.shift, dt);
+
+    // P2 keyboard or Smart LiDAR AI
+    if (mode === '2p') {
+      const p2Thr = (keys.arrowup ? 1 : 0) - (keys.arrowdown ? 1 : 0);
+      const p2Trn = (keys.arrowright ? 1 : 0) - (keys.arrowleft ? 1 : 0);
+      applyCtrl(bots[1], p2Thr, p2Trn, !!keys['/'], dt);
+    } else {
+      const me = bots[1], tgt = bots[0];
+      const dRing = Math.hypot(me.x - CX, me.y - CY);
+      const tx = dRing > RING_R - 58 ? CX : tgt.x;
+      const ty = dRing > RING_R - 58 ? CY : tgt.y;
+      let diff = Math.atan2(ty - me.y, tx - me.x) - me.ang;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      const turn = Math.max(-1, Math.min(1, diff * 2.8));
+      const thr = Math.abs(diff) < 1.1 ? 0.92 : 0.35;
+      const dist = Math.hypot(tgt.x - me.x, tgt.y - me.y);
+      applyCtrl(me, thr, turn, dist < 130 && Math.abs(diff) < 0.35, dt);
+    }
+
+    // Integrate + damping
+    const drag = Math.pow(0.08, dt);
+    for (let i = 0; i < 2; i++) {
+      const b = bots[i];
+      b.vx *= drag; b.vy *= drag;
+      b.x += b.vx * dt; b.y += b.vy * dt;
+    }
+
+    // Elastic bot-vs-bot collision
+    const dx = bots[1].x - bots[0].x, dy = bots[1].y - bots[0].y;
+    const dist = Math.hypot(dx, dy) || 0.001;
+    if (dist < BOT_R * 2) {
+      const nx = dx / dist, ny = dy / dist;
+      const overlap = (BOT_R * 2 - dist) * 0.5;
+      bots[0].x -= nx * overlap; bots[0].y -= ny * overlap;
+      bots[1].x += nx * overlap; bots[1].y += ny * overlap;
+      const rvx = bots[1].vx - bots[0].vx, rvy = bots[1].vy - bots[0].vy;
+      const vn = rvx * nx + rvy * ny;
+      if (vn < 0) {
+        const j = -1.78 * vn * 0.5;
+        bots[0].vx -= j * nx; bots[0].vy -= j * ny;
+        bots[1].vx += j * nx; bots[1].vy += j * ny;
+        emitSparks((bots[0].x + bots[1].x) * 0.5, (bots[0].y + bots[1].y) * 0.5, '#facc15', 12);
+        sfx(120 + Math.min(240, Math.abs(vn) * 0.5), 0.09, 'sawtooth', 0.09);
+      }
+    }
+
+    // Sparks
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+      if (s.life <= 0) sparks.splice(i, 1);
+    }
+
+    // Ring-out detection
+    for (let i = 0; i < 2; i++) {
+      if (Math.hypot(bots[i].x - CX, bots[i].y - CY) > RING_R + 6) {
+        const win = 1 - i;
+        score[win]++;
+        document.getElementById('sc1').textContent = score[0];
+        document.getElementById('sc2').textContent = score[1];
+        emitSparks(bots[i].x, bots[i].y, bots[i].col, 24);
+        sfx(win === 0 ? 520 : 210, 0.25, 'square', 0.08);
+        if (score[win] >= 3) {
+          matchOver = true;
+          document.getElementById('banner').textContent = `🏆 BOT ${win + 1} (${win === 0 ? 'CYAN' : 'RED'}) WINS THE MATCH!`;
+        } else {
+          roundPause = 1.1;
+          document.getElementById('banner').textContent = `RING OUT! +1 to BOT ${win + 1}`;
+        }
+        break;
+      }
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = '#040812'; ctx.fillRect(0, 0, 600, 600);
+    // Sumo Dohyo ring
+    ctx.fillStyle = '#0d1526'; ctx.beginPath(); ctx.arc(CX, CY, RING_R, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.strokeStyle = 'rgba(56,189,248,0.18)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(CX, CY, 110, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(CX - 34, CY); ctx.lineTo(CX + 34, CY); ctx.moveTo(CX, CY - 34); ctx.lineTo(CX, CY + 34); ctx.stroke();
+
+    // LiDAR cones + bots
+    for (let i = 0; i < 2; i++) {
+      const b = bots[i];
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang);
+      // Raycast-style LiDAR scan wedge
+      ctx.fillStyle = i === 0 ? 'rgba(34,211,238,0.13)' : 'rgba(244,63,94,0.13)';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 125, -0.45, 0.45); ctx.closePath(); ctx.fill();
+      // Chassis + wedge plow
+      ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(0, 0, BOT_R, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0b1222'; ctx.beginPath(); ctx.arc(0, 0, BOT_R - 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(BOT_R - 6, -15, 7, 30);
+      // Boost arc
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, BOT_R + 5, -Math.PI/2, -Math.PI/2 + (Math.PI * 2) * (b.boost / 100)); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Sparks
+    for (let i = 0; i < sparks.length; i++) {
+      const s = sparks[i];
+      ctx.fillStyle = s.col; ctx.fillRect(s.x - 2, s.y - 2, 4, 4);
+    }
+  }
+
+  let lastTs = performance.now(), acc = 0, frames = 0, fpsTs = lastTs;
+  const STEP = 1 / 60;
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+    acc += dt;
+    while (acc >= STEP) { stepPhysics(STEP); acc -= STEP; }
+    draw();
+    frames++;
+    if (ts - fpsTs >= 600) {
+      document.getElementById('fpsInfo').textContent = `${Math.round(frames * 1000 / (ts - fpsTs))} FPS · Fixed 60 Hz · 0 GC`;
+      frames = 0; fpsTs = ts;
+    }
+  }
+
+  addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+    keys[k] = true;
+  }, { passive: false });
+  addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+  document.querySelectorAll('.tbtn').forEach(b => {
+    const k = b.dataset.k;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; });
+    b.addEventListener('pointerup', () => { keys[k] = false; });
+    b.addEventListener('pointercancel', () => { keys[k] = false; });
+  });
+  document.getElementById('modeSel').onchange = e => { mode = e.target.value; resetMatch(); };
+  document.getElementById('btnReset').onclick = resetMatch;
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

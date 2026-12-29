@@ -55,7 +55,8 @@ main{max-width:1240px;margin:0 auto;padding:1rem;display:grid;gap:1rem}
     <div><b>SCPI Synth &amp; Relay Beatbox</b><small>16-STEP WEB AUDIO HARDWARE SEQUENCER</small></div>
   </div>
   <button type="button" class="btn ok" id="btnPlay"><i class="fas fa-play"></i> Play Beat</button>
-  <label class="btn" style="gap:8px">BPM <input id="bpmIn" type="range" min="70" max="160" value="118" style="width:82px;accent-color:#22d3ee" /><output id="oBpm" style="font-family:JetBrains Mono;color:#22d3ee">118</output></label>
+  <label class="btn" style="gap:8px">BPM <input id="bpmIn" type="range" min="70" max="160" value="118" style="width:76px;accent-color:#22d3ee" /><output id="oBpm" style="font-family:JetBrains Mono;color:#22d3ee">118</output></label>
+  <label class="btn" style="gap:6px">Swing <input id="swingIn" type="range" min="0" max="45" value="8" style="width:60px;accent-color:#facc15" /><output id="oSw" style="font-family:JetBrains Mono;color:#facc15">8%</output></label>
   <select id="presetSel" class="btn" style="background:#0f172a;border-color:rgba(168,85,247,.5)">
     <option value="techno">ATE Rack Techno</option>
     <option value="lofi">Bengaluru 2 AM Lo-Fi</option>
@@ -75,7 +76,7 @@ main{max-width:1240px;margin:0 auto;padding:1rem;display:grid;gap:1rem}
     <div class="grid-scroll">
       <div class="seq-grid" id="seqGrid"></div>
     </div>
-    <p style="font-size:.73rem;color:var(--muted)">100% synthesized in real time via Web Audio API (zero audio sample downloads!). Export renders a crisp <b>1-bar stereo 16-bit PCM `.WAV`</b> straight from <code>OfflineAudioContext</code>.</p>
+    <p style="font-size:.73rem;color:var(--muted)">Sample-accurate <b>Web Audio Lookahead Scheduler</b> (zero <code>setInterval</code> jitter!) + pre-buffered noise for zero-GC hi-hats. Tap keys <b>A S D F G H</b> to jam live, or export a <b>16-bit PCM `.WAV`</b> loop straight from <code>OfflineAudioContext</code>.</p>
   </section>
 </main>
 
@@ -97,14 +98,23 @@ main{max-width:1240px;margin:0 auto;padding:1rem;display:grid;gap:1rem}
   };
 
   let grid = PRESETS.techno.map(r => r.slice());
-  let playing = false, step = 0, timer = null, audioCtx = null, analyser = null;
+  let playing = false, step = 0, nextNoteTime = 0, schedTimer = null, audioCtx = null, analyser = null;
+  let noiseBuf = null, scopeData = null;
   const seqGrid = document.getElementById('seqGrid'), scopeCv = document.getElementById('scopeCv'), sCtx = scopeCv.getContext('2d');
+  const padEls = Array.from({ length: 16 }, () => []);
+  const KEY_MAP = { a: 0, s: 1, d: 2, f: 3, g: 4, h: 5 };
 
   function ensureAudio() {
     if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      analyser = audioCtx.createAnalyser(); analyser.fftSize = 512;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+      analyser = audioCtx.createAnalyser(); analyser.fftSize = 256;
+      scopeData = new Uint8Array(analyser.frequencyBinCount);
       analyser.connect(audioCtx.destination);
+      // Pre-generate reusable white-noise buffer (zero GC per hi-hat!)
+      const nLen = Math.ceil(audioCtx.sampleRate * 0.045);
+      noiseBuf = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
+      const nd = noiseBuf.getChannelData(0);
+      for (let i = 0; i < nLen; i++) nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (nLen * 0.28));
     }
     if (audioCtx.state === 'suspended') audioCtx.resume();
   }
@@ -116,8 +126,12 @@ main{max-width:1240px;margin:0 auto;padding:1rem;display:grid;gap:1rem}
       g.gain.setValueAtTime(0.75, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
       o.connect(g); g.connect(dest); o.start(t); o.stop(t + 0.2);
     } else if (id === 'hat') {
-      const buf = ctx.createBuffer(1, ctx.sampleRate * 0.04, ctx.sampleRate), d = buf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.28));
+      let buf = (ctx === audioCtx && noiseBuf) ? noiseBuf : null;
+      if (!buf) {
+        buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.045), ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.28));
+      }
       const src = ctx.createBufferSource(); src.buffer = buf;
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5200;
       const g = ctx.createGain(); g.gain.value = 0.24;
@@ -149,10 +163,12 @@ main{max-width:1240px;margin:0 auto;padding:1rem;display:grid;gap:1rem}
 
   function buildGrid() {
     seqGrid.innerHTML = '';
+    for (let i = 0; i < 16; i++) padEls[i].length = 0;
+    const keys = ['A','S','D','F','G','H'];
     TRACKS.forEach((tr, ti) => {
       const lbl = document.createElement('div');
       lbl.className = 'lbl';
-      lbl.innerHTML = `<span style="background:${tr.col}"></span>${tr.name}`;
+      lbl.innerHTML = `<span style="background:${tr.col}"></span>${tr.name} <small style="color:#64748b;margin-left:auto">[${keys[ti]}]</small>`;
       lbl.onclick = () => { ensureAudio(); triggerVoice(audioCtx, analyser, tr.id, audioCtx.currentTime, 0); };
       seqGrid.appendChild(lbl);
       for (let si = 0; si < 16; si++) {
@@ -167,18 +183,34 @@ main{max-width:1240px;margin:0 auto;padding:1rem;display:grid;gap:1rem}
           b.style.background = grid[ti][si] ? tr.col : '';
           if (grid[ti][si]) { ensureAudio(); triggerVoice(audioCtx, analyser, tr.id, audioCtx.currentTime, si); }
         };
+        padEls[si].push(b);
         seqGrid.appendChild(b);
       }
     });
   }
 
-  function tick() {
-    const pads = seqGrid.querySelectorAll('.pad');
-    pads.forEach(p => p.classList.toggle('head', +p.dataset.s === step));
-    const t = audioCtx.currentTime + 0.02;
-    TRACKS.forEach((tr, ti) => { if (grid[ti][step]) triggerVoice(audioCtx, analyser, tr.id, t, step); });
-    document.getElementById('stepInfo').textContent = `Step ${step + 1} / 16 · ${document.getElementById('bpmIn').value} BPM`;
-    step = (step + 1) % 16;
+  let lastVisStep = -1;
+  function scheduleAhead() {
+    if (!playing || !audioCtx) return;
+    const bpm = +document.getElementById('bpmIn').value;
+    const swing = (+document.getElementById('swingIn').value) / 100;
+    const baseStep = 60 / bpm / 4;
+    while (nextNoteTime < audioCtx.currentTime + 0.10) {
+      const s = step;
+      const offset = (s % 2 === 1) ? baseStep * swing : 0;
+      const playAt = nextNoteTime + offset;
+      TRACKS.forEach((tr, ti) => { if (grid[ti][s]) triggerVoice(audioCtx, analyser, tr.id, playAt, s); });
+      const delayMs = Math.max(0, (playAt - audioCtx.currentTime) * 1000);
+      setTimeout(() => {
+        if (!playing) return;
+        if (lastVisStep >= 0) padEls[lastVisStep].forEach(p => p.classList.remove('head'));
+        padEls[s].forEach(p => p.classList.add('head'));
+        lastVisStep = s;
+        document.getElementById('stepInfo').textContent = `Step ${s + 1}/16 · ${bpm} BPM · Low-Latency Lookahead`;
+      }, delayMs);
+      nextNoteTime += baseStep;
+      step = (step + 1) % 16;
+    }
   }
 
   function setPlaying(on) {
@@ -186,35 +218,45 @@ main{max-width:1240px;margin:0 auto;padding:1rem;display:grid;gap:1rem}
     const btn = document.getElementById('btnPlay');
     btn.innerHTML = on ? '<i class="fas fa-stop"></i> Stop' : '<i class="fas fa-play"></i> Play Beat';
     btn.className = on ? 'btn err' : 'btn ok';
-    clearInterval(timer);
+    clearInterval(schedTimer);
     if (on) {
-      ensureAudio(); step = 0;
-      const ms = (60 / +document.getElementById('bpmIn').value / 4) * 1000;
-      tick(); timer = setInterval(tick, ms);
+      ensureAudio(); step = 0; nextNoteTime = audioCtx.currentTime + 0.03;
+      scheduleAhead();
+      schedTimer = setInterval(scheduleAhead, 25);
+    } else if (lastVisStep >= 0) {
+      padEls[lastVisStep].forEach(p => p.classList.remove('head'));
+      lastVisStep = -1;
     }
   }
 
   function drawScope() {
     requestAnimationFrame(drawScope);
+    if (!playing && !analyser) return;
     const w = scopeCv.width, h = scopeCv.height;
     sCtx.fillStyle = '#040812'; sCtx.fillRect(0, 0, w, h);
     sCtx.strokeStyle = 'rgba(56,189,248,0.12)'; sCtx.beginPath(); sCtx.moveTo(0, h/2); sCtx.lineTo(w, h/2); sCtx.stroke();
-    if (!analyser) return;
-    const data = new Uint8Array(analyser.frequencyBinCount);
-    analyser.getByteTimeDomainData(data);
+    if (!analyser || !scopeData) return;
+    analyser.getByteTimeDomainData(scopeData);
     sCtx.strokeStyle = '#22d3ee'; sCtx.lineWidth = 2.2; sCtx.beginPath();
-    data.forEach((v, i) => {
-      const x = (w * i) / (data.length - 1), y = (v / 255) * h;
+    for (let i = 0; i < scopeData.length; i++) {
+      const x = (w * i) / (scopeData.length - 1), y = (scopeData[i] / 255) * h;
       if (i === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
-    });
+    }
     sCtx.stroke();
   }
 
+  document.addEventListener('keydown', e => {
+    if (e.repeat || e.target.tagName === 'INPUT') return;
+    const ti = KEY_MAP[e.key.toLowerCase()];
+    if (ti !== undefined) {
+      ensureAudio();
+      triggerVoice(audioCtx, analyser, TRACKS[ti].id, audioCtx.currentTime, step);
+    }
+  });
+
   document.getElementById('btnPlay').onclick = () => setPlaying(!playing);
-  document.getElementById('bpmIn').oninput = e => {
-    document.getElementById('oBpm').textContent = e.target.value;
-    if (playing) { clearInterval(timer); timer = setInterval(tick, (60 / +e.target.value / 4) * 1000); }
-  };
+  document.getElementById('bpmIn').oninput = e => { document.getElementById('oBpm').textContent = e.target.value; };
+  document.getElementById('swingIn').oninput = e => { document.getElementById('oSw').textContent = `${e.target.value}%`; };
   document.getElementById('presetSel').onchange = e => { grid = PRESETS[e.target.value].map(r => r.slice()); buildGrid(); };
 
   document.getElementById('btnWav').onclick = async () => {

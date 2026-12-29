@@ -62,6 +62,7 @@ All **30 standalone engineering &amp; arcade labs** are committed and synced in 
 | 28 | **[Cable Hell — EMI Routing Arcade](https://kiranshivakumar.com/cable-hell.html)** | `cable-hell.html` | 3-level 19-inch ATE rack cable-routing puzzle: route 5 kV HV, RF SMA, RS-485 &amp; 24 V DC without EMI crosstalk sparks! |
 | 29 | **[SCPI Synth &amp; Relay Beatbox](https://kiranshivakumar.com/scpi-synth.html)** | `scpi-synth.html` | 16-step Web Audio hardware drum machine (5 kV Contactor, Keysight `-113`, Relay Hi-Hat, NEMA Stepper) with live scope &amp; 16-bit `.WAV` export. |
 | 30 | **[Mission Control Room (Launch Sim)](https://kiranshivakumar.com/mission-ctrl.html)** | `mission-ctrl.html` | ISRO-style `T−60 s` terminal countdown arcade: clear random `T−22 s` faults across `PROP / RF-LOCK / AVIONICS / RANGE` for **LIFTOFF**, or slam **ABORT + Pad Deluge**. |
+| 31 | **[LiDAR Bot Sumo Arena](https://kiranshivakumar.com/lidar-sumo.html)** | `lidar-sumo.html` | Zero-latency **60 Hz fixed-timestep** sumo duel (1P vs LiDAR AI or 2P local `WASD` vs Arrows) with boost rings, elastic knockback &amp; best-of-3 rounds. |
 
 > **Plus Bonus Experiences:**
 > - **[LabVIEW Block Diagram Quiz &amp; Cert (`lv-quiz.html`)](https://kiranshivakumar.com/lv-quiz.html)** — 12 visual SVG traps (Junior / Mid / Senior / Full Gauntlet) with explanations &amp; downloadable **LabVIEW Readiness Certificate PNG**.
