@@ -19,7 +19,7 @@
     { re: /slam|lidar|robot/, msg: 'Opening 2D LiDAR SLAM Rover', go: 'slam.html' },
     { re: /vision|yolo|wear/, msg: 'Opening Live YOLOv5s Wear-Scar AI', go: 'vision.html' },
     { re: /plc|ladder|5 kv/, msg: 'Opening FX5U 5 kV PLC Ladder', go: 'plc-ladder.html' },
-    { re: /labs|all labs/, msg: 'Opening All 22 Interactive Labs', go: 'labs.html' },
+    { re: /labs|all labs/, msg: 'Opening All 31 Interactive Labs', go: 'labs.html' },
     { re: /case|story|before|after/, msg: 'Opening Before→After Case Studies', go: 'cases.html' },
     { re: /isro|project/, msg: 'Jumping to Industrial Projects', fn: () => { const e = document.getElementById('projects'); if (e) e.scrollIntoView({ behavior:'smooth' }); else location.href = 'index.html#projects'; } },
     { re: /video|tour/, msg: 'Scrolling to 4-Crew Video Tour', fn: () => { const e = document.getElementById('portfolioVideoTour'); if (e) e.scrollIntoView({ behavior:'smooth' }); else location.href = 'index.html#portfolioVideoTour'; } },
@@ -58,8 +58,8 @@
     b.textContent = '🎙️';
     const isMob = window.innerWidth <= 640;
     b.style.cssText = isMob
-      ? 'position:fixed;left:10px;bottom:14px;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(34,211,238,.55);background:rgba(9,16,32,.92);color:#e2e8f0;font-size:1rem;cursor:pointer;z-index:44;box-shadow:0 8px 20px rgba(0,0,0,.55);display:grid;place-items:center;opacity:.92'
-      : 'position:fixed;left:16px;bottom:72px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(34,211,238,.55);background:rgba(9,16,32,.92);color:#e2e8f0;font-size:1.15rem;cursor:pointer;z-index:44;box-shadow:0 10px 26px rgba(0,0,0,.5);display:grid;place-items:center;transition:.16s';
+      ? 'position:fixed;left:14px;bottom:68px;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(34,211,238,.55);background:rgba(9,16,32,.92);color:#e2e8f0;font-size:1rem;cursor:pointer;z-index:44;box-shadow:0 8px 20px rgba(0,0,0,.55);display:grid;place-items:center;opacity:.92'
+      : 'position:fixed;left:21px;bottom:84px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(34,211,238,.55);background:rgba(9,16,32,.92);color:#e2e8f0;font-size:1.15rem;cursor:pointer;z-index:44;box-shadow:0 10px 26px rgba(0,0,0,.5);display:grid;place-items:center;transition:.16s';
     b.onclick = () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {

@@ -430,8 +430,27 @@ html[data-theme=light] .lab-filter-btn.active,html[data-theme=light] .filter-btn
 #workbench .demo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:820px){#workbench .demo-grid{grid-template-columns:1fr}}
 @media(max-width:560px){#cmdPalBtn{padding:.34rem .55rem!important;font-size:.74rem!important;white-space:nowrap}}
-#toTop{right:1.55rem;bottom:6.35rem}
+#toTop{right:1.55rem;bottom:9.6rem}
 .nav-pill-btn{padding:.38rem .7rem!important;font-size:.8rem!important;display:inline-flex;align-items:center;gap:.38rem;white-space:nowrap}
+.guided-flow-wrap{display:flex;flex-direction:column;gap:.75rem;padding:1rem 1.1rem;border:1px solid rgba(56,189,248,.3)}
+.guided-flow-hdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+.guided-flow-hdr b{font-family:'Space Grotesk',sans-serif;font-size:1rem;color:var(--text)}
+.guided-flow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.gf-card{display:flex;flex-direction:column;gap:.38rem;padding:.85rem .95rem;border-radius:14px;border:1px solid var(--border);background:rgba(6,11,24,.55);transition:border-color .18s,transform .18s}
+.gf-card:hover{border-color:rgba(56,189,248,.55);transform:translateY(-2px)}
+.gf-card.gf-hi{border-color:rgba(52,211,153,.42)}
+.gf-card.gf-fun{border-color:rgba(250,204,21,.4)}
+.gf-kicker{font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--c1);font-weight:700}
+.gf-card.gf-hi .gf-kicker{color:#6ee7b7}
+.gf-card.gf-fun .gf-kicker{color:#fde047}
+.gf-card h3{font-family:'Space Grotesk',sans-serif;font-size:1.02rem;color:var(--text);margin:0}
+.gf-card p{font-size:.81rem;color:var(--muted);line-height:1.45;margin:0;flex:1}
+.gf-links{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.2rem}
+.gf-btn{display:inline-flex;align-items:center;gap:.32rem;padding:.34rem .68rem;border-radius:999px;border:1px solid rgba(56,189,248,.36);background:rgba(14,116,144,.16);color:#bae6fd;font:600 .73rem 'JetBrains Mono',monospace;cursor:pointer;text-decoration:none;transition:.16s}
+.gf-btn:hover{background:rgba(56,189,248,.24);color:#fff}
+.gf-btn.primary{background:linear-gradient(135deg,#0891b2,#7c3aed);border-color:transparent;color:#fff}
+@media(max-width:860px){.guided-flow-grid{grid-template-columns:1fr}}
+html[data-theme=light] .gf-card{background:rgba(241,245,249,.82)}
 .nav-pill-btn.sfx-on{border-color:rgba(16,185,129,.55)!important;color:#6ee7b7!important;background:rgba(16,185,129,.14)!important}
 @media(max-width:680px){.nav-pill-btn .sfx-lbl{display:none}}
 

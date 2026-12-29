@@ -26,15 +26,15 @@
 
 <link rel="manifest" href="manifest.json">
 <link rel="alternate" type="application/rss+xml" title="Kiran Shivakumar Engineering Blog" href="feed.xml">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://kiranshivakumar.com/#person","name":"Kiran Shivakumar","url":"https://kiranshivakumar.com/","sameAs":["https://github.com/kiran10299","https://www.linkedin.com/in/kiranshivakumar"],"jobTitle":"Application Engineer","worksFor":{"@type":"Organization","name":"Ducom Aerospace Pvt Ltd"},"alumniOf":"The Oxford College of Engineering, Bengaluru","knowsAbout":["LabVIEW","Automated Test Equipment","Modbus","SCPI","ROS","2D LiDAR SLAM","Computer Vision","Python","YOLOv5","ONNX"]},{"@type":"WebSite","@id":"https://kiranshivakumar.com/#website","url":"https://kiranshivakumar.com/","name":"Kiran Shivakumar | LabVIEW ATE, Robotics & Vision Portfolio","publisher":{"@id":"https://kiranshivakumar.com/#person"}},{"@type":"SoftwareApplication","name":"Kiran Shivakumar Interactive Engineering Workbench (14 Browser Labs + Dost.ai OS)","applicationCategory":"DeveloperApplication","operatingSystem":"Any","url":"https://kiranshivakumar.com/labs.html","author":{"@id":"https://kiranshivakumar.com/#person"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://kiranshivakumar.com/#person","name":"Kiran Shivakumar","url":"https://kiranshivakumar.com/","sameAs":["https://github.com/kiran10299","https://www.linkedin.com/in/kiranshivakumar"],"jobTitle":"Application Engineer","worksFor":{"@type":"Organization","name":"Ducom Aerospace Pvt Ltd"},"alumniOf":"The Oxford College of Engineering, Bengaluru","knowsAbout":["LabVIEW","Automated Test Equipment","Modbus","SCPI","ROS","2D LiDAR SLAM","Computer Vision","Python","YOLOv5","ONNX"]},{"@type":"WebSite","@id":"https://kiranshivakumar.com/#website","url":"https://kiranshivakumar.com/","name":"Kiran Shivakumar | LabVIEW ATE, Robotics & Vision Portfolio","publisher":{"@id":"https://kiranshivakumar.com/#person"}},{"@type":"SoftwareApplication","name":"Kiran Shivakumar Interactive Engineering Workbench (31 Browser Labs + Dost.ai OS)","applicationCategory":"DeveloperApplication","operatingSystem":"Any","url":"https://kiranshivakumar.com/labs.html","author":{"@id":"https://kiranshivakumar.com/#person"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 <script>(function(){try{var s=localStorage.getItem("theme");var t=(s==="light"||s==="gear5")?s:"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
-<link rel="stylesheet" href="site.css?v=55">
+<link rel="stylesheet" href="site.css?v=75">
 </head>
-<body>
+<body data-no-buddy="1">
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <canvas id="net" aria-hidden="true"></canvas>
 <div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
@@ -82,11 +82,6 @@
           <i class="fas fa-compass"></i> 15s Tour
         </button>
       </div>
-      <div class="mode-pill-bar" id="modeTranslator" title="Switch portfolio perspective">
-        <button type="button" class="mode-opt active" data-mode="engineer" onclick="setAudienceMode('engineer')">⚙ Engineer</button>
-        <button type="button" class="mode-opt" data-mode="plain" onclick="setAudienceMode('plain')">💡 Plain English</button>
-        <button type="button" class="mode-opt" data-mode="pirate" onclick="setAudienceMode('pirate')">🏴‍☠️ Straw-Hat Mode</button>
-      </div>
       <h1 id="heroTitle">Hi, I'm <span class="grad">Kiran<br>Shivakumar</span></h1>
       <div class="typed" id="typed" aria-live="polite"></div>
       <p class="lead" id="heroLead">Application Engineer building <strong>LabVIEW test &amp; measurement systems</strong> for aerospace, nuclear, power and space clients, and bringing in <strong>Python, ROS and computer vision</strong> on top of them.</p>
@@ -95,10 +90,8 @@
         <button type="button" class="mode-opt active" style="padding:.15rem .5rem" onclick="setAudienceMode('engineer')">Back to Serious Mode</button>
       </div>
       <div class="cta">
-        <button type="button" class="btn btn-video-tour" id="heroCtaTour" onclick="playPortfolioTour(0)"><i class="fas fa-circle-play"></i> Watch Full Tour</button>
-        <a href="vision.html" class="btn btn-ai-live" id="heroCtaAi"><span class="live-dot"></span> Live YOLOv5 AI Detector</a>
         <a href="#projects" class="btn btn-primary" id="heroCtaWork"><i class="fas fa-rocket"></i> View My Work</a>
-        <a href="labs.html" class="btn btn-ghost" id="heroCtaLabs" style="border-color:rgba(56,189,248,.42);color:var(--c1)"><i class="fas fa-flask"></i> 15 Live Labs &rarr;</a>
+        <a href="labs.html" class="btn btn-ghost" id="heroCtaLabs" style="border-color:rgba(56,189,248,.48);color:var(--c1)"><i class="fas fa-flask"></i> Explore 31 Live Labs &rarr;</a>
         <a href="KIRAN_SHIVAKUMAR_RESUME.pdf" class="btn btn-ghost" id="heroCtaResume" download="KIRAN SHIVAKUMAR RESUME.pdf"><i class="fas fa-file-arrow-down"></i> Resume PDF</a>
       </div>
       <div class="socials">
@@ -188,7 +181,7 @@
       </div>
       <div class="portal-cta-actions">
         <a href="about.html" class="btn btn-ghost" style="padding:.48rem .9rem;font-size:.82rem"><i class="fas fa-bug"></i> Journey &amp; Debug Story</a>
-        <a href="labs.html" class="btn btn-ghost" style="padding:.48rem .9rem;font-size:.82rem"><i class="fas fa-flask"></i> All 14 Browser Labs</a>
+        <a href="labs.html" class="btn btn-ghost" style="padding:.48rem .9rem;font-size:.82rem"><i class="fas fa-flask"></i> All 31 Browser Labs</a>
         <a href="blog.html" class="btn btn-ghost" style="padding:.48rem .9rem;font-size:.82rem"><i class="fas fa-book-open"></i> Case Studies</a>
       </div>
     </div>
@@ -210,20 +203,43 @@
     <a href="labs.html" class="bench-pill"><i class="fas fa-shield-halved"></i> <b>0 Trackers</b> <span>100% Browser RAM</span></a>
     <a href="https://github.com/kiran10299/kiran10299.github.io" target="_blank" rel="noopener noreferrer" class="bench-pill"><i class="fas fa-check-double"></i> <b>58 / 58</b> <span>Headless CI Checks</span></a>
   </div>
-  <!-- CLEAN QUICK-JUMP STRIP -->
-  <div class="wrap reveal" style="margin-top:1rem">
-    <div class="glass" style="padding:.85rem 1.15rem;border:1px solid rgba(56,189,248,.28);display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap">
-      <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap">
-        <span style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--c1);letter-spacing:.06em;text-transform:uppercase;margin-right:.15rem">Filter Track:</span>
-        <button type="button" class="focus-pill" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'});setRoleFocus('ate',true)"><i class="fas fa-gauge-high"></i> LabVIEW / ATE</button>
-        <button type="button" class="focus-pill" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'});setRoleFocus('vision',true)"><i class="fas fa-eye"></i> AI / Vision</button>
-        <button type="button" class="focus-pill" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'});setRoleFocus('robotics',true)"><i class="fas fa-robot"></i> Robotics / ROS</button>
+  <!-- START HERE — GUIDED 3-PATH JOURNEY STRIP -->
+  <div class="wrap reveal" id="guidedFlowBar" style="margin-top:1.1rem">
+    <div class="glass guided-flow-wrap">
+      <div class="guided-flow-hdr">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--c1);letter-spacing:.08em;text-transform:uppercase">// start here &middot; pick your guided path</span>
+        <b>Less scrolling, straight to what matters</b>
       </div>
-      <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap">
-        <a href="bench-debug.html" class="focus-pill" style="border-color:rgba(244,63,94,.45);color:#fda4af;text-decoration:none"><i class="fas fa-bug"></i> Debug ATE Game</a>
-        <a href="cases.html" class="focus-pill" style="border-color:rgba(250,204,21,.45);color:#fde047;text-decoration:none"><i class="fas fa-presentation-screen"></i> Before→After Cases</a>
-        <a href="services.html" class="focus-pill" style="border-color:rgba(56,189,248,.45);color:#7dd3fc;text-decoration:none"><i class="fas fa-handshake"></i> Services</a>
-        <a href="now.html" class="focus-pill" style="border-color:rgba(52,211,153,.45);color:#6ee7b7;text-decoration:none"><i class="fas fa-bolt"></i> /now &amp; Poll</a>
+      <div class="guided-flow-grid">
+        <div class="gf-card gf-hi">
+          <div class="gf-kicker"><i class="fas fa-briefcase"></i> 1 &middot; Hiring / Recruiter (60s)</div>
+          <h3>Fast-Track Summary &amp; JD Fit</h3>
+          <p>Collapse the page into a 1-screen executive summary, scan the top 3 proofs, or paste a Job Description to score exact alignment.</p>
+          <div class="gf-links">
+            <button type="button" class="gf-btn primary" onclick="toggleQuick60Mode(true)"><i class="fas fa-bolt"></i> 60s Summary</button>
+            <a href="#recruiterStudio" class="gf-btn"><i class="fas fa-bullseye"></i> Match JD</a>
+          </div>
+        </div>
+        <div class="gf-card">
+          <div class="gf-kicker"><i class="fas fa-gears"></i> 2 &middot; Engineer / Deep Tech</div>
+          <h3>Architectures &amp; 31 Live Labs</h3>
+          <p>Inspect real ISRO, Tata Power &amp; NPCIL systems, run the client-side YOLOv5s detector, or jump into all 31 zero-backend labs.</p>
+          <div class="gf-links">
+            <a href="#projects" class="gf-btn"><i class="fas fa-sitemap"></i> Projects</a>
+            <a href="vision.html" class="gf-btn"><i class="fas fa-eye"></i> YOLOv5 AI</a>
+            <a href="labs.html" class="gf-btn"><i class="fas fa-flask"></i> 31 Labs</a>
+          </div>
+        </div>
+        <div class="gf-card gf-fun">
+          <div class="gf-kicker"><i class="fas fa-gamepad"></i> 3 &middot; Just Exploring &amp; Fun</div>
+          <h3>Cinema, Synth &amp; Robot Sumo</h3>
+          <p>Watch the 4-Crew interactive tour, jam hardware beats in SCPI Synth, or battle a smart AI in 60 FPS LiDAR Bot Sumo.</p>
+          <div class="gf-links">
+            <a href="#portfolioVideoTour" class="gf-btn"><i class="fas fa-film"></i> Crew Tour</a>
+            <a href="scpi-synth.html" class="gf-btn"><i class="fas fa-music"></i> Beatbox</a>
+            <a href="lidar-sumo.html" class="gf-btn"><i class="fas fa-robot"></i> Sumo</a>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -579,7 +595,7 @@
           <div class="video-end-kicker" id="videoEndKicker">&#x2620;&#xFE0F; STRAW-HAT CREW TOUR COMPLETE</div>
           <h3 id="videoEndHeading">Jump Straight Into Any Live System</h3>
           <div class="video-end-grid">
-            <a href="labs.html" class="video-end-tile"><i class="fas fa-flask"></i><b>Explore All 15 Labs</b><small>Diff v7 &middot; Dataflow &middot; HIL &middot; SLAM</small></a>
+            <a href="labs.html" class="video-end-tile"><i class="fas fa-flask"></i><b>Explore All 31 Labs</b><small>Diff v7 &middot; Dataflow &middot; HIL &middot; SLAM</small></a>
             <a href="vision.html" class="video-end-tile"><i class="fas fa-crosshairs"></i><b>Live YOLOv5s AI</b><small>96-Ray RANSAC in Browser</small></a>
             <a href="dost-ai.html" class="video-end-tile"><i class="fas fa-terminal"></i><b>Launch Dost.ai OS</b><small>Web + Android v1.16 + Edge KV</small></a>
             <button type="button" class="video-end-tile" onclick="hideVideoEndScreen();openCmdPalette('jd')"><i class="fas fa-bullseye"></i><b>Match Your JD (?fit=1)</b><small>Instant Fit Score &amp; Pitch</small></button>
@@ -604,7 +620,7 @@
         </button>
         <button type="button" class="video-crew-btn" data-crew="franky" data-start="105.604" onclick="jumpToCrewMember('franky')">
           <img src="assets/crew/crew-franky.png?v=55" alt="Franky" width="44" height="44">
-          <div><b>Franky</b><small>15 Labs &amp; Dost.ai</small></div>
+          <div><b>Franky</b><small>31 Labs &amp; Dost.ai</small></div>
         </button>
       </div>
 
@@ -612,7 +628,7 @@
         <button type="button" class="video-chap-btn active" data-start="0" onclick="playPortfolioTour(0)">01 &middot; Bengaluru Intro <span>0:00</span></button>
         <button type="button" class="video-chap-btn" data-start="29.548" onclick="playPortfolioTour(29.548)">02 &middot; Client ATE &amp; 5 kV <span>0:30</span></button>
         <button type="button" class="video-chap-btn" data-start="77.21" onclick="playPortfolioTour(77.21)">03 &middot; Live YOLOv5 AI <span>1:17</span></button>
-        <button type="button" class="video-chap-btn" data-start="105.604" onclick="playPortfolioTour(105.604)">04 &middot; 15 Labs &amp; Diff v7 <span>1:46</span></button>
+        <button type="button" class="video-chap-btn" data-start="105.604" onclick="playPortfolioTour(105.604)">04 &middot; 31 Labs &amp; Diff v7 <span>1:46</span></button>
         <button type="button" class="video-chap-btn" data-start="147.58" onclick="playPortfolioTour(147.58)">05 &middot; Dost.ai OS <span>2:28</span></button>
         <button type="button" class="video-chap-btn" data-start="162.169" onclick="playPortfolioTour(162.169)">06 &middot; Blogs &amp; JD Fit <span>2:42</span></button>
       </div>
@@ -622,13 +638,13 @@
         <button type="button" class="vr-btn" data-react="coffee" onclick="triggerCrewReaction('coffee')">&#x2615; Filter Coffee!</button>
         <button type="button" class="vr-btn" data-react="zoro" onclick="triggerCrewReaction('zoro')">&#x2694;&#xFE0F; Clean HAL!</button>
         <button type="button" class="vr-btn" data-react="berries" onclick="triggerCrewReaction('berries')">&#x1F4B0; 85% Faster AI!</button>
-        <button type="button" class="vr-btn" data-react="suuper" onclick="triggerCrewReaction('suuper')">&#x2B50; SUUUPER 15 Labs!</button>
+        <button type="button" class="vr-btn" data-react="suuper" onclick="triggerCrewReaction('suuper')">&#x2B50; SUUUPER 31 Labs!</button>
         <button type="button" class="vr-btn vr-btn-g5" data-react="gear5" onclick="triggerCrewReaction('gear5')">&#x26A1; Gear 5 Spark!</button>
         <span class="vr-count" id="videoReactionCount">0 reactions</span>
       </div>
 
       <div class="video-tour-actions">
-        <a href="labs.html" class="btn btn-primary"><i class="fas fa-flask"></i> Explore All 15 Labs</a>
+        <a href="labs.html" class="btn btn-primary"><i class="fas fa-flask"></i> Explore All 31 Labs</a>
         <a href="vision.html" class="btn btn-ai-live"><span class="live-dot"></span> Live YOLOv5 AI</a>
         <a href="dost-ai.html" class="btn btn-ghost"><i class="fas fa-terminal"></i> Launch Dost.ai OS</a>
         <button type="button" class="btn btn-ghost" onclick="openCmdPalette('jd')" style="border-color:rgba(168,85,247,.45);color:#d8b4fe"><i class="fas fa-bullseye"></i> Match Your JD</button>
@@ -883,7 +899,7 @@
           <button type="button" class="rs-sample-btn" onclick="loadSampleJd('vision')">YOLOv5 / ONNX Vision</button>
           <button type="button" class="rs-sample-btn" onclick="loadSampleJd('plc')">PLC Safety &amp; SCADA</button>
         </div>
-        <textarea id="rsJdInput" class="qf-inp" rows="4" placeholder="Paste any Job Description here to compute exact alignment across Kiran's ISRO, Tata Power, GACL, Ducom YOLOv5, and 15 live browser labs..." aria-label="Job Description Input" style="resize:vertical;margin-bottom:.75rem"></textarea>
+        <textarea id="rsJdInput" class="qf-inp" rows="4" placeholder="Paste any Job Description here to compute exact alignment across Kiran's ISRO, Tata Power, GACL, Ducom YOLOv5, and 31 live browser labs..." aria-label="Job Description Input" style="resize:vertical;margin-bottom:.75rem"></textarea>
         <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap">
           <button type="button" class="btn btn-primary" onclick="analyzeJdMatch()"><i class="fas fa-magnifying-glass-chart"></i> Score JD Alignment &amp; Match Labs</button>
           <span style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted)">Instant deterministic match + optional Dost.ai Edge Worker synthesis</span>
@@ -1214,13 +1230,14 @@
 </div>
 
 <script src="report-kit.js" defer></script>
-<script src="assets/voice-nav.js?v=63" defer></script>
+<script src="assets/voice-nav.js?v=75" defer></script>
+<script src="assets/living-soul.js?v=75" defer></script>
 <script src="assets/xray-curtain.js?v=60" defer></script>
 <script src="portfolio-app.js?v=55" defer></script>
 <script src="lab-nav.js?v=55" defer></script>
 <script src="crew-hub.js?v=55" defer></script>
 <script src="recruiter-studio.js?v=55" defer></script>
-<script src="ask-widget.js?v=55" defer></script>
-<script src="chaos-kit.js?v=55" defer></script>
+<script src="ask-widget.js?v=75" defer></script>
+<script src="chaos-kit.js?v=75" defer></script>
 </body>
 </html>
