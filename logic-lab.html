@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Logic Analyzer &amp; Protocol Decoder | UART, SPI, I2C, Modbus RTU | Kiran Shivakumar</title>
+<meta name="description" content="Interactive browser logic analyzer decoding real UART 8N1, SPI Mode 0, I2C START/ACK/NACK, and Modbus RTU frames with authentic CRC-16 verification, custom hex waveform encoder, and timing cursors." />
+<link rel="canonical" href="https://kiranshivakumar.com/logic-lab.html" />
+<meta property="og:title" content="Logic Analyzer &amp; Protocol Decoder | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/logic-lab.html" />
+<meta property="og:image" content="https://kiranshivakumar.com/assets/og-logic-lab.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kiranshivakumar.com/assets/og-logic-lab.png" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.16);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--c2:#a78bfa;--ok:#34d399;--warn:#facc15;--err:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.58rem 1.05rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.56rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#06b6d4,#8b5cf6);color:#04121a;display:grid;place-items:center;font-weight:800}
+.brand b{font-family:'Space Grotesk';font-size:.98rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.62rem;color:var(--c1)}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .7rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.75rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.primary{background:linear-gradient(135deg,#0891b2,#7c3aed);border:0;color:#fff}
+.spacer{flex:1}
+main{max-width:1360px;margin:0 auto;padding:1rem 1.05rem 2rem;display:grid;gap:1rem}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.95rem;display:flex;flex-direction:column;gap:.75rem}
+.ct{font-family:'JetBrains Mono';font-size:.67rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.controls{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;font-size:.75rem;color:#cbd5e1}
+.controls input[type=text],.controls select{height:31px;padding:0 .55rem;border-radius:7px;border:1px solid var(--border);background:#040812;font-family:'JetBrains Mono';font-size:.74rem}
+.controls input[type=text]{min-width:210px;flex:1}
+#laCv{width:100%;height:310px;background:#040812;border:1px solid rgba(56,189,248,.22);border-radius:10px;display:block;cursor:crosshair}
+.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
+@media(max-width:680px){.kgrid{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#060c18;border:1px solid var(--border);border-radius:10px;padding:.55rem .7rem}
+.kpi small{display:block;font-family:'JetBrains Mono';font-size:.59rem;color:var(--muted)}
+.kpi b{font-family:'JetBrains Mono';font-size:1.02rem;color:#fff}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:#040812}
+table{width:100%;border-collapse:collapse;font-size:.74rem;font-family:'JetBrains Mono'}
+th,td{padding:.42rem .58rem;border-bottom:1px solid rgba(148,163,184,.1);text-align:left}
+th{color:var(--muted);font-size:.62rem;text-transform:uppercase;background:#070d1a}
+.ok{color:var(--ok)}.err{color:var(--err)}.warn{color:var(--warn)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic"><i class="fas fa-microchip"></i></div>
+    <div><b>Logic Analyzer &amp; Protocol Decoder</b><small>UART · SPI · I2C · MODBUS RTU CRC-16</small></div>
+  </div>
+  <select id="presetSel" class="btn" style="background:#0f172a;border-color:rgba(34,211,238,.45)">
+    <option value="modbus_ok">Modbus RTU FC03 (Valid CRC-16)</option>
+    <option value="modbus_bad">Modbus RTU (Corrupted CRC Trap)</option>
+    <option value="uart_scpi">UART 8N1 — Keysight *IDN?</option>
+    <option value="uart_baud">UART Baud Mismatch (Framing Err)</option>
+    <option value="i2c_imu">I2C IMU Burst (ACK / NACK)</option>
+    <option value="spi_dac">SPI Mode 0 DAC Write</option>
+  </select>
+  <button type="button" class="btn primary" id="btnDecode"><i class="fas fa-bolt"></i> Encode &amp; Decode</button>
+  <div class="spacer"></div>
+  <a href="bench-live.html" class="btn"><i class="fas fa-satellite-dish"></i> Bench Console</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <section class="card">
+    <div class="ct"><span>Digital Timing Capture &amp; Protocol Overlay</span><span id="cursorReadout">Click/hover waveform for timing cursor (Δt)</span></div>
+    <div class="controls">
+      <label style="display:flex;align-items:center;gap:6px;flex:1;min-width:250px">Payload (Hex / ASCII):
+        <input id="hexIn" type="text" value="01 03 00 00 00 02" />
+      </label>
+      <label>Protocol:
+        <select id="protoSel">
+          <option value="modbus">Modbus RTU</option>
+          <option value="uart">UART 8N1</option>
+          <option value="i2c">I2C</option>
+          <option value="spi">SPI Mode 0</option>
+        </select>
+      </label>
+      <label>Baud/Clk:
+        <select id="rateSel">
+          <option value="9600">9600 bps</option>
+          <option value="115200">115200 bps</option>
+          <option value="400000">400 kHz</option>
+          <option value="1000000">1 MHz</option>
+        </select>
+      </label>
+      <label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input id="chkGlitch" type="checkbox" /> Inject Bit/CRC Fault</label>
+    </div>
+    <canvas id="laCv" width="1240" height="310"></canvas>
+    <div class="kgrid">
+      <div class="kpi"><small>Active Protocol</small><b id="kProto" style="color:var(--c1)">Modbus RTU</b></div>
+      <div class="kpi"><small>Decoded Bytes</small><b id="kBytes" style="color:var(--c2)">0</b></div>
+      <div class="kpi"><small>Integrity / CRC-16</small><b id="kCrc" style="color:var(--ok)">--</b></div>
+      <div class="kpi"><small>Frame Duration</small><b id="kDur" style="color:var(--warn)">-- ms</b></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="ct"><span>Decoded Packet / Frame Inspector</span><span id="crcDetail">CRC-16/MODBUS poly 0xA001</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Field / Role</th><th>Hex</th><th>Binary (MSB..LSB)</th><th>ASCII / Note</th><th>Status</th></tr></thead>
+        <tbody id="decBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const cv = document.getElementById('laCv'), ctx = cv.getContext('2d');
+  const decBody = document.getElementById('decBody');
+  let hoverX = -1, lastTotalUs = 1000, lastChannels = [], lastAnnots = [];
+
+  function crc16Modbus(bytes) {
+    let crc = 0xFFFF;
+    for (const b of bytes) {
+      crc ^= b & 0xFF;
+      for (let i = 0; i < 8; i++) crc = (crc & 1) ? ((crc >> 1) ^ 0xA001) : (crc >> 1);
+    }
+    return crc & 0xFFFF;
+  }
+
+  function parsePayload(raw, proto) {
+    const s = raw.trim();
+    if (/^[0-9a-fA-F\s,]+$/.test(s) && s.includes(' ') || /^[0-9a-fA-F]{2}$/.test(s)) {
+      return s.split(/[\s,]+/).filter(Boolean).map(h => parseInt(h, 16) & 0xFF);
+    }
+    if (proto === 'uart') return Array.from(s).map(ch => ch.charCodeAt(0) & 0xFF);
+    return s.split(/[\s,]+/).filter(Boolean).map(h => parseInt(h, 16) & 0xFF).filter(Number.isFinite);
+  }
+
+  function buildAndDecode() {
+    const proto = document.getElementById('protoSel').value;
+    const rate = parseInt(document.getElementById('rateSel').value, 10) || 9600;
+    const fault = document.getElementById('chkGlitch').checked;
+    let payload = parsePayload(document.getElementById('hexIn').value, proto);
+    if (!payload.length) payload = [0x01, 0x03, 0x00, 0x00, 0x00, 0x02];
+    payload = payload.slice(0, 12);
+
+    const channels = [];
+    const annots = [];
+    const rows = [];
+    let crcText = 'OK', crcOk = true;
+    const bitUs = 1e6 / rate;
+
+    if (proto === 'modbus' || proto === 'uart') {
+      let frame = payload.slice();
+      if (proto === 'modbus') {
+        const crc = crc16Modbus(frame);
+        let lo = crc & 0xFF, hi = (crc >> 8) & 0xFF;
+        if (fault) hi ^= 0xFF;
+        frame.push(lo, hi);
+        const rxCrc = (frame[frame.length - 1] << 8) | frame[frame.length - 2];
+        crcOk = rxCrc === crc;
+        crcText = crcOk ? `PASS (0x${crc.toString(16).toUpperCase().padStart(4,'0')})` : `FAIL (got 0x${rxCrc.toString(16).toUpperCase().padStart(4,'0')} exp 0x${crc.toString(16).toUpperCase().padStart(4,'0')})`;
+        document.getElementById('crcDetail').textContent = `CRC-16/MODBUS poly 0xA001 · Computed 0x${crc.toString(16).toUpperCase().padStart(4,'0')}`;
+      } else {
+        crcOk = !fault;
+        crcText = fault ? 'FRAMING ERR (STOP=0)' : '8N1 OK';
+        document.getElementById('crcDetail').textContent = `UART 8N1 · 1 start + 8 data LSB-first + 1 stop @ ${rate} bps`;
+      }
+      const bits = [1, 1]; // idle high
+      frame.forEach((b, idx) => {
+        const startIdx = bits.length;
+        bits.push(0); // start bit
+        for (let k = 0; k < 8; k++) bits.push((b >> k) & 1);
+        const stopBit = (proto === 'uart' && fault && idx === frame.length - 1) ? 0 : 1;
+        bits.push(stopBit);
+        const role = proto === 'modbus'
+          ? (idx === 0 ? 'Slave Addr' : idx === 1 ? 'Func Code' : idx >= frame.length - 2 ? 'CRC-16' : 'Data/Reg')
+          : 'ASCII/Byte';
+        const isBad = (proto === 'modbus' && !crcOk && idx >= frame.length - 2) || (proto === 'uart' && stopBit === 0);
+        annots.push({ s: startIdx, e: bits.length, lbl: `0x${b.toString(16).toUpperCase().padStart(2,'0')}`, col: isBad ? '#f43f5e' : '#22d3ee' });
+        rows.push({ idx, role, hex: '0x'+b.toString(16).toUpperCase().padStart(2,'0'), bin: b.toString(2).padStart(8,'0'), note: (b >= 32 && b < 127) ? `'${String.fromCharCode(b)}'` : role, ok: !isBad });
+      });
+      bits.push(1, 1);
+      channels.push({ name: proto === 'modbus' ? 'CH0 RS-485 DE/RX' : 'CH0 UART TX', col: '#22d3ee', bits });
+      if (proto === 'modbus') {
+        const txEn = bits.map((_, i) => (i >= 1 && i < bits.length - 2) ? 1 : 0);
+        channels.push({ name: 'CH1 DIR (TX_EN)', col: '#facc15', bits: txEn });
+      }
+      lastTotalUs = bits.length * bitUs;
+    } else if (proto === 'i2c') {
+      const sda = [1, 1, 0], scl = [1, 1, 1]; // START: SDA drops while SCL high
+      payload.forEach((b, idx) => {
+        const startIdx = sda.length;
+        for (let k = 7; k >= 0; k--) {
+          const bit = (b >> k) & 1;
+          sda.push(bit, bit); scl.push(0, 1);
+        }
+        const nack = fault && idx === payload.length - 1;
+        sda.push(nack ? 1 : 0, nack ? 1 : 0); scl.push(0, 1);
+        annots.push({ s: startIdx, e: sda.length, lbl: `${idx===0?'ADDR':'DATA'} 0x${b.toString(16).toUpperCase().padStart(2,'0')} ${nack?'NACK':'ACK'}`, col: nack ? '#f43f5e' : '#34d399' });
+        rows.push({ idx, role: idx === 0 ? '7-bit Addr+R/W' : 'Register/Data', hex: '0x'+b.toString(16).toUpperCase().padStart(2,'0'), bin: b.toString(2).padStart(8,'0'), note: nack ? 'NACK (no slave response!)' : 'ACK received', ok: !nack });
+      });
+      sda.push(0, 1, 1); scl.push(1, 1, 1); // STOP condition
+      channels.push({ name: 'CH0 I2C SCL', col: '#facc15', bits: scl });
+      channels.push({ name: 'CH1 I2C SDA', col: '#34d399', bits: sda });
+      crcOk = !fault; crcText = fault ? 'NACK DETECTED' : 'ALL ACK';
+      document.getElementById('crcDetail').textContent = `I2C Fast-Mode · START + Addr + ACK/NACK + STOP`;
+      lastTotalUs = sda.length * (bitUs * 0.5);
+    } else {
+      const sclk = [0, 0], mosi = [0, 0], cs = [1, 1];
+      payload.forEach((b, idx) => {
+        const startIdx = mosi.length;
+        for (let k = 7; k >= 0; k--) {
+          const bit = (b >> k) & 1;
+          mosi.push(bit, bit); sclk.push(0, 1); cs.push(0, 0);
+        }
+        const bad = fault && idx === 1;
+        annots.push({ s: startIdx, e: mosi.length, lbl: `0x${b.toString(16).toUpperCase().padStart(2,'0')}`, col: bad ? '#f43f5e' : '#a78bfa' });
+        rows.push({ idx, role: idx === 0 ? 'DAC Cmd/Addr' : 'SPI Payload', hex: '0x'+b.toString(16).toUpperCase().padStart(2,'0'), bin: b.toString(2).padStart(8,'0'), note: bad ? 'CS glitch injected' : 'MOSI sampled rising edge', ok: !bad });
+      });
+      sclk.push(0, 0); mosi.push(0, 0); cs.push(fault ? 0 : 1, 1);
+      channels.push({ name: 'CH0 SPI CS#', col: '#f43f5e', bits: cs });
+      channels.push({ name: 'CH1 SPI SCLK', col: '#facc15', bits: sclk });
+      channels.push({ name: 'CH2 SPI MOSI', col: '#a78bfa', bits: mosi });
+      crcOk = !fault; crcText = fault ? 'CS GLITCH' : 'MODE 0 OK';
+      document.getElementById('crcDetail').textContent = `SPI Mode 0 (CPOL=0, CPHA=0) · MSB-first`;
+      lastTotalUs = sclk.length * (bitUs * 0.5);
+    }
+
+    lastChannels = channels; lastAnnots = annots;
+    document.getElementById('kProto').textContent = document.getElementById('protoSel').options[document.getElementById('protoSel').selectedIndex].text;
+    document.getElementById('kBytes').textContent = rows.length;
+    document.getElementById('kCrc').textContent = crcText;
+    document.getElementById('kCrc').className = crcOk ? 'ok' : 'err';
+    document.getElementById('kDur').textContent = lastTotalUs >= 1000 ? `${(lastTotalUs/1000).toFixed(2)} ms` : `${lastTotalUs.toFixed(0)} µs`;
+
+    decBody.innerHTML = rows.map(r => `<tr><td>${r.idx}</td><td>${r.role}</td><td><b>${r.hex}</b></td><td>${r.bin}</td><td>${r.note}</td><td class="${r.ok?'ok':'err'}">${r.ok?'OK':'FAULT'}</td></tr>`).join('');
+    drawWaveforms();
+  }
+
+  function drawWaveforms() {
+    const w = cv.width, h = cv.height;
+    ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#040812'; ctx.fillRect(0, 0, w, h);
+    const padL = 152, padR = 24, padT = 36, usableW = w - padL - padR;
+    const chCount = Math.max(1, lastChannels.length);
+    const rowH = (h - padT - 20) / chCount;
+    const nBits = lastChannels[0] ? lastChannels[0].bits.length : 1;
+    const px = i => padL + (usableW * i) / nBits;
+
+    // Protocol decode overlay pills at top
+    ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+    lastAnnots.forEach(a => {
+      const x0 = px(a.s) + 1, x1 = px(a.e) - 1, mw = Math.max(4, x1 - x0);
+      ctx.fillStyle = a.col + '26'; ctx.strokeStyle = a.col; ctx.lineWidth = 1.2;
+      ctx.fillRect(x0, 8, mw, 20); ctx.strokeRect(x0, 8, mw, 20);
+      ctx.fillStyle = '#e2e8f0';
+      if (mw > 34) ctx.fillText(a.lbl, x0 + mw * 0.5, 22);
+    });
+
+    // Subtle vertical grid
+    ctx.strokeStyle = 'rgba(148,163,184,0.08)'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 10; i++) { const gx = padL + usableW * i / 10; ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, h - 14); ctx.stroke(); }
+
+    lastChannels.forEach((ch, ci) => {
+      const yTop = padT + ci * rowH + rowH * 0.18;
+      const yBot = padT + ci * rowH + rowH * 0.78;
+      ctx.fillStyle = ch.col; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
+      ctx.fillText(ch.name, 14, (yTop + yBot) * 0.5 + 4);
+      ctx.strokeStyle = ch.col; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ch.bits.forEach((b, i) => {
+        const x0 = px(i), x1 = px(i + 1), y = b ? yTop : yBot;
+        if (i === 0) ctx.moveTo(x0, y); else ctx.lineTo(x0, y);
+        ctx.lineTo(x1, y);
+      });
+      ctx.stroke();
+    });
+
+    if (hoverX >= padL && hoverX <= w - padR) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(hoverX, 0); ctx.lineTo(hoverX, h); ctx.stroke();
+      ctx.setLineDash([]);
+      const frac = (hoverX - padL) / usableW;
+      const tUs = frac * lastTotalUs;
+      document.getElementById('cursorReadout').textContent = `Cursor t = ${tUs >= 1000 ? (tUs/1000).toFixed(3)+' ms' : tUs.toFixed(1)+' µs'}`;
+    }
+  }
+
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect();
+    hoverX = (e.clientX - r.left) * (cv.width / r.width);
+    drawWaveforms();
+  });
+  cv.addEventListener('pointerleave', () => { hoverX = -1; drawWaveforms(); });
+
+  const PRESETS = {
+    modbus_ok:  { proto: 'modbus', rate: '9600',   hex: '01 03 00 00 00 02', fault: false },
+    modbus_bad: { proto: 'modbus', rate: '9600',   hex: '01 03 00 00 00 02', fault: true },
+    uart_scpi:  { proto: 'uart',   rate: '115200', hex: '*IDN?\n',           fault: false },
+    uart_baud:  { proto: 'uart',   rate: '115200', hex: 'OUTP ON',           fault: true },
+    i2c_imu:    { proto: 'i2c',    rate: '400000', hex: 'D0 75 D1 68',       fault: false },
+    spi_dac:    { proto: 'spi',    rate: '1000000',hex: '30 9F 40',          fault: false }
+  };
+  document.getElementById('presetSel').onchange = e => {
+    const p = PRESETS[e.target.value];
+    document.getElementById('protoSel').value = p.proto;
+    document.getElementById('rateSel').value = p.rate;
+    document.getElementById('hexIn').value = p.hex;
+    document.getElementById('chkGlitch').checked = p.fault;
+    buildAndDecode();
+  };
+  document.getElementById('btnDecode').onclick = buildAndDecode;
+  ['protoSel','rateSel','chkGlitch'].forEach(id => document.getElementById(id).onchange = buildAndDecode);
+  buildAndDecode();
+})();
+</script>
+</body>
+</html>

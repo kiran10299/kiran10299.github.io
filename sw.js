@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ks-labs-v70';
+const CACHE_NAME = 'ks-labs-v71';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -6,6 +6,9 @@ const CORE_SHELL = [
   './bench-race.html',
   './bench-live.html',
   './seq-lab.html',
+  './logic-lab.html',
+  './rf-smith.html',
+  './assets/cad/gripper.json',
   './pid-lab.html',
   './assets/voice-nav.js',
   './assets/lv-graph.js',

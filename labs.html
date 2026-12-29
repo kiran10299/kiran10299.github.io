@@ -4,19 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Interactive Engineering Labs &amp; Crew Arcade | Kiran Shivakumar</title>
-<meta name="description" content="Launch 25 zero-backend browser workbenches: Mini TestStand Sequencer, 3D CAD Twin + Polar Sky Plot, Live SCPI/Modbus Console, PID Lab, QR Phone Remote, Mic FFT Scope, LabVIEW Quiz, Diff v7 &amp; SLAM.">
+<meta name="description" content="Launch 27 zero-backend browser workbenches: Mini TestStand, Logic Analyzer, RF Smith Chart, 3 Build123d 3D CAD Twins, Live SCPI/Modbus Console, PID Lab, QR Remote, Diff v7 &amp; SLAM.">
 
 <!-- Open Graph / Social -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Interactive Engineering Labs &amp; Crew Arcade | Kiran Shivakumar">
-<meta property="og:description" content="25 client-side LabVIEW, TestStand ATE, 3D CAD, PID Control, SCPI/Modbus, PLC, TDMS, Robotics SLAM &amp; Vision browser sandboxes plus Play Lab v2.">
+<meta property="og:description" content="27 client-side LabVIEW, TestStand ATE, Logic Analyzer, RF Smith Chart, 3D CAD, PID, SCPI/Modbus, PLC, TDMS &amp; SLAM browser sandboxes plus Play Lab v2.">
 <meta property="og:url" content="https://kiranshivakumar.com/labs.html">
 <link rel="canonical" href="https://kiranshivakumar.com/labs.html">
 <meta property="og:site_name" content="Kiran Shivakumar — Engineering Workbench">
 <meta property="og:image" content="https://kiranshivakumar.com/og-labs.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Interactive Engineering Labs &amp; Crew Arcade | Kiran Shivakumar">
-<meta name="twitter:description" content="25 client-side LabVIEW, TestStand, 3D CAD, PID, SCPI/Modbus, PLC, NI TDMS, SLAM &amp; Vision browser labs + Interview Quiz &amp; Arcade.">
+<meta name="twitter:description" content="27 client-side LabVIEW, TestStand, Logic Analyzer, RF Smith Chart, 3D CAD, PID, SCPI/Modbus, PLC &amp; SLAM browser labs + Quiz &amp; Arcade.">
 <meta name="twitter:image" content="https://kiranshivakumar.com/og-labs.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Interactive Engineering Labs & Crew Arcade","url":"https://kiranshivakumar.com/labs.html","author":{"@type":"Person","name":"Kiran Shivakumar"}}</script>
 <link rel="alternate" type="application/rss+xml" title="Kiran Shivakumar Engineering Blog" href="feed.xml">
@@ -63,7 +63,7 @@
 <main id="main-content">
 <header class="sub-hero">
   <div class="sub-hero-inner">
-    <div class="eyebrow">// 25 zero-backend browser workbenches</div>
+    <div class="eyebrow">// 27 zero-backend browser workbenches</div>
     <h1>Interactive <span class="grad">Engineering Labs</span> &amp; Crew Arcade</h1>
     <p class="lead">
       Wire LabVIEW structures, inspect a real <b>Build123d 3D Mechatronics Twin</b>, drive the SLAM rover from your <b>Phone QR Remote</b>, run a <b>Live Mic FFT Scope</b>, survive <b>60s Field Rush</b>, or generate instant <b>ATE Architectures</b> &mdash; 100% client-side.
@@ -71,7 +71,7 @@
     <div class="sub-hero-pills">
       <a href="#hil" class="sub-pill"><i class="fas fa-table-columns" style="color:var(--c1)"></i> Virtual HIL Rack</a>
       <a href="#quest" class="sub-pill"><i class="fas fa-compass" style="color:#facc15"></i> Grand Line Quest</a>
-      <a href="#directory" class="sub-pill"><i class="fas fa-table-cells" style="color:var(--c2)"></i> All 25 Workbenches</a>
+      <a href="#directory" class="sub-pill"><i class="fas fa-table-cells" style="color:var(--c2)"></i> All 27 Workbenches</a>
       <a href="#arcade" class="sub-pill"><i class="fas fa-gamepad" style="color:#f472b6"></i> Crew Arcade</a>
       <a href="#repos" class="sub-pill"><i class="fab fa-github" style="color:#34d399"></i> Open-Source Utilities</a>
     </div>
@@ -672,6 +672,42 @@
         </div>
         <div class="lab-actions">
           <a href="seq-lab.html" class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#0891b2)"><i class="fas fa-play"></i> Open Sequencer</a>
+        </div>
+      </div>
+
+      <!-- 26. Logic Analyzer & Protocol Decoder -->
+      <div class="lab-card glass reveal" data-lab-cat="ate" style="border:1px solid rgba(6,182,212,.52);background:linear-gradient(135deg,rgba(15,23,42,.94),rgba(49,46,129,.38))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(6,182,212,.18);color:#67e8f9;border-color:rgba(6,182,212,.52)"><i class="fas fa-microchip"></i> NEW · PROTOCOL</span>
+          <span class="iso-badge zone-a">UART · SPI · I2C · RTU</span>
+        </div>
+        <h3>Logic Analyzer &amp; Protocol Decoder</h3>
+        <p class="lab-desc">Encode custom hex/ASCII payloads into live digital waveforms and decode <b>UART 8N1</b>, <b>SPI Mode 0</b>, <b>I2C ACK/NACK</b>, and <b>Modbus RTU CRC-16</b> with fault injection &amp; cursors.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">CRC-16 Check</span>
+          <span class="tag v">Fault Inject</span>
+          <span class="tag">Δt Cursor</span>
+        </div>
+        <div class="lab-actions">
+          <a href="logic-lab.html" class="btn btn-primary" style="background:linear-gradient(135deg,#06b6d4,#8b5cf6)"><i class="fas fa-wave-square"></i> Open Analyzer</a>
+        </div>
+      </div>
+
+      <!-- 27. RF Smith Chart & Touchstone Studio -->
+      <div class="lab-card glass reveal" data-lab-cat="robotics" style="border:1px solid rgba(245,158,11,.52);background:linear-gradient(135deg,rgba(15,23,42,.94),rgba(131,24,67,.36))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;flex-wrap:wrap;gap:.45rem">
+          <span class="badge" style="margin:0;background:rgba(245,158,11,.18);color:#fde68a;border-color:rgba(245,158,11,.52)"><i class="fas fa-circle-nodes"></i> NEW · RF / VNA</span>
+          <span class="iso-badge zone-a">.S1P / .S2P STUDIO</span>
+        </div>
+        <h3>RF Smith Chart &amp; Touchstone Studio</h3>
+        <p class="lab-desc">Drop real <b>.s1p / .s2p</b> VNA files (or X-band patch &amp; coax mismatch demos) &rarr; normalized <b>Smith Chart</b>, S11 return loss, VSWR, Z = R+jX &amp; live <b>L-section L/C matcher</b>.</p>
+        <div class="tags" style="margin-top:.2rem">
+          <span class="tag v">Smith Chart</span>
+          <span class="tag v">L-Match Calc</span>
+          <span class="tag">Real VNA Files</span>
+        </div>
+        <div class="lab-actions">
+          <a href="rf-smith.html" class="btn btn-primary" style="background:linear-gradient(135deg,#f59e0b,#ec4899)"><i class="fas fa-satellite"></i> Open Studio</a>
         </div>
       </div>
     </div>

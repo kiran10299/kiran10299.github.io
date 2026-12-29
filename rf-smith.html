@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RF Smith Chart &amp; Touchstone .s1p/.s2p Studio | Kiran Shivakumar</title>
+<meta name="description" content="Zero-backend RF Smith Chart and Touchstone .s1p/.s2p analyzer: drop real VNA files or inspect X-band patch antenna &amp; mismatched coax demos with S11 return loss, VSWR, impedance Z=R+jX, and L-section matching." />
+<link rel="canonical" href="https://kiranshivakumar.com/rf-smith.html" />
+<meta property="og:title" content="RF Smith Chart &amp; Touchstone .s1p/.s2p Studio | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/rf-smith.html" />
+<meta property="og:image" content="https://kiranshivakumar.com/assets/og-rf-smith.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kiranshivakumar.com/assets/og-rf-smith.png" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.16);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--c2:#a78bfa;--ok:#34d399;--warn:#facc15;--err:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.58rem 1.05rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.56rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#ec4899);color:#04121a;display:grid;place-items:center;font-weight:800}
+.brand b{font-family:'Space Grotesk';font-size:.98rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.62rem;color:var(--c1)}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .7rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.75rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.primary{background:linear-gradient(135deg,#0891b2,#7c3aed);border:0;color:#fff}
+.spacer{flex:1}
+main{max-width:1360px;margin:0 auto;padding:1rem 1.05rem 2rem;display:grid;grid-template-columns:minmax(310px,1fr) minmax(0,1.25fr);gap:1rem;align-items:start}
+@media(max-width:960px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.95rem;display:flex;flex-direction:column;gap:.75rem}
+.ct{font-family:'JetBrains Mono';font-size:.67rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+#smithCv{width:100%;max-width:460px;aspect-ratio:1/1;margin:0 auto;background:#040812;border:1px solid rgba(56,189,248,.22);border-radius:12px;display:block}
+#s11Cv{width:100%;height:220px;background:#040812;border:1px solid rgba(56,189,248,.22);border-radius:10px;display:block}
+.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+@media(max-width:600px){.kgrid{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#060c18;border:1px solid var(--border);border-radius:10px;padding:.52rem .68rem}
+.kpi small{display:block;font-family:'JetBrains Mono';font-size:.58rem;color:var(--muted)}
+.kpi b{font-family:'JetBrains Mono';font-size:1.0rem;color:#fff}
+.ctrl{display:flex;flex-direction:column;gap:4px;font-size:.76rem;color:#cbd5e1}
+.ctrl-r{display:flex;justify-content:space-between}
+.ctrl-r output{font-family:'JetBrains Mono';color:var(--c1)}
+input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
+.matchbox{background:#050b16;border:1px solid rgba(52,211,153,.32);border-radius:10px;padding:.75rem;font-family:'JetBrains Mono';font-size:.76rem;line-height:1.6;color:#cbd5e1}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic"><i class="fas fa-circle-nodes"></i></div>
+    <div><b>RF Smith Chart &amp; .s1p/.s2p Studio</b><small>VNA S11 · VSWR · Z = R + jX · L-MATCH</small></div>
+  </div>
+  <select id="demoSel" class="btn" style="background:#0f172a;border-color:rgba(34,211,238,.45)">
+    <option value="patch_x">X-Band Patch Antenna (8.4 GHz)</option>
+    <option value="coax_mis">Mismatched Coax Stub (75 Ω → 50 Ω)</option>
+    <option value="lna_in">LNA Input Match (2.4 GHz)</option>
+  </select>
+  <label class="btn primary" style="cursor:pointer"><i class="fas fa-upload"></i> Drop / Open .s1p / .s2p<input id="fileIn" type="file" accept=".s1p,.s2p,.txt" hidden /></label>
+  <div class="spacer"></div>
+  <a href="twin3d.html?model=rf_gimbal" class="btn"><i class="fas fa-cubes"></i> 3D RF Gimbal</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <section class="card">
+    <div class="ct"><span>Normalized Smith Chart (Z₀ = 50 Ω)</span><span id="sweepInfo">Sweep: 7.5–9.3 GHz</span></div>
+    <canvas id="smithCv" width="460" height="460"></canvas>
+    <div class="ctrl">
+      <div class="ctrl-r"><span>Marker Frequency</span><output id="oFreq">8.40 GHz</output></div>
+      <input id="rMark" type="range" min="0" max="60" value="30" />
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="kgrid">
+      <div class="kpi"><small>|S11| Return Loss</small><b id="kRl" style="color:var(--ok)">-- dB</b></div>
+      <div class="kpi"><small>VSWR</small><b id="kVswr" style="color:var(--c1)">--</b></div>
+      <div class="kpi"><small>Impedance R + jX</small><b id="kZ" style="color:var(--warn)">-- Ω</b></div>
+      <div class="kpi"><small>Reflected Power</small><b id="kRefl" style="color:var(--c2)">--%</b></div>
+    </div>
+    <div class="ct"><span>S11 Return Loss Sweep (dB)</span><span style="color:#facc15">Dashed: -10 dB target</span></div>
+    <canvas id="s11Cv" width="640" height="220"></canvas>
+    <div class="ct"><span>Live L-Section Impedance Matching Calculator</span><span>Target: 50 + j0 Ω</span></div>
+    <div class="matchbox" id="matchOut">Calculating exact L / C matching network...</div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const sCv = document.getElementById('smithCv'), sCtx = sCv.getContext('2d');
+  const pCv = document.getElementById('s11Cv'), pCtx = pCv.getContext('2d');
+  let pts = []; // { fHz, re, im }
+
+  function genDemo(key) {
+    const out = [];
+    const N = 61;
+    for (let i = 0; i < N; i++) {
+      let fGHz, re, im;
+      if (key === 'patch_x') {
+        fGHz = 7.5 + (1.8 * i) / (N - 1);
+        const det = (fGHz - 8.4) / 0.24;
+        // Series RLC patch model around 52 Ω resonant
+        const R = 52 / (1 + 0.08 * det * det);
+        const X = 28 * det;
+        const g = zToGamma(R, X, 50);
+        re = g[0]; im = g[1];
+      } else if (key === 'coax_mis') {
+        fGHz = 1.0 + (4.0 * i) / (N - 1);
+        const theta = (fGHz / 3.0) * Math.PI * 1.4;
+        const rl = 0.42 + 0.14 * Math.cos(theta * 0.5);
+        re = rl * Math.cos(-theta); im = rl * Math.sin(-theta);
+      } else {
+        fGHz = 1.8 + (1.2 * i) / (N - 1);
+        const det = (fGHz - 2.4) / 0.22;
+        const g = zToGamma(36 + 18 * Math.exp(-det * det * 0.6), -26 + 38 * det, 50);
+        re = g[0]; im = g[1];
+      }
+      out.push({ fHz: fGHz * 1e9, re, im });
+    }
+    return out;
+  }
+
+  function zToGamma(R, X, Z0) {
+    const dr = R - Z0, sr = R + Z0, den = sr * sr + X * X;
+    return [(dr * sr + X * X) / den, (X * sr - dr * X) / den];
+  }
+  function gammaToZ(re, im, Z0) {
+    const den = (1 - re) * (1 - re) + im * im || 1e-9;
+    return [Z0 * (1 - re * re - im * im) / den, Z0 * (2 * im) / den];
+  }
+
+  function parseTouchstone(text) {
+    let mult = 1e9, fmt = 'RI', z0 = 50;
+    const out = [];
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line = rawLine.split('!')[0].trim();
+      if (!line) continue;
+      if (line.startsWith('#')) {
+        const up = line.toUpperCase().split(/\s+/);
+        if (up.includes('HZ')) mult = 1; else if (up.includes('KHZ')) mult = 1e3; else if (up.includes('MHZ')) mult = 1e6; else mult = 1e9;
+        if (up.includes('DB')) fmt = 'DB'; else if (up.includes('MA')) fmt = 'MA'; else fmt = 'RI';
+        const ri = up.indexOf('R'); if (ri >= 0 && up[ri+1]) z0 = parseFloat(up[ri+1]) || 50;
+        continue;
+      }
+      const cols = line.split(/\s+/).map(Number);
+      if (cols.length < 3 || !Number.isFinite(cols[0])) continue;
+      const fHz = cols[0] * mult, a = cols[1], b = cols[2];
+      let re = a, im = b;
+      if (fmt === 'MA') { const rad = b * Math.PI / 180; re = a * Math.cos(rad); im = a * Math.sin(rad); }
+      else if (fmt === 'DB') { const mag = Math.pow(10, a / 20), rad = b * Math.PI / 180; re = mag * Math.cos(rad); im = mag * Math.sin(rad); }
+      out.push({ fHz, re, im });
+    }
+    return { out, z0 };
+  }
+
+  function drawSmith(markIdx) {
+    const w = sCv.width, h = sCv.height, cx = w * 0.5, cy = h * 0.5, R = w * 0.44;
+    sCtx.clearRect(0, 0, w, h); sCtx.fillStyle = '#040812'; sCtx.fillRect(0, 0, w, h);
+
+    // Outer unit circle + constant R circles
+    sCtx.strokeStyle = 'rgba(56,189,248,0.22)'; sCtx.lineWidth = 1;
+    [0, 0.25, 0.5, 1, 2, 5].forEach(r => {
+      const cr = R / (1 + r), ccx = cx + R * (r / (1 + r));
+      sCtx.beginPath(); sCtx.arc(ccx, cy, cr, 0, Math.PI * 2); sCtx.stroke();
+    });
+    // Constant X arcs clipped inside unit circle
+    sCtx.save(); sCtx.beginPath(); sCtx.arc(cx, cy, R, 0, Math.PI * 2); sCtx.clip();
+    [0.5, 1, 2, 5, -0.5, -1, -2, -5].forEach(x => {
+      const xr = R / Math.abs(x), cyX = cy - R / x;
+      sCtx.beginPath(); sCtx.arc(cx + R, cyX, xr, 0, Math.PI * 2); sCtx.stroke();
+    });
+    sCtx.restore();
+    // Real axis
+    sCtx.strokeStyle = 'rgba(148,163,184,0.35)';
+    sCtx.beginPath(); sCtx.moveTo(cx - R, cy); sCtx.lineTo(cx + R, cy); sCtx.stroke();
+    sCtx.strokeStyle = 'rgba(56,189,248,0.65)'; sCtx.lineWidth = 1.6;
+    sCtx.beginPath(); sCtx.arc(cx, cy, R, 0, Math.PI * 2); sCtx.stroke();
+
+    // S11 trace
+    sCtx.strokeStyle = '#22d3ee'; sCtx.lineWidth = 2.4;
+    sCtx.beginPath();
+    pts.forEach((pt, i) => {
+      const px = cx + pt.re * R, py = cy - pt.im * R;
+      if (i === 0) sCtx.moveTo(px, py); else sCtx.lineTo(px, py);
+    });
+    sCtx.stroke();
+
+    // Active marker
+    const m = pts[markIdx];
+    if (m) {
+      const mx = cx + m.re * R, my = cy - m.im * R;
+      sCtx.fillStyle = '#facc15'; sCtx.beginPath(); sCtx.arc(mx, my, 6, 0, Math.PI * 2); sCtx.fill();
+      sCtx.strokeStyle = '#040812'; sCtx.lineWidth = 2; sCtx.stroke();
+    }
+    sCtx.fillStyle = '#94a3b8'; sCtx.font = 'bold 10px monospace';
+    sCtx.fillText('0 Ω', cx - R + 6, cy - 6); sCtx.fillText('50 Ω', cx + 4, cy - 6); sCtx.fillText('∞', cx + R - 14, cy - 6);
+  }
+
+  function drawS11(markIdx) {
+    const w = pCv.width, h = pCv.height;
+    pCtx.clearRect(0, 0, w, h); pCtx.fillStyle = '#040812'; pCtx.fillRect(0, 0, w, h);
+    const padL = 44, padR = 16, padT = 18, padB = 26;
+    const minDb = -35, maxDb = 0;
+    const my = db => padT + ((maxDb - Math.max(minDb, Math.min(maxDb, db))) / (maxDb - minDb)) * (h - padT - padB);
+    const mx = i => padL + ((w - padL - padR) * i) / Math.max(1, pts.length - 1);
+
+    pCtx.strokeStyle = 'rgba(56,189,248,0.12)'; pCtx.lineWidth = 1;
+    [0, -10, -20, -30].forEach(db => {
+      const y = my(db); pCtx.beginPath(); pCtx.moveTo(padL, y); pCtx.lineTo(w - padR, y); pCtx.stroke();
+      pCtx.fillStyle = '#64748b'; pCtx.font = '10px monospace'; pCtx.fillText(`${db}dB`, 6, y + 3);
+    });
+    // -10 dB spec line
+    pCtx.strokeStyle = 'rgba(250,204,21,0.55)'; pCtx.setLineDash([5, 4]);
+    pCtx.beginPath(); pCtx.moveTo(padL, my(-10)); pCtx.lineTo(w - padR, my(-10)); pCtx.stroke(); pCtx.setLineDash([]);
+
+    pCtx.strokeStyle = '#a78bfa'; pCtx.lineWidth = 2.2; pCtx.beginPath();
+    pts.forEach((pt, i) => {
+      const mag = Math.max(1e-4, Math.hypot(pt.re, pt.im));
+      const db = 20 * Math.log10(mag);
+      if (i === 0) pCtx.moveTo(mx(i), my(db)); else pCtx.lineTo(mx(i), my(db));
+    });
+    pCtx.stroke();
+
+    const m = pts[markIdx];
+    if (m) {
+      const db = 20 * Math.log10(Math.max(1e-4, Math.hypot(m.re, m.im)));
+      pCtx.fillStyle = '#facc15'; pCtx.beginPath(); pCtx.arc(mx(markIdx), my(db), 5, 0, Math.PI * 2); pCtx.fill();
+    }
+    pCtx.fillStyle = '#64748b'; pCtx.font = '10px monospace';
+    pCtx.fillText(`${(pts[0].fHz/1e9).toFixed(2)} GHz`, padL, h - 8);
+    pCtx.textAlign = 'right'; pCtx.fillText(`${(pts[pts.length-1].fHz/1e9).toFixed(2)} GHz`, w - padR, h - 8);
+    pCtx.textAlign = 'left';
+  }
+
+  function updateAll() {
+    if (!pts.length) return;
+    const rM = document.getElementById('rMark');
+    rM.max = pts.length - 1;
+    const idx = Math.max(0, Math.min(pts.length - 1, Number(rM.value) || 0));
+    const m = pts[idx];
+    const mag = Math.min(0.9999, Math.hypot(m.re, m.im));
+    const db = 20 * Math.log10(Math.max(1e-5, mag));
+    const vswr = (1 + mag) / Math.max(1e-4, 1 - mag);
+    const [R, X] = gammaToZ(m.re, m.im, 50);
+    const reflPct = mag * mag * 100;
+    const omega = 2 * Math.PI * m.fHz;
+
+    document.getElementById('oFreq').textContent = `${(m.fHz / 1e9).toFixed(3)} GHz`;
+    document.getElementById('kRl').textContent = `${db.toFixed(1)} dB`;
+    document.getElementById('kRl').style.color = db <= -15 ? '#34d399' : db <= -10 ? '#facc15' : '#f43f5e';
+    document.getElementById('kVswr').textContent = `${vswr.toFixed(2)}:1`;
+    document.getElementById('kZ').textContent = `${R.toFixed(1)}${X>=0?'+':'-'}${Math.abs(X).toFixed(1)}j`;
+    document.getElementById('kRefl').textContent = `${reflPct.toFixed(1)}%`;
+
+    // Real L-section matching network calculation (Z0 = 50 Ω -> load R + jX)
+    const box = document.getElementById('matchOut');
+    if (Math.abs(R - 50) < 1.5 && Math.abs(X) < 1.5) {
+      box.innerHTML = `<b style="color:#34d399">ALREADY MATCHED</b> within ±1.5 Ω of 50 Ω — no L-section needed at ${(m.fHz/1e9).toFixed(3)} GHz!`;
+    } else if (R >= 50) {
+      const Q = Math.sqrt(Math.max(0, R / 50 - 1));
+      const Xs = Q * 50, Xp = (R * 50) / Xs; // series reactance, shunt reactance
+      const L_nH = (Xs / omega) * 1e9, C_pF = (1 / (omega * Xp)) * 1e12;
+      box.innerHTML = `<b>High-Z L-Match (R ≥ 50 Ω, Q = ${Q.toFixed(2)}):</b><br>• Series Inductor <b>L = ${L_nH.toFixed(2)} nH</b> (source side)<br>• Shunt Capacitor <b>C = ${C_pF.toFixed(2)} pF</b> (load side, absorbing react. X = ${X.toFixed(1)} Ω)`;
+    } else {
+      const Rl = Math.max(1, R);
+      const Q = Math.sqrt(Math.max(0, 50 / Rl - 1));
+      const Xp = 50 / Q, Xs = Q * Rl - X;
+      const C_pF = (1 / (omega * Xp)) * 1e12;
+      const elem = Xs >= 0 ? `Series Inductor <b>L = ${(Xs / omega * 1e9).toFixed(2)} nH</b>` : `Series Capacitor <b>C = ${(1 / (omega * Math.abs(Xs)) * 1e12).toFixed(2)} pF</b>`;
+      box.innerHTML = `<b>Low-Z L-Match (R &lt; 50 Ω, Q = ${Q.toFixed(2)}):</b><br>• Shunt Capacitor <b>C = ${C_pF.toFixed(2)} pF</b> (source 50 Ω side)<br>• ${elem} (cancels X = ${X.toFixed(1)} Ω)`;
+    }
+    drawSmith(idx);
+    drawS11(idx);
+  }
+
+  function loadDemo(key) {
+    pts = genDemo(key);
+    document.getElementById('rMark').value = Math.floor(pts.length / 2);
+    document.getElementById('sweepInfo').textContent = `Sweep: ${(pts[0].fHz/1e9).toFixed(2)}–${(pts[pts.length-1].fHz/1e9).toFixed(2)} GHz`;
+    updateAll();
+  }
+
+  document.getElementById('demoSel').onchange = e => loadDemo(e.target.value);
+  document.getElementById('rMark').oninput = updateAll;
+  document.getElementById('fileIn').onchange = async e => {
+    const f = e.target.files?.[0]; if (!f) return;
+    const { out } = parseTouchstone(await f.text());
+    if (out.length) {
+      pts = out;
+      document.getElementById('rMark').value = Math.floor(pts.length / 2);
+      document.getElementById('sweepInfo').textContent = `${f.name} · ${pts.length} pts`;
+      updateAll();
+    }
+  };
+  loadDemo('patch_x');
+})();
+</script>
+</body>
+</html>

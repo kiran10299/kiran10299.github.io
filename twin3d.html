@@ -91,6 +91,7 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
   <select id="modelSel" class="btn" aria-label="Select 3D CAD assembly" style="background:#0f172a;border-color:rgba(34,211,238,.45);padding-right:.5rem">
     <option value="tribology">Tribology Sensor Fixture (12 solids)</option>
     <option value="rf_gimbal">ISRO RF Antenna Gimbal (9 parts)</option>
+    <option value="gripper">Parallel-Jaw Servo Gripper (8 parts)</option>
   </select>
   <button type="button" class="btn" id="btnExplode"><i class="fas fa-expand-arrows-alt"></i> Explode 100%</button>
   <button type="button" class="btn" id="btnStress"><i class="fas fa-fire-flame-curved"></i> Bending Stress Map</button>
@@ -169,6 +170,28 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
       <p class="note">True rigid-body articulation around pivot <code>[0, 0, 114] mm</code> + Polar Sky Plot &amp; Friis path loss (<i>d</i> = slant range vs. El, Ø108 mm aperture). Phone Remote joystick steers Az/El live.</p>
     </div>
 
+    <div class="grp" id="gripperGrp" hidden>
+      <div class="gt"><span>Parallel-Jaw Servo Gripper</span><span>Live Kinematics</span></div>
+      <div class="ctrl">
+        <div class="ctrl-r"><span>Jaw Opening Stroke</span><output id="oJaw">40%</output></div>
+        <input type="range" id="rJaw" min="0" max="100" value="40" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-r"><span>Servo Torque (τ)</span><output id="oTorq">1.1 N·m</output></div>
+        <input type="range" id="rTorq" min="0.2" max="2.5" step="0.1" value="1.1" />
+      </div>
+      <div class="views" style="grid-template-columns:1fr 1fr 1fr">
+        <button type="button" onclick="setJaw(0)">CLAMP</button>
+        <button type="button" onclick="setJaw(40)">HOLD</button>
+        <button type="button" onclick="setJaw(100)">OPEN</button>
+      </div>
+      <div class="kgrid">
+        <div class="kpi"><small>Gap Width</small><b id="kGap" style="color:var(--c1)">34 mm</b></div>
+        <div class="kpi"><small>Pinch Force (r=11mm)</small><b id="kForce" style="color:var(--ok)">100 N</b></div>
+      </div>
+      <p class="note">Symmetric rack-and-pinion motion along dual hardened Ø8 mm steel rails (<code>F = τ / r_pinion</code>, 0.011 m pitch radius). Real Build123d / OCCT B-Rep.</p>
+    </div>
+
     <div class="grp" id="stressGrp">
       <div class="gt"><span>Analytical Beam Stress Overlay</span><span>Al-6061-T6</span></div>
       <div class="ctrl">
@@ -201,11 +224,13 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
   // Fast zero-lag 3D B-Rep renderer: back-face culling, zero redundant strokes, dirty-flag idle CPU=0%
   const MODELS = {
     tribology: { json: 'assets/cad/mechatronics_twin.json', step: 'assets/cad/tribology_fixture.step', dl: 'tribology_fixture.step', cz0: 76, cutMax: 95, cutMin: -85, cutOff: 92, cam: [-0.68, 0.44, 1.0] },
-    rf_gimbal: { json: 'assets/cad/rf_gimbal.json?v=67', step: 'assets/cad/rf_gimbal.step', dl: 'rf_gimbal.step', cz0: 78, cutMax: 85, cutMin: -70, cutOff: 82, cam: [-0.72, 0.36, 0.94] }
+    rf_gimbal: { json: 'assets/cad/rf_gimbal.json?v=67', step: 'assets/cad/rf_gimbal.step', dl: 'rf_gimbal.step', cz0: 78, cutMax: 85, cutMin: -70, cutOff: 82, cam: [-0.72, 0.36, 0.94] },
+    gripper:   { json: 'assets/cad/gripper.json?v=71', step: 'assets/cad/gripper.step', dl: 'gripper.step', cz0: 64, cutMax: 45, cutMin: -45, cutOff: 42, cam: [-0.62, 0.34, 1.18] }
   };
   let activeModel = 'tribology';
   let yaw = -0.68, pitch = 0.44, zoom = 1.0, panX = 0, panY = 0, autoOrbit = false, needsDraw = true;
   let explodePct = 0, cutX = 95, stressOn = false, loadN = 120, selectedIdx = -1;
+  let jawPct = 40, servoTorque = 1.1;
   let azDeg = 0, elDeg = 18, sweeping = false, sweepT = 0, passMode = '', passT = 0, lastPassTs = 0;
   let modelParts = [], allTris = [], lastAutoTs = 0, lastSweepTs = 0;
   const skyCv = document.getElementById('skyPlot');
@@ -275,6 +300,17 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
     skyCtx.fillText(`AZ ${azDeg}° EL ${elDeg}°`, 8, 12);
     if (passMode) { skyCtx.fillStyle = '#facc15'; skyCtx.textAlign = 'right'; skyCtx.fillText(passMode === 'geo' ? 'GEO LOCK' : 'LEO PASS', w - 8, 12); }
   }
+
+  function updateGripperReadout() {
+    const oJaw = document.getElementById('oJaw'), oTorq = document.getElementById('oTorq');
+    if (!oJaw) return;
+    oJaw.textContent = `${jawPct}%`;
+    oTorq.textContent = `${servoTorque.toFixed(1)} N·m`;
+    // At 0% clamped tightly to 24 mm specimen cube; at 100% open to 50 mm gap
+    document.getElementById('kGap').textContent = `${Math.round(24 + jawPct * 0.26)} mm`;
+    document.getElementById('kForce').textContent = `${Math.round(servoTorque / 0.011)} N`;
+  }
+  window.setJaw = (pct) => { jawPct = pct; document.getElementById('rJaw').value = pct; updateGripperReadout(); markDirty(); };
 
   const markDirty = () => { needsDraw = true; };
 
@@ -393,10 +429,12 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
     const btnStep = document.getElementById('btnStep');
     btnStep.href = cfg.step; btnStep.download = cfg.dl;
     const isGimbal = key === 'rf_gimbal';
+    const isGripper = key === 'gripper';
     document.getElementById('gimbalGrp').hidden = !isGimbal;
-    document.getElementById('stressGrp').hidden = isGimbal;
-    document.getElementById('btnStress').hidden = isGimbal;
-    if (isGimbal && stressOn) {
+    document.getElementById('gripperGrp').hidden = !isGripper;
+    document.getElementById('stressGrp').hidden = isGimbal || isGripper;
+    document.getElementById('btnStress').hidden = isGimbal || isGripper;
+    if ((isGimbal || isGripper) && stressOn) {
       stressOn = false;
       document.getElementById('btnStress').classList.remove('on');
       document.getElementById('stressLegend').hidden = true;
@@ -404,6 +442,7 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
     sweeping = false; passMode = '';
     yaw = cfg.cam[0]; pitch = cfg.cam[1]; zoom = cfg.cam[2]; panX = 0; panY = 0;
     if (isGimbal) updateLinkBudget();
+    if (isGripper) updateGripperReadout();
     const rCutEl = document.getElementById('rCut');
     rCutEl.min = cfg.cutMin; rCutEl.max = cfg.cutMax; rCutEl.value = cfg.cutMax; cutX = cfg.cutMax;
     document.getElementById('oCut').textContent = 'OFF';
@@ -449,6 +488,8 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
   const rAz = document.getElementById('rAz'), rEl = document.getElementById('rEl');
   rAz.oninput = () => { sweeping = false; passMode = ''; azDeg = Number(rAz.value); document.getElementById('oAz').textContent = `${azDeg}°`; updateLinkBudget(); markDirty(); };
   rEl.oninput = () => { sweeping = false; passMode = ''; elDeg = Number(rEl.value); document.getElementById('oEl').textContent = `${elDeg}°`; document.getElementById('kBore').textContent = `${elDeg >= 0 ? '+' : ''}${elDeg}°`; updateLinkBudget(); markDirty(); };
+  document.getElementById('rJaw').oninput = e => { jawPct = Number(e.target.value); updateGripperReadout(); markDirty(); };
+  document.getElementById('rTorq').oninput = e => { servoTorque = Number(e.target.value); updateGripperReadout(); markDirty(); };
   loadModel(new URLSearchParams(location.search).get('model') || 'tribology');
 
   // UI controls
@@ -546,7 +587,14 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
     const azRad = (azDeg * Math.PI) / 180, cAz = Math.cos(azRad), sAz = Math.sin(azRad);
     const elRad = (-elDeg * Math.PI) / 180, cEl = Math.cos(elRad), sEl = Math.sin(elRad);
     const isGimbal = activeModel === 'rf_gimbal';
+    const isGripper = activeModel === 'gripper';
+    const jawOffset = ((jawPct / 100) * 13.0) - 2.0; // -2 mm clamps cleanly on 24 mm cube; +11 mm opens wide
     const xformPt = (x, y, z, kin) => {
+      if (isGripper) {
+        if (kin === 'jaw_l') return [x, y - jawOffset, z];
+        if (kin === 'jaw_r') return [x, y + jawOffset, z];
+        return [x, y, z];
+      }
       if (!isGimbal || !kin || kin === 'static') return [x, y, z];
       if (kin === 'elevation') {
         const dz = z - 114.0;
