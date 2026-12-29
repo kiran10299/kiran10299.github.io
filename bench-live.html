@@ -60,6 +60,31 @@ main{max-width:1340px;margin:0 auto;padding:1rem 1.1rem 2rem;display:grid;grid-t
 .mcell b{font-size:.98rem;color:#a78bfa}
 .row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;font-size:.78rem;color:#cbd5e1}
 .row input[type=number],.row input[type=text]{width:92px;height:30px;padding:0 .5rem;border-radius:7px;border:1px solid var(--border);background:#040812;font-family:'JetBrains Mono';font-size:.76rem}
+select.btn{background:#0b1222;color:var(--text)}
+.pill.pass{border-color:var(--ok);color:#6ee7b7;background:rgba(16,185,129,.12)}
+.pill.fail{border-color:var(--err);color:#fda4af;background:rgba(244,63,94,.14)}
+/* Printable A4 Qualification Certificate Modal */
+#certModal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(2,6,23,.86);backdrop-filter:blur(8px)}
+#certModal.open{display:flex}
+.cert-sheet{width:min(760px,96vw);max-height:92vh;overflow-y:auto;background:#fff;color:#0f172a;border-radius:14px;padding:2rem 2.2rem;box-shadow:0 28px 70px rgba(0,0,0,.7);font-family:'Inter',system-ui,sans-serif}
+.cert-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;border-bottom:3px solid #0f172a;padding-bottom:.9rem;margin-bottom:1.2rem}
+.cert-hdr h2{font-family:'Space Grotesk',sans-serif;font-size:1.35rem;color:#0f172a;margin:0}
+.cert-hdr small{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:#475569}
+.cert-stamp{padding:.35rem 1rem;border:3px solid #059669;color:#059669;font:800 1.25rem 'Space Grotesk',sans-serif;letter-spacing:.08em;border-radius:8px;transform:rotate(-3deg)}
+.cert-stamp.fail{border-color:#dc2626;color:#dc2626}
+.cert-tbl{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.86rem}
+.cert-tbl th,.cert-tbl td{border:1px solid #cbd5e1;padding:.5rem .7rem;text-align:left}
+.cert-tbl th{background:#f1f5f9;font-family:'JetBrains Mono',monospace;font-size:.72rem;text-transform:uppercase;color:#334155}
+.cert-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem .9rem;font-size:.82rem;margin-bottom:1rem;background:#f8fafc;border:1px solid #e2e8f0;padding:.75rem;border-radius:8px}
+.cert-actions{display:flex;gap:.55rem;justify-content:flex-end;margin-top:1.2rem;flex-wrap:wrap}
+.cert-sign{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1.6rem;padding-top:.8rem;font-size:.78rem;color:#475569}
+.cert-sign div{border-top:1px solid #64748b;padding-top:.35rem}
+@media print{
+  body>*:not(#certModal){display:none!important}
+  #certModal{position:static;background:#fff;padding:0;display:block!important}
+  .cert-sheet{box-shadow:none;max-height:none;width:100%;padding:0.5cm;border-radius:0}
+  .cert-actions{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -69,9 +94,16 @@ main{max-width:1340px;margin:0 auto;padding:1rem 1.1rem 2rem;display:grid;grid-t
     <div><b>Live Instrument Bench Console</b><small>SCPI · SERIAL · MODBUS TCP · BENCH_BRIDGE.PY</small></div>
   </div>
   <span id="connPill" class="pill sim">IN-BROWSER SIM</span>
+  <span id="verdictPill" class="pill pass">PASS</span>
   <button type="button" class="btn ok" id="btnPoll"><i class="fas fa-play"></i> Start Logging</button>
+  <select id="baudSel" class="btn" aria-label="USB Serial baud rate">
+    <option value="9600">9600 baud</option>
+    <option value="115200" selected>115200 baud</option>
+  </select>
+  <button type="button" class="btn" id="btnSerial"><i class="fas fa-usb"></i> USB Serial</button>
   <button type="button" class="btn" id="btnProbe"><i class="fas fa-plug"></i> Probe 127.0.0.1:8765</button>
-  <button type="button" class="btn" id="btnCsv"><i class="fas fa-file-csv"></i> Export CSV</button>
+  <button type="button" class="btn primary" id="btnCert"><i class="fas fa-certificate"></i> A4 Test Cert</button>
+  <button type="button" class="btn" id="btnCsv"><i class="fas fa-file-csv"></i> CSV</button>
   <div class="spacer"></div>
   <a href="seq-lab.html" class="btn"><i class="fas fa-list-check"></i> Sequencer</a>
   <a href="device-agent/README.md" class="btn"><i class="fas fa-book"></i> Bridge Docs</a>
@@ -98,7 +130,7 @@ main{max-width:1340px;margin:0 auto;padding:1rem 1.1rem 2rem;display:grid;grid-t
     <div class="ct"><span>Modbus TCP Holding Registers (FC 0x03 · GM10)</span><span id="mbStatus">Unit 1 · Addr 40001..40008</span></div>
     <div class="mgrid" id="mbGrid"></div>
     <div class="row" style="justify-content:space-between;color:var(--muted);font-size:.74rem">
-      <span>To drive real hardware locally: <code>python device-agent/bench_bridge.py --port 8765</code> (or <code>--sim</code>).</span>
+      <span>Plug in USB Arduino/SCPI/Modbus via <b>USB Serial</b> (Chrome WebSerial), or run <code>python device-agent/bench_bridge.py --port 8765</code>.</span>
       <span id="outState">OUTPUT: <b style="color:var(--err)">OFF</b></span>
     </div>
   </section>
@@ -127,13 +159,41 @@ main{max-width:1340px;margin:0 auto;padding:1rem 1.1rem 2rem;display:grid;grid-t
   </section>
 </main>
 
+<div id="certModal" role="dialog" aria-modal="true" aria-label="A4 Qualification Test Certificate" onclick="if(event.target===this)closeCert()">
+  <div class="cert-sheet">
+    <div class="cert-hdr">
+      <div>
+        <h2>AUTOMATED TEST QUALIFICATION CERTIFICATE</h2>
+        <small id="certId">CERT ID: KS-ATE-0000 · UTC --</small>
+      </div>
+      <div class="cert-stamp" id="certStamp">PASS</div>
+    </div>
+    <div class="cert-meta" id="certMeta"></div>
+    <table class="cert-tbl">
+      <thead><tr><th>Parameter</th><th>Min</th><th>Average</th><th>Max</th><th>Limit / Status</th></tr></thead>
+      <tbody id="certBody"></tbody>
+    </table>
+    <div class="cert-sign">
+      <div>Test Engineer / Operator Signature</div>
+      <div>QA Review &amp; Date (kiranshivakumar.com)</div>
+    </div>
+    <div class="cert-actions">
+      <button type="button" class="btn" style="color:#0f172a;border-color:#94a3b8" onclick="closeCert()">Close</button>
+      <button type="button" class="btn primary" onclick="window.print()"><i class="fas fa-print"></i> Print / Save A4 PDF</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
   const cv = document.getElementById('chartCv'), ctx = cv.getContext('2d');
   const logBox = document.getElementById('logBox'), mbGrid = document.getElementById('mbGrid');
   let useBridge = false, polling = false, pollTimer = null, simOutOn = false;
+  let serialPort = null, serialReader = null, serialKeepReading = false, serialMode = false;
+  let lastIdn = 'KEYSIGHT TECHNOLOGIES,34461A,MY57201948,A.03.01 (BROWSER-SIM)';
+  let alarmCount = 0;
   const startT = performance.now() / 1000;
-  const rows = []; // {ts, v, i, f, regs}
+  const rows = []; // {ts, v, i, f, regs, alarm}
 
   for (let k = 0; k < 8; k++) {
     mbGrid.insertAdjacentHTML('beforeend', `<div class="mcell"><small>4000${k+1} (CH${k+1})</small><b id="mb${k}">--</b></div>`);
@@ -200,6 +260,7 @@ main{max-width:1340px;margin:0 auto;padding:1rem 1.1rem 2rem;display:grid;grid-t
       } else {
         reply = simScpi(cmd);
       }
+      if (cmd.toUpperCase() === '*IDN?' && reply) lastIdn = reply;
       if (cmd.toUpperCase() === 'OUTP ON') { simOutOn = true; document.getElementById('outState').innerHTML = 'OUTPUT: <b style="color:var(--ok)">ON (24 V)</b>'; }
       if (cmd.toUpperCase() === 'OUTP OFF' || cmd.toUpperCase() === '*RST') { simOutOn = false; document.getElementById('outState').innerHTML = 'OUTPUT: <b style="color:var(--err)">OFF</b>'; }
       if (!quiet) addLog('rx', 'RX<', reply);
@@ -259,25 +320,128 @@ main{max-width:1340px;margin:0 auto;padding:1rem 1.1rem 2rem;display:grid;grid-t
     drawLine(p => mapY(p.i, 0, iMax), '#34d399');
   }
 
+  function updateVerdict() {
+    const vp = document.getElementById('verdictPill');
+    if (alarmCount > 0) { vp.textContent = `FAIL (${alarmCount} ALARM${alarmCount > 1 ? 'S' : ''})`; vp.className = 'pill fail'; }
+    else { vp.textContent = 'PASS'; vp.className = 'pill pass'; }
+  }
+
+  function recordTelemetry(v, i, f, regs) {
+    const hi = parseFloat(document.getElementById('hiLim').value), lo = parseFloat(document.getElementById('loLim').value);
+    const alarm = v > hi || v < lo;
+    if (alarm) alarmCount++;
+    document.getElementById('kVolt').textContent = v.toFixed(3);
+    document.getElementById('kCurr').textContent = i.toFixed(3);
+    document.getElementById('kFreq').textContent = f.toFixed(2);
+    document.getElementById('kVoltCard').classList.toggle('alarm', alarm);
+    if (Array.isArray(regs)) regs.slice(0, 8).forEach((rv, idx) => { document.getElementById(`mb${idx}`).textContent = rv; });
+    rows.push({ ts: new Date().toISOString(), v, i, f, alarm, regs: regs || [] });
+    document.getElementById('kCount').textContent = rows.length;
+    updateVerdict();
+    drawChart();
+  }
+
   async function sampleOnce() {
+    if (serialMode) return;
     const [vs, cs, fs, regs] = await Promise.all([
       sendScpi('MEAS:VOLT:DC?', true),
       sendScpi('MEAS:CURR:DC?', true),
       sendScpi('MEAS:FREQ?', true),
       readModbus()
     ]);
-    const v = parseFloat(vs) || 0, i = parseFloat(cs) || 0, f = parseFloat(fs) || 50;
-    const hi = parseFloat(document.getElementById('hiLim').value), lo = parseFloat(document.getElementById('loLim').value);
-    const alarm = v > hi || v < lo;
-    document.getElementById('kVolt').textContent = v.toFixed(3);
-    document.getElementById('kCurr').textContent = i.toFixed(3);
-    document.getElementById('kFreq').textContent = f.toFixed(2);
-    document.getElementById('kVoltCard').classList.toggle('alarm', alarm);
-    regs.slice(0, 8).forEach((rv, idx) => { document.getElementById(`mb${idx}`).textContent = rv; });
-    rows.push({ ts: new Date().toISOString(), v, i, f, regs });
-    document.getElementById('kCount').textContent = rows.length;
-    drawChart();
+    recordTelemetry(parseFloat(vs) || 0, parseFloat(cs) || 0, parseFloat(fs) || 50, regs);
   }
+
+  // Direct Chrome WebSerial live logger (accepts "24.02,1.41,50.0" or "V=24.02 I=1.41 F=50.0")
+  async function toggleSerial() {
+    const btn = document.getElementById('btnSerial');
+    if (serialMode && serialPort) {
+      serialKeepReading = false;
+      try { await serialReader?.cancel(); } catch {}
+      try { await serialPort.close(); } catch {}
+      serialPort = null; serialReader = null; serialMode = false;
+      btn.innerHTML = '<i class="fas fa-usb"></i> USB Serial';
+      btn.className = 'btn';
+      document.getElementById('connPill').textContent = 'IN-BROWSER SIM';
+      document.getElementById('connPill').className = 'pill sim';
+      addLog('sys', 'SYS', 'USB WebSerial disconnected.');
+      return;
+    }
+    if (!('serial' in navigator)) {
+      addLog('er', 'ERR', 'WebSerial not supported in this browser — use Chrome/Edge over HTTPS or localhost.');
+      return;
+    }
+    try {
+      const baudRate = parseInt(document.getElementById('baudSel').value, 10) || 115200;
+      serialPort = await navigator.serial.requestPort();
+      await serialPort.open({ baudRate });
+      serialMode = true; serialKeepReading = true;
+      setPolling(false);
+      btn.innerHTML = '<i class="fas fa-unlink"></i> Disconnect USB';
+      btn.className = 'btn err';
+      document.getElementById('connPill').textContent = `USB WEBSERIAL (${baudRate})`;
+      document.getElementById('connPill').className = 'pill live';
+      lastIdn = `USB-WEBSERIAL@${baudRate}bps`;
+      addLog('sys', 'SYS', `USB WebSerial connected at ${baudRate} baud. Expecting CSV "V,I,F" or "V=.. I=.. F=.." lines.`);
+      const dec = new TextDecoderStream();
+      serialPort.readable.pipeTo(dec.writable).catch(() => {});
+      serialReader = dec.readable.getReader();
+      let buf = '';
+      while (serialKeepReading) {
+        const { value, done } = await serialReader.read();
+        if (done) break;
+        buf += value;
+        const lines = buf.split(/\r?\n/);
+        buf = lines.pop() || '';
+        for (const raw of lines) {
+          const line = raw.trim();
+          if (!line) continue;
+          addLog('rx', 'USB<', line);
+          let v = NaN, i = 0, f = 50;
+          const kvV = line.match(/V\s*[=:]\s*(-?\d+(?:\.\d+)?)/i);
+          const kvI = line.match(/I\s*[=:]\s*(-?\d+(?:\.\d+)?)/i);
+          const kvF = line.match(/F\s*[=:]\s*(-?\d+(?:\.\d+)?)/i);
+          if (kvV) { v = parseFloat(kvV[1]); if (kvI) i = parseFloat(kvI[1]); if (kvF) f = parseFloat(kvF[1]); }
+          else {
+            const parts = line.split(/[,\s;]+/).map(Number);
+            if (Number.isFinite(parts[0])) { v = parts[0]; if (Number.isFinite(parts[1])) i = parts[1]; if (Number.isFinite(parts[2])) f = parts[2]; }
+          }
+          if (Number.isFinite(v)) recordTelemetry(v, i, f, []);
+        }
+      }
+    } catch (err) {
+      addLog('er', 'ERR', `WebSerial: ${err.message || err}`);
+      serialMode = false;
+    }
+  }
+
+  function statsFor(arr) {
+    if (!arr.length) return { min: 0, avg: 0, max: 0 };
+    const min = Math.min(...arr), max = Math.max(...arr), avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+    return { min, avg, max };
+  }
+  window.closeCert = () => document.getElementById('certModal').classList.remove('open');
+  function openCert() {
+    const hi = parseFloat(document.getElementById('hiLim').value), lo = parseFloat(document.getElementById('loLim').value);
+    const vS = statsFor(rows.map(r => r.v)), iS = statsFor(rows.map(r => r.i)), fS = statsFor(rows.map(r => r.f));
+    const pass = rows.length > 0 && alarmCount === 0;
+    const nowIso = new Date().toISOString();
+    document.getElementById('certId').textContent = `CERT ID: KS-ATE-${nowIso.slice(0,10).replace(/-/g,'')}-${rows.length} · ${nowIso}`;
+    const st = document.getElementById('certStamp');
+    st.textContent = pass ? 'PASS' : 'FAIL';
+    st.className = pass ? 'cert-stamp' : 'cert-stamp fail';
+    document.getElementById('certMeta').innerHTML = `
+      <div><b>Mode:</b> ${document.getElementById('connPill').textContent}</div>
+      <div><b>Samples Logged:</b> ${rows.length}</div>
+      <div><b>Instrument (*IDN?):</b> ${lastIdn}</div>
+      <div><b>Alarm Count:</b> ${alarmCount} (${lo.toFixed(1)} – ${hi.toFixed(1)} V window)</div>`;
+    document.getElementById('certBody').innerHTML = `
+      <tr><td>DC Voltage (V)</td><td>${vS.min.toFixed(3)}</td><td>${vS.avg.toFixed(3)}</td><td>${vS.max.toFixed(3)}</td><td>${lo.toFixed(1)}..${hi.toFixed(1)} V (${pass ? 'PASS' : 'FAIL'})</td></tr>
+      <tr><td>DC Current (A)</td><td>${iS.min.toFixed(3)}</td><td>${iS.avg.toFixed(3)}</td><td>${iS.max.toFixed(3)}</td><td>Monitored</td></tr>
+      <tr><td>Frequency (Hz)</td><td>${fS.min.toFixed(2)}</td><td>${fS.avg.toFixed(2)}</td><td>${fS.max.toFixed(2)}</td><td>Nominal 50 Hz</td></tr>`;
+    document.getElementById('certModal').classList.add('open');
+  }
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') window.closeCert(); });
 
   function setPolling(on) {
     polling = on;
@@ -289,8 +453,10 @@ main{max-width:1340px;margin:0 auto;padding:1rem 1.1rem 2rem;display:grid;grid-t
   }
 
   document.getElementById('btnPoll').onclick = () => setPolling(!polling);
+  document.getElementById('btnSerial').onclick = toggleSerial;
+  document.getElementById('btnCert').onclick = openCert;
   document.getElementById('btnProbe').onclick = probeBridge;
-  document.getElementById('btnClear').onclick = () => { rows.length = 0; document.getElementById('kCount').textContent = '0'; drawChart(); };
+  document.getElementById('btnClear').onclick = () => { rows.length = 0; alarmCount = 0; document.getElementById('kCount').textContent = '0'; updateVerdict(); drawChart(); };
   document.getElementById('btnSend').onclick = () => sendScpi(document.getElementById('scpiIn').value);
   document.getElementById('scpiIn').addEventListener('keydown', e => { if (e.key === 'Enter') sendScpi(e.target.value); });
   document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => { document.getElementById('scpiIn').value = b.dataset.cmd; sendScpi(b.dataset.cmd); });

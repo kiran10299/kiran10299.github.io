@@ -616,17 +616,96 @@ export default {
       }
       return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers });
     }
+    if (reqUrl.pathname.endsWith('/api/leaderboard')) {
+      const kv = env.DOST_SYNC_KV && typeof env.DOST_SYNC_KV.get === 'function' ? env.DOST_SYNC_KV : null;
+      const key = 'portfolio_leaderboard_v1';
+      const CAPS = { drift: 25000, whack: 3000, simon: 50, catch: 2000, rpg: 5000 };
+      const SEED = {
+        drift: [
+          { name: 'KIRAN', score: 640, ts: 1735400000000 },
+          { name: 'ZORO', score: 480, ts: 1735390000000 },
+          { name: 'LUFFY', score: 360, ts: 1735380000000 }
+        ],
+        whack: [
+          { name: 'KIRAN', score: 320, ts: 1735400000000 },
+          { name: 'NAMI', score: 240, ts: 1735390000000 },
+          { name: 'SANJI', score: 185, ts: 1735380000000 }
+        ],
+        simon: [
+          { name: 'FRANKY', score: 8, ts: 1735400000000 },
+          { name: 'KIRAN', score: 7, ts: 1735390000000 },
+          { name: 'USOPP', score: 5, ts: 1735380000000 }
+        ],
+        catch: [
+          { name: 'CTR', score: 190, ts: 1735400000000 },
+          { name: 'KIRAN', score: 150, ts: 1735390000000 },
+          { name: 'BLR', score: 110, ts: 1735380000000 }
+        ],
+        rpg: [
+          { name: 'KIRAN', score: 2150, ts: 1735400000000 },
+          { name: 'NAKAMA', score: 1890, ts: 1735390000000 },
+          { name: 'ATEPRO', score: 1520, ts: 1735380000000 }
+        ]
+      };
+      let board = JSON.parse(JSON.stringify(SEED));
+      const raw = kv ? await kv.get(key) : memorySyncFallback.get(key);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (const g of Object.keys(CAPS)) {
+              if (Array.isArray(parsed[g]) && parsed[g].length) board[g] = parsed[g];
+            }
+          }
+        } catch {}
+      }
+      if (request.method === 'GET') {
+        const g = (reqUrl.searchParams.get('game') || '').toLowerCase();
+        if (g && CAPS[g]) {
+          return new Response(JSON.stringify({ ok: true, game: g, entries: board[g].slice(0, 10), source: kv ? 'cloudflare_kv' : 'memory' }), { status: 200, headers });
+        }
+        return new Response(JSON.stringify({ ok: true, boards: board, source: kv ? 'cloudflare_kv' : 'memory' }), { status: 200, headers });
+      }
+      if (request.method === 'POST') {
+        const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+        if (!checkRateLimit(ip)) {
+          return new Response(JSON.stringify({ ok: false, error: 'Rate limit reached.' }), { status: 429, headers });
+        }
+        try {
+          const body = await request.json();
+          const g = String(body?.game || '').toLowerCase();
+          if (!CAPS[g]) return new Response(JSON.stringify({ ok: false, error: 'Unknown game id.' }), { status: 400, headers });
+          const score = Math.floor(Number(body?.score));
+          if (!Number.isFinite(score) || score <= 0 || score > CAPS[g]) {
+            return new Response(JSON.stringify({ ok: false, error: `Score must be 1..${CAPS[g]}.` }), { status: 400, headers });
+          }
+          const name = String(body?.name || 'NAKAMA').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 10) || 'NAKAMA';
+          const list = Array.isArray(board[g]) ? board[g].slice() : [];
+          list.push({ name, score, ts: Date.now() });
+          list.sort((a, b) => b.score - a.score || a.ts - b.ts);
+          board[g] = list.slice(0, 10);
+          const serialized = JSON.stringify(board);
+          if (kv) await kv.put(key, serialized);
+          else memorySyncFallback.set(key, serialized);
+          return new Response(JSON.stringify({ ok: true, game: g, entries: board[g], source: kv ? 'cloudflare_kv' : 'memory' }), { status: 200, headers });
+        } catch (err) {
+          return new Response(JSON.stringify({ ok: false, error: err?.message || 'Leaderboard error' }), { status: 400, headers });
+        }
+      }
+      return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405, headers });
+    }
     if (request.method === 'GET') {
       return new Response(JSON.stringify({
         ok: true,
         service: 'Dost.ai Cloudflare Proxy',
-        version: '2.4',
+        version: '2.5',
         capabilities: {
           groq: Boolean(env.GROQ_API_KEY),
           gemini: Boolean(env.GEMINI_API_KEY),
           vision: Boolean(env.GEMINI_API_KEY || env.GROQ_API_KEY),
           vision_log_sync: true,
           guestbook_kv: true,
+          leaderboard_kv: true,
           spotify: Boolean(env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET && env.SPOTIFY_REFRESH_TOKEN),
           sync_kv: Boolean(env.DOST_SYNC_KV && typeof env.DOST_SYNC_KV.get === 'function'),
           routines_sync: true,

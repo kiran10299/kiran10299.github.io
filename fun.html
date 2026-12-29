@@ -194,6 +194,17 @@
     #focusModalStage .whole{height:52px;font-size:1.3rem}
   }
 
+  /* Global Leaderboard & Daily ATE Puzzle Panel */
+  .lb-list{display:flex;flex-direction:column;gap:5px;min-height:142px}
+  .lb-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:9px;background:rgba(4,9,20,.82);border:1px solid rgba(56,189,248,.16);font:600 .78rem 'JetBrains Mono',monospace}
+  .lb-row.top1{border-color:rgba(250,204,21,.5);background:rgba(250,204,21,.08);color:#fef08a}
+  .lb-rank{min-width:24px;color:var(--c1);font-weight:800}
+  .daily-opts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  @media(max-width:560px){.daily-opts{grid-template-columns:1fr}}
+  .daily-opts button{text-align:left;padding:9px 11px;font-size:.82rem;line-height:1.35}
+  .daily-opts button.ok-pick{border-color:var(--ok);background:rgba(16,185,129,.22);color:#d1fae5}
+  .daily-opts button.bad-pick{border-color:var(--bad);background:rgba(244,63,94,.2);color:#fecaca}
+
   /* Retro CRT & Neon Arcade Themes (pure color/glow, ZERO layout shift) */
   #crtOverlay{position:fixed;inset:0;pointer-events:none;z-index:120;display:none;
     background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0px,rgba(0,0,0,.2) 1px,transparent 1px,transparent 3px),
@@ -273,6 +284,45 @@
       <span id="shelfCount" class="tag" style="color:#6ee7b7">0 / 7 Played</span>
     </div>
     <div class="shelf-grid" id="arcadeShelfGrid"></div>
+  </section>
+
+  <!-- GLOBAL ARCADE LEADERBOARD + DAILY 30s ATE CHALLENGE -->
+  <section class="zone" id="liveArenaPanel" data-zone="arena">
+    <div class="grid-2">
+      <!-- Left: Global Arcade Leaderboard (Cloudflare KV + Local Fallback) -->
+      <div class="card">
+        <div class="cab-head">
+          <div class="tag gold">🏆 GLOBAL ARCADE LEADERBOARD</div>
+          <span class="tag" id="lbSourceBadge" style="color:#93c5fd">LOADING…</span>
+        </div>
+        <div class="row">
+          <select id="lbGameSel" style="flex:1;min-width:150px" onchange="loadLeaderboard()">
+            <option value="drift">🚗 Silk Board Drift (m)</option>
+            <option value="whack">🐛 Whack-a-Bug (pts)</option>
+            <option value="simon">⚡ 5 kV Simon (round)</option>
+            <option value="catch">☕ Coffee Catch (pts)</option>
+            <option value="rpg">🏴‍☠️ Grand Line RPG (฿M)</option>
+          </select>
+          <span class="bounty-badge" id="lbMyBest">Best: 0</span>
+        </div>
+        <div class="lb-list" id="lbList"></div>
+        <div class="row mt-auto">
+          <input id="lbName" maxlength="10" placeholder="INITIALS" value="NAKAMA" style="flex:1;min-width:100px;text-transform:uppercase;font-family:'JetBrains Mono',monospace" />
+          <button type="button" class="gold-btn" onclick="submitLeaderboardScore()">⬆ Submit Best</button>
+        </div>
+      </div>
+
+      <!-- Right: Daily 30-Second ATE / LabVIEW Challenge -->
+      <div class="card">
+        <div class="cab-head">
+          <div class="tag">⚡ DAILY 30s ATE / LABVIEW PUZZLE</div>
+          <span class="tag gold" id="dailyStreakBadge">🔥 0-day streak</span>
+        </div>
+        <div class="rpg-story" id="dailyQuestion" style="min-height:66px;font-size:.89rem">Loading today's engineering puzzle…</div>
+        <div class="daily-opts" id="dailyOpts"></div>
+        <div class="out mt-auto" id="dailyExplain" style="font-size:.8rem">Answer today's UTC puzzle to earn <b>+40 XP</b> and extend your streak!</div>
+      </div>
+    </div>
   </section>
 
   <!-- CATEGORY FILTER TABS -->
@@ -1390,6 +1440,157 @@ function downloadCanvas(id,fname){
   }).join('');
   const sc = document.getElementById('shelfCount');
   if (sc) sc.textContent = `${played} / ${GAMES.length} Played`;
+})();
+
+// ─── GLOBAL ARCADE LEADERBOARD (Cloudflare Worker KV + Local Fallback) ───
+const LB_API = 'https://dost-ai-proxy.kiran10299.workers.dev/api/leaderboard';
+const LB_BEST_KEYS = { drift:'ks_drift_best', whack:'ks_whack_best', simon:'ks_simon_best', catch:'ks_catch_best', rpg:'ks_rpg_best' };
+const LB_SEEDS = {
+  drift: [{name:'KIRAN',score:640},{name:'ZORO',score:480},{name:'LUFFY',score:360}],
+  whack: [{name:'KIRAN',score:320},{name:'NAMI',score:240},{name:'SANJI',score:185}],
+  simon: [{name:'FRANKY',score:8},{name:'KIRAN',score:7},{name:'USOPP',score:5}],
+  catch: [{name:'CTR',score:190},{name:'KIRAN',score:150},{name:'BLR',score:110}],
+  rpg:   [{name:'KIRAN',score:2150},{name:'NAKAMA',score:1890},{name:'ATEPRO',score:1520}]
+};
+function getLocalLbBest(game){
+  try { return parseInt(localStorage.getItem(LB_BEST_KEYS[game]) || '0', 10) || 0; } catch { return 0; }
+}
+function getLocalLbEntries(game){
+  try {
+    const saved = JSON.parse(localStorage.getItem('ks_lb_local_' + game) || '[]');
+    const merged = [...(LB_SEEDS[game] || []), ...(Array.isArray(saved) ? saved : [])];
+    merged.sort((a,b) => b.score - a.score);
+    return merged.slice(0, 5);
+  } catch { return (LB_SEEDS[game] || []).slice(0, 5); }
+}
+function renderLb(game, entries, sourceLabel){
+  document.getElementById('lbMyBest').textContent = `Best: ${getLocalLbBest(game)}`;
+  document.getElementById('lbSourceBadge').textContent = sourceLabel;
+  const list = document.getElementById('lbList');
+  list.innerHTML = entries.slice(0, 5).map((e, idx) =>
+    `<div class="lb-row ${idx===0?'top1':''}"><span style="display:flex;gap:8px;align-items:center"><span class="lb-rank">#${idx+1}</span><span>${escHtml(e.name)}</span></span><b style="color:#6ee7b7">${Number(e.score).toLocaleString()}</b></div>`
+  ).join('');
+}
+async function loadLeaderboard(){
+  const g = document.getElementById('lbGameSel')?.value || 'drift';
+  renderLb(g, getLocalLbEntries(g), '💾 LOCAL + BENCHMARKS');
+  try {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 1600);
+    const r = await fetch(`${LB_API}?game=${encodeURIComponent(g)}`, { signal: ctrl.signal });
+    clearTimeout(tid);
+    if (r.ok) {
+      const d = await r.json();
+      if (d?.ok && Array.isArray(d.entries) && d.entries.length) {
+        renderLb(g, d.entries, d.source === 'cloudflare_kv' ? '☁️ CLOUDFLARE KV LIVE' : '☁️ EDGE RELAY LIVE');
+      }
+    }
+  } catch {}
+}
+async function submitLeaderboardScore(){
+  const g = document.getElementById('lbGameSel')?.value || 'drift';
+  const name = (document.getElementById('lbName').value || 'NAKAMA').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,10) || 'NAKAMA';
+  const score = Math.max(0, getLocalLbBest(g));
+  if (score <= 0) { toast(`Play ${g.toUpperCase()} first to record a personal best!`); return; }
+  // Save locally immediately
+  try {
+    const key = 'ks_lb_local_' + g;
+    const prev = JSON.parse(localStorage.getItem(key) || '[]');
+    prev.push({ name, score, ts: Date.now() });
+    prev.sort((a,b) => b.score - a.score);
+    localStorage.setItem(key, JSON.stringify(prev.slice(0, 10)));
+  } catch {}
+  renderLb(g, getLocalLbEntries(g), '💾 SAVED LOCALLY');
+  try {
+    const r = await fetch(LB_API, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ game: g, name, score })
+    });
+    if (r.ok) {
+      const d = await r.json();
+      if (d?.ok && Array.isArray(d.entries)) {
+        renderLb(g, d.entries, '☁️ SYNCED TO KV!');
+        toast(`🏆 Submitted ${name}: ${score} to Global Board!`);
+        return;
+      }
+    }
+  } catch {}
+  toast(`💾 Saved ${name}: ${score} locally (deploy Worker v2.5 for global sync)!`);
+}
+loadLeaderboard();
+
+// Save RPG bounty best too when clearing boss
+const _origBossMove = bossMove;
+bossMove = function(m){
+  const prevStage = rpg.stage;
+  _origBossMove(m);
+  if (prevStage < 6 && rpg.stage >= 6) {
+    try {
+      const prev = parseInt(localStorage.getItem('ks_rpg_best') || '0', 10) || 0;
+      if (rpg.bounty > prev) localStorage.setItem('ks_rpg_best', String(rpg.bounty));
+    } catch {}
+  }
+};
+
+// ─── DAILY 30-SECOND ATE / LABVIEW CHALLENGE (14 UTC-rotated questions) ───
+const DAILY_ATE_QS = [
+  { q:"Keysight PNA-X returns SCPI error -113. What does it mean?", opts:["Undefined header / typo","Timeout exceeded","Calibration expired","Over-voltage trip"], ok:0, why:"SCPI -113 always indicates a malformed or unknown command mnemonic/header (e.g., extra space or missing colon)." },
+  { q:"Which Modbus function code reads Holding Registers (40001+)?", opts:["FC 0x01","FC 0x03","FC 0x04","FC 0x06"], ok:1, why:"FC 0x03 reads Read/Write Holding Registers (4xxxx). FC 0x04 reads read-only Input Registers (3xxxx)." },
+  { q:"Why use a 4–20 mA current loop instead of 0–20 mA?", opts:["Half the wire cost","Detects broken wire (<3.5 mA)","Higher bandwidth","Works without ground"], ok:1, why:"4 mA represents live-zero, so 0 mA unambiguously flags a cut wire or dead transmitter instead of a valid zero reading." },
+  { q:"Minimum sampling rate required to capture a 5 kHz tone without aliasing?", opts:["2.5 kHz","5 kHz","> 10 kHz","50 kHz"], ok:2, why:"Nyquist theorem requires fs > 2 × f_max (practically 5–10× for clean time-domain waveform fidelity)." },
+  { q:"Why prefer DQMH over a single flat While Loop in big LabVIEW ATE?", opts:["Faster front panel font","Non-blocking module API & testable events","Removes need for subVIs","Compiles to Verilog"], ok:1, why:"DQMH decouples hardware/UI/logging into event-driven broadcast/request modules that scale cleanly without spaghetti wires." },
+  { q:"What cancels lead-wire resistance error in a 3-wire PT100 RTD?", opts:["Adding a capacitor","Measuring lead loop on 3rd wire","Higher excitation current","Low-pass FFT"], ok:1, why:"Two leads share the same leg resistance and cancel differentially in the bridge/constant-current readout." },
+  { q:"In Mitsubishi FX5U PLC ladder, what prevents false start on a bouncy door interlock?", opts:["Unlatched coil","TON (on-delay) timer","JMP instruction","Floating wire"], ok:1, why:"A TON timer requires the safety interlock input to stay continuously healthy for the preset debounce/precharge window." },
+  { q:"Why run 96-ray elliptical RANSAC on optical wear-scar edges?", opts:["To brighten dark images","Reject single-sided oil-bulge outliers","Compress JPEG size","Speed up USB camera FPS"], ok:1, why:"RANSAC fits the true circular/elliptical scar boundary while ignoring specular oil bulge points on one side." },
+  { q:"What stops PID integral windup when an actuator hits 100% saturation?", opts:["Zero Kp","Back-calculation / clamping integrator","Double dt","Disable feedback"], ok:1, why:"Clamping or freezing the integral accumulator during saturation prevents huge overshoot once error changes sign." },
+  { q:"On a Smith Chart, where does a perfectly matched 50 Ω load sit?", opts:["Left edge (short)","Right edge (open)","Dead center (1+j0)","Top rim (+j1)"], ok:2, why:"At Γ = 0 (Z_L = Z_0), VSWR = 1:1 and return loss is infinite — right at the center of the Smith Chart." },
+  { q:"In ISO 10816-3 industrial vibration monitoring, which metric sets Zone A–D?", opts:["Peak voltage","RMS velocity (mm/s)","DC offset","Sampling jitter"], ok:1, why:"ISO 10816-3 classifies machine health severity using broadband RMS vibration velocity (mm/s) across 10–1000 Hz." },
+  { q:"Which CAN 2.0A bit wins bus arbitration when two nodes transmit simultaneously?", opts:["Recessive 1","Dominant 0","CRC trailer","Stuff bit"], ok:1, why:"CAN uses wired-AND arbitration: the dominant 0 bit overrides recessive 1, giving lower-ID messages higher priority." },
+  { q:"Why use LVCompare / binary RSRC diff instead of git diff on .vi files?", opts:[".vi files are compressed binary chunks","Git deletes subVIs","LabVIEW blocks UTF-8","To shrink disk space"], ok:0, why:"LabVIEW .vi files store BDHb/FPHb/VCTP inside compressed RSRC binary containers, so text diff is unreadable." },
+  { q:"In GPIB/IEEE-488, which line signals the final byte of a message transfer?", opts:["EOI","GND","VCC","SDA"], ok:0, why:"EOI (End Or Identify) asserts alongside the last byte so listeners cleanly terminate reads without guessing length." }
+];
+(function initDailyAte(){
+  const now = new Date();
+  const dayKey = now.toISOString().slice(0, 10);
+  const startYear = Date.UTC(now.getUTCFullYear(), 0, 0);
+  const doy = Math.floor((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - startYear) / 86400000);
+  const q = DAILY_ATE_QS[doy % DAILY_ATE_QS.length];
+  let streak = 0, lastDay = '', answered = false;
+  try {
+    streak = parseInt(localStorage.getItem('ks_daily_ate_streak') || '0', 10) || 0;
+    lastDay = localStorage.getItem('ks_daily_ate_last_day') || '';
+    answered = lastDay === dayKey;
+  } catch {}
+  document.getElementById('dailyStreakBadge').textContent = `🔥 ${streak}-day streak`;
+  document.getElementById('dailyQuestion').textContent = q.q;
+  const optsEl = document.getElementById('dailyOpts');
+  const expEl = document.getElementById('dailyExplain');
+  optsEl.innerHTML = q.opts.map((o, i) => `<button type="button" data-di="${i}" onclick="answerDailyAte(${i})">${escHtml(o)}</button>`).join('');
+  if (answered) {
+    optsEl.querySelector(`[data-di="${q.ok}"]`)?.classList.add('ok-pick');
+    expEl.innerHTML = `✅ <b>Solved today!</b> ${escHtml(q.why)}`;
+  }
+  window.answerDailyAte = (pick) => {
+    const btns = [...optsEl.querySelectorAll('button')];
+    btns.forEach(b => b.classList.remove('ok-pick', 'bad-pick'));
+    if (pick === q.ok) {
+      btns[pick]?.classList.add('ok-pick');
+      expEl.innerHTML = `✅ <b>Correct!</b> ${escHtml(q.why)}`;
+      if (!answered) {
+        const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        streak = lastDay === yest ? streak + 1 : 1;
+        lastDay = dayKey; answered = true;
+        try { localStorage.setItem('ks_daily_ate_streak', String(streak)); localStorage.setItem('ks_daily_ate_last_day', dayKey); } catch {}
+        document.getElementById('dailyStreakBadge').textContent = `🔥 ${streak}-day streak`;
+        awardXp(40, null, `Daily ATE Solved! (${streak}-day streak)`);
+        window.ksSoulEvent?.('win', `Daily ATE Puzzle solved! ${streak}-day streak!`);
+      } else { sfxOk(); }
+    } else {
+      btns[pick]?.classList.add('bad-pick');
+      expEl.innerHTML = `❌ Not quite — try again! Hint: think about ${escHtml(q.opts[q.ok].split(' ')[0])}…`;
+      sfxBad();
+    }
+  };
 })();
 </script>
 <script src="assets/living-soul.js?v=76" defer></script>

@@ -92,6 +92,7 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
     <option value="tribology">Tribology Sensor Fixture (12 solids)</option>
     <option value="rf_gimbal">ISRO RF Antenna Gimbal (9 parts)</option>
     <option value="gripper">Parallel-Jaw Servo Gripper (8 parts)</option>
+    <option value="gantry">Optical Wear-Scar X-Y-Z Gantry (9 parts)</option>
   </select>
   <button type="button" class="btn" id="btnExplode"><i class="fas fa-expand-arrows-alt"></i> Explode 100%</button>
   <button type="button" class="btn" id="btnStress"><i class="fas fa-fire-flame-curved"></i> Bending Stress Map</button>
@@ -192,6 +193,32 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
       <p class="note">Symmetric rack-and-pinion motion along dual hardened Ø8 mm steel rails (<code>F = τ / r_pinion</code>, 0.011 m pitch radius). Real Build123d / OCCT B-Rep.</p>
     </div>
 
+    <div class="grp" id="gantryGrp" hidden>
+      <div class="gt"><span>Optical Wear-Scar X-Y-Z Gantry</span><span>3-Axis Stage</span></div>
+      <div class="ctrl">
+        <div class="ctrl-r"><span>X-Axis Carriage</span><output id="oGx">0 mm</output></div>
+        <input type="range" id="rGx" min="-35" max="35" value="0" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-r"><span>Y-Axis Specimen Stage</span><output id="oGy">0 mm</output></div>
+        <input type="range" id="rGy" min="-25" max="25" value="0" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-r"><span>Z-Focus Optical Head</span><output id="oGz">0 mm</output></div>
+        <input type="range" id="rGz" min="-15" max="15" value="0" />
+      </div>
+      <div class="views" style="grid-template-columns:1fr 1fr 1fr">
+        <button type="button" onclick="setGantry(0,0,0)">HOME</button>
+        <button type="button" onclick="setGantry(12,-8,-4)">SCAR CTR</button>
+        <button type="button" id="btnRaster" onclick="toggleRaster()">RASTER</button>
+      </div>
+      <div class="kgrid">
+        <div class="kpi"><small>Working Dist (WD)</small><b id="kWd" style="color:var(--c1)">18.0 mm</b></div>
+        <div class="kpi"><small>Optical Focus</small><b id="kFocus" style="color:var(--ok)">SHARP FOCUS</b></div>
+      </div>
+      <p class="note">True 3-axis decoupled Build123d / OCCT B-Rep gantry: X-carriage rides under bridge, Y-stage translates specimen disc, Z-head adjusts coaxial LED ring working distance (nominal 18.0 mm).</p>
+    </div>
+
     <div class="grp" id="stressGrp">
       <div class="gt"><span>Analytical Beam Stress Overlay</span><span>Al-6061-T6</span></div>
       <div class="ctrl">
@@ -225,12 +252,14 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
   const MODELS = {
     tribology: { json: 'assets/cad/mechatronics_twin.json', step: 'assets/cad/tribology_fixture.step', dl: 'tribology_fixture.step', cz0: 76, cutMax: 95, cutMin: -85, cutOff: 92, cam: [-0.68, 0.44, 1.0] },
     rf_gimbal: { json: 'assets/cad/rf_gimbal.json?v=67', step: 'assets/cad/rf_gimbal.step', dl: 'rf_gimbal.step', cz0: 78, cutMax: 85, cutMin: -70, cutOff: 82, cam: [-0.72, 0.36, 0.94] },
-    gripper:   { json: 'assets/cad/gripper.json?v=71', step: 'assets/cad/gripper.step', dl: 'gripper.step', cz0: 64, cutMax: 45, cutMin: -45, cutOff: 42, cam: [-0.62, 0.34, 1.18] }
+    gripper:   { json: 'assets/cad/gripper.json?v=71', step: 'assets/cad/gripper.step', dl: 'gripper.step', cz0: 64, cutMax: 45, cutMin: -45, cutOff: 42, cam: [-0.62, 0.34, 1.18] },
+    gantry:    { json: 'assets/cad/gantry_stage.json?v=77', step: 'assets/cad/gantry_stage.step', dl: 'gantry_stage.step', cz0: 76, cutMax: 98, cutMin: -98, cutOff: 94, cam: [-0.70, 0.38, 0.88] }
   };
   let activeModel = 'tribology';
   let yaw = -0.68, pitch = 0.44, zoom = 1.0, panX = 0, panY = 0, autoOrbit = false, needsDraw = true;
   let explodePct = 0, cutX = 95, stressOn = false, loadN = 120, selectedIdx = -1;
   let jawPct = 40, servoTorque = 1.1;
+  let gxMm = 0, gyMm = 0, gzMm = 0, rasterOn = false, rasterT = 0, lastRasterTs = 0;
   let azDeg = 0, elDeg = 18, sweeping = false, sweepT = 0, passMode = '', passT = 0, lastPassTs = 0;
   let modelParts = [], allTris = [], lastAutoTs = 0, lastSweepTs = 0;
   const skyCv = document.getElementById('skyPlot');
@@ -311,6 +340,33 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
     document.getElementById('kForce').textContent = `${Math.round(servoTorque / 0.011)} N`;
   }
   window.setJaw = (pct) => { jawPct = pct; document.getElementById('rJaw').value = pct; updateGripperReadout(); markDirty(); };
+
+  function updateGantryReadout() {
+    const oGx = document.getElementById('oGx'), oGy = document.getElementById('oGy'), oGz = document.getElementById('oGz');
+    if (!oGx) return;
+    oGx.textContent = `${gxMm >= 0 ? '+' : ''}${gxMm} mm`;
+    oGy.textContent = `${gyMm >= 0 ? '+' : ''}${gyMm} mm`;
+    oGz.textContent = `${gzMm >= 0 ? '+' : ''}${gzMm} mm`;
+    const wd = 18.0 + gzMm;
+    document.getElementById('kWd').textContent = `${wd.toFixed(1)} mm`;
+    const fEl = document.getElementById('kFocus');
+    if (Math.abs(gzMm) <= 2) { fEl.textContent = 'SHARP FOCUS'; fEl.style.color = '#34d399'; }
+    else if (Math.abs(gzMm) <= 6) { fEl.textContent = 'SOFT BLUR'; fEl.style.color = '#facc15'; }
+    else { fEl.textContent = 'DEFOCUSED'; fEl.style.color = '#f43f5e'; }
+  }
+  window.setGantry = (x, y, z) => {
+    rasterOn = false; document.getElementById('btnRaster')?.classList.remove('on');
+    gxMm = x; gyMm = y; gzMm = z;
+    document.getElementById('rGx').value = x;
+    document.getElementById('rGy').value = y;
+    document.getElementById('rGz').value = z;
+    updateGantryReadout(); markDirty();
+  };
+  window.toggleRaster = () => {
+    rasterOn = !rasterOn;
+    document.getElementById('btnRaster')?.classList.toggle('on', rasterOn);
+    markDirty();
+  };
 
   const markDirty = () => { needsDraw = true; };
 
@@ -430,19 +486,22 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
     btnStep.href = cfg.step; btnStep.download = cfg.dl;
     const isGimbal = key === 'rf_gimbal';
     const isGripper = key === 'gripper';
+    const isGantry = key === 'gantry';
     document.getElementById('gimbalGrp').hidden = !isGimbal;
     document.getElementById('gripperGrp').hidden = !isGripper;
-    document.getElementById('stressGrp').hidden = isGimbal || isGripper;
-    document.getElementById('btnStress').hidden = isGimbal || isGripper;
-    if ((isGimbal || isGripper) && stressOn) {
+    document.getElementById('gantryGrp').hidden = !isGantry;
+    document.getElementById('stressGrp').hidden = isGimbal || isGripper || isGantry;
+    document.getElementById('btnStress').hidden = isGimbal || isGripper || isGantry;
+    if ((isGimbal || isGripper || isGantry) && stressOn) {
       stressOn = false;
       document.getElementById('btnStress').classList.remove('on');
       document.getElementById('stressLegend').hidden = true;
     }
-    sweeping = false; passMode = '';
+    sweeping = false; passMode = ''; rasterOn = false;
     yaw = cfg.cam[0]; pitch = cfg.cam[1]; zoom = cfg.cam[2]; panX = 0; panY = 0;
     if (isGimbal) updateLinkBudget();
     if (isGripper) updateGripperReadout();
+    if (isGantry) updateGantryReadout();
     const rCutEl = document.getElementById('rCut');
     rCutEl.min = cfg.cutMin; rCutEl.max = cfg.cutMax; rCutEl.value = cfg.cutMax; cutX = cfg.cutMax;
     document.getElementById('oCut').textContent = 'OFF';
@@ -490,6 +549,9 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
   rEl.oninput = () => { sweeping = false; passMode = ''; elDeg = Number(rEl.value); document.getElementById('oEl').textContent = `${elDeg}°`; document.getElementById('kBore').textContent = `${elDeg >= 0 ? '+' : ''}${elDeg}°`; updateLinkBudget(); markDirty(); };
   document.getElementById('rJaw').oninput = e => { jawPct = Number(e.target.value); updateGripperReadout(); markDirty(); };
   document.getElementById('rTorq').oninput = e => { servoTorque = Number(e.target.value); updateGripperReadout(); markDirty(); };
+  document.getElementById('rGx').oninput = e => { rasterOn = false; gxMm = Number(e.target.value); updateGantryReadout(); markDirty(); };
+  document.getElementById('rGy').oninput = e => { rasterOn = false; gyMm = Number(e.target.value); updateGantryReadout(); markDirty(); };
+  document.getElementById('rGz').oninput = e => { rasterOn = false; gzMm = Number(e.target.value); updateGantryReadout(); markDirty(); };
   loadModel(new URLSearchParams(location.search).get('model') || 'tribology');
 
   // UI controls
@@ -566,6 +628,18 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
       updateLinkBudget();
       needsDraw = true;
     }
+    if (rasterOn && activeModel === 'gantry' && ts - lastRasterTs > 45) {
+      lastRasterTs = ts;
+      rasterT += 0.045;
+      gxMm = Math.round(Math.sin(rasterT) * 28);
+      gyMm = Math.round(Math.sin(rasterT * 0.35) * 18);
+      gzMm = Math.round(Math.cos(rasterT * 1.4) * 2);
+      document.getElementById('rGx').value = gxMm;
+      document.getElementById('rGy').value = gyMm;
+      document.getElementById('rGz').value = gzMm;
+      updateGantryReadout();
+      needsDraw = true;
+    }
     if (!needsDraw) return;
     needsDraw = false;
 
@@ -588,8 +662,15 @@ input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer}
     const elRad = (-elDeg * Math.PI) / 180, cEl = Math.cos(elRad), sEl = Math.sin(elRad);
     const isGimbal = activeModel === 'rf_gimbal';
     const isGripper = activeModel === 'gripper';
+    const isGantry = activeModel === 'gantry';
     const jawOffset = ((jawPct / 100) * 13.0) - 2.0; // -2 mm clamps cleanly on 24 mm cube; +11 mm opens wide
     const xformPt = (x, y, z, kin) => {
+      if (isGantry) {
+        if (kin === 'gantry_x') return [x + gxMm, y, z];
+        if (kin === 'gantry_z') return [x + gxMm, y, z + gzMm];
+        if (kin === 'gantry_y') return [x, y + gyMm, z];
+        return [x, y, z];
+      }
       if (isGripper) {
         if (kin === 'jaw_l') return [x, y - jawOffset, z];
         if (kin === 'jaw_r') return [x, y + jawOffset, z];
