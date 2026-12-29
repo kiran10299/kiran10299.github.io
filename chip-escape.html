@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Magic-Smoke Escape Room — 90s Bench Trap Game | Kiran Shivakumar</title>
+<meta name="description" content="Fast 90-second 4-puzzle hardware escape room based on real bench traps: active-low RESET#, swapped RS-485 A/B polarity, 3.3V vs 5V jumper hazard &amp; Modbus float endianness!" />
+<link rel="canonical" href="https://kiranshivakumar.com/chip-escape.html" />
+<meta property="og:title" content="Magic-Smoke Escape Room — 90s Hardware Game | Kiran Shivakumar" />
+<meta property="og:url" content="https://kiranshivakumar.com/chip-escape.html" />
+<meta property="og:image" content="https://kiranshivakumar.com/assets/og-chip-escape.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://kiranshivakumar.com/assets/og-chip-escape.png" />
+<meta name="theme-color" content="#070b16" />
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.16);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--ok:#34d399;--warn:#facc15;--err:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+[hidden]{display:none !important}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.58rem 1.05rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.56rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#f97316,#ef4444);color:#fff;display:grid;place-items:center;font-weight:800}
+.brand b{font-family:'Space Grotesk';font-size:.98rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.62rem;color:#fdba74}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .72rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.75rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:rgba(34,211,238,.55)}
+.btn.primary{background:linear-gradient(135deg,#f97316,#ef4444);border:0;color:#fff}
+.btn.ok{background:rgba(52,211,153,.18);border-color:var(--ok);color:#6ee7b7}
+.spacer{flex:1}
+main{max-width:1080px;margin:0 auto;padding:1.1rem;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr);gap:1rem;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.card{min-width:0;max-width:100%;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1.1rem;display:flex;flex-direction:column;gap:.85rem}
+.ct{font-family:'JetBrains Mono';font-size:.67rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.timer{font-family:'JetBrains Mono';font-size:2.4rem;font-weight:700;text-align:center;padding:.55rem;border-radius:12px;background:#040812;border:1.5px solid var(--warn);color:var(--warn)}
+.timer.danger{color:var(--err);border-color:var(--err);background:rgba(244,63,94,.12);animation:shake .25s ease 2}
+.timer.safe{color:var(--ok);border-color:var(--ok);background:rgba(52,211,153,.12)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.step-dot{padding:7px 4px;border-radius:9px;border:1px solid var(--border);background:#060c18;font:700 .66rem 'JetBrains Mono',monospace;text-align:center;color:var(--muted)}
+.step-dot.cur{border-color:var(--c1);color:#fff;background:rgba(34,211,238,.14)}
+.step-dot.done{border-color:var(--ok);color:#6ee7b7;background:rgba(52,211,153,.14)}
+.schem{background:#040812;border:1px solid rgba(56,189,248,.22);border-radius:12px;padding:1rem;font-family:'JetBrains Mono';font-size:.8rem;line-height:1.6}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+.opt-btn{padding:.75rem .85rem;border-radius:11px;border:1.5px solid rgba(56,189,248,.3);background:#070f21;text-align:left;cursor:pointer;font:600 .8rem 'JetBrains Mono',monospace;transition:.14s}
+.opt-btn:hover{border-color:#22d3ee;background:rgba(34,211,238,.12);transform:translateY(-1px)}
+.opt-btn.bad{border-color:var(--err);background:rgba(244,63,94,.2);color:#fda4af}
+.opt-btn.good{border-color:var(--ok);background:rgba(52,211,153,.2);color:#6ee7b7}
+.smoke-bar{height:12px;border-radius:99px;background:rgba(148,163,184,.16);overflow:hidden}
+.smoke-fill{height:100%;width:0%;background:linear-gradient(90deg,#facc15,#f97316,#ef4444);transition:width .35s ease}
+.log{height:160px;overflow-y:auto;background:#040812;border:1px solid var(--border);border-radius:10px;padding:.6rem;font-family:'JetBrains Mono';font-size:.7rem;line-height:1.48;color:#cbd5e1}
+.cert-box{background:linear-gradient(135deg,rgba(6,78,59,.45),rgba(14,116,144,.32));border:1.5px solid var(--ok);border-radius:14px;padding:1rem;text-align:center;display:flex;flex-direction:column;gap:.65rem}
+</style>
+</head>
+<body data-no-buddy="1">
+<header>
+  <div class="brand">
+    <div class="brand-ic"><i class="fas fa-fire-flame-curved"></i></div>
+    <div><b>Magic-Smoke Escape Room</b><small>90s · 4 REAL BENCH TRAPS · LAB #32</small></div>
+  </div>
+  <button type="button" class="btn primary" id="btnRestart"><i class="fas fa-rotate-left"></i> Restart Bench</button>
+  <div class="spacer"></div>
+  <a href="fun.html" class="btn"><i class="fas fa-gamepad"></i> Play Lab</a>
+  <a href="labs.html" class="btn">&larr; All 32 Labs</a>
+</header>
+
+<main>
+  <section class="card">
+    <div class="ct"><span id="stageTitle">STAGE 1 / 4 · DEAD STM32 BOARD</span><span id="bestBadge" style="color:#facc15">Best: --</span></div>
+    <div class="steps" id="stepsRow">
+      <div class="step-dot cur">1 · RESET#</div>
+      <div class="step-dot">2 · RS-485</div>
+      <div class="step-dot">3 · 5V TRAP</div>
+      <div class="step-dot">4 · ENDIAN</div>
+    </div>
+    <div class="schem" id="schemBox"></div>
+    <div id="optsBox" class="opts"></div>
+    <div class="cert-box" id="winBox" hidden>
+      <div style="font:700 .78rem 'JetBrains Mono',monospace;color:#6ee7b7">🏆 ZERO MAGIC SMOKE ESCAPED!</div>
+      <h2 id="winTitle" style="font-family:'Space Grotesk';font-size:1.45rem">Bench Saved!</h2>
+      <p id="winSub" style="font-size:.86rem;color:#e2e8f0">All 4 real hardware traps cleared before the PCB cooked.</p>
+      <div style="display:flex;gap:.55rem;justify-content:center;flex-wrap:wrap">
+        <button type="button" class="btn ok" id="btnCert"><i class="fas fa-award"></i> Download Certificate PNG</button>
+        <button type="button" class="btn" id="btnPlayAgain"><i class="fas fa-play"></i> Play Again</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="card">
+    <div class="ct"><span>Countdown Before Smoke</span><span>-5s per wrong click</span></div>
+    <div class="timer" id="timerBox">90s</div>
+    <div class="ct"><span>Thermal / Smoke Meter</span><span id="smokePct">0%</span></div>
+    <div class="smoke-bar"><div class="smoke-fill" id="smokeFill"></div></div>
+    <div class="ct"><span>Oscilloscope &amp; Bench Log</span><span>LIVE</span></div>
+    <div class="log" id="logBox"></div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  const STAGES = [
+    {
+      title: 'STAGE 1 / 4 · DEAD STM32 BOARD',
+      schem: `<div style="color:#f43f5e;font-weight:700;margin-bottom:6px">MCU STATUS: HALTED · PC = 0x00000000</div>` +
+             `<svg viewBox="0 0 420 96" style="width:100%;max-width:420px;height:auto;display:block;margin:6px 0">` +
+             `<rect x="130" y="12" width="160" height="72" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>` +
+             `<text x="210" y="45" fill="#e2e8f0" font-size="13" text-anchor="middle" font-family="monospace">STM32F407</text>` +
+             `<text x="210" y="64" fill="#fb7185" font-size="10" text-anchor="middle" font-family="monospace">BOOT: STUCK</text>` +
+             `<line x1="20" y1="32" x2="130" y2="32" stroke="#34d399" stroke-width="2"/><text x="24" y="26" fill="#34d399" font-size="10" font-family="monospace">VCC 3.3V ✓</text>` +
+             `<line x1="20" y1="62" x2="130" y2="62" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,3"/><text x="24" y="56" fill="#fda4af" font-size="10" font-family="monospace">RESET# = 0.0V (FLOATING)</text>` +
+             `<line x1="290" y1="48" x2="400" y2="48" stroke="#94a3b8" stroke-width="2"/><text x="302" y="42" fill="#94a3b8" font-size="10" font-family="monospace">SWD READY</text></svg>` +
+             `<div style="color:#cbd5e1">Board draws 4 mA and refuses to execute firmware. Which fix wakes it up?</div>`,
+      opts: [
+        { lbl: 'Add 10kΩ Pull-Up on RESET# (0V → 3.3V)', ok: true,  msg: 'RESET# pulled HIGH (3.3V) — MCU boots into main() cleanly!' },
+        { lbl: 'Crank VCC from 3.3V → 5.0V',            ok: false, msg: 'Over-voltage! Regulator got warm (-5s).' },
+        { lbl: 'Tie BOOT0 directly to GND twice',       ok: false, msg: 'Still stuck in reset (-5s).' },
+        { lbl: 'Flash firmware over SWD again',         ok: false, msg: 'Flash OK, core still held in RESET# (-5s).' }
+      ]
+    },
+    {
+      title: 'STAGE 2 / 4 · SCRAMBLED RS-485 MODBUS',
+      schem: `<div style="color:#facc15;font-weight:700;margin-bottom:6px">RX STREAM: FE FF 7F C0 88 00 (CRC FAIL ×42)</div>` +
+             `<div style="background:#02060d;padding:8px 10px;border-radius:8px;border:1px solid rgba(250,204,21,.35);margin-bottom:6px;color:#fda4af">` +
+             `MASTER [A+] ──────────► SLAVE [B-]<br>MASTER [B-] ──────────► SLAVE [A+]` +
+             `</div>` +
+             `<div style="color:#cbd5e1">Cable length is 1.2 m on the bench. Every frame fails CRC with inverted bytes.</div>`,
+      opts: [
+        { lbl: 'Swap RS-485 A / B Polarity',        ok: true,  msg: 'Frame decoded: 01 03 04 42 28 00 00 · CRC-16 OK!' },
+        { lbl: 'Force Baud Rate to 921600 bps',     ok: false, msg: 'Even faster garbage (-5s).' },
+        { lbl: 'Cut Shield & Ground Wire',          ok: false, msg: 'Common-mode noise spiked (-5s).' },
+        { lbl: 'Switch Parity to Mark/Space',       ok: false, msg: 'Still inverted differential pair (-5s).' }
+      ]
+    },
+    {
+      title: 'STAGE 3 / 4 · 3.3V → 5V MAGIC-SMOKE TRAP!',
+      schem: `<div style="color:#f43f5e;font-weight:700;margin-bottom:6px">⚠ WARNING: MCU_PB4 IS AT 4.98V (MAX 3.6V!) · 88°C</div>` +
+             `<svg viewBox="0 0 420 88" style="width:100%;max-width:420px;height:auto;display:block;margin:6px 0">` +
+             `<rect x="18" y="20" width="110" height="48" rx="8" fill="#450a0a" stroke="#ef4444" stroke-width="2"/>` +
+             `<text x="73" y="49" fill="#fca5a5" font-size="12" text-anchor="middle" font-family="monospace">5.0V USB</text>` +
+             `<line x1="128" y1="44" x2="292" y2="44" stroke="#ef4444" stroke-width="4" stroke-dasharray="8,4"/>` +
+             `<text x="210" y="34" fill="#fde047" font-size="11" text-anchor="middle" font-family="monospace">JP3 (WRONG JUMPER!)</text>` +
+             `<rect x="292" y="20" width="110" height="48" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>` +
+             `<text x="347" y="42" fill="#e2e8f0" font-size="11" text-anchor="middle" font-family="monospace">MCU_PB4</text>` +
+             `<text x="347" y="58" fill="#f43f5e" font-size="10" text-anchor="middle" font-family="monospace">3.3V ONLY!</text></svg>` +
+             `<div style="color:#cbd5e1">You smell faint toasted epoxy. Pick the immediate save!</div>`,
+      opts: [
+        { lbl: '✂ Cut / Pull JP3 (5V Jumper)',      ok: true,  msg: 'JP3 pulled! Pin dropped safely back to 3.3V — chip saved!' },
+        { lbl: 'Bypass PTC Polyfuse with Wire',     ok: false, msg: 'Now it melts faster!! (-5s)' },
+        { lbl: 'Ignore It & Run Firmware',          ok: false, msg: 'Smoke meter jumping! (-5s)' },
+        { lbl: 'Spray Contact Cleaner on 5V Rail',  ok: false, msg: 'Still shorted through JP3 (-5s).' }
+      ]
+    },
+    {
+      title: 'STAGE 4 / 4 · MODBUS FLOAT ENDIANNESS',
+      schem: `<div style="color:#22d3ee;font-weight:700;margin-bottom:6px">RAW REGISTERS: 40001 = 0x4228 · 40002 = 0x0000</div>` +
+             `<div style="background:#02060d;padding:8px 10px;border-radius:8px;border:1px solid rgba(34,211,238,.35);margin-bottom:6px;color:#fda4af">` +
+             `Current Decoder (CDAB Word-Swap) → <b>1.40 × 10⁻⁴¹ °C</b> (impossible!)` +
+             `</div>` +
+             `<div style="color:#cbd5e1">Pick the exact IEEE-754 byte order that decodes <code>0x42280000</code> to <b>42.00 °C</b>:</div>`,
+      opts: [
+        { lbl: 'ABCD (Big-Endian: 0x42280000 → 42.0°C)', ok: true,  msg: 'Decoded 42.00 °C NOMINAL — ALL 4 BENCH TRAPS CLEARED!' },
+        { lbl: 'CDAB (Word-Swap: 0x00004228)',            ok: false, msg: 'Still 1.40e-41 °C (-5s).' },
+        { lbl: 'DCBA (Little-Endian: 0x00002842)',        ok: false, msg: 'Still subnormal zero (-5s).' },
+        { lbl: 'Divide by 1000 & hope nobody notices',    ok: false, msg: 'QA caught you instantly (-5s).' }
+      ]
+    }
+  ];
+
+  let idx = 0, timeLeft = 90, timer = null, done = false, wrongCount = 0, audioCtx = null;
+
+  function beep(freq, dur = 0.09, type = 'triangle') {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.value = 0.08;
+      o.connect(g); g.connect(audioCtx.destination); o.start();
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.stop(audioCtx.currentTime + dur);
+    } catch {}
+  }
+
+  function log(msg, col = '#cbd5e1') {
+    const b = document.getElementById('logBox');
+    const d = document.createElement('div'); d.style.color = col;
+    d.textContent = `[${timeLeft}s] ${msg}`;
+    b.appendChild(d); b.scrollTop = b.scrollHeight;
+  }
+
+  function updateHud() {
+    const tb = document.getElementById('timerBox');
+    tb.textContent = `${Math.max(0, timeLeft)}s`;
+    tb.className = 'timer' + (done ? ' safe' : timeLeft <= 20 ? ' danger' : '');
+    const smoke = done ? 0 : Math.min(100, Math.round(((90 - timeLeft) / 90) * 100));
+    document.getElementById('smokeFill').style.width = `${smoke}%`;
+    document.getElementById('smokePct').textContent = `${smoke}%`;
+    const best = parseInt(localStorage.getItem('ks_arcade_chip') || '0', 10);
+    document.getElementById('bestBadge').textContent = best > 0 ? `Best: ${best}s left` : 'Best: --';
+    document.querySelectorAll('#stepsRow .step-dot').forEach((el, i) => {
+      el.className = 'step-dot' + (i < idx ? ' done' : i === idx && !done ? ' cur' : '');
+    });
+  }
+
+  function renderStage() {
+    const wb = document.getElementById('winBox');
+    const sb = document.getElementById('schemBox');
+    const ob = document.getElementById('optsBox');
+    if (idx >= STAGES.length) {
+      done = true; clearInterval(timer);
+      sb.hidden = true; ob.hidden = true; wb.hidden = false;
+      document.getElementById('stageTitle').textContent = 'ESCAPED · ZERO MAGIC SMOKE!';
+      document.getElementById('winTitle').textContent = `Bench Saved in ${90 - timeLeft}s!`;
+      document.getElementById('winSub').textContent = `${timeLeft}s remaining · ${wrongCount} wrong probe${wrongCount===1?'':'s'}.`;
+      const prev = parseInt(localStorage.getItem('ks_arcade_chip') || '0', 10);
+      if (timeLeft > prev) try { localStorage.setItem('ks_arcade_chip', String(timeLeft)); } catch {}
+      beep(880, 0.16, 'sine');
+      window.ksSoulEvent?.('win', `Cleared Magic-Smoke Escape with ${timeLeft}s left!`, 'excited');
+      updateHud();
+      return;
+    }
+    const st = STAGES[idx];
+    sb.hidden = false; ob.hidden = false; wb.hidden = true;
+    document.getElementById('stageTitle').textContent = st.title;
+    sb.innerHTML = st.schem;
+    ob.innerHTML = '';
+    st.opts.forEach(o => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'opt-btn'; btn.textContent = o.lbl;
+      btn.onclick = () => {
+        if (done || timeLeft <= 0) return;
+        if (o.ok) {
+          btn.classList.add('good'); beep(680, 0.1, 'sine');
+          log(`PASS: ${o.msg}`, '#34d399');
+          idx++;
+          setTimeout(renderStage, 300);
+        } else {
+          wrongCount++;
+          timeLeft = Math.max(0, timeLeft - 5);
+          btn.classList.add('bad'); beep(170, 0.14, 'sawtooth');
+          log(`FAULT: ${o.msg}`, '#fda4af');
+          window.ksSoulEvent?.('warn', 'Ouch! Wrong jumper — -5 seconds!', 'hurt');
+          updateHud();
+        }
+      };
+      ob.appendChild(btn);
+    });
+    updateHud();
+  }
+
+  function startGame() {
+    clearInterval(timer);
+    idx = 0; timeLeft = 90; done = false; wrongCount = 0;
+    document.getElementById('logBox').innerHTML = '';
+    log('Bench powered. Clear all 4 hardware traps before magic smoke escapes!', '#38bdf8');
+    renderStage();
+    timer = setInterval(() => {
+      if (done) return;
+      timeLeft = Math.max(0, timeLeft - 1);
+      updateHud();
+      if (timeLeft === 0) {
+        clearInterval(timer);
+        log('💨 MAGIC SMOKE ESCAPED! Click Restart Bench to try again.', '#f43f5e');
+        window.ksSoulEvent?.('fail', 'Oh no, the magic smoke escaped! Try again!', 'hurt');
+      }
+    }, 1000);
+  }
+
+  document.getElementById('btnRestart').onclick = startGame;
+  document.getElementById('btnPlayAgain').onclick = startGame;
+  document.getElementById('btnCert').onclick = () => {
+    const cv = document.createElement('canvas'); cv.width = 900; cv.height = 460;
+    const c = cv.getContext('2d');
+    c.fillStyle = '#060a14'; c.fillRect(0, 0, 900, 460);
+    c.strokeStyle = '#34d399'; c.lineWidth = 6; c.strokeRect(24, 24, 852, 412);
+    c.fillStyle = '#22d3ee'; c.font = 'bold 20px monospace'; c.textAlign = 'center';
+    c.fillText('KIRANSHIVAKUMAR.COM · LAB #32 CERTIFICATE', 450, 86);
+    c.fillStyle = '#f8fafc'; c.font = 'bold 46px sans-serif';
+    c.fillText('ZERO MAGIC SMOKE CERTIFIED', 450, 178);
+    c.fillStyle = '#6ee7b7'; c.font = 'bold 28px monospace';
+    c.fillText(`Cleared 4/4 Bench Traps · ${timeLeft}s Left`, 450, 248);
+    c.fillStyle = '#94a3b8'; c.font = '18px monospace';
+    c.fillText('RESET# Pull-Up · RS-485 A/B · 5V Jumper · Modbus IEEE-754', 450, 315);
+    c.fillText(`Issued ${new Date().toISOString().slice(0,10)}`, 450, 385);
+    const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'zero_magic_smoke_cert.png'; a.click();
+  };
+
+  startGame();
+})();
+</script>
+<script src="assets/living-soul.js?v=76" defer></script>
+</body>
+</html>

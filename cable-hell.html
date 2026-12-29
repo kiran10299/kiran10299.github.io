@@ -202,6 +202,10 @@ main{max-width:1180px;margin:0 auto;padding:1rem;display:grid;grid-template-colu
       document.getElementById('kStars').textContent = stars;
       ban.className = db === 0 ? 'banner pass' : 'banner warn';
       ban.textContent = db === 0 ? `EMI PASS! ${stars} Rack Approved!` : `Connected — ${db} dB Crosstalk! Reroute HV away.`;
+      if (db === 0) {
+        try { const c = Math.max(parseInt(localStorage.getItem('ks_arcade_cable') || '0', 10) || 0, lvlIdx + 1); localStorage.setItem('ks_arcade_cable', String(c)); } catch {}
+        window.ksSoulEvent?.('win', `EMI PASS on Rack Lv ${lvlIdx + 1}! Zero crosstalk!`, 'excited');
+      }
     } else {
       document.getElementById('kStars').textContent = '---';
       ban.className = 'banner';
@@ -281,5 +285,6 @@ main{max-width:1180px;margin:0 auto;padding:1rem;display:grid;grid-template-colu
   loadLevel(0);
 })();
 </script>
+<script src="assets/living-soul.js?v=76" defer></script>
 </body>
 </html>

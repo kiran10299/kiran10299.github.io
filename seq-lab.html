@@ -417,6 +417,7 @@ td input.name{width:110px;font-family:'Inter',sans-serif}
     const vbox = document.getElementById('verdictBox');
     vbox.className = `verdict ${overall.toLowerCase()}`;
     vbox.querySelector('span').innerHTML = overall === 'PASS' ? `PASS &mdash; ${passed}/${passed+failed} steps passed` : `FAIL &mdash; ${failed} failed (Cleanup executed)`;
+    if (!quiet) window.ksSoulEvent?.(overall === 'PASS' ? 'win' : 'warn', overall === 'PASS' ? `Sequence PASS (${passed}/${passed+failed})!` : 'Test failed — Cleanup safely turned power OFF!', overall === 'PASS' ? 'proud' : 'curious');
     document.getElementById('verdictTime').textContent = `${totalMs} ms`;
     lastRun = { uut_sn: document.getElementById('uutSn').value, timestamp: new Date().toISOString(), bridge: useBridge ? 'localhost:8765' : 'browser-sim', verdict: overall, total_ms: totalMs, steps: results };
 
@@ -488,5 +489,6 @@ td input.name{width:110px;font-family:'Inter',sans-serif}
   log('info', 'Mini TestStand ready (SIM engine active) — click "Run Sequence", "Batch 10× (Cpk)", or "Probe 8765" if running bench_bridge.py locally.');
 })();
 </script>
+<script src="assets/living-soul.js?v=76" defer></script>
 </body>
 </html>

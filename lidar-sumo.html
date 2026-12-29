@@ -215,6 +215,13 @@ main{max-width:1180px;margin:0 auto;padding:1rem;display:grid;grid-template-colu
         if (score[win] >= 3) {
           matchOver = true;
           document.getElementById('banner').textContent = `🏆 BOT ${win + 1} (${win === 0 ? 'CYAN' : 'RED'}) WINS THE MATCH!`;
+          if (win === 0) {
+            const w = (parseInt(localStorage.getItem('ks_arcade_sumo') || '0', 10) || 0) + 1;
+            try { localStorage.setItem('ks_arcade_sumo', String(w)); } catch {}
+            window.ksSoulEvent?.('win', `Bot 1 won LiDAR Sumo! Total wins: ${w}`, 'excited');
+          } else {
+            window.ksSoulEvent?.('fail', 'OUCH! AI Bot shoved you right out of the ring!', 'hurt');
+          }
         } else {
           roundPause = 1.1;
           document.getElementById('banner').textContent = `RING OUT! +1 to BOT ${win + 1}`;
@@ -289,5 +296,6 @@ main{max-width:1180px;margin:0 auto;padding:1rem;display:grid;grid-template-colu
   requestAnimationFrame(loop);
 })();
 </script>
+<script src="assets/living-soul.js?v=76" defer></script>
 </body>
 </html>

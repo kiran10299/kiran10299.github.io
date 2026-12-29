@@ -1,11 +1,11 @@
 <div align="center">
 
-# ⚡ Kiran Shivakumar — Interactive Engineering Portfolio &amp; 30 Live Browser &amp; Arcade Labs
+# ⚡ Kiran Shivakumar — Interactive Engineering Portfolio &amp; 32 Live Browser &amp; Arcade Labs
 
 **LabVIEW ATE · Embedded Fieldbus · 3D Parametric CAD · Robotics &amp; 2D SLAM · Optical &amp; Biometric AI**
 
 [![Live Site](https://img.shields.io/badge/Live%20Portfolio-kiranshivakumar.com-38bdf8?style=for-the-badge&logo=googlepages&logoColor=white)](https://kiranshivakumar.com/)
-[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-30%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench-30-labs)
+[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-32%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench-32-labs)
 [![Play Lab v2](https://img.shields.io/badge/Play%20Lab-RPG%20%2B%20Arcade%20Games-facc15?style=for-the-badge)](#play-lab-v2--grand-line-arcade)
 [![Architecture](https://img.shields.io/badge/Stack-Zero--Backend%20Vanilla%20JS-a78bfa?style=for-the-badge)](#architecture--live-buses)
 [![Auto PDF](https://img.shields.io/badge/Resume%20PDF-GitHub%20Actions-f59e0b?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/kiran10299/kiran10299.github.io/blob/master/.github/workflows/resume.yml)
@@ -26,9 +26,9 @@ Instead of static screenshots alone, every core discipline includes a real, insp
 
 ---
 
-## 🧪 Interactive Browser Workbench (30 Labs)
+## 🧪 Interactive Browser Workbench (32 Labs)
 
-All **30 standalone engineering &amp; arcade labs** are committed and synced in this repository and run directly in Chrome/Edge/Safari/mobile with zero server install required:
+All **32 standalone engineering &amp; arcade labs** are committed and synced in this repository and run directly in Chrome/Edge/Safari/mobile with zero server install required:
 
 | # | Live Lab | File | What It Does &amp; How to Use It |
 | :-: | :--- | :--- | :--- |
@@ -63,6 +63,7 @@ All **30 standalone engineering &amp; arcade labs** are committed and synced in 
 | 29 | **[SCPI Synth &amp; Relay Beatbox](https://kiranshivakumar.com/scpi-synth.html)** | `scpi-synth.html` | 16-step Web Audio hardware drum machine (5 kV Contactor, Keysight `-113`, Relay Hi-Hat, NEMA Stepper) with live scope &amp; 16-bit `.WAV` export. |
 | 30 | **[Mission Control Room (Launch Sim)](https://kiranshivakumar.com/mission-ctrl.html)** | `mission-ctrl.html` | ISRO-style `T−60 s` terminal countdown arcade: clear random `T−22 s` faults across `PROP / RF-LOCK / AVIONICS / RANGE` for **LIFTOFF**, or slam **ABORT + Pad Deluge**. |
 | 31 | **[LiDAR Bot Sumo Arena](https://kiranshivakumar.com/lidar-sumo.html)** | `lidar-sumo.html` | Zero-latency **60 Hz fixed-timestep** sumo duel (1P vs LiDAR AI or 2P local `WASD` vs Arrows) with boost rings, elastic knockback &amp; best-of-3 rounds. |
+| 32 | **[Magic-Smoke Escape Room](https://kiranshivakumar.com/chip-escape.html)** | `chip-escape.html` | 90-second 4-puzzle hardware escape room (`RESET#`, RS-485 A/B polarity, 3.3V→5V jumper, Modbus float endianness) with **Zero Magic Smoke** PNG certificate. |
 
 > **Plus Bonus Experiences:**
 > - **[LabVIEW Block Diagram Quiz &amp; Cert (`lv-quiz.html`)](https://kiranshivakumar.com/lv-quiz.html)** — 12 visual SVG traps (Junior / Mid / Senior / Full Gauntlet) with explanations &amp; downloadable **LabVIEW Readiness Certificate PNG**.
@@ -103,7 +104,7 @@ Open **[kiranshivakumar.com/fun.html](https://kiranshivakumar.com/fun.html)** fo
 ```text
 kiranshivakumar.com/
 ├── index.html                        # Portfolio home (4-Crew Video Tour, X-Ray Curtain, JD Matcher)
-├── labs.html                         # Directory hub for all 30 standalone browser & arcade labs
+├── labs.html                         # Directory hub for all 32 standalone browser & arcade labs
 ├── fun.html                          # Play Lab v2 (Grand Line RPG, Drift, Simon, Whack-a-Bug, XP)
 ├── twin3d.html                       # Real Build123d 3D CAD viewer + analytical stress heatmap
 ├── assets/cad/tribology_fixture.step # Real ISO 10303-21 STEP CAD assembly (12 solids)

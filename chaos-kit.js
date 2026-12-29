@@ -31,21 +31,21 @@
         luffy: ["Chapter 1", "Profile & Bengaluru"],
         zoro: ["Chapter 2", "ISRO & PLC Safety"],
         nami: ["Chapter 3", "AI Vision & ROI"],
-        franky: ["Chapter 4", "31 Labs & Systems"]
+        franky: ["Chapter 4", "32 Labs & Systems"]
       },
       reactLabel: "Key Takeaways:",
       reactions: {
         coffee: "End-to-End Delivery",
         zoro: "5 kV Safety Interlocks",
         berries: "85% Faster Vision QA",
-        suuper: "31 Interactive Labs",
+        suuper: "32 Interactive Labs",
         gear5: "Full Stack Impact"
       },
       tourCaptions: [
         [0, 29.55, "Overview: Kiran Shivakumar is a Mechatronics & Automation Engineer based in Bengaluru with 5+ years delivering LabVIEW ATE and AI systems."],
         [29.55, 77.21, "Client Delivery: Engineered automated test systems for ISRO (SAC), NPCIL, Tata Power, and Ducom with deterministic 5 kV PLC safety interlocks."],
         [77.21, 105.6, "AI & Vision: Deployed client-side YOLOv5 ONNX wear-scar metrology achieving ±0.003 mm parity and 85% faster QA inspection throughput."],
-        [105.6, 147.58, "Interactive Portfolio: 31 zero-install browser labs covering LabVIEW Diff v7, HIL racks, FX5U PLC ladder logic, SCPI Synth, and 2D LiDAR SLAM."],
+        [105.6, 147.58, "Interactive Portfolio: 32 zero-install browser labs covering LabVIEW Diff v7, HIL racks, Magic-Smoke Escape, SCPI Synth, and 2D LiDAR SLAM."],
         [147.58, 162.17, "Ecosystem: Unified multi-device AI assistant (Dost.ai Web, Kotlin Android v1.16, and Dost-Desktop-Core v2.1) with edge KV sync."],
         [162.17, 999, "Next Steps: Match your job description instantly, review all 6 technical blogs, or download the updated 2-page PDF resume."]
       ]
@@ -76,11 +76,11 @@
         coffee: "2 AM Filter Coffee",
         zoro: "Zero Smoke Escaped",
         berries: "±0.003 mm After Tears",
-        suuper: "31 Side Quests!",
+        suuper: "32 Side Quests!",
         gear5: "Gear 5 Caffeine!"
       },
       tourCaptions: [
-        [0, 29.55, "Real talk: I build hardware-to-AI software in Bengaluru and accidentally made 31 browser labs instead of resting."],
+        [0, 29.55, "Real talk: I build hardware-to-AI software in Bengaluru and accidentally made 32 browser labs instead of resting."],
         [29.55, 77.21, "ISRO, Tata Power & Ducom trusted me with real rigs — mostly because I obsessively verify 5 kV interlocks before hitting Run."],
         [77.21, 105.6, "Getting PyTorch YOLOv5 into a 13.8 MB browser ONNX model hurt my soul, but ±0.003 mm parity felt incredible."],
         [105.6, 147.58, "Yes, I built LabVIEW Diff v7, a 6U rack configurator, a fault-finding game, and a LiDAR robot in JS with zero install."],
@@ -107,21 +107,21 @@
         luffy: ["Luffy", "Namma Bengaluru"],
         zoro: ["Zoro", "Tighter Than Majestic"],
         nami: ["Nami", "85% Fast ROI"],
-        franky: ["Franky", "SUUUPER · 31 Labs!"]
+        franky: ["Franky", "SUUUPER · 32 Labs!"]
       },
       reactLabel: "Quick React:",
       reactions: {
         coffee: "Hot Filter Coffee!",
         zoro: "Zero Signal Jam!",
         berries: "Full Value!",
-        suuper: "SUUUPER 31 Labs!",
+        suuper: "SUUUPER 32 Labs!",
         gear5: "Gear 5 Boost!"
       },
       tourCaptions: [
         [0, 29.55, "Namaskara! Welcome to Kiran's portfolio — runs smoother than Indiranagar at 6 AM before traffic starts."],
         [29.55, 77.21, "Real industrial rigs for ISRO, NPCIL, Tata Power & Ducom — 5 kV safety locks tighter than Silk Board junction!"],
         [77.21, 105.6, "Live YOLOv5 vision right in your browser — 85% faster QA, zero server waiting, pure engineering value."],
-        [105.6, 147.58, "31 interactive labs running straight in Chrome: LabVIEW Diff v7, HIL rack, FX5U PLC, SCPI Synth & SLAM bot!"],
+        [105.6, 147.58, "32 interactive labs running straight in Chrome: LabVIEW Diff v7, Magic-Smoke Escape, FX5U PLC, SCPI Synth & SLAM bot!"],
         [147.58, 162.17, "Dost.ai OS spans phone, web, and desktop — synced effortlessly across devices with Cloudflare Edge KV."],
         [162.17, 999, "Done scrolling? Match your JD right here or grab filter coffee and ping Kiran on LinkedIn!"]
       ]
@@ -145,21 +145,21 @@
         luffy: ["Luffy", "Host & Bengaluru"],
         zoro: ["Zoro", "ISRO & 5 kV PLC"],
         nami: ["Nami", "YOLOv5 & ROI"],
-        franky: ["Franky", "31 Labs & Dost.ai"]
+        franky: ["Franky", "32 Labs & Dost.ai"]
       },
       reactLabel: "Tap to react:",
       reactions: {
         coffee: "Meat & Coffee Boost!",
         zoro: "Not Lost in HAL!",
         berries: "85% More Berries!",
-        suuper: "SUUUUPER 31 Labs!",
+        suuper: "SUUUUPER 32 Labs!",
         gear5: "Gear 5 Awakening!"
       },
       tourCaptions: [
         [0, 29.55, "SHISHISHI! Welcome aboard the Grand Line of Mechatronics — Captain Kiran built this whole fleet in Bengaluru!"],
         [29.55, 77.21, "Zoro reports: zero lost signals at ISRO, Tata Power & Ducom — 5 kV safety locks ready for battle!"],
         [77.21, 105.6, "Nami charts the treasure: browser YOLOv5 ONNX hits ±0.003 mm parity and cuts inspection time by 85%!"],
-        [105.6, 147.58, "Franky yells SUUUPER! 31 live browser labs — Diff v7, HIL racks, PLC ladders, SCPI Synth & SLAM robots!"],
+        [105.6, 147.58, "Franky yells SUUUPER! 32 live browser labs — Diff v7, Magic-Smoke Escape, PLC ladders, SCPI Synth & SLAM robots!"],
         [147.58, 162.17, "Dost.ai connects Web, Kotlin Android & Windows Desktop via the Cloudflare edge fleet bus!"],
         [162.17, 999, "Adventure complete, nakama! Download the resume bounty sheet or visit fun.html for 16 chaotic toys!"]
       ]
@@ -321,9 +321,11 @@
     const buddy = document.getElementById("ckBuddy");
     const brain = document.getElementById("ckBrainTabs");
     const ist = document.getElementById("ckIstPill");
+    const luffyFab = document.getElementById("luffyBotFab");
     if (estop) estop.classList.toggle("ck-hidden", !v.chaosOn);
     if (buddy) buddy.classList.toggle("ck-hidden", !v.chaosOn);
     if (brain) brain.classList.toggle("ck-hidden", !v.chaosOn);
+    if (luffyFab) luffyFab.classList.toggle("ck-hidden", !v.chaosOn);
     if (ist) ist.innerHTML = `<i></i><b>${getIstClock(!v.chaosOn)}</b>`;
 
     applyTourVibe(v);

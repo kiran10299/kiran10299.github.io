@@ -123,7 +123,7 @@
   footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:32px;padding-top:16px;border-top:1px solid rgba(148,163,184,.14)}
 </style>
 </head>
-<body>
+<body data-no-buddy="1">
 <div class="wrap" id="pageWrap">
   <div class="top">
     <div class="top-l">
@@ -154,18 +154,17 @@
     <p>Sail across 6 engineering islands and battle the <b>Spaghetti VI Kraken</b>, drift through Silk Board traffic, crack the 5 kV Simon relay, whack production bugs, forge real anime Wanted Posters, and unlock all 8 Lab Badges!</p>
   </div>
 
-  <!-- QUICK-LAUNCH TO STANDALONE FLAGSHIP EXPERIENCES -->
-  <div class="ext-strip">
-    <a class="ext-pill" href="lv-quiz.html">🧪 LabVIEW Quiz &amp; Cert</a>
-    <a class="ext-pill" href="bench-race.html">🏁 2P Bench Race</a>
-    <a class="ext-pill" href="field-rush.html">⚡ Field Engineer Rush (60s)</a>
-    <a class="ext-pill" href="bench-debug.html">🐞 Debug Broken ATE Bench</a>
-    <a class="ext-pill" href="challenges.html">🎲 30s Challenges</a>
-    <a class="ext-pill" href="twin3d.html">🧊 3D CAD Twin</a>
-    <a class="ext-pill" href="scope.html">〰️ Live Mic Scope FFT</a>
-    <a class="ext-pill" href="remote.html">📱 QR Phone Remote</a>
-    <a class="ext-pill" href="arch-gen.html">🧩 ATE Arch Generator</a>
-  </div>
+  <!-- UNIFIED TOP ARCADE SHELF (Local High-Score Medals) -->
+  <section id="arcadeShelf" style="margin:14px 0 18px;padding:16px;border-radius:20px;border:1px solid rgba(56,189,248,.32);background:rgba(9,16,32,.86)">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+      <div>
+        <div class="tag gold">🏆 TOP ARCADE SHELF · SAVED LOCAL MEDALS</div>
+        <h2 style="margin:2px 0 0;font:700 1.25rem 'Space Grotesk',sans-serif">7 Flagship Playable Games &amp; Hardware Toys</h2>
+      </div>
+      <span id="shelfCount" class="tag" style="color:#6ee7b7">0 / 7 Played</span>
+    </div>
+    <div id="arcadeShelfGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div>
+  </section>
 
   <!-- CATEGORY TABS -->
   <div class="tabs" role="tablist">
@@ -938,5 +937,35 @@ function downloadCanvas(id,fname){
 }
 </script>
 <script src="assets/voice-nav.js?v=63" defer></script>
+<script>
+(function(){
+  const GAMES = [
+    { href:'chip-escape.html', icon:'💨', name:'Magic-Smoke Escape', sub:'90s · 4 Bench Traps', key:'ks_arcade_chip', fmt:v => `${v}s left`, col:'#f97316' },
+    { href:'lidar-sumo.html',  icon:'🤖', name:'LiDAR Bot Sumo',     sub:'60 Hz · 1P AI / 2P',  key:'ks_arcade_sumo', fmt:v => `${v} win${v>1?'s':''}`, col:'#22d3ee' },
+    { href:'scpi-synth.html',  icon:'🔊', name:'SCPI Synth Beatbox', sub:'16-Step + .WAV',      key:'ks_arcade_synth',fmt:v => `${v} jam${v>1?'s':''}`, col:'#a855f7' },
+    { href:'cable-hell.html',  icon:'🔌', name:'Cable Hell Puzzle',  sub:'3 EMI Rack Levels',   key:'ks_arcade_cable',fmt:v => `Lv ${v} cleared`, col:'#f43f5e' },
+    { href:'mission-ctrl.html',icon:'🚀', name:'Mission Control',    sub:'T-35s Launch Sim',    key:'ks_arcade_launch',fmt:v => `${v} liftoff${v>1?'s':''}`, col:'#facc15' },
+    { href:'field-rush.html',  icon:'⚡', name:'Field Rush (60s)',   sub:'8 Emergencies',       key:'ks_field_rush_best', fmt:v => `${v} pts`, col:'#34d399' },
+    { href:'bench-race.html',  icon:'🏁', name:'2P Bench Race',      sub:'Debug vs AI Rival',   key:'ks_bench_race_wins', fmt:v => `${v} win${v>1?'s':''}`, col:'#38bdf8' }
+  ];
+  const grid = document.getElementById('arcadeShelfGrid');
+  if (!grid) return;
+  let played = 0;
+  grid.innerHTML = GAMES.map(g => {
+    let val = 0;
+    try { val = parseInt(localStorage.getItem(g.key) || '0', 10) || 0; } catch {}
+    if (val > 0) played++;
+    const badge = val > 0 ? `<span style="color:#6ee7b7">★ ${g.fmt(val)}</span>` : `<span style="color:#64748b">Unplayed</span>`;
+    return `<a href="${g.href}" style="display:flex;flex-direction:column;gap:5px;padding:12px 13px;border-radius:14px;border:1px solid ${g.col}55;background:rgba(5,10,22,.9);text-decoration:none;color:#e2e8f0;transition:.16s">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:.66rem"><span>${g.icon}</span>${badge}</div>
+      <b style="font-family:'Space Grotesk',sans-serif;font-size:.98rem">${g.name}</b>
+      <small style="color:#94a3b8;font-size:.73rem">${g.sub}</small>
+    </a>`;
+  }).join('');
+  const sc = document.getElementById('shelfCount');
+  if (sc) sc.textContent = `${played} / ${GAMES.length} Played`;
+})();
+</script>
+<script src="assets/living-soul.js?v=76" defer></script>
 </body>
 </html>

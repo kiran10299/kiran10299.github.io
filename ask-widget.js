@@ -29,7 +29,7 @@
     <div class="ask-panel" id="askPanel" role="dialog" aria-label="Ask Kiran's Portfolio">
       <div class="ask-hdr"><span>⚡ Ask Kiran's Portfolio</span><button type="button" aria-label="Close" onclick="document.getElementById('askPanel').classList.remove('open')">✕</button></div>
       <div class="ask-body" id="askBody">
-        <div class="ask-msg bot">Hi! Tap a quick prompt or ask anything about Kiran's LabVIEW ATE, AI Vision, ROS SLAM, 31 labs, LabVIEW Diff v7, or Dost.ai v1.16.</div>
+        <div class="ask-msg bot">Hi! Tap a quick prompt or ask anything about Kiran's LabVIEW ATE, AI Vision, ROS SLAM, 32 labs, LabVIEW Diff v7, or Dost.ai v1.16.</div>
       </div>
       <div class="ask-chips">
         <button type="button" class="ask-chip" data-q="Summarize Kiran in 30s">30s Summary</button>
@@ -86,7 +86,7 @@
         return;
       }
     } catch {}
-    botEl.textContent = 'Check out cases.html (Before→After), labs.html (31 live sims), or email kiran10299@gmail.com!';
+    botEl.textContent = 'Check out cases.html (Before→After), labs.html (32 live sims), or email kiran10299@gmail.com!';
   }
 
   root.querySelectorAll('.ask-chip').forEach(b => b.addEventListener('click', () => ask(b.dataset.q)));

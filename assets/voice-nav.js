@@ -19,7 +19,7 @@
     { re: /slam|lidar|robot/, msg: 'Opening 2D LiDAR SLAM Rover', go: 'slam.html' },
     { re: /vision|yolo|wear/, msg: 'Opening Live YOLOv5s Wear-Scar AI', go: 'vision.html' },
     { re: /plc|ladder|5 kv/, msg: 'Opening FX5U 5 kV PLC Ladder', go: 'plc-ladder.html' },
-    { re: /labs|all labs/, msg: 'Opening All 31 Interactive Labs', go: 'labs.html' },
+    { re: /labs|all labs/, msg: 'Opening All 32 Interactive Labs', go: 'labs.html' },
     { re: /case|story|before|after/, msg: 'Opening Before→After Case Studies', go: 'cases.html' },
     { re: /isro|project/, msg: 'Jumping to Industrial Projects', fn: () => { const e = document.getElementById('projects'); if (e) e.scrollIntoView({ behavior:'smooth' }); else location.href = 'index.html#projects'; } },
     { re: /video|tour/, msg: 'Scrolling to 4-Crew Video Tour', fn: () => { const e = document.getElementById('portfolioVideoTour'); if (e) e.scrollIntoView({ behavior:'smooth' }); else location.href = 'index.html#portfolioVideoTour'; } },
