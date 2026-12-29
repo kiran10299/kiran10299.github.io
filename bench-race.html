@@ -164,6 +164,13 @@ window.wrong = (el) => { el.style.borderColor = '#f43f5e'; el.style.background =
 function finish(won) {
   clearInterval(aiTimer);
   const secs = ((performance.now() - startedAt) / 1000).toFixed(2);
+  if (won) {
+    try {
+      const prev = parseInt(localStorage.getItem('ks_bench_race_wins') || '0', 10) || 0;
+      localStorage.setItem('ks_bench_race_wins', String(prev + 1));
+    } catch {}
+    window.ksSoulEvent?.('win', 'Bench Race victory!');
+  }
   document.getElementById('arena').innerHTML = `
     <div style="font-size:3rem">${won ? '🏆' : '😅'}</div>
     <h2 style="font-family:'Space Grotesk';font-size:1.7rem;color:${won?'#6ee7b7':'#fda4af'}">${won ? 'YOU WON THE BENCH RACE!' : 'RIVAL FINISHED FIRST!'}</h2>

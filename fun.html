@@ -17,88 +17,120 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
-  :root{--bg:#04070f;--card:rgba(11,18,34,.88);--border:rgba(56,189,248,.22);--c1:#22d3ee;--c2:#a855f7;--ok:#10b981;--warn:#f59e0b;--gold:#facc15;--bad:#ef4444;--text:#e2e8f0;--muted:#94a3b8}
+  :root{--bg:#04070f;--card:rgba(10,17,33,.9);--card-alt:rgba(13,22,42,.92);--border:rgba(56,189,248,.22);--c1:#22d3ee;--c2:#a855f7;--ok:#10b981;--warn:#f59e0b;--gold:#facc15;--bad:#ef4444;--text:#e2e8f0;--muted:#94a3b8}
   *{box-sizing:border-box}
-  body{margin:0;background:radial-gradient(circle at 82% 6%,rgba(34,211,238,.14),transparent 42%),radial-gradient(circle at 12% 88%,rgba(168,85,247,.14),transparent 42%),var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;padding:0 14px 56px;transition:filter .15s}
-  .wrap{max-width:1200px;margin:0 auto}
-  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:16px 0 6px}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(circle at 82% 4%,rgba(34,211,238,.14),transparent 38%),radial-gradient(circle at 12% 90%,rgba(168,85,247,.14),transparent 42%),var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;padding:0 14px 64px;transition:filter .15s;overflow-x:hidden}
+  .wrap{max-width:1240px;margin:0 auto}
+
+  /* Top Nav */
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 0 6px}
   .top-l,.top-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .back{color:var(--c1);text-decoration:none;font:600 .82rem 'JetBrains Mono',monospace;border:1px solid var(--border);padding:7px 14px;border-radius:999px;background:rgba(15,23,42,.75)}
-  .back:hover{border-color:var(--c1);color:#fff}
+  .back{color:var(--c1);text-decoration:none;font:600 .8rem 'JetBrains Mono',monospace;border:1px solid var(--border);padding:7px 13px;border-radius:999px;background:rgba(15,23,42,.8);transition:.15s}
+  .back:hover{border-color:var(--c1);color:#fff;transform:translateY(-1px)}
 
-  /* Adventure XP HUD */
-  .xp-bar-card{background:linear-gradient(135deg,rgba(12,22,44,.94),rgba(42,18,74,.65));border:1px solid rgba(250,204,21,.38);border-radius:18px;padding:12px 16px;margin:10px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 14px 36px rgba(0,0,0,.4)}
-  .xp-left{display:flex;align-items:center;gap:12px;flex:1;min-width:250px}
-  .xp-lvl{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#facc15,#f97316);color:#0b1120;display:grid;place-items:center;font:800 1.05rem 'Space Grotesk',sans-serif;flex-shrink:0}
-  .xp-meta{flex:1;min-width:180px}
-  .xp-meta b{font-family:'Space Grotesk',sans-serif;font-size:.98rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  .xp-track{height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:5px}
+  /* Sticky Compact Arcade HUD Bar */
+  .hud-sticky{position:sticky;top:8px;z-index:40;background:linear-gradient(135deg,rgba(10,18,38,.95),rgba(34,16,64,.9));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(250,204,21,.36);border-radius:16px;padding:10px 14px;margin:8px 0 14px;box-shadow:0 14px 34px rgba(0,0,0,.48)}
+  .hud-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .xp-left{display:flex;align-items:center;gap:10px;flex:1;min-width:220px}
+  .xp-lvl{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#facc15,#f97316);color:#0b1120;display:grid;place-items:center;font:800 .98rem 'Space Grotesk',sans-serif;flex-shrink:0}
+  .xp-meta{flex:1;min-width:150px}
+  .xp-meta b{font-family:'Space Grotesk',sans-serif;font-size:.94rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .xp-track{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:4px}
   .xp-fill{height:100%;width:0%;background:linear-gradient(90deg,#22d3ee,#a855f7,#facc15);transition:width .35s cubic-bezier(.2,.8,.2,1)}
-  .badges-strip{display:flex;gap:6px;flex-wrap:wrap}
-  .bchip{padding:4px 8px;border-radius:99px;font:700 .66rem 'JetBrains Mono',monospace;border:1px solid rgba(148,163,184,.25);background:rgba(5,9,20,.65);color:#64748b;transition:.2s}
-  .bchip.on{border-color:#facc15;color:#fef08a;background:rgba(250,204,21,.14);box-shadow:0 0 12px rgba(250,204,21,.22)}
+  .hud-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hud-chip{padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:rgba(6,12,24,.82);font:600 .72rem 'JetBrains Mono',monospace;color:#6ee7b7;white-space:nowrap}
+  .badges-strip{display:flex;gap:6px;overflow-x:auto;padding-top:8px;margin-top:8px;border-top:1px solid rgba(148,163,184,.14);scrollbar-width:thin}
+  .bchip{padding:4px 9px;border-radius:99px;font:700 .64rem 'JetBrains Mono',monospace;border:1px solid rgba(148,163,184,.24);background:rgba(5,9,20,.72);color:#64748b;white-space:nowrap;flex-shrink:0;transition:.2s}
+  .bchip.on{border-color:#facc15;color:#fef08a;background:rgba(250,204,21,.15);box-shadow:0 0 12px rgba(250,204,21,.22)}
 
-  .hero{text-align:center;padding:14px 10px 12px}
-  .hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.9rem,4.6vw,3.1rem);margin:6px 0;line-height:1.1}
+  /* Hero */
+  .hero{text-align:center;padding:12px 10px 6px}
+  .hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.85rem,4.4vw,3rem);margin:6px 0 8px;line-height:1.1}
   .grad{background:linear-gradient(90deg,#22d3ee,#a855f7,#facc15);-webkit-background-clip:text;color:transparent}
-  .hero p{color:var(--muted);max-width:68ch;margin:0 auto;font-size:.96rem;line-height:1.5}
-
-  /* Quick Links to Standalone Flagship Games */
-  .ext-strip{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 8px}
-  .ext-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid rgba(34,211,238,.36);background:rgba(14,26,48,.82);color:#bae6fd;text-decoration:none;font:600 .76rem 'JetBrains Mono',monospace;transition:.16s}
-  .ext-pill:hover{border-color:#facc15;color:#fff;transform:translateY(-1px)}
+  .hero p{color:var(--muted);max-width:68ch;margin:0 auto;font-size:.94rem;line-height:1.52}
 
   /* Category Filter Tabs */
-  .tabs{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:14px 0 18px}
-  .tab{padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:rgba(12,20,38,.8);color:var(--muted);font:700 .8rem 'Space Grotesk',sans-serif;cursor:pointer;transition:.16s}
+  .tabs{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:16px 0 22px}
+  .tab{padding:8px 15px;border-radius:999px;border:1px solid var(--border);background:rgba(12,20,38,.85);color:var(--muted);font:700 .79rem 'Space Grotesk',sans-serif;cursor:pointer;transition:.16s}
   .tab:hover{color:#fff;border-color:var(--c1)}
   .tab.active{background:linear-gradient(135deg,#0891b2,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 8px 22px -8px rgba(34,211,238,.55)}
 
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(335px,1fr));gap:15px}
-  .span-2{grid-column:span 2}
-  @media(max-width:860px){.span-2{grid-column:span 1}.grid{grid-template-columns:minmax(0,1fr)}}
+  /* Zone Sections */
+  .zone{margin-bottom:26px}
+  .zone.hidden{display:none!important}
+  .zone-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:0 2px 12px;padding-bottom:8px;border-bottom:1px solid rgba(56,189,248,.16)}
+  .zone-head h2{margin:2px 0 0;font:700 1.24rem 'Space Grotesk',sans-serif;letter-spacing:-.01em}
+  .zone-head small{font:600 .72rem 'JetBrains Mono',monospace;color:var(--muted)}
 
-  .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;backdrop-filter:blur(12px);display:flex;flex-direction:column;gap:11px;transition:transform .14s,border-color .18s}
+  /* Zone 1: Top Arcade Shelf */
+  .shelf-wrap{padding:16px;border-radius:20px;border:1px solid rgba(56,189,248,.3);background:rgba(9,16,32,.88)}
+  .shelf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+  .shelf-card{position:relative;display:flex;flex-direction:column;gap:5px;padding:12px 13px;border-radius:14px;border:1px solid rgba(148,163,184,.22);background:rgba(5,10,22,.92);text-decoration:none;color:#e2e8f0;overflow:hidden;transition:transform .16s,border-color .16s,box-shadow .16s}
+  .shelf-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent,#22d3ee);opacity:.85}
+  .shelf-card:hover{transform:translateY(-2px);border-color:var(--accent,#22d3ee);box-shadow:0 10px 24px -10px var(--accent,#22d3ee)}
+  .shelf-play{margin-top:auto;padding-top:4px;font:700 .66rem 'JetBrains Mono',monospace;color:var(--accent,#22d3ee)}
+
+  /* Hide redundant injected portfolio vibe bar & its hero spacer on Play Lab itself */
+  #ckTopBar{display:none!important}
+  #ckTopBar + .hero{min-height:0!important;padding:12px 10px 6px!important}
+  /* Grids */
+  .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+  .grid-forge{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+  .forge-stack{display:flex;flex-direction:column;gap:16px}
+  .forge-stack .card{flex:1}
+  .grid-toybox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+  @media(max-width:1080px){.grid-toybox{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:860px){.grid-2,.grid-forge,.grid-toybox{grid-template-columns:minmax(0,1fr)}}
+
+  /* Cards */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;backdrop-filter:blur(12px);display:flex;flex-direction:column;gap:11px;min-width:0;transition:border-color .18s}
   .card:hover{border-color:rgba(34,211,238,.48)}
-  .card.featured{border:1.5px solid rgba(250,204,21,.45);background:linear-gradient(155deg,rgba(12,22,46,.95),rgba(16,42,68,.78))}
-  .card.hidden{display:none!important}
-  .tag{font:700 .67rem 'JetBrains Mono',monospace;color:var(--c1);text-transform:uppercase;letter-spacing:.9px}
+  .card.featured{border:1.5px solid rgba(250,204,21,.46);background:linear-gradient(155deg,rgba(12,22,46,.96),rgba(14,38,62,.82))}
+  .card.cabinet{background:linear-gradient(180deg,rgba(11,19,37,.95),rgba(7,12,26,.95))}
+  .tag{font:700 .66rem 'JetBrains Mono',monospace;color:var(--c1);text-transform:uppercase;letter-spacing:.9px}
   .tag.gold{color:#fde047}
-  .card h2{margin:0;font:700 1.2rem 'Space Grotesk',sans-serif}
-  .sub{color:var(--muted);font-size:.86rem;line-height:1.48}
+  .card h3{margin:0;font:700 1.16rem 'Space Grotesk',sans-serif}
+  .sub{color:var(--muted);font-size:.85rem;line-height:1.48}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  button{cursor:pointer;border:1px solid rgba(56,189,248,.34);background:rgba(20,34,58,.88);color:var(--text);font:600 .83rem 'Inter',system-ui,sans-serif;border-radius:10px;padding:8px 13px;transition:.14s}
+  .mt-auto{margin-top:auto}
+  button{cursor:pointer;border:1px solid rgba(56,189,248,.34);background:rgba(20,34,58,.9);color:var(--text);font:600 .82rem 'Inter',system-ui,sans-serif;border-radius:10px;padding:8px 12px;transition:.14s}
   button:hover{border-color:var(--c1);background:rgba(34,211,238,.18)}
   button.primary{background:linear-gradient(135deg,#0891b2,#7c3aed);border-color:transparent;color:#fff}
   button.gold-btn{background:linear-gradient(135deg,#facc15,#f97316);border-color:transparent;color:#0b1120;font-weight:800}
-  button.red{background:radial-gradient(circle at 30% 30%,#ff6666,#b91c1c);border-color:#ef4444;color:#fff;font-weight:800;box-shadow:0 0 24px rgba(239,68,68,.4)}
-  button.active{background:rgba(16,185,129,.22);border-color:var(--ok);color:#d1fae5}
-  input,select{background:rgba(4,9,20,.9);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:8px 11px;font-size:.86rem;outline:none}
-  .out{padding:11px 12px;border-radius:11px;background:rgba(4,9,20,.76);border:1px solid rgba(148,163,184,.2);font-size:.86rem;line-height:1.52;min-height:46px}
-  .term{background:#02060d;border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:10px;font:500 .78rem 'JetBrains Mono',monospace;color:#6ee7b7;height:155px;overflow:auto}
-  canvas{border-radius:12px;border:1px solid rgba(56,189,248,.26);max-width:100%;background:#030814;display:block}
+  button.red{background:radial-gradient(circle at 30% 30%,#ff6666,#b91c1c);border-color:#ef4444;color:#fff;font-weight:800;box-shadow:0 0 24px rgba(239,68,68,.38)}
+  button.ghost-sm{padding:6px 10px;font-size:.76rem;border-color:rgba(148,163,184,.3)}
+  input,select{background:rgba(4,9,20,.92);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:8px 11px;font-size:.85rem;outline:none;max-width:100%}
+  input:focus,select:focus{border-color:var(--c1)}
+  .out{padding:11px 12px;border-radius:11px;background:rgba(4,9,20,.78);border:1px solid rgba(148,163,184,.2);font-size:.85rem;line-height:1.52;min-height:48px}
+  .term{background:#02060d;border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:10px;font:500 .78rem 'JetBrains Mono',monospace;color:#6ee7b7;height:150px;overflow:auto;word-break:break-word}
+  canvas{border-radius:12px;border:1px solid rgba(56,189,248,.28);width:100%;max-width:100%;background:#030814;display:block}
+  .canvas-fixed{max-width:340px;margin:0 auto}
+  .game-canvas-box{display:flex;align-items:center;justify-content:center;min-height:230px;background:rgba(3,8,20,.55);border-radius:14px;border:1px solid rgba(56,189,248,.16);padding:8px}
+  .game-canvas-box canvas{max-width:380px}
 
   /* Grand Line RPG Map & Battle */
   .rpg-map-wrap{background:linear-gradient(180deg,#061a33,#072c4a);border:1px solid rgba(56,189,248,.35);border-radius:14px;padding:8px;overflow-x:auto}
   .rpg-map-wrap svg{width:100%;min-width:0;height:auto;display:block}
-  .rpg-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  @media(max-width:600px){.rpg-stats{grid-template-columns:repeat(2,1fr)}}
+  .rpg-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  @media(max-width:600px){.rpg-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .rkpi{background:#050b18;border:1px solid var(--border);border-radius:10px;padding:7px 9px;font-family:'JetBrains Mono',monospace}
   .rkpi small{display:block;font-size:.6rem;color:var(--muted)}
-  .rkpi b{font-size:.94rem;color:#fff}
+  .rkpi b{font-size:.93rem;color:#fff}
   .hp-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:4px}
   .hp-fill{height:100%;transition:width .25s}
-  .inv-row{display:flex;gap:6px;flex-wrap:wrap}
-  .inv-chip{padding:4px 9px;border-radius:8px;background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.36);font:600 .72rem 'JetBrains Mono',monospace;color:#fde68a}
+  .inv-row{display:flex;gap:6px;flex-wrap:wrap;min-height:26px;align-items:center}
+  .inv-chip{padding:4px 9px;border-radius:8px;background:rgba(250,204,21,.11);border:1px solid rgba(250,204,21,.36);font:600 .72rem 'JetBrains Mono',monospace;color:#fde68a}
   .rpg-story{background:#050c1b;border:1px solid rgba(56,189,248,.25);border-radius:12px;padding:13px 14px;font-size:.92rem;line-height:1.58;min-height:92px}
-  .rpg-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+  .rpg-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
   .rpg-choices button:not(.gold-btn){text-align:left;padding:10px 13px;border-radius:11px;background:rgba(15,29,56,.92);border-color:rgba(56,189,248,.38);font-weight:600}
   .rpg-choices button.gold-btn{text-align:center;padding:12px 18px;border-radius:12px;font-weight:800;font-size:.95rem;box-shadow:0 10px 24px rgba(250,204,21,.28)}
   .rpg-choices button:not(.gold-btn):hover{border-color:#facc15;background:rgba(250,204,21,.15);color:#fff}
 
   /* Simon 4-Quadrant Relay */
+  .simon-status{font:700 .74rem 'JetBrains Mono',monospace;text-align:center;padding:6px 10px;border-radius:8px;background:rgba(4,9,20,.85);border:1px solid rgba(56,189,248,.22);color:#93c5fd;width:100%}
   .simon-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:290px;margin:2px auto;width:100%}
-  .spad{height:86px;border-radius:16px;border:2px solid rgba(255,255,255,.18);font:800 .95rem 'JetBrains Mono',monospace;color:#fff;cursor:pointer;opacity:.7;transition:transform .08s,opacity .12s,box-shadow .12s}
+  .spad{height:82px;border-radius:16px;border:2px solid rgba(255,255,255,.18);font:800 .95rem 'JetBrains Mono',monospace;color:#fff;cursor:pointer;opacity:.72;transition:transform .08s,opacity .12s,box-shadow .12s}
   .spad.lit,.spad:active{opacity:1;transform:scale(.96);box-shadow:0 0 28px currentColor}
   .spad[data-p="0"]{background:radial-gradient(circle at 30% 30%,#ef4444,#7f1d1d);color:#fecaca}
   .spad[data-p="1"]{background:radial-gradient(circle at 30% 30%,#06b6d4,#164e63);color:#a5f3fc}
@@ -107,20 +139,21 @@
 
   /* Whack-a-Bug 3x3 Rack */
   .whack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:2px auto;width:100%}
-  .whole{height:76px;border-radius:12px;background:#050a16;border:1.5px solid rgba(56,189,248,.22);display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;font-size:2rem;transition:transform .08s,border-color .1s}
+  .whole{height:66px;border-radius:12px;background:#050a16;border:1.5px solid rgba(56,189,248,.22);display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;font-size:1.65rem;transition:transform .08s,border-color .1s}
   .whole:active{transform:scale(.92)}
-  .whole.bug{border-color:#f43f5e;background:rgba(244,63,94,.16)}
+  .whole.bug,.whole.arc,.whole.spag{border-color:#f43f5e;background:rgba(244,63,94,.16)}
   .whole.bonus{border-color:#facc15;background:rgba(250,204,21,.16)}
   .whole.luffy{border-color:#34d399;background:rgba(16,185,129,.16)}
-  .whole small{font:700 .56rem 'JetBrains Mono',monospace;color:#cbd5e1;margin-top:2px}
+  .whole small{font:700 .56rem 'JetBrains Mono',monospace;color:#cbd5e1;margin-top:1px}
 
+  .bounty-badge{font:700 .78rem 'JetBrains Mono',monospace;color:#fde047;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.34);padding:5px 9px;border-radius:8px;white-space:nowrap}
   .smoke-on{animation:ckShake .16s infinite}
   @keyframes ckShake{0%{transform:translate(0,0)}25%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}100%{transform:translate(0,0)}}
   .smoke-puff{position:fixed;bottom:-40px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(148,163,184,.35),transparent 70%);pointer-events:none;z-index:99;animation:puff 2.2s ease-out forwards}
   @keyframes puff{to{transform:translateY(-82vh) scale(2.8);opacity:0}}
-  #plToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);opacity:0;padding:10px 18px;border-radius:999px;background:#0b1326;border:1.5px solid #facc15;color:#fef08a;font:700 .8rem 'JetBrains Mono',monospace;z-index:999;pointer-events:none;transition:.24s;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+  #plToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);opacity:0;padding:10px 18px;border-radius:999px;background:#0b1326;border:1.5px solid #facc15;color:#fef08a;font:700 .8rem 'JetBrains Mono',monospace;z-index:999;pointer-events:none;transition:.24s;box-shadow:0 14px 30px rgba(0,0,0,.6);max-width:92vw;text-align:center}
   #plToast.show{opacity:1;transform:translate(-50%,0)}
-  footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:32px;padding-top:16px;border-top:1px solid rgba(148,163,184,.14)}
+  footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:30px;padding-top:16px;border-top:1px solid rgba(148,163,184,.14)}
 </style>
 </head>
 <body data-no-buddy="1">
@@ -131,288 +164,359 @@
       <a class="back" href="labs.html">🎛️ 32 Labs</a>
     </div>
     <div class="top-r">
-      <button type="button" id="sfxBtn" onclick="toggleSfx()" style="padding:6px 12px;border-radius:999px;font:600 .76rem 'JetBrains Mono',monospace">🔊 SFX ON</button>
-      <span style="font:600 .76rem 'JetBrains Mono',monospace;color:var(--ok)" id="hubIst">IST Clock…</span>
+      <span class="hud-chip" id="hubIst">IST Clock…</span>
     </div>
   </div>
 
-  <!-- ADVENTURE XP & ACHIEVEMENTS BAR -->
-  <div class="xp-bar-card">
-    <div class="xp-left">
-      <div class="xp-lvl" id="xpLvl">Lv 1</div>
-      <div class="xp-meta">
-        <b><span id="xpTitle">Cabin Boy</span><span id="xpNum" style="color:#facc15;font-family:'JetBrains Mono',monospace;font-size:.82rem">0 XP</span></b>
-        <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+  <!-- STICKY COMPACT ARCADE HUD BAR -->
+  <div class="hud-sticky" id="hudSticky">
+    <div class="hud-row">
+      <div class="xp-left">
+        <div class="xp-lvl" id="xpLvl">Lv 1</div>
+        <div class="xp-meta">
+          <b><span id="xpTitle">Cabin Boy</span><span id="xpNum" style="color:#facc15;font-family:'JetBrains Mono',monospace;font-size:.8rem">0 XP · 0/8 Badges</span></b>
+          <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+        </div>
+      </div>
+      <div class="hud-actions">
+        <button type="button" id="sfxBtn" onclick="toggleSfx()" style="padding:6px 12px;border-radius:999px;font:600 .74rem 'JetBrains Mono',monospace">🔊 SFX ON</button>
       </div>
     </div>
     <div class="badges-strip" id="badgesStrip"></div>
   </div>
 
   <div class="hero">
-    <div class="tag gold">// play lab v2 · adventure rpg + 6 arcade games + chaos toys + creators</div>
+    <div class="tag gold">// play lab v3 · arcade cabinet &amp; zone edition</div>
     <h1>Play Lab &amp; <span class="grad">Grand Line Arcade</span></h1>
-    <p>Sail across 6 engineering islands and battle the <b>Spaghetti VI Kraken</b>, drift through Silk Board traffic, crack the 5 kV Simon relay, whack production bugs, forge real anime Wanted Posters, and unlock all 8 Lab Badges!</p>
+    <p>Sail across 6 engineering islands to defeat the <b>Spaghetti VI Kraken</b>, play 4 live browser arcade cabinets, forge real anime Wanted Posters, hack the kiranOS terminal, and unlock all 8 Lab Badges!</p>
   </div>
 
-  <!-- UNIFIED TOP ARCADE SHELF (Local High-Score Medals) -->
-  <section id="arcadeShelf" style="margin:14px 0 18px;padding:16px;border-radius:20px;border:1px solid rgba(56,189,248,.32);background:rgba(9,16,32,.86)">
+  <!-- ZONE 1: UNIFIED TOP ARCADE SHELF (7 STANDALONE FULL-SCREEN GAMES) -->
+  <section class="zone shelf-wrap" id="arcadeShelf" data-zone="shelf">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
       <div>
-        <div class="tag gold">🏆 TOP ARCADE SHELF · SAVED LOCAL MEDALS</div>
-        <h2 style="margin:2px 0 0;font:700 1.25rem 'Space Grotesk',sans-serif">7 Flagship Playable Games &amp; Hardware Toys</h2>
+        <div class="tag gold">🏆 ZONE 1 · STANDALONE FULL-SCREEN ARCADE</div>
+        <h2 style="margin:2px 0 0;font:700 1.2rem 'Space Grotesk',sans-serif">7 Flagship Playable Games &amp; Hardware Toys</h2>
       </div>
       <span id="shelfCount" class="tag" style="color:#6ee7b7">0 / 7 Played</span>
     </div>
-    <div id="arcadeShelfGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div>
+    <div class="shelf-grid" id="arcadeShelfGrid"></div>
   </section>
 
-  <!-- CATEGORY TABS -->
-  <div class="tabs" role="tablist">
+  <!-- CATEGORY FILTER TABS -->
+  <div class="tabs" role="tablist" aria-label="Filter Play Lab zones">
     <button type="button" class="tab active" data-cat="all" onclick="filterCat('all',this)">✨ Everything (16)</button>
     <button type="button" class="tab" data-cat="adventure" onclick="filterCat('adventure',this)">🏴‍☠️ Adventure RPG</button>
-    <button type="button" class="tab" data-cat="games" onclick="filterCat('games',this)">🎮 Arcade Games</button>
-    <button type="button" class="tab" data-cat="chaos" onclick="filterCat('chaos',this)">🔥 Chaos Toys</button>
-    <button type="button" class="tab" data-cat="create" onclick="filterCat('create',this)">🎨 Creators</button>
+    <button type="button" class="tab" data-cat="games" onclick="filterCat('games',this)">🎮 Arcade Games (4)</button>
+    <button type="button" class="tab" data-cat="create" onclick="filterCat('create',this)">🎨 Creators &amp; Shell (3)</button>
+    <button type="button" class="tab" data-cat="chaos" onclick="filterCat('chaos',this)">🔥 Chaos Toybox (8)</button>
   </div>
 
-  <div class="grid" id="playGrid">
+  <div id="zonesRoot">
 
-    <!-- ═══ FLAGSHIP: GRAND LINE LAB ADVENTURE RPG ═══ -->
-    <div class="card featured span-2" data-cat="adventure">
-      <div class="row" style="justify-content:space-between">
-        <span class="tag gold">🏴‍☠️ FLAGSHIP ADVENTURE · 6 ISLANDS + BOSS FIGHT</span>
-        <span class="tag" id="rpgStageBadge" style="color:#6ee7b7">VOYAGE READY</span>
+    <!-- ZONE 2: FEATURED HERO STAGE — GRAND LINE RPG -->
+    <section class="zone" data-zone="adventure">
+      <div class="zone-head">
+        <div>
+          <div class="tag gold">// zone 2 · flagship narrative stage</div>
+          <h2>Grand Line: Lab Adventure RPG</h2>
+        </div>
+        <small>6 islands · Real item buffs · Boss battle</small>
       </div>
-      <h2>Grand Line: Lab Adventure RPG</h2>
-      <div class="rpg-map-wrap" id="rpgMap"></div>
-      <div class="rpg-stats">
-        <div class="rkpi"><small>Crew HP</small><b id="rHpTxt" style="color:#34d399">100 / 100</b><div class="hp-bar"><div class="hp-fill" id="rHpBar" style="width:100%;background:#34d399"></div></div></div>
-        <div class="rkpi"><small>Caffeine Energy</small><b id="rEnTxt" style="color:#facc15">100 / 100</b><div class="hp-bar"><div class="hp-fill" id="rEnBar" style="width:100%;background:#facc15"></div></div></div>
-        <div class="rkpi"><small>Bounty Collected</small><b id="rBounty" style="color:#38bdf8">฿ 0M</b></div>
-        <div class="rkpi"><small>Island Progress</small><b id="rIsl">1 / 6</b></div>
+      <div class="card featured">
+        <div class="row" style="justify-content:space-between">
+          <span class="tag gold">🏴‍☠️ 6 ISLANDS + SPAGHETTI VI KRAKEN BOSS</span>
+          <span class="tag" id="rpgStageBadge" style="color:#6ee7b7">VOYAGE READY</span>
+        </div>
+        <div class="rpg-map-wrap" id="rpgMap"></div>
+        <div class="rpg-stats">
+          <div class="rkpi"><small>Crew HP</small><b id="rHpTxt" style="color:#34d399">100 / 100</b><div class="hp-bar"><div class="hp-fill" id="rHpBar" style="width:100%;background:#34d399"></div></div></div>
+          <div class="rkpi"><small>Caffeine Energy</small><b id="rEnTxt" style="color:#facc15">100 / 100</b><div class="hp-bar"><div class="hp-fill" id="rEnBar" style="width:100%;background:#facc15"></div></div></div>
+          <div class="rkpi"><small>Bounty Collected</small><b id="rBounty" style="color:#38bdf8">฿ 0M</b></div>
+          <div class="rkpi"><small>Island Progress</small><b id="rIsl">1 / 6</b></div>
+        </div>
+        <div class="inv-row" id="rpgInv"></div>
+        <div class="rpg-story" id="rpgStory"></div>
+        <div class="rpg-choices" id="rpgChoices"></div>
       </div>
-      <div class="inv-row" id="rpgInv"></div>
-      <div class="rpg-story" id="rpgStory"></div>
-      <div class="rpg-choices" id="rpgChoices"></div>
-    </div>
+    </section>
 
-    <!-- ═══ NEW GAME 1: SILK BOARD DRIFT ═══ -->
-    <div class="card" data-cat="games">
-      <div class="tag">🎮 Arcade Racer · Touch + Keyboard</div>
-      <h2>🚗 Silk Board Drift</h2>
-      <div class="sub">Dodge oncoming <b>Autos</b>, <b>Potholes</b> &amp; <b>5 kV Cones</b> across 3 lanes! Catch <b>☕ Nitro</b> &amp; <b>🪙 Berries</b>. Use <code>← →</code> or tap left/right lane!</div>
-      <canvas id="driftCanvas" width="380" height="230"></canvas>
-      <div class="row">
-        <button class="gold-btn" onclick="startDrift()">▶ Start Drift</button>
-        <button onclick="moveDriftLane(-1)">◀</button>
-        <button onclick="moveDriftLane(1)">▶</button>
-        <span class="sub" id="driftStats">0 m · Best: 0 m</span>
+    <!-- ZONE 3: 4 IN-PAGE ARCADE CABINETS (SYMMETRIC 2×2 GRID) -->
+    <section class="zone" data-zone="games">
+      <div class="zone-head">
+        <div>
+          <div class="tag">// zone 3 · live browser arcade cabinets</div>
+          <h2>4 Symmetric Playable Mini-Games</h2>
+        </div>
+        <small>Touch + Keyboard · Saved local high scores</small>
       </div>
-    </div>
+      <div class="grid-2">
+        <!-- Game 1: Silk Board Drift -->
+        <div class="card cabinet">
+          <div class="tag">🎮 Arcade Racer · Touch + Keyboard</div>
+          <h3>🚗 Silk Board Drift</h3>
+          <div class="sub">Dodge <b>Autos</b>, <b>5 kV Cones</b> &amp; <b>Potholes</b> across 3 lanes! Catch <b>☕ Nitro</b> &amp; <b>🪙 Berries</b>. Tap lane or use <code>← →</code>.</div>
+          <div class="game-canvas-box">
+            <canvas id="driftCanvas" width="380" height="230"></canvas>
+          </div>
+          <div class="row mt-auto" style="justify-content:space-between">
+            <div class="row">
+              <button type="button" class="gold-btn" onclick="startDrift()">▶ Start Drift</button>
+              <button type="button" class="ghost-sm" onclick="stopDrift()" title="Stop run">■</button>
+              <button type="button" onclick="moveDriftLane(-1)">◀</button>
+              <button type="button" onclick="moveDriftLane(1)">▶</button>
+            </div>
+            <span class="sub" id="driftStats">0 m · Best: 0 m</span>
+          </div>
+        </div>
 
-    <!-- ═══ NEW GAME 2: 5 kV RELAY SIMON ═══ -->
-    <div class="card" data-cat="games">
-      <div class="tag">🧠 Memory Interlock · Web Audio SFX</div>
-      <h2>⚡ 5 kV Simon Relay Sequence</h2>
-      <div class="sub">Memorize &amp; repeat the glowing PLC safety chime sequence! Reach <b>Round 5</b> for the <b>Relay Master</b> badge.</div>
-      <div class="simon-grid" id="simonGrid">
-        <button type="button" class="spad" data-p="0" onclick="simonTap(0)">HV</button>
-        <button type="button" class="spad" data-p="1" onclick="simonTap(1)">RF</button>
-        <button type="button" class="spad" data-p="2" onclick="simonTap(2)">PLC</button>
-        <button type="button" class="spad" data-p="3" onclick="simonTap(3)">AI</button>
-      </div>
-      <div class="row" style="justify-content:space-between">
-        <button class="primary" onclick="startSimon()">▶ Arm Sequence</button>
-        <span class="sub" id="simonStats">Round: 0 · Best: 0</span>
-      </div>
-    </div>
+        <!-- Game 2: 5 kV Simon Relay -->
+        <div class="card cabinet">
+          <div class="tag">🧠 Memory Interlock · Web Audio SFX</div>
+          <h3>⚡ 5 kV Simon Relay Sequence</h3>
+          <div class="sub">Memorize &amp; repeat the glowing PLC safety chime sequence! Reach <b>Round 5</b> for the <b>Relay Master</b> badge.</div>
+          <div class="game-canvas-box" style="flex-direction:column;gap:10px">
+            <div class="simon-status" id="simonStatus">STANDBY · PRESS ARM SEQUENCE</div>
+            <div class="simon-grid" id="simonGrid">
+              <button type="button" class="spad" data-p="0" onclick="simonTap(0)">HV</button>
+              <button type="button" class="spad" data-p="1" onclick="simonTap(1)">RF</button>
+              <button type="button" class="spad" data-p="2" onclick="simonTap(2)">PLC</button>
+              <button type="button" class="spad" data-p="3" onclick="simonTap(3)">AI</button>
+            </div>
+          </div>
+          <div class="row mt-auto" style="justify-content:space-between">
+            <button type="button" class="primary" onclick="startSimon()">▶ Arm Sequence</button>
+            <span class="sub" id="simonStats">Round: 0 · Best: 0</span>
+          </div>
+        </div>
 
-    <!-- ═══ NEW GAME 3: WHACK-A-BUG SERVER RACK ═══ -->
-    <div class="card" data-cat="games">
-      <div class="tag">🔨 25s Reflex Frenzy · Combo Multiplier</div>
-      <h2>🐛 Whack-a-Bug! Server Rack</h2>
-      <div class="sub">Smash popping <b>🐛 Bugs</b>, <b>🔥 Arcs</b> &amp; <b>🍝 Spaghetti</b>! Catch <b>☕ Coffee</b> for +25. <b>Don't whack 👒 Luffy!</b></div>
-      <div class="whack-grid" id="whackGrid"></div>
-      <div class="row" style="justify-content:space-between">
-        <button class="gold-btn" onclick="startWhack()">▶ Start 25s</button>
-        <span class="sub" id="whackStats">Score: 0 · Best: 0 · 25s</span>
-      </div>
-    </div>
+        <!-- Game 3: Whack-a-Bug Server Rack -->
+        <div class="card cabinet">
+          <div class="tag">🔨 25s Reflex Frenzy · Combo Multiplier (×1→×4)</div>
+          <h3>🐛 Whack-a-Bug! Server Rack</h3>
+          <div class="sub">Smash <b>🐛 Bugs</b>, <b>🔥 Arcs</b> &amp; <b>🍝 Spaghetti</b>! Catch <b>☕ +25</b>. <b>Don't whack 👒 Luffy!</b></div>
+          <div class="game-canvas-box">
+            <div class="whack-grid" id="whackGrid"></div>
+          </div>
+          <div class="row mt-auto" style="justify-content:space-between">
+            <button type="button" class="gold-btn" onclick="startWhack()">▶ Start 25s</button>
+            <span class="sub" id="whackStats">Score: 0 · ×1 · Best: 0 · 25s</span>
+          </div>
+        </div>
 
-    <!-- ═══ CLASSIC GAME: BENGALURU CATCH ═══ -->
-    <div class="card" data-cat="games">
-      <div class="tag">☕ Classic 30s Catch Arcade</div>
-      <h2>Survive Bengaluru + Prod Bugs</h2>
-      <div class="sub">Move <code>← →</code> (or tap). Dodge <b>Bugs</b>, <b>Autos</b> &amp; <b>5 kV</b>. Catch <b>☕ Filter Coffee</b>!</div>
-      <canvas id="gameCanvas" width="380" height="220"></canvas>
-      <div class="row">
-        <button class="primary" onclick="startGame()">Play (30s)</button>
-        <span class="sub" id="gameStats">Score: 0 · Time: 30s</span>
+        <!-- Game 4: Classic Bengaluru Coffee Catch -->
+        <div class="card cabinet">
+          <div class="tag">☕ Classic 30s Catch Arcade</div>
+          <h3>Survive Bengaluru + Prod Bugs</h3>
+          <div class="sub">Move <code>← →</code> (or tap). Dodge <b>Bugs</b>, <b>Autos</b> &amp; <b>5 kV</b>. Catch <b>☕ Filter Coffee</b> for +10!</div>
+          <div class="game-canvas-box">
+            <canvas id="gameCanvas" width="380" height="230"></canvas>
+          </div>
+          <div class="row mt-auto" style="justify-content:space-between">
+            <div class="row">
+              <button type="button" class="primary" onclick="startGame()">▶ Play (30s)</button>
+              <button type="button" onclick="moveCatch(-28)">◀</button>
+              <button type="button" onclick="moveCatch(28)">▶</button>
+            </div>
+            <span class="sub" id="gameStats">Score: 0 · Best: 0 · 30s</span>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- ═══ CREATOR: REAL ANIME WANTED POSTER MAKER ═══ -->
-    <div class="card" data-cat="create">
-      <div class="tag gold">🎨 Upgraded · Real Crew Art</div>
-      <h2>One Piece Wanted Poster Maker</h2>
-      <div class="row">
-        <input id="wName" placeholder="Your Name" value="NAKAMA" style="flex:1;min-width:110px" />
-        <input id="wTitle" placeholder="Title" value="BUG SLAYER" style="flex:1;min-width:110px" />
+    <!-- ZONE 4: CREATIVE FORGE & SHELL (BALANCED 2-COLUMN) -->
+    <section class="zone" data-zone="create">
+      <div class="zone-head">
+        <div>
+          <div class="tag gold">// zone 4 · creative forge &amp; easter-egg shell</div>
+          <h2>Wanted Poster, RPG Card &amp; kiranOS Terminal</h2>
+        </div>
+        <small>Real crew portraits · Instant PNG exports</small>
       </div>
-      <div class="row">
-        <select id="wCrew" style="flex:1" onchange="drawWanted()">
-          <option value="luffy">👒 Luffy Portrait</option>
-          <option value="zoro">⚔️ Zoro Portrait</option>
-          <option value="nami">🧭 Nami Portrait</option>
-          <option value="franky">⭐ Franky Portrait</option>
-        </select>
-        <input id="wBounty" type="range" min="100" max="5000" step="100" value="1500" style="flex:1" oninput="drawWanted()" />
+      <div class="grid-forge">
+        <!-- Left: Wanted Poster Maker -->
+        <div class="card">
+          <div class="tag gold">🎨 Real Crew Art · Exportable PNG</div>
+          <h3>One Piece Wanted Poster Maker</h3>
+          <div class="row">
+            <input id="wName" placeholder="Your Name" value="NAKAMA" style="flex:1;min-width:110px" />
+            <input id="wTitle" placeholder="Title" value="BUG SLAYER" style="flex:1;min-width:110px" />
+          </div>
+          <div class="row">
+            <select id="wCrew" style="flex:1;min-width:140px" onchange="drawWanted()">
+              <option value="luffy">👒 Luffy Portrait</option>
+              <option value="zoro">⚔️ Zoro Portrait</option>
+              <option value="nami">🧭 Nami Portrait</option>
+              <option value="franky">⭐ Franky Portrait</option>
+            </select>
+            <span class="bounty-badge" id="wBountyVal">฿ 1,500M</span>
+          </div>
+          <input id="wBounty" type="range" min="100" max="5000" step="100" value="1500" style="width:100%" oninput="drawWanted()" />
+          <canvas id="wantedCanvas" width="320" height="410" class="canvas-fixed"></canvas>
+          <div class="row mt-auto" style="justify-content:center">
+            <button type="button" class="gold-btn" onclick="saveWanted()">⬇ Download Poster PNG</button>
+          </div>
+        </div>
+
+        <!-- Right: Stacked RPG Collector Card + Secret Terminal -->
+        <div class="forge-stack">
+          <div class="card">
+            <div class="tag">🃏 Collector Card · Live Stats</div>
+            <h3>"Build-a-Kiran" RPG Sheet</h3>
+            <canvas id="rpgCanvas" width="340" height="250" class="canvas-fixed"></canvas>
+            <div class="row mt-auto" style="justify-content:center">
+              <button type="button" class="primary" onclick="downloadCanvas('rpgCanvas','kiran-rpg-card.png');awardXp(20,'poster','Card Collector!')">⬇ Download Card PNG</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="tag">💻 Easter Egg Shell</div>
+            <h3>Secret kiranOS Terminal</h3>
+            <div class="term" id="termOut">Welcome to kiranOS v3.1. Type 'help' or tap a command chip.<br/></div>
+            <div class="row">
+              <input id="termIn" placeholder="sudo hire kiran" style="flex:1" onkeydown="if(event.key==='Enter') runTerm()" />
+              <button type="button" class="primary" onclick="runTerm()">Run</button>
+            </div>
+            <div class="row">
+              <button type="button" class="ghost-sm" onclick="runTerm('help')">help</button>
+              <button type="button" class="ghost-sm" onclick="runTerm('sudo hire kiran')">sudo hire kiran</button>
+              <button type="button" class="ghost-sm" onclick="runTerm('rm -rf bugs')">rm -rf bugs</button>
+              <button type="button" class="ghost-sm" onclick="runTerm('grandline')">grandline</button>
+              <button type="button" class="ghost-sm" onclick="runTerm('luffy')">luffy</button>
+              <button type="button" class="ghost-sm" onclick="runTerm('clear')">clear</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <canvas id="wantedCanvas" width="320" height="410" style="margin:0 auto"></canvas>
-      <div class="row" style="justify-content:center">
-        <button class="gold-btn" onclick="saveWanted()">⬇ Download Poster PNG</button>
+    </section>
+
+    <!-- ZONE 5: ENGINEERING CHAOS TOYBOX (UNIFORM 3-COLUMN BENTO) -->
+    <section class="zone" data-zone="chaos">
+      <div class="zone-head">
+        <div>
+          <div class="tag">// zone 5 · engineering chaos toybox</div>
+          <h2>8 Quick Interactive Toys &amp; Satire Simulators</h2>
+        </div>
+        <small>Instant laughs · Zero latency</small>
       </div>
-    </div>
+      <div class="grid-toybox">
+        <!-- Forbidden Red E-Stop -->
+        <div class="card">
+          <div class="tag">🛑 Industrial Interlock</div>
+          <h3>The Forbidden 5 kV E-Stop</h3>
+          <div class="sub">Seriously… do not press this button three times.</div>
+          <div class="row" style="justify-content:center;padding:8px 0"><button type="button" class="red" id="bigEstop" style="padding:16px 26px;font-size:1rem;border-radius:999px">🛑 DO NOT PRESS</button></div>
+          <div class="out mt-auto" id="estopOut">Status: Interlock Armed (4,217 visitors couldn't resist).</div>
+        </div>
 
-    <!-- ═══ CREATOR: RPG COLLECTOR CARD ═══ -->
-    <div class="card" data-cat="create">
-      <div class="tag">🃏 Collector Card · Live Stats</div>
-      <h2>"Build-a-Kiran" RPG Sheet</h2>
-      <canvas id="rpgCanvas" width="340" height="250" style="margin:0 auto"></canvas>
-      <div class="row" style="justify-content:center">
-        <button class="primary" onclick="downloadCanvas('rpgCanvas','kiran-rpg-card.png');awardXp(20,'poster','Card Collector!')">⬇ Download Card PNG</button>
+        <!-- Magic Smoke Meter -->
+        <div class="card">
+          <div class="tag">💨 Magic Smoke Meter</div>
+          <h3>Break-My-Portfolio Dial</h3>
+          <div class="sub">Slide past 88% to release magic smoke! Hit Calm Down to restore.</div>
+          <input type="range" id="smokeSlider" min="0" max="100" value="0" style="width:100%" />
+          <div class="row">
+            <button type="button" class="ghost-sm" onclick="resetSmoke()">🧯 Calm Down (0%)</button>
+          </div>
+          <div class="out mt-auto" id="smokeLabel">0% — Calm LabVIEW wires. Multimeter happy.</div>
+        </div>
+
+        <!-- Roast vs Hype -->
+        <div class="card">
+          <div class="tag">🔥 Self-Awareness Engine</div>
+          <h3>Roast My Resume vs Hype</h3>
+          <div class="row">
+            <select id="roastRole" style="flex:1;min-width:120px">
+              <option value="recruiter">Recruiter</option>
+              <option value="founder">Startup Founder</option>
+              <option value="manager">Eng Manager</option>
+              <option value="student">Student</option>
+            </select>
+            <button type="button" onclick="doRoast('roast')">🔥 Roast</button>
+            <button type="button" class="primary" onclick="doRoast('hype')">🚀 Hype</button>
+          </div>
+          <div class="out mt-auto" id="roastOut">Pick a role and hit Roast or Hype.</div>
+        </div>
+
+        <!-- Excuse Generator -->
+        <div class="card">
+          <div class="tag">🛟 Career Lifesaver</div>
+          <h3>Engineering Excuse Generator</h3>
+          <div class="row">
+            <select id="excuseCat" style="flex:1;min-width:120px">
+              <option value="hw">Hardware Failed</option>
+              <option value="meet">Missed Standup</option>
+              <option value="build">Late Build</option>
+              <option value="gym">Skipped Gym</option>
+            </select>
+            <button type="button" class="primary" onclick="genExcuse()">Generate</button>
+            <button type="button" class="ghost-sm" onclick="copyExcuse()">Copy</button>
+          </div>
+          <div class="out mt-auto" id="excuseOut">Click Generate for a battle-tested excuse.</div>
+        </div>
+
+        <!-- Absurd Value Calculator -->
+        <div class="card">
+          <div class="tag">📊 Absurd Economics</div>
+          <h3>My Value in Fun Units</h3>
+          <div class="row">
+            <label class="sub" for="valYrs">Years together:</label>
+            <input type="range" id="valYrs" min="1" max="5" value="2" style="flex:1" />
+            <b id="valYrsLbl" style="color:#facc15;font-family:'JetBrains Mono',monospace">2 yr</b>
+          </div>
+          <div class="out mt-auto" id="valOut"></div>
+        </div>
+
+        <!-- Friday 5:58 PM Simulator -->
+        <div class="card">
+          <div class="tag">😱 Panic Simulator</div>
+          <h3>Friday 5:58 PM Manager Ping</h3>
+          <div class="sub">"Quick question — can we push that PLC update to prod right now?"</div>
+          <div class="row">
+            <button type="button" onclick="fridayPick(0)">Fix Properly</button>
+            <button type="button" onclick="fridayPick(1)">Blame Modbus/DNS</button>
+            <button type="button" onclick="fridayPick(2)">Sail to One Piece</button>
+          </div>
+          <div class="out mt-auto" id="friOut">Choose your Friday fate.</div>
+        </div>
+
+        <!-- Chaos Poll -->
+        <div class="card">
+          <div class="tag">☕ Live Debate</div>
+          <h3>Instant Chaos Poll</h3>
+          <div class="row"><button type="button" onclick="vote('coffee')">☕ Filter Coffee</button><button type="button" onclick="vote('chai')">🍵 Masala Chai</button></div>
+          <div class="row"><button type="button" onclick="vote('python')">🐍 Python</button><button type="button" onclick="vote('labview')">🔧 LabVIEW</button></div>
+          <div class="out mt-auto" id="pollOut">Vote to unlock my completely unbiased opinion.</div>
+        </div>
+
+        <!-- Reverse Interview -->
+        <div class="card">
+          <div class="tag">👑 Reverse Interview</div>
+          <h3>Rate YOUR Company (3 Clicks)</h3>
+          <label class="sub"><input type="checkbox" id="ri1" /> Filter coffee allowed near the desk</label>
+          <label class="sub"><input type="checkbox" id="ri2" /> No "quick calls" after 6 PM Friday</label>
+          <label class="sub"><input type="checkbox" id="ri3" /> Clean architecture &gt; duct tape</label>
+          <button type="button" class="primary" onclick="gradeCompany()">Calculate Verdict</button>
+          <div class="out mt-auto" id="riOut">Check your perks and hit Calculate!</div>
+        </div>
       </div>
-    </div>
-
-    <!-- ═══ SECRET TERMINAL ═══ -->
-    <div class="card" data-cat="chaos">
-      <div class="tag">💻 Easter Egg Shell</div>
-      <h2>Secret kiranOS Terminal</h2>
-      <div class="term" id="termOut">Welcome to kiranOS v3.0. Type 'help' or tap a command chip.<br/></div>
-      <div class="row">
-        <input id="termIn" placeholder="sudo hire kiran" style="flex:1" onkeydown="if(event.key==='Enter') runTerm()" />
-        <button onclick="runTerm()">Run</button>
-      </div>
-      <div class="row">
-        <button style="padding:4px 8px;font-size:.72rem" onclick="runTerm('sudo hire kiran')">sudo hire kiran</button>
-        <button style="padding:4px 8px;font-size:.72rem" onclick="runTerm('rm -rf bugs')">rm -rf bugs</button>
-        <button style="padding:4px 8px;font-size:.72rem" onclick="runTerm('grandline')">grandline</button>
-        <button style="padding:4px 8px;font-size:.72rem" onclick="runTerm('luffy')">luffy</button>
-        <button style="padding:4px 8px;font-size:.72rem" onclick="runTerm('clear')">clear</button>
-      </div>
-    </div>
-
-    <!-- ═══ FORBIDDEN RED E-STOP ═══ -->
-    <div class="card" data-cat="chaos">
-      <div class="tag">🛑 Industrial Interlock</div>
-      <h2>The Forbidden 5 kV E-Stop</h2>
-      <div class="sub">Seriously… do not press this button three times.</div>
-      <div class="row" style="justify-content:center;padding:8px 0"><button class="red" id="bigEstop" style="padding:18px 30px;font-size:1.05rem;border-radius:999px">🛑 DO NOT PRESS</button></div>
-      <div class="out" id="estopOut">Status: Interlock Armed (4,217 visitors couldn't resist).</div>
-    </div>
-
-    <!-- ═══ MAGIC SMOKE METER ═══ -->
-    <div class="card" data-cat="chaos">
-      <div class="tag">💨 Magic Smoke Meter</div>
-      <h2>Break-My-Portfolio Dial</h2>
-      <div class="sub">Slide past 80% and watch the page lose its cool. Slide back to 0% to restore calm.</div>
-      <input type="range" id="smokeSlider" min="0" max="100" value="0" style="width:100%" />
-      <div class="out" id="smokeLabel">0% — Calm LabVIEW wires. Multimeter happy.</div>
-    </div>
-
-    <!-- ═══ ROAST VS HYPE ═══ -->
-    <div class="card" data-cat="chaos">
-      <div class="tag">🔥 Self-Awareness Engine</div>
-      <h2>Roast My Resume vs Hype Me Up</h2>
-      <div class="row">
-        <select id="roastRole">
-          <option value="recruiter">Recruiter</option>
-          <option value="founder">Startup Founder</option>
-          <option value="manager">Eng Manager</option>
-          <option value="student">Student</option>
-        </select>
-        <button onclick="doRoast('roast')">🔥 Roast</button>
-        <button class="primary" onclick="doRoast('hype')">🚀 Hype</button>
-      </div>
-      <div class="out" id="roastOut">Pick a role and hit Roast or Hype.</div>
-    </div>
-
-    <!-- ═══ EXCUSE GENERATOR ═══ -->
-    <div class="card" data-cat="chaos">
-      <div class="tag">🛟 Career Lifesaver</div>
-      <h2>Engineering Excuse Generator</h2>
-      <div class="row">
-        <select id="excuseCat">
-          <option value="hw">Hardware Failed</option>
-          <option value="meet">Missed Standup</option>
-          <option value="build">Late Build</option>
-          <option value="gym">Skipped Gym</option>
-        </select>
-        <button class="primary" onclick="genExcuse()">Generate</button>
-        <button onclick="navigator.clipboard?.writeText(document.getElementById('excuseOut').textContent);toast('📋 Excuse copied!')">Copy</button>
-      </div>
-      <div class="out" id="excuseOut">Click Generate for a battle-tested excuse.</div>
-    </div>
-
-    <!-- ═══ ABSURD VALUE CALCULATOR ═══ -->
-    <div class="card" data-cat="chaos">
-      <div class="tag">📊 Absurd Economics</div>
-      <h2>My Value in Fun Units</h2>
-      <div class="row">
-        <label class="sub">Years together:</label>
-        <input type="range" id="valYrs" min="1" max="5" value="2" style="flex:1" />
-        <b id="valYrsLbl">2 yr</b>
-      </div>
-      <div class="out" id="valOut"></div>
-    </div>
-
-    <!-- ═══ FRIDAY 5:58 PM SIMULATOR ═══ -->
-    <div class="card" data-cat="chaos">
-      <div class="tag">😱 Panic Simulator</div>
-      <h2>Friday 5:58 PM Manager Ping</h2>
-      <div class="sub">"Hey quick question — can we push that PLC update to prod right now?"</div>
-      <div class="row">
-        <button onclick="fridayPick(0)">Fix Properly</button>
-        <button onclick="fridayPick(1)">Blame Modbus/DNS</button>
-        <button onclick="fridayPick(2)">Sail to One Piece</button>
-      </div>
-      <div class="out" id="friOut">Choose your Friday fate.</div>
-    </div>
-
-    <!-- ═══ CHAOS POLL ═══ -->
-    <div class="card" data-cat="chaos">
-      <div class="tag">☕ Live Debate</div>
-      <h2>Instant Chaos Poll</h2>
-      <div class="row"><button onclick="vote('coffee')">☕ Filter Coffee</button><button onclick="vote('chai')">🍵 Masala Chai</button></div>
-      <div class="row"><button onclick="vote('python')">🐍 Python</button><button onclick="vote('labview')">🔧 LabVIEW</button></div>
-      <div class="out" id="pollOut">Vote to unlock my completely unbiased opinion.</div>
-    </div>
-
-    <!-- ═══ REVERSE INTERVIEW ═══ -->
-    <div class="card" data-cat="chaos">
-      <div class="tag">👑 Reverse Interview</div>
-      <h2>Rate YOUR Company (3 Clicks)</h2>
-      <label class="sub"><input type="checkbox" id="ri1" /> Filter coffee allowed near the desk</label>
-      <label class="sub"><input type="checkbox" id="ri2" /> No "quick calls" after 6 PM Friday</label>
-      <label class="sub"><input type="checkbox" id="ri3" /> Clean architecture &gt; duct tape</label>
-      <button class="primary" onclick="gradeCompany()">Calculate Verdict</button>
-      <div class="out" id="riOut">Check your perks and hit Calculate!</div>
-    </div>
+    </section>
 
   </div>
 
-  <footer>Play Lab v2 · Built for adventure, laughs &amp; real engineering vibes · <a href="index.html" style="color:var(--c1)">kiranshivakumar.com</a> · <a href="labs.html" style="color:#facc15">32 Labs Hub</a></footer>
+  <footer>Play Lab v3 · Arcade Cabinet &amp; Zone Edition · <a href="index.html" style="color:var(--c1)">kiranshivakumar.com</a> · <a href="labs.html" style="color:#facc15">32 Labs Hub</a></footer>
 </div>
 <div id="plToast"></div>
 
 <script src="chaos-kit.js" defer></script>
 <script>
-// ─── SOUND FX ENGINE ───
+// ─── SOUND FX ENGINE (AudioContext Resume Safe) ───
 let sfxOn = true, actx = null;
 function tone(freq, dur=0.08, type='triangle', gain=0.08){
   if(!sfxOn) return;
   try{
     if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === 'suspended') actx.resume();
     const o = actx.createOscillator(), g = actx.createGain();
     o.type = type; o.frequency.value = freq; g.gain.value = gain;
     o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
@@ -421,7 +525,16 @@ function tone(freq, dur=0.08, type='triangle', gain=0.08){
 const sfxOk = () => { tone(523,.06,'triangle',.09); setTimeout(()=>tone(784,.1,'triangle',.09),65); };
 const sfxBad = () => { tone(190,.14,'sawtooth',.08); setTimeout(()=>tone(125,.18,'sawtooth',.08),100); };
 const sfxWin = () => { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.11,'triangle',.09),i*70)); };
-function toggleSfx(){ sfxOn=!sfxOn; document.getElementById('sfxBtn').textContent=sfxOn?'🔊 SFX ON':'🔇 SFX OFF'; }
+function toggleSfx(){
+  sfxOn = !sfxOn;
+  document.getElementById('sfxBtn').textContent = sfxOn ? '🔊 SFX ON' : '🔇 SFX OFF';
+}
+
+// ─── KEYBOARD FOCUS GUARD (Don't hijack typing in inputs!) ───
+function isTyping(){
+  const tag = document.activeElement?.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
 
 // ─── CLOCK ───
 function tickClock(){
@@ -436,6 +549,11 @@ function toast(msg){
   clearTimeout(window.__plt); window.__plt=setTimeout(()=>el.classList.remove('show'),2600);
 }
 
+// ─── ESCAPE HTML HELPER ───
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
 // ─── XP & BADGES SYSTEM ───
 const BADGES = [
   ['sail','🏴‍☠️','Voyager'],['boss','🐙','Kraken Slayer'],['drift','🚗','Silk Board Ace'],
@@ -444,7 +562,7 @@ const BADGES = [
 ];
 const TITLES = ['Cabin Boy','Apprentice','Bench Rookie','Wire Wrangler','SCPI Scout','LabVIEW Mage','5 kV Guardian','AI Tactician','Fleet Admiral','Pirate King'];
 let xpState = { xp: 0, badges: [] };
-try { const s = JSON.parse(localStorage.getItem('ks_playlab_xp_v2')||'{}'); if(s.xp) xpState=s; } catch {}
+try { const s = JSON.parse(localStorage.getItem('ks_playlab_xp_v2')||'{}'); if(typeof s.xp === 'number') xpState={xp:s.xp,badges:Array.isArray(s.badges)?s.badges:[]}; } catch {}
 
 function renderXp(){
   const lvl = Math.min(10, 1 + Math.floor(xpState.xp / 120));
@@ -468,11 +586,11 @@ function awardXp(amt, badgeId, msg){
 }
 renderXp();
 
-// ─── CATEGORY TABS ───
+// ─── ZONE CATEGORY TABS ───
 function filterCat(cat, btn){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===btn));
-  document.querySelectorAll('#playGrid .card').forEach(c=>{
-    c.classList.toggle('hidden', cat !== 'all' && c.dataset.cat !== cat);
+  document.querySelectorAll('#zonesRoot .zone').forEach(z=>{
+    z.classList.toggle('hidden', cat !== 'all' && z.dataset.zone !== cat);
   });
 }
 
@@ -484,7 +602,7 @@ const ISLANDS = [
     story:'Morning fog covers Bengaluru. You board the <b>Going LabVIEW</b> with Captain Kiran! Before sailing into the Grand Line of Test Benches, grab your opening gear.',
     choices:[
       { txt:'☕ Brew strong CTR Filter Coffee (+30 Energy, +Item)', fn:r=>{ r.en=Math.min(100,r.en+30); r.inv.push('☕ Filter Coffee'); r.bounty+=100; return 'Aromatic caffeine surges through your veins! Crew morale maxed.'; } },
-      { txt:'🔌 Inspect GPIB Cables (+Shield, +150M Bounty)', fn:r=>{ r.inv.push('🔌 GPIB Shield'); r.bounty+=150; return 'Zero loose screws found. You pocket a spare shielded GPIB harness!'; } }
+      { txt:'🔌 Inspect GPIB Cables (+Shield, +150M Bounty)', fn:r=>{ r.inv.push('🔌 GPIB Shield'); r.bounty+=150; return 'Zero loose screws found. You pocket a spare shielded GPIB harness (-35% boss DMG)!'; } }
     ]
   },
   { id:1, name:'Silk Board Strait', icon:'🚗', x:185, y:42,
@@ -497,21 +615,21 @@ const ISLANDS = [
   { id:2, name:'ISRO RF Isle', icon:'🛰️', x:318, y:82,
     story:'A giant satellite dish rotates off-axis! Zoro squints at the Keysight PNA-X screen: <i>"Error -113 Undefined Header... which SCPI command locks the sweep?"</i>',
     choices:[
-      { txt:'📡 Send *IDN? then SENS:FREQ:STAR 1GHz (+250M)', fn:r=>{ r.bounty+=250; r.inv.push('📡 RF Pass Key'); return 'Sweep locks perfectly! Radiation pattern plots print crystal clear.'; } },
+      { txt:'📡 Send *IDN? then SENS:FREQ:STAR 1GHz (+250M, +RF Key)', fn:r=>{ r.bounty+=250; r.inv.push('📡 RF Pass Key'); return 'Sweep locks perfectly! Ctrl+U Auto-Clean boosted to 44 DMG.'; } },
       { txt:'🔧 Reboot the Rack & Drink Tea (-15 HP, +80M)', fn:r=>{ r.hp-=15; r.bounty+=80; return 'Works on try #2, but the dish stares at you disapprovingly.'; } }
     ]
   },
   { id:3, name:'5 kV Storm Island', icon:'⚡', x:455, y:40,
     story:'Lightning arcs around a Mitsubishi FX5U cabinet! The bay door is ajar — do you bypass the interlock to finish faster or wire the <b>TON Precharge Timer</b>?',
     choices:[
-      { txt:'🛑 Wire Dual E-Stop + TON Latch (+300M, +Safety Key)', fn:r=>{ r.bounty+=300; r.inv.push('🛑 Safety Key'); return 'Zero magic smoke! Cat-3 interlock turns solid green.'; } },
+      { txt:'🛑 Wire Dual E-Stop + TON Latch (+300M, +Safety Key)', fn:r=>{ r.bounty+=300; r.inv.push('🛑 Safety Key'); return 'Zero magic smoke! Cat-3 interlock green (+E-Stop Slam 55 DMG).'; } },
       { txt:'😬 Force Coil M0=1 Directly (DANGER!)', fn:r=>{ r.hp-=35; return 'ZAP!! The breaker blasts you across the bay (-35 HP). Never bypass 5 kV!'; } }
     ]
   },
   { id:4, name:'Oil-Bulge Cavern', icon:'🔬', x:585, y:82,
     story:'Nami shines a laser onto a steel bearing! Specular oil glare inflates the wear-scar reading by <b>+0.18 mm</b>. How do you defeat the optical illusion?',
     choices:[
-      { txt:'🎯 Run YOLOv5s + 96-Ray RANSAC (+320M, +RANSAC Lens)', fn:r=>{ r.bounty+=320; r.inv.push('🔍 RANSAC Lens'); return 'Outliers trimmed cleanly! ±0.003 mm parity achieved.'; } },
+      { txt:'🎯 Run YOLOv5s + 96-Ray RANSAC (+320M, +RANSAC Lens)', fn:r=>{ r.bounty+=320; r.inv.push('🔍 RANSAC Lens'); return 'Outliers trimmed cleanly! ±0.003 mm parity (+RANSAC Beam 48 DMG).'; } },
       { txt:'👀 Eyeball It with a Ruler (-18 Energy, +90M)', fn:r=>{ r.en=Math.max(5,r.en-18); r.bounty+=90; return 'QA supervisor raises one eyebrow slowly...'; } }
     ]
   },
@@ -520,7 +638,7 @@ const ISLANDS = [
   }
 ];
 
-let rpg = { stage:0, hp:100, en:100, bounty:0, inv:[], bossHp:120, log:'', started:false };
+let rpg = { stage:0, hp:100, en:100, bounty:0, inv:[], bossHp:120, coffeeSips:3, log:'', started:false };
 function drawRpgMap(){
   const pts = ISLANDS.map(i=>`${i.x},${i.y}`).join(' ');
   const cur = ISLANDS[Math.min(rpg.stage, 5)];
@@ -550,44 +668,48 @@ function renderRpg(){
   document.getElementById('rIsl').textContent = `${Math.min(6,rpg.stage+1)} / 6`;
   document.getElementById('rpgInv').innerHTML = rpg.inv.length
     ? rpg.inv.map(x=>`<span class="inv-chip">${x}</span>`).join('')
-    : '<span class="sub" style="font-size:.76rem">Inventory empty — pick wisely at each island!</span>';
+    : '<span class="sub" style="font-size:.76rem">Inventory empty — pick wisely at each island to buff the Kraken battle!</span>';
 
   const st = document.getElementById('rpgStory'), ch = document.getElementById('rpgChoices');
   if(!rpg.started){
     document.getElementById('rpgStageBadge').textContent = 'VOYAGE READY';
     st.innerHTML = 'Embark across <b>6 illustrated islands</b> from Vidhana Harbor to Laugh Tale Lab, collect real engineering artifacts, and defeat the <b>Spaghetti VI Kraken</b>!';
-    ch.innerHTML = `<button class="gold-btn" onclick="startRpg()">⛵ Set Sail on the Grand Line!</button>`;
+    ch.innerHTML = `<button type="button" class="gold-btn" onclick="startRpg()">⛵ Set Sail on the Grand Line!</button>`;
     return;
   }
   if(rpg.hp <= 0){
     document.getElementById('rpgStageBadge').textContent = 'SHIPWRECKED';
     st.innerHTML = `💥 <b>The breakers tripped!</b> ${rpg.log}<br>Final Bounty: <b>฿ ${rpg.bounty}M</b>. Refill filter coffee and try again!`;
-    ch.innerHTML = `<button class="gold-btn" onclick="startRpg()">↻ Restart Voyage</button>`;
+    ch.innerHTML = `<button type="button" class="gold-btn" onclick="startRpg()">↻ Restart Voyage</button>`;
     return;
   }
   if(rpg.stage >= 6){
     document.getElementById('rpgStageBadge').textContent = 'VICTORY! 👑';
     st.innerHTML = `🏆 <b>LEGENDARY CLEAR!</b> The Spaghetti VI Kraken dissolved into a spotless DQMH architecture! Final Bounty: <b>฿ ${rpg.bounty}M</b>!`;
-    ch.innerHTML = `<button class="gold-btn" onclick="startRpg()">⛵ Sail Again</button>`;
+    ch.innerHTML = `<button type="button" class="gold-btn" onclick="startRpg()">⛵ Sail Again</button>`;
     return;
   }
   const isl = ISLANDS[rpg.stage];
-  document.getElementById('rpgStageBadge').textContent = isl.boss ? `BOSS HP: ${rpg.bossHp}/120` : isl.name.toUpperCase();
+  document.getElementById('rpgStageBadge').textContent = isl.boss ? `BOSS HP: ${Math.max(0,rpg.bossHp)}/120` : isl.name.toUpperCase();
   const logLine = rpg.log ? `<div style="color:#6ee7b7;margin-bottom:6px;font-family:'JetBrains Mono',monospace;font-size:.79rem">${rpg.log}</div>` : '';
   if(!isl.boss){
     st.innerHTML = `${logLine}${isl.story}`;
-    ch.innerHTML = isl.choices.map((c,i)=>`<button onclick="pickRpgChoice(${i})">${c.txt}</button>`).join('');
+    ch.innerHTML = isl.choices.map((c,i)=>`<button type="button" onclick="pickRpgChoice(${i})">${c.txt}</button>`).join('');
   } else {
+    const cleanDmg = rpg.inv.includes('📡 RF Pass Key') ? 44 : 32;
+    const estopDmg = rpg.inv.includes('🛑 Safety Key') ? 55 : 38;
+    const ransacDmg = rpg.inv.includes('🔍 RANSAC Lens') ? 48 : 28;
+    const healAmt = rpg.inv.includes('☕ Filter Coffee') ? 45 : 35;
     st.innerHTML = `${logLine}${isl.story}<div class="hp-bar" style="height:12px;margin-top:8px"><div class="hp-fill" style="width:${Math.max(0,(rpg.bossHp/120)*100)}%;background:linear-gradient(90deg,#ef4444,#f97316)"></div></div>`;
     ch.innerHTML = `
-      <button onclick="bossMove('clean')">🧹 Ctrl+U Auto-Clean (-32 HP, -15 En)</button>
-      <button onclick="bossMove('estop')">🛑 5 kV E-Stop Slam (-${rpg.inv.includes('🛑 Safety Key')?55:38} HP, -25 En)</button>
-      <button onclick="bossMove('ransac')">🎯 RANSAC Beam (-${rpg.inv.includes('🔍 RANSAC Lens')?48:28} HP, -20 En)</button>
-      <button onclick="bossMove('coffee')">☕ Sip Filter Coffee (+35 HP, +35 En)</button>`;
+      <button type="button" onclick="bossMove('clean')">🧹 Ctrl+U Auto-Clean (-${cleanDmg} HP, -15 En)</button>
+      <button type="button" onclick="bossMove('estop')">🛑 5 kV E-Stop Slam (-${estopDmg} HP, -25 En)</button>
+      <button type="button" onclick="bossMove('ransac')">🎯 RANSAC Beam (-${ransacDmg} HP, -20 En)</button>
+      <button type="button" onclick="bossMove('coffee')">☕ Sip Coffee (+${healAmt} HP/En · ${rpg.coffeeSips} left)</button>`;
   }
 }
 function startRpg(){
-  rpg = { stage:0, hp:100, en:100, bounty:0, inv:[], bossHp:120, log:'⛵ Anchor raised at Vidhana Harbor!', started:true };
+  rpg = { stage:0, hp:100, en:100, bounty:0, inv:[], bossHp:120, coffeeSips:3, log:'⛵ Anchor raised at Vidhana Harbor!', started:true };
   sfxOk(); awardXp(15,'sail','Grand Line Voyager!'); renderRpg();
 }
 function pickRpgChoice(idx){
@@ -597,9 +719,21 @@ function pickRpgChoice(idx){
   sfxOk(); awardXp(25,null,'Island Cleared!'); renderRpg();
 }
 function bossMove(m){
-  if(m==='coffee'){ rpg.hp=Math.min(100,rpg.hp+35); rpg.en=Math.min(100,rpg.en+35); rpg.log='☕ Filter coffee healed +35 HP & +35 Energy!'; sfxOk(); }
-  else {
-    const dmg = m==='clean'?32 : m==='estop'?(rpg.inv.includes('🛑 Safety Key')?55:38) : (rpg.inv.includes('🔍 RANSAC Lens')?48:28);
+  const hasShield = rpg.inv.includes('🔌 GPIB Shield');
+  if(m==='coffee'){
+    if(rpg.coffeeSips <= 0){ rpg.log='⚠️ Empty tumbler! No Filter Coffee sips left — attack now!'; sfxBad(); renderRpg(); return; }
+    const heal = rpg.inv.includes('☕ Filter Coffee') ? 45 : 35;
+    rpg.coffeeSips -= 1;
+    rpg.hp = Math.min(100, rpg.hp + heal);
+    rpg.en = Math.min(100, rpg.en + heal);
+    const chip = hasShield ? 4 : 6;
+    rpg.hp -= chip;
+    rpg.log = `☕ Filter coffee healed +${heal} HP/En! (${rpg.coffeeSips} left; Kraken grazes -${chip} HP)`;
+    sfxOk();
+  } else {
+    const dmg = m==='clean' ? (rpg.inv.includes('📡 RF Pass Key')?44:32)
+              : m==='estop' ? (rpg.inv.includes('🛑 Safety Key')?55:38)
+              : (rpg.inv.includes('🔍 RANSAC Lens')?48:28);
     const cost = m==='clean'?15 : m==='estop'?25 : 20;
     if(rpg.en < cost){ rpg.log='⚠️ Low caffeine energy! Sip Filter Coffee first!'; sfxBad(); renderRpg(); return; }
     rpg.en -= cost; rpg.bossHp -= dmg;
@@ -607,11 +741,14 @@ function bossMove(m){
     tone(420,.09,'square',.08);
     if(rpg.bossHp <= 0){
       rpg.bounty += 900; rpg.stage = 6;
-      awardXp(120,'boss','Kraken Slayer!'); renderRpg(); return;
+      awardXp(120,'boss','Kraken Slayer!');
+      window.ksSoulEvent?.('win', 'Defeated the Spaghetti VI Kraken!');
+      renderRpg(); return;
     }
-    const bossHit = 12 + Math.floor(Math.random()*12);
+    let bossHit = 12 + Math.floor(Math.random()*12);
+    if(hasShield) bossHit = Math.max(5, Math.round(bossHit * 0.65));
     rpg.hp -= bossHit;
-    rpg.log += ` Kraken whips back (-${bossHit} HP)!`;
+    rpg.log += ` Kraken whips back (-${bossHit} HP${hasShield?' · shielded':''})!`;
   }
   renderRpg();
 }
@@ -624,14 +761,15 @@ const dc = document.getElementById('driftCanvas'), dx = dc.getContext('2d');
 let dTimer = null, dLane = 1, dObs = [], dDist = 0, dBest = 0, dDash = 0;
 try { dBest = parseInt(localStorage.getItem('ks_drift_best')||'0',10)||0; } catch {}
 document.getElementById('driftStats').textContent = `0 m · Best: ${dBest} m`;
-function moveDriftLane(dir){ dLane = Math.max(0, Math.min(2, dLane + dir)); tone(320,.04,'triangle',.04); }
+function moveDriftLane(dir){ dLane = Math.max(0, Math.min(2, dLane + dir)); tone(320,.04,'triangle',.04); if(!dTimer) drawDriftAttract(); }
 dc.addEventListener('pointerdown', e => {
   const r = dc.getBoundingClientRect();
   const rel = (e.clientX - r.left) / r.width;
   dLane = rel < 0.34 ? 0 : rel > 0.66 ? 2 : 1;
+  if(!dTimer) drawDriftAttract();
 });
 window.addEventListener('keydown', e => {
-  if(!dTimer) return;
+  if(!dTimer || isTyping()) return;
   if(e.key==='ArrowLeft'||e.key==='a') moveDriftLane(-1);
   if(e.key==='ArrowRight'||e.key==='d') moveDriftLane(1);
 });
@@ -644,7 +782,22 @@ function drawDriftBg(){
   dx.beginPath(); dx.moveTo(142,0); dx.lineTo(142,230); dx.moveTo(238,0); dx.lineTo(238,230); dx.stroke();
   dx.setLineDash([]);
 }
-drawDriftBg();
+function drawDriftAttract(){
+  const lx = [94, 190, 286];
+  drawDriftBg();
+  dx.font = '26px sans-serif'; dx.textAlign = 'center';
+  dx.fillText('🏎️', lx[dLane], 204);
+  dx.fillStyle = 'rgba(4,9,20,.62)'; dx.fillRect(62,72,256,64);
+  dx.strokeStyle = 'rgba(250,204,21,.5)'; dx.lineWidth = 1.5; dx.strokeRect(62,72,256,64);
+  dx.fillStyle = '#fde047'; dx.font = 'bold 16px Space Grotesk,sans-serif';
+  dx.fillText('PRESS START DRIFT', 190, 101);
+  dx.fillStyle = '#94a3b8'; dx.font = '11px JetBrains Mono,monospace';
+  dx.fillText('Dodge 🛺 ⚡ 🕳️ · Catch ☕ 🪙', 190, 122);
+}
+drawDriftAttract();
+function stopDrift(){
+  if(dTimer){ clearInterval(dTimer); dTimer = null; drawDriftAttract(); }
+}
 function startDrift(){
   clearInterval(dTimer); dLane = 1; dObs = []; dDist = 0; let t = 0;
   dTimer = setInterval(() => {
@@ -658,7 +811,6 @@ function startDrift(){
     }
     drawDriftBg();
     const lx = [94, 190, 286];
-    // Player headlights
     const gr = dx.createLinearGradient(lx[dLane],190,lx[dLane],100);
     gr.addColorStop(0,'rgba(34,211,238,.28)'); gr.addColorStop(1,'transparent');
     dx.fillStyle = gr; dx.beginPath(); dx.moveTo(lx[dLane]-12,188); dx.lineTo(lx[dLane]-28,100); dx.lineTo(lx[dLane]+28,100); dx.lineTo(lx[dLane]+12,188); dx.fill();
@@ -672,14 +824,17 @@ function startDrift(){
         if(o.kind==='coffee'||o.kind==='berry'){ dDist += 40; sfxOk(); dObs.splice(i,1); }
         else {
           clearInterval(dTimer); dTimer = null; sfxBad();
-          if(dDist > dBest){ dBest = dDist; try{localStorage.setItem('ks_drift_best',String(dBest));}catch{} }
-          dx.fillStyle='rgba(4,9,20,.82)'; dx.fillRect(0,0,380,230);
+          const newBest = dDist > dBest;
+          if(newBest){ dBest = dDist; try{localStorage.setItem('ks_drift_best',String(dBest));}catch{} }
+          dx.fillStyle='rgba(4,9,20,.84)'; dx.fillRect(0,0,380,230);
           dx.fillStyle='#fda4af'; dx.font='bold 20px Space Grotesk,sans-serif';
-          dx.fillText(`CRASHED AT ${dDist} m!`,190,108);
+          dx.fillText(`CRASHED AT ${dDist} m!`,190,104);
           dx.fillStyle='#fde047'; dx.font='14px JetBrains Mono,monospace';
-          dx.fillText(`Best: ${dBest} m`,190,136);
-          if(dDist>=300) awardXp(45,'drift','Silk Board Ace!');
-          else awardXp(15,null,'Drift Run Complete');
+          dx.fillText(`Best: ${dBest} m${newBest?' · NEW BEST!':''}`,190,134);
+          document.getElementById('driftStats').textContent = `${dDist} m · Best: ${dBest} m`;
+          if(dDist>=300){ awardXp(45,'drift','Silk Board Ace!'); window.ksSoulEvent?.('win', `Silk Board Drift: ${dDist} m!`); }
+          else { awardXp(15,null,'Drift Run Complete'); if(newBest) window.ksSoulEvent?.('win', `New Drift Best: ${dDist} m!`); }
+          return; // Fix: stop drawing remaining obstacles over crash screen
         }
       } else if(o.y>250) dObs.splice(i,1);
     }
@@ -688,29 +843,54 @@ function startDrift(){
 }
 
 // ══════════════════════════════════════════════════
-// 3. 5 kV SIMON RELAY SEQUENCE
+// 3. 5 kV SIMON RELAY SEQUENCE (Timer-Safe + Status LED)
 // ══════════════════════════════════════════════════
 const SIM_TONES = [261.6, 329.6, 392.0, 523.2];
-let simSeq=[], simIdx=0, simRound=0, simBest=0, simLock=true;
+let simSeq=[], simIdx=0, simRound=0, simBest=0, simLock=true, simTimers=[];
 try { simBest = parseInt(localStorage.getItem('ks_simon_best')||'0',10)||0; } catch {}
 document.getElementById('simonStats').textContent = `Round: 0 · Best: ${simBest}`;
+function setSimonStatus(msg, col='#93c5fd'){
+  const el = document.getElementById('simonStatus');
+  if(el){ el.textContent = msg; el.style.color = col; }
+}
+function clearSimonTimers(){
+  simTimers.forEach(id=>clearTimeout(id));
+  simTimers = [];
+  document.querySelectorAll('.spad').forEach(p=>p.classList.remove('lit'));
+}
 function flashPad(p, ms=340){
   const el = document.querySelector(`.spad[data-p="${p}"]`);
   if(!el) return;
   el.classList.add('lit'); tone(SIM_TONES[p], ms/1000, 'triangle', 0.1);
-  setTimeout(()=>el.classList.remove('lit'), ms*0.78);
+  simTimers.push(setTimeout(()=>el.classList.remove('lit'), ms*0.78));
 }
 function playSimonSeq(){
+  clearSimonTimers();
   simLock = true; simIdx = 0;
-  simSeq.forEach((p,i)=>setTimeout(()=>flashPad(p,320), 420 + i*480));
-  setTimeout(()=>{ simLock = false; }, 450 + simSeq.length*480);
+  setSimonStatus('👀 WATCH SEQUENCE...', '#fde047');
+  simSeq.forEach((p,i)=>simTimers.push(setTimeout(()=>flashPad(p,320), 420 + i*480)));
+  simTimers.push(setTimeout(()=>{
+    simLock = false;
+    setSimonStatus(`👆 YOUR TURN! (${simSeq.length} step${simSeq.length>1?'s':''})`, '#6ee7b7');
+  }, 450 + simSeq.length*480));
 }
-function startSimon(){ simSeq=[Math.floor(Math.random()*4)]; simRound=1; document.getElementById('simonStats').textContent=`Round: 1 · Best: ${simBest}`; playSimonSeq(); }
+function startSimon(){
+  clearSimonTimers();
+  simSeq = [Math.floor(Math.random()*4)];
+  simRound = 1;
+  document.getElementById('simonStats').textContent = `Round: 1 · Best: ${simBest}`;
+  playSimonSeq();
+}
 function simonTap(p){
-  if(simLock || !simSeq.length) return;
+  if(simLock || !simSeq.length){
+    if(!simSeq.length) toast('Press ▶ Arm Sequence first!');
+    return;
+  }
   flashPad(p, 200);
   if(p !== simSeq[simIdx]){
+    clearSimonTimers();
     sfxBad(); simLock = true;
+    setSimonStatus(`❌ INTERLOCK TRIPPED AT ROUND ${simRound}!`, '#fda4af');
     toast(`❌ Interlock tripped at Round ${simRound}!`);
     if(simRound>=5) awardXp(55,'simon','Relay Master!');
     simSeq = [];
@@ -718,29 +898,50 @@ function simonTap(p){
   }
   simIdx++;
   if(simIdx >= simSeq.length){
+    simLock = true;
     if(simRound > simBest){ simBest = simRound; try{localStorage.setItem('ks_simon_best',String(simBest));}catch{} }
-    if(simRound === 5) awardXp(55,'simon','Relay Master!');
+    if(simRound === 5){ awardXp(55,'simon','Relay Master!'); window.ksSoulEvent?.('win','Simon Relay Master!'); }
+    setSimonStatus(`✅ ROUND ${simRound} CLEARED!`, '#6ee7b7');
     simRound++; simSeq.push(Math.floor(Math.random()*4));
     document.getElementById('simonStats').textContent = `Round: ${simRound} · Best: ${simBest}`;
-    setTimeout(playSimonSeq, 550);
+    simTimers.push(setTimeout(playSimonSeq, 600));
   }
 }
 
 // ══════════════════════════════════════════════════
-// 4. WHACK-A-BUG SERVER RACK (25s)
+// 4. WHACK-A-BUG SERVER RACK (25s + COMBO ×1→×4)
 // ══════════════════════════════════════════════════
-let wTimer=null, wPop=null, wScore=0, wLeft=25, wBest=0, wActive=-1, wKind='bug';
+let wTimer=null, wPop=null, wScore=0, wLeft=25, wBest=0, wActive=-1, wKind='bug', wCombo=0;
 try { wBest = parseInt(localStorage.getItem('ks_whack_best')||'0',10)||0; } catch {}
+const WHACK_MAP = {
+  bug:  { ico:'🐛', lbl:'BUG',   pts:10 },
+  arc:  { ico:'🔥', lbl:'ARC',   pts:15 },
+  spag: { ico:'🍝', lbl:'SPAG',  pts:15 },
+  bonus:{ ico:'☕', lbl:'+25',   pts:25 },
+  luffy:{ ico:'👒', lbl:'SKIP!', pts:-15 }
+};
 const wGrid = document.getElementById('whackGrid');
 for(let i=0;i<9;i++){
   const b = document.createElement('button');
   b.type='button'; b.className='whole'; b.dataset.i=i;
-  b.innerHTML='<small>SLOT '+(i+1)+'</small>';
+  b.innerHTML=`<small style="color:#475569">U${i+1}</small>`;
   b.onclick=()=>{
-    if(!wTimer || i!==wActive) return;
-    if(wKind==='luffy'){ wScore=Math.max(0,wScore-15); sfxBad(); toast('👒 Ouch! Don\'t whack Luffy!'); }
-    else if(wKind==='bonus'){ wScore+=25; sfxWin(); }
-    else { wScore+=10; tone(480,.06,'square',.07); }
+    if(!wTimer){ toast('Hit ▶ Start 25s first!'); return; }
+    if(i!==wActive){ wCombo=0; renderWhack(); return; }
+    const spec = WHACK_MAP[wKind];
+    if(wKind==='luffy'){
+      wScore = Math.max(0, wScore - 15);
+      wCombo = 0;
+      sfxBad(); toast('👒 Ouch! Don\'t whack Luffy! (Combo reset)');
+    } else if(wKind==='bonus'){
+      wCombo = Math.min(4, wCombo + 1);
+      wScore += spec.pts;
+      sfxWin();
+    } else {
+      wCombo = Math.min(4, wCombo + 1);
+      wScore += spec.pts * wCombo;
+      tone(440 + wCombo*60,.06,'square',.07);
+    }
     wActive=-1; renderWhack();
   };
   wGrid.appendChild(b);
@@ -750,35 +951,57 @@ function renderWhack(){
     el.className='whole';
     if(i===wActive){
       el.classList.add(wKind);
-      const map={bug:['🐛','BUG'],bonus:['☕','+25'],luffy:['👒','SKIP!']};
-      el.innerHTML=`<span>${map[wKind][0]}</span><small>${map[wKind][1]}</small>`;
+      const spec = WHACK_MAP[wKind];
+      el.innerHTML=`<span>${spec.ico}</span><small>${spec.lbl}</small>`;
     } else el.innerHTML=`<small style="color:#475569">U${i+1}</small>`;
   });
-  document.getElementById('whackStats').textContent=`Score: ${wScore} · Best: ${Math.max(wScore,wBest)} · ${wLeft}s`;
+  const mult = Math.max(1, wCombo);
+  document.getElementById('whackStats').textContent=`Score: ${wScore} · ×${mult} · Best: ${Math.max(wScore,wBest)} · ${wLeft}s`;
 }
+renderWhack();
 function startWhack(){
-  clearInterval(wTimer); clearInterval(wPop); wScore=0; wLeft=25; wActive=-1; renderWhack();
-  wPop = setInterval(()=>{
+  clearInterval(wTimer); clearInterval(wPop);
+  wScore=0; wLeft=25; wActive=-1; wCombo=0; renderWhack();
+  const spawn = () => {
     wActive = Math.floor(Math.random()*9);
     const r = Math.random();
-    wKind = r<0.18?'bonus':r<0.32?'luffy':'bug';
+    wKind = r<0.16?'bonus' : r<0.28?'luffy' : r<0.52?'arc' : r<0.74?'spag' : 'bug';
     renderWhack();
-  }, 680);
+  };
+  spawn();
+  wPop = setInterval(spawn, 700);
   wTimer = setInterval(()=>{
     wLeft--; renderWhack();
     if(wLeft<=0){
       clearInterval(wTimer); clearInterval(wPop); wTimer=null; wActive=-1; renderWhack();
       if(wScore>wBest){ wBest=wScore; try{localStorage.setItem('ks_whack_best',String(wBest));}catch{} }
       awardXp(wScore>=80?50:20, wScore>=80?'whack':null, `Whack Score: ${wScore}!`);
+      if(wScore>=80) window.ksSoulEvent?.('win', `Bug Smasher: ${wScore} pts!`);
     }
   }, 1000);
 }
 
-// ─── CLASSIC CATCH GAME ───
+// ══════════════════════════════════════════════════
+// 5. CLASSIC BENGALURU COFFEE CATCH (Attract + Best + Guard)
+// ══════════════════════════════════════════════════
 const gc=document.getElementById('gameCanvas'), gx=gc.getContext('2d');
-let gTimer=null, px=190, items=[], score=0, timeLeft=30, keys={};
-window.addEventListener('keydown',e=>{keys[e.key]=true}); window.addEventListener('keyup',e=>{keys[e.key]=false});
-gc.addEventListener('pointerdown',e=>{const r=gc.getBoundingClientRect();px=((e.clientX-r.left)/r.width)*380});
+let gTimer=null, px=190, items=[], score=0, catchBest=0, timeLeft=30, keys={};
+try { catchBest = parseInt(localStorage.getItem('ks_catch_best')||'0',10)||0; } catch {}
+document.getElementById('gameStats').textContent = `Score: 0 · Best: ${catchBest} · 30s`;
+window.addEventListener('keydown',e=>{ if(isTyping()){ keys={}; return; } keys[e.key]=true; });
+window.addEventListener('keyup',e=>{ keys[e.key]=false; });
+function moveCatch(delta){ px = Math.max(18, Math.min(362, px + delta)); if(!gTimer) drawCatchAttract(); }
+gc.addEventListener('pointerdown',e=>{const r=gc.getBoundingClientRect();px=Math.max(18,Math.min(362,((e.clientX-r.left)/r.width)*380));if(!gTimer)drawCatchAttract();});
+function drawCatchAttract(){
+  gx.clearRect(0,0,380,230);
+  gx.fillStyle='#061022'; gx.fillRect(0,0,380,230);
+  gx.font='26px sans-serif'; gx.textAlign='center'; gx.fillText('👒',px,210);
+  gx.fillStyle='rgba(4,9,20,.65)'; gx.fillRect(62,72,256,64);
+  gx.strokeStyle='rgba(34,211,238,.5)'; gx.lineWidth=1.5; gx.strokeRect(62,72,256,64);
+  gx.fillStyle='#67e8f9'; gx.font='bold 16px Space Grotesk,sans-serif'; gx.fillText('PRESS PLAY (30s)',190,101);
+  gx.fillStyle='#94a3b8'; gx.font='11px JetBrains Mono,monospace'; gx.fillText('Catch ☕ (+10) · Dodge 🐛 🛺 ⚡',190,122);
+}
+drawCatchAttract();
 function startGame(){
   clearInterval(gTimer); items=[]; score=0; timeLeft=30; px=190; let tick=0;
   gTimer=setInterval(()=>{
@@ -786,26 +1009,32 @@ function startGame(){
     if(keys.ArrowLeft||keys.a) px=Math.max(18,px-9);
     if(keys.ArrowRight||keys.d) px=Math.min(362,px+9);
     if(tick%13===0){
-      const good=Math.random()<0.36;
+      const good=Math.random()<0.38;
       items.push({x:20+Math.random()*340,y:-10,vy:2.8+Math.random()*2.3,good,ico:good?'☕':['🐛','🛺','⚡'][Math.floor(Math.random()*3)]});
     }
-    gx.clearRect(0,0,380,220); gx.font='24px sans-serif'; gx.textAlign='center'; gx.fillText('👒',px,204);
+    gx.fillStyle='#061022'; gx.fillRect(0,0,380,230);
+    gx.font='24px sans-serif'; gx.textAlign='center'; gx.fillText('👒',px,210);
     for(let i=items.length-1;i>=0;i--){
       const it=items[i]; it.y+=it.vy; gx.fillText(it.ico,it.x,it.y);
-      if(it.y>180 && it.y<212 && Math.abs(it.x-px)<24){
-        score+=it.good?10:-5; it.good?tone(600,.05,'triangle',.06):sfxBad(); items.splice(i,1);
-      } else if(it.y>235) items.splice(i,1);
+      if(it.y>186 && it.y<218 && Math.abs(it.x-px)<24){
+        score = Math.max(0, score + (it.good?10:-5));
+        it.good?tone(600,.05,'triangle',.06):sfxBad();
+        items.splice(i,1);
+      } else if(it.y>245) items.splice(i,1);
     }
-    document.getElementById('gameStats').textContent=`Score: ${score} · Time: ${Math.max(0,timeLeft)}s`;
+    document.getElementById('gameStats').textContent=`Score: ${score} · Best: ${Math.max(score,catchBest)} · ${Math.max(0,timeLeft)}s`;
     if(timeLeft<=0){
-      clearInterval(gTimer); gx.fillStyle='rgba(4,9,20,.82)'; gx.fillRect(0,0,380,220);
-      gx.fillStyle='#67e8f9'; gx.font='bold 19px Space Grotesk,sans-serif'; gx.fillText(`Certified Survivor! Score: ${score}`,190,114);
+      clearInterval(gTimer); gTimer=null;
+      if(score>catchBest){ catchBest=score; try{localStorage.setItem('ks_catch_best',String(catchBest));}catch{} }
+      gx.fillStyle='rgba(4,9,20,.84)'; gx.fillRect(0,0,380,230);
+      gx.fillStyle='#67e8f9'; gx.font='bold 19px Space Grotesk,sans-serif'; gx.fillText(`Certified Survivor! Score: ${score}`,190,108);
+      gx.fillStyle='#fde047'; gx.font='13px JetBrains Mono,monospace'; gx.fillText(`Best: ${catchBest} pts`,190,136);
       awardXp(25,null,'Coffee Catch Complete!'); window.fireChaosConfetti?.(30);
     }
   },40);
 }
 
-// ─── UPGRADED WANTED POSTER MAKER (REAL ANIME CREW PORTRAITS!) ───
+// ─── WANTED POSTER MAKER (REAL ANIME CREW PORTRAITS + LIVE BOUNTY) ───
 const crewImgs = {};
 ['luffy','zoro','nami','franky'].forEach(k=>{
   const img = new Image(); img.crossOrigin='anonymous'; img.src=`assets/crew/crew-${k}.png`;
@@ -816,7 +1045,9 @@ function drawWanted(){
   const name=(document.getElementById('wName').value||'NAKAMA').toUpperCase().slice(0,18);
   const title=(document.getElementById('wTitle').value||'BUG SLAYER').toUpperCase().slice(0,22);
   const crew=document.getElementById('wCrew').value||'luffy';
-  const bounty=(+document.getElementById('wBounty').value||1500)*1000000;
+  const bountyM=+document.getElementById('wBounty').value||1500;
+  const bounty=bountyM*1000000;
+  document.getElementById('wBountyVal').textContent=`฿ ${bountyM.toLocaleString()}M`;
   ctx.fillStyle='#f3e2bc'; ctx.fillRect(0,0,320,410);
   ctx.strokeStyle='#5b3c1c'; ctx.lineWidth=8; ctx.strokeRect(12,12,296,386);
   ctx.fillStyle='#3b240e'; ctx.textAlign='center';
@@ -860,34 +1091,55 @@ function drawRpg(){
 drawRpg();
 
 // ─── CHAOS TOYS ───
-const smokeSlider=document.getElementById('smokeSlider');
-smokeSlider.addEventListener('input',()=>{
-  const v=+smokeSlider.value, w=document.getElementById('pageWrap'), l=document.getElementById('smokeLabel');
-  if(v<25){w.classList.remove('smoke-on');document.body.style.filter='none';l.textContent=`${v}% — Calm LabVIEW wires. Multimeter happy.`;}
-  else if(v<60){w.classList.remove('smoke-on');document.body.style.filter=`saturate(${1+v/120})`;l.textContent=`${v}% — Caffeinated! Filter coffee kicking in.`;}
-  else if(v<88){w.classList.add('smoke-on');document.body.style.filter=`contrast(1.12) saturate(1.6) hue-rotate(-10deg)`;l.textContent=`${v}% — OVERCLOCK! Fans spinning like a helicopter!`;}
-  else{
-    w.classList.add('smoke-on');document.body.style.filter='contrast(1.2) saturate(2) hue-rotate(-28deg)';
-    l.textContent=`${v}% — MAGIC SMOKE ESCAPED! Slide back to 0% before the PLC cries!`;
-    awardXp(25,'smoke','Magic Smoke Survivor!');
+let smokeAwarded = false;
+const smokeSlider = document.getElementById('smokeSlider');
+function updateSmoke(v){
+  const w = document.getElementById('zonesRoot'), l = document.getElementById('smokeLabel');
+  if(v<25){
+    w.classList.remove('smoke-on');
+    document.body.style.filter='none';
+    l.textContent=`${v}% — Calm LabVIEW wires. Multimeter happy.`;
+    if(v===0) smokeAwarded = false;
+  } else if(v<60){
+    w.classList.remove('smoke-on');
+    document.body.style.filter=`saturate(${1+v/120})`;
+    l.textContent=`${v}% — Caffeinated! Filter coffee kicking in.`;
+  } else if(v<88){
+    w.classList.add('smoke-on');
+    document.body.style.filter=`contrast(1.12) saturate(1.55) hue-rotate(-10deg)`;
+    l.textContent=`${v}% — OVERCLOCK! Fans spinning like a helicopter!`;
+  } else {
+    w.classList.add('smoke-on');
+    document.body.style.filter='contrast(1.18) saturate(1.9) hue-rotate(-24deg)';
+    l.textContent=`${v}% — MAGIC SMOKE ESCAPED! Hit Calm Down (0%) before the PLC cries!`;
+    if(!smokeAwarded){
+      smokeAwarded = true;
+      awardXp(25,'smoke','Magic Smoke Survivor!');
+    }
     for(let i=0;i<3;i++){const p=document.createElement('div');p.className='smoke-puff';p.style.left=(15+Math.random()*70)+'%';document.body.appendChild(p);setTimeout(()=>p.remove(),2300);}
   }
-});
+}
+smokeSlider.addEventListener('input', ()=>updateSmoke(+smokeSlider.value));
+function resetSmoke(){ smokeSlider.value = '0'; updateSmoke(0); toast('🧯 Magic smoke contained. System calm!'); }
+
 let ec=0;
 document.getElementById('bigEstop').onclick=()=>{
-  ec++; const t=(+localStorage.getItem('kiran_estop_total')||4217)+1; localStorage.setItem('kiran_estop_total',t);
+  ec++; const t=(+localStorage.getItem('kiran_estop_total')||4217)+1;
+  try{ localStorage.setItem('kiran_estop_total',String(t)); }catch{}
   const o=document.getElementById('estopOut');
   if(ec===1){ o.textContent='⚠️ Polite warning: that is a 5 kV interlock…'; tone(260,.08,'square',.07); }
   else if(ec===2){ o.textContent='🚨 Last warning! One more click triggers Pirate Chaos!'; tone(360,.1,'square',.08); }
   else { window.fireChaosConfetti?.(60); o.textContent=`✅ FAKE ALARM! You are curious human #${t.toLocaleString()} — let's build cool stuff!`; ec=0; awardXp(20,null,'E-Stop Tester!'); }
 };
+
 const ROASTS={
-  recruiter:["Roast: Built 20 interactive labs instead of answering one LinkedIn message calmly.","Hype: Delivers ISRO / Tata Power / Ducom-grade ATE systems AND ships full-stack AI apps solo."],
+  recruiter:["Roast: Built 32 interactive labs instead of answering one LinkedIn message calmly.","Hype: Delivers ISRO / Tata Power / Ducom-grade ATE systems AND ships full-stack AI apps solo."],
   founder:["Roast: Will probably add a Luffy easter egg to your internal admin dashboard.","Hype: Turns fuzzy hardware-to-cloud ideas into shipped working MVPs in one weekend."],
   manager:["Roast: Has strong opinions about messy LabVIEW wires and Modbus register indexing.","Hype: Writes self-documenting, fault-safe automation that won't wake you up at 3 AM."],
   student:["Roast: Spent hours tuning Luffy's walk cycle until it felt genuinely alive.","Hype: Proof you can jump from B.E. Mechatronics to AI, ROS, Kotlin & ATE with curiosity."]
 };
 function doRoast(kind){const r=document.getElementById('roastRole').value;document.getElementById('roastOut').textContent=ROASTS[r][kind==='roast'?0:1];}
+
 const EXCUSES={
   hw:["The Yokogawa GM10 achieved sentience and refused port 502.","One floating ground pin chose violence this morning.","The PLC tripped strictly for 'character development'."],
   meet:["My chair entered low-power mode — mentally still in Silk Board.","I was mid-handshake with an oscilloscope that lied to me.","Thought 'quick sync' meant tomorrow in IST."],
@@ -895,12 +1147,19 @@ const EXCUSES={
   gym:["Lifting 47 browser tabs counts as hypertrophy.","Leg day was replaced by debugging legs in OpenCV.","Saved my energy for dodging Bengaluru autos."]
 };
 function genExcuse(){const c=document.getElementById('excuseCat').value,a=EXCUSES[c];document.getElementById('excuseOut').textContent=a[Math.floor(Math.random()*a.length)];}
+function copyExcuse(){
+  const txt = document.getElementById('excuseOut').textContent;
+  navigator.clipboard?.writeText(txt).catch(()=>{});
+  toast('📋 Excuse copied!');
+}
+
 function updVal(){
   const y=+document.getElementById('valYrs').value;
   document.getElementById('valYrsLbl').textContent=`${y} yr`;
   document.getElementById('valOut').innerHTML=`☕ <b>${(y*730).toLocaleString()}</b> cups of CTR filter coffee saved<br>🚗 <b>${(y*240).toLocaleString()}</b> Silk Board traffic hours avoided<br>🐛 <b>${(y*420).toLocaleString()}</b> production bugs banished<br>🏴‍☠️ Equivalent Bounty: <b>฿${(y*1.5).toFixed(1)} Billion</b>`;
 }
 document.getElementById('valYrs').oninput=updVal; updVal();
+
 function fridayPick(i){
   document.getElementById('friOut').textContent=["Karma +100: You wrote a safety rollback, tests passed, and enjoyed dosa in peace!","Karma -25: DNS accepted the blame silently. Everyone believed you. Legend.","Karma +999: Phone on airplane mode, straw hat equipped. See you Monday, nakama!"][i];
   if(i!==1) window.fireChaosConfetti?.(30);
@@ -909,13 +1168,17 @@ function vote(k){
   document.getElementById('pollOut').textContent=`Vote counted → ${{coffee:"Correct! Filter coffee is legal rocket fuel.",chai:"Respectable! Rain + masala chai hits different.",python:"Clean choice! import antigravity unlocked.",labview:"A person of culture! Keep your wires straight."}[k]}`;
 }
 function gradeCompany(){
-  const s=+ri1.checked + +ri2.checked + +ri3.checked;
+  const c1 = document.getElementById('ri1').checked;
+  const c2 = document.getElementById('ri2').checked;
+  const c3 = document.getElementById('ri3').checked;
+  const s = +c1 + +c2 + +c3;
   document.getElementById('riOut').textContent=`Score ${s}/3 → ${["🚩 Needs HR Therapy — Bring extra coffee!","🤔 Promising — Worth a second meeting.","😎 Strong Contender — Almost Grand Line ready!","👑 CERTIFIED NAKAMA! Send the invite!"][s]}`;
   if(s===3) window.fireChaosConfetti?.(50);
 }
 function runTerm(cmdOverride){
   const inp=document.getElementById('termIn'), box=document.getElementById('termOut');
-  const cmd=(cmdOverride!==undefined?cmdOverride:inp.value).trim().toLowerCase();
+  const raw=(cmdOverride!==undefined?cmdOverride:inp.value).trim();
+  const cmd=raw.toLowerCase();
   if(!cmd) return; inp.value='';
   const map={
     help:"Commands: sudo hire kiran | rm -rf bugs | grandline | cat secrets.txt | coffee | luffy | clear",
@@ -928,12 +1191,21 @@ function runTerm(cmdOverride){
   };
   if(cmd==='clear'){box.innerHTML='';return;}
   if(cmd==='sudo hire kiran'){ window.fireChaosConfetti?.(40); awardXp(30,'term','Root Access!'); }
-  if(cmd==='grandline') document.querySelector('[data-cat="adventure"]').scrollIntoView({behavior:'smooth'});
-  box.innerHTML+=`<div><span style="color:#38bdf8">$ ${cmd}</span><br/>${map[cmd]||"Unknown command. Try 'help'."}</div>`;
+  if(cmd==='grandline'){
+    const tabAll = document.querySelector('.tab[data-cat="all"]');
+    if(tabAll) filterCat('all', tabAll);
+    document.querySelector('[data-zone="adventure"]')?.scrollIntoView({behavior:'smooth'});
+  }
+  box.innerHTML+=`<div><span style="color:#38bdf8">$ ${escHtml(raw)}</span><br/>${map[cmd]||"Unknown command. Try 'help'."}</div>`;
   box.scrollTop=box.scrollHeight;
 }
 function downloadCanvas(id,fname){
-  const a=document.createElement('a'); a.download=fname; a.href=document.getElementById(id).toDataURL('image/png'); a.click();
+  const a=document.createElement('a');
+  a.download=fname;
+  a.href=document.getElementById(id).toDataURL('image/png');
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
 </script>
 <script src="assets/voice-nav.js?v=63" defer></script>
@@ -944,7 +1216,7 @@ function downloadCanvas(id,fname){
     { href:'lidar-sumo.html',  icon:'🤖', name:'LiDAR Bot Sumo',     sub:'60 Hz · 1P AI / 2P',  key:'ks_arcade_sumo', fmt:v => `${v} win${v>1?'s':''}`, col:'#22d3ee' },
     { href:'scpi-synth.html',  icon:'🔊', name:'SCPI Synth Beatbox', sub:'16-Step + .WAV',      key:'ks_arcade_synth',fmt:v => `${v} jam${v>1?'s':''}`, col:'#a855f7' },
     { href:'cable-hell.html',  icon:'🔌', name:'Cable Hell Puzzle',  sub:'3 EMI Rack Levels',   key:'ks_arcade_cable',fmt:v => `Lv ${v} cleared`, col:'#f43f5e' },
-    { href:'mission-ctrl.html',icon:'🚀', name:'Mission Control',    sub:'T-35s Launch Sim',    key:'ks_arcade_launch',fmt:v => `${v} liftoff${v>1?'s':''}`, col:'#facc15' },
+    { href:'mission-ctrl.html',icon:'🚀', name:'Mission Control',    sub:'T-60s Launch Sim',    key:'ks_arcade_launch',fmt:v => `${v} liftoff${v>1?'s':''}`, col:'#facc15' },
     { href:'field-rush.html',  icon:'⚡', name:'Field Rush (60s)',   sub:'8 Emergencies',       key:'ks_field_rush_best', fmt:v => `${v} pts`, col:'#34d399' },
     { href:'bench-race.html',  icon:'🏁', name:'2P Bench Race',      sub:'Debug vs AI Rival',   key:'ks_bench_race_wins', fmt:v => `${v} win${v>1?'s':''}`, col:'#38bdf8' }
   ];
@@ -956,10 +1228,11 @@ function downloadCanvas(id,fname){
     try { val = parseInt(localStorage.getItem(g.key) || '0', 10) || 0; } catch {}
     if (val > 0) played++;
     const badge = val > 0 ? `<span style="color:#6ee7b7">★ ${g.fmt(val)}</span>` : `<span style="color:#64748b">Unplayed</span>`;
-    return `<a href="${g.href}" style="display:flex;flex-direction:column;gap:5px;padding:12px 13px;border-radius:14px;border:1px solid ${g.col}55;background:rgba(5,10,22,.9);text-decoration:none;color:#e2e8f0;transition:.16s">
+    return `<a href="${g.href}" class="shelf-card" style="--accent:${g.col}">
       <div style="display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:.66rem"><span>${g.icon}</span>${badge}</div>
-      <b style="font-family:'Space Grotesk',sans-serif;font-size:.98rem">${g.name}</b>
+      <b style="font-family:'Space Grotesk',sans-serif;font-size:.95rem">${g.name}</b>
       <small style="color:#94a3b8;font-size:.73rem">${g.sub}</small>
+      <span class="shelf-play">Play →</span>
     </a>`;
   }).join('');
   const sc = document.getElementById('shelfCount');
