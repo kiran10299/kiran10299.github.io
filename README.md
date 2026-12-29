@@ -138,6 +138,8 @@ kiranshivakumar.com/
 ├── assets/xray-curtain.js            # 0–100% Executive ↔ 2 AM War Story curtain
 ├── assets/og-*.png                   # Custom 1200×630 Open Graph preview cards
 ├── assets/kiran-card-qr.png          # OpenCV-verified QR for kiranshivakumar.com/card.html
+├── scripts/sync_labs_meta.py         # Auto-sync lab/CAD counts, sitemap, GitHub About & profile README
+├── .github/workflows/sync-labs-meta.yml # Runs sync_labs_meta.py automatically on pushes to master
 ├── cloudflare-worker/dost-proxy-worker.js # Edge AI + KV Sync + /api/remote relay worker
 ├── lab-nav.js / sw.js / sitemap.xml  # Cross-lab switcher, PWA cache (ks-labs-v76) & SEO map
 └── resume.html / resume.pdf / KIRAN_SHIVAKUMAR_RESUME.pdf
