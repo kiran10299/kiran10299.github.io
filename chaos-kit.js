@@ -229,7 +229,7 @@
     s.id = "chaosKitCSS";
     s.textContent = `
       .ck-top-bar{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;justify-content:center;padding:.55rem .9rem;margin-top:68px;background:rgba(6,11,24,.78);border-top:1px solid rgba(56,189,248,.12);border-bottom:1px solid rgba(56,189,248,.14);font-family:'JetBrains Mono',monospace;font-size:.72rem;color:#cbd5e1;position:relative;z-index:20}
-      .ck-top-bar + .hero{padding-top:2.8rem;min-height:min(82vh,700px)}
+      .ck-top-bar + .hero{padding-top:2rem;min-height:min(72vh,580px)}
       .ck-top-bar + .sub-hero{padding-top:3rem}
       .ck-ist{display:inline-flex;align-items:center;gap:.42rem;padding:.22rem .6rem;border-radius:999px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#6ee7b7}
       .ck-ist i{width:6px;height:6px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;display:inline-block}
@@ -481,11 +481,49 @@
     box.querySelectorAll(".ck-btab").forEach(b => b.addEventListener("click", () => showToast(`${TABS[+b.dataset.i][0]} → ${TABS[+b.dataset.i][1]}`, "#a855f7")));
   }
 
+  function buildShowcaseTabs() {
+    // Collapse #portfolioVideoTour and #recruiterStudio into a crisp 2-tab switcher
+    const ids = [
+      ["portfolioVideoTour", "Interactive Video Tour"],
+      ["recruiterStudio", "Recruiter JD Match & Grill"]
+    ];
+    const els = ids.map(([id]) => document.getElementById(id));
+    if (els.some(e => !e) || document.getElementById("ckShowcaseTabs")) return;
+    const first = els[0].compareDocumentPosition(els[1]) & Node.DOCUMENT_POSITION_FOLLOWING ? els[0] : els[1];
+    const bar = document.createElement("div");
+    bar.id = "ckShowcaseTabs";
+    bar.className = "ck-compact-tabs";
+    bar.setAttribute("role", "tablist");
+    bar.setAttribute("aria-label", "Portfolio Tour and Recruiter Studio");
+    bar.innerHTML = ids.map(([id, lbl], i) => `<button type="button" class="ck-ctab${i === 0 ? " active" : ""}" data-show="${id}" role="tab" aria-selected="${i === 0}">${lbl}</button>`).join("");
+    first.parentNode.insertBefore(bar, first);
+
+    function showPanel(targetId) {
+      els.forEach(e => e.classList.toggle("ck-sec-collapsed", e.id !== targetId));
+      bar.querySelectorAll(".ck-ctab").forEach(b => {
+        const on = b.dataset.show === targetId;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
+    bar.querySelectorAll(".ck-ctab").forEach(b => b.addEventListener("click", () => showPanel(b.dataset.show)));
+    const q = new URLSearchParams(location.search);
+    const h = location.hash.replace("#", "");
+    const startRecruiter = q.get("fit") === "1" || h === "recruiterStudio" || h === "jdMatch";
+    showPanel(startRecruiter ? "recruiterStudio" : "portfolioVideoTour");
+    window.addEventListener("hashchange", () => {
+      const nh = location.hash.replace("#", "");
+      if (nh === "recruiterStudio" || nh === "jdMatch") showPanel("recruiterStudio");
+      else if (nh === "portfolioVideoTour") showPanel("portfolioVideoTour");
+    });
+  }
+
   function boot() {
     injectStyles();
     if (!document.body.dataset.noChaosBar) buildTopBar();
     wireTourCaptionDock();
     buildCompactTabs();
+    buildShowcaseTabs();
     buildDeskBuddy();
     buildBrainTabs();
     // Always boot strictly professional-first in Corporate mode unless visitor explicitly switched!

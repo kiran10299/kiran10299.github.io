@@ -154,6 +154,77 @@
   #plToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);opacity:0;padding:10px 18px;border-radius:999px;background:#0b1326;border:1.5px solid #facc15;color:#fef08a;font:700 .8rem 'JetBrains Mono',monospace;z-index:999;pointer-events:none;transition:.24s;box-shadow:0 14px 30px rgba(0,0,0,.6);max-width:92vw;text-align:center}
   #plToast.show{opacity:1;transform:translate(-50%,0)}
   footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:30px;padding-top:16px;border-top:1px solid rgba(148,163,184,.14)}
+
+  /* Orientation safety: un-stick HUD on short landscape screens (e.g., 800x360) */
+  @media(max-height:500px){.hud-sticky{position:static}}
+
+  /* Focus / Fullscreen Cabinet Modal (reparents live cabinet cleanly) */
+  .cab-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .focus-btn{padding:4px 9px;font:700 .68rem 'JetBrains Mono',monospace;border-radius:8px;white-space:nowrap;flex-shrink:0}
+  .card.cabinet.in-focus .focus-btn{display:none}
+  #focusModal{position:fixed;inset:0;z-index:2600;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(2,5,12,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #focusModal.open{display:flex}
+  .focus-shell{width:min(760px,96vw);max-height:92vh;display:flex;flex-direction:column;gap:10px;background:#070d1d;border:1.5px solid var(--c1);border-radius:20px;padding:14px;box-shadow:0 28px 80px rgba(0,0,0,.8)}
+  .focus-hdr{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid rgba(56,189,248,.22)}
+  .focus-hdr b{font:700 1.05rem 'Space Grotesk',sans-serif;color:#e2e8f0}
+  #focusModalStage{overflow-y:auto;max-height:calc(92vh - 76px);display:flex;flex-direction:column}
+  #focusModalStage .card.cabinet{border-color:rgba(56,189,248,.4);padding:16px}
+  #focusModalStage .game-canvas-box{min-height:280px}
+  #focusModalStage .game-canvas-box canvas{max-width:min(620px,84vw);width:100%;height:auto;aspect-ratio:380/230}
+  #focusModalStage .simon-grid{max-width:440px}
+  #focusModalStage .spad{height:108px;font-size:1.15rem}
+  #focusModalStage .whack-grid{max-width:430px}
+  #focusModalStage .whole{height:88px;font-size:2rem}
+  /* Truly distraction-free Focus Modal: hide Living Soul overlay while a game is zoomed */
+  body.focus-open #ksLivingSoul{display:none!important}
+  #focusModalStage .card.cabinet > .cab-head,
+  #focusModalStage .card.cabinet > h3{display:none}
+  @media(max-height:500px){
+    .focus-shell{padding:8px 10px;gap:6px;max-height:96vh}
+    .focus-hdr{padding-bottom:4px}
+    #focusModalStage{max-height:calc(96vh - 46px);overflow-y:auto}
+    #focusModalStage .card.cabinet{padding:8px 10px;gap:6px}
+    #focusModalStage .card.cabinet > .sub{display:none}
+    #focusModalStage .game-canvas-box{min-height:0;padding:4px}
+    #focusModalStage .game-canvas-box canvas{max-width:100%;width:auto;height:calc(96vh - 122px);min-height:160px;aspect-ratio:380/230}
+    #focusModalStage .simon-status{padding:3px 8px;font-size:.68rem}
+    #focusModalStage .simon-grid{max-width:340px;gap:6px}
+    #focusModalStage .spad{height:60px;font-size:.95rem}
+    #focusModalStage .whack-grid{max-width:340px;gap:5px}
+    #focusModalStage .whole{height:52px;font-size:1.3rem}
+  }
+
+  /* Retro CRT & Neon Arcade Themes (pure color/glow, ZERO layout shift) */
+  #crtOverlay{position:fixed;inset:0;pointer-events:none;z-index:120;display:none;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0px,rgba(0,0,0,.2) 1px,transparent 1px,transparent 3px),
+               radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.52) 100%)}
+  body[data-arcade-theme="crt"]{
+    --bg:#060c07;--card:rgba(8,18,10,.94);--card-alt:rgba(10,22,12,.95);
+    --border:rgba(74,222,128,.36);--c1:#4ade80;--c2:#f59e0b;--gold:#fbbf24;--text:#dcfce7;--muted:#86efac;
+    background:radial-gradient(circle at 50% 0%,rgba(74,222,128,.12),transparent 46%),#050a06;
+  }
+  body[data-arcade-theme="crt"] #crtOverlay{display:block}
+  body[data-arcade-theme="crt"] .card,
+  body[data-arcade-theme="crt"] .shelf-wrap,
+  body[data-arcade-theme="crt"] .hud-sticky{border-color:rgba(74,222,128,.45);box-shadow:0 0 18px rgba(34,197,94,.12)}
+  body[data-arcade-theme="crt"] .grad{background:linear-gradient(90deg,#4ade80,#fbbf24,#22c55e);-webkit-background-clip:text;color:transparent}
+  body[data-arcade-theme="crt"] .focus-shell{background:#050c06;border-color:#4ade80;box-shadow:0 0 36px rgba(74,222,128,.28)}
+  body[data-arcade-theme="crt"] button.primary{background:linear-gradient(135deg,#15803d,#b45309);color:#f0fdf4}
+  body[data-arcade-theme="crt"] .tab.active{background:linear-gradient(135deg,#15803d,#d97706);color:#fff}
+
+  body[data-arcade-theme="neon"]{
+    --bg:#090216;--card:rgba(20,7,40,.92);--card-alt:rgba(26,10,52,.94);
+    --border:rgba(232,121,249,.42);--c1:#22d3ee;--c2:#f472b6;--gold:#facc15;--text:#fdf4ff;--muted:#d8b4fe;
+    background:radial-gradient(circle at 18% 8%,rgba(236,72,153,.24),transparent 42%),
+               radial-gradient(circle at 86% 88%,rgba(34,211,238,.2),transparent 42%),#090216;
+  }
+  body[data-arcade-theme="neon"] .card,
+  body[data-arcade-theme="neon"] .shelf-wrap,
+  body[data-arcade-theme="neon"] .hud-sticky{border-color:rgba(232,121,249,.5);box-shadow:0 0 22px rgba(236,72,153,.18),inset 0 0 18px rgba(34,211,238,.05)}
+  body[data-arcade-theme="neon"] .grad{background:linear-gradient(90deg,#f472b6,#22d3ee,#facc15);-webkit-background-clip:text;color:transparent}
+  body[data-arcade-theme="neon"] .focus-shell{background:#120426;border-color:#f472b6;box-shadow:0 0 42px rgba(236,72,153,.35),0 0 24px rgba(34,211,238,.22)}
+  body[data-arcade-theme="neon"] button.primary{background:linear-gradient(135deg,#db2777,#06b6d4);color:#fff}
+  body[data-arcade-theme="neon"] .tab.active{background:linear-gradient(135deg,#db2777,#0891b2);box-shadow:0 0 18px rgba(236,72,153,.45)}
 </style>
 </head>
 <body data-no-buddy="1">
@@ -179,6 +250,7 @@
         </div>
       </div>
       <div class="hud-actions">
+        <button type="button" id="arcadeThemeBtn" onclick="cycleArcadeTheme()" style="padding:6px 12px;border-radius:999px;font:600 .74rem 'JetBrains Mono',monospace" title="Switch Play Lab arcade theme">🌙 Deep Space</button>
         <button type="button" id="sfxBtn" onclick="toggleSfx()" style="padding:6px 12px;border-radius:999px;font:600 .74rem 'JetBrains Mono',monospace">🔊 SFX ON</button>
       </div>
     </div>
@@ -252,8 +324,11 @@
       </div>
       <div class="grid-2">
         <!-- Game 1: Silk Board Drift -->
-        <div class="card cabinet">
-          <div class="tag">🎮 Arcade Racer · Touch + Keyboard</div>
+        <div class="card cabinet" data-cab-title="🚗 Silk Board Drift">
+          <div class="cab-head">
+            <div class="tag">🎮 Arcade Racer · Touch + Keyboard</div>
+            <button type="button" class="ghost-sm focus-btn" onclick="openFocusCabinet(this)">⛶ Focus</button>
+          </div>
           <h3>🚗 Silk Board Drift</h3>
           <div class="sub">Dodge <b>Autos</b>, <b>5 kV Cones</b> &amp; <b>Potholes</b> across 3 lanes! Catch <b>☕ Nitro</b> &amp; <b>🪙 Berries</b>. Tap lane or use <code>← →</code>.</div>
           <div class="game-canvas-box">
@@ -271,8 +346,11 @@
         </div>
 
         <!-- Game 2: 5 kV Simon Relay -->
-        <div class="card cabinet">
-          <div class="tag">🧠 Memory Interlock · Web Audio SFX</div>
+        <div class="card cabinet" data-cab-title="⚡ 5 kV Simon Relay Sequence">
+          <div class="cab-head">
+            <div class="tag">🧠 Memory Interlock · Web Audio SFX</div>
+            <button type="button" class="ghost-sm focus-btn" onclick="openFocusCabinet(this)">⛶ Focus</button>
+          </div>
           <h3>⚡ 5 kV Simon Relay Sequence</h3>
           <div class="sub">Memorize &amp; repeat the glowing PLC safety chime sequence! Reach <b>Round 5</b> for the <b>Relay Master</b> badge.</div>
           <div class="game-canvas-box" style="flex-direction:column;gap:10px">
@@ -291,8 +369,11 @@
         </div>
 
         <!-- Game 3: Whack-a-Bug Server Rack -->
-        <div class="card cabinet">
-          <div class="tag">🔨 25s Reflex Frenzy · Combo Multiplier (×1→×4)</div>
+        <div class="card cabinet" data-cab-title="🐛 Whack-a-Bug! Server Rack">
+          <div class="cab-head">
+            <div class="tag">🔨 25s Reflex Frenzy · Combo Multiplier (×1→×4)</div>
+            <button type="button" class="ghost-sm focus-btn" onclick="openFocusCabinet(this)">⛶ Focus</button>
+          </div>
           <h3>🐛 Whack-a-Bug! Server Rack</h3>
           <div class="sub">Smash <b>🐛 Bugs</b>, <b>🔥 Arcs</b> &amp; <b>🍝 Spaghetti</b>! Catch <b>☕ +25</b>. <b>Don't whack 👒 Luffy!</b></div>
           <div class="game-canvas-box">
@@ -305,8 +386,11 @@
         </div>
 
         <!-- Game 4: Classic Bengaluru Coffee Catch -->
-        <div class="card cabinet">
-          <div class="tag">☕ Classic 30s Catch Arcade</div>
+        <div class="card cabinet" data-cab-title="☕ Survive Bengaluru + Prod Bugs">
+          <div class="cab-head">
+            <div class="tag">☕ Classic 30s Catch Arcade</div>
+            <button type="button" class="ghost-sm focus-btn" onclick="openFocusCabinet(this)">⛶ Focus</button>
+          </div>
           <h3>Survive Bengaluru + Prod Bugs</h3>
           <div class="sub">Move <code>← →</code> (or tap). Dodge <b>Bugs</b>, <b>Autos</b> &amp; <b>5 kV</b>. Catch <b>☕ Filter Coffee</b> for +10!</div>
           <div class="game-canvas-box">
@@ -507,9 +591,78 @@
   <footer>Play Lab v3 · Arcade Cabinet &amp; Zone Edition · <a href="index.html" style="color:var(--c1)">kiranshivakumar.com</a> · <a href="labs.html" style="color:#facc15">32 Labs Hub</a></footer>
 </div>
 <div id="plToast"></div>
+<div id="crtOverlay" aria-hidden="true"></div>
+<div id="focusModal" role="dialog" aria-modal="true" aria-label="Focused Arcade Cabinet" onclick="if(event.target===this)closeFocusCabinet()">
+  <div class="focus-shell">
+    <div class="focus-hdr">
+      <b id="focusModalTitle">Focused Cabinet</b>
+      <button type="button" class="ghost-sm" onclick="closeFocusCabinet()">✕ Exit Focus (Esc)</button>
+    </div>
+    <div id="focusModalStage"></div>
+  </div>
+</div>
 
 <script src="chaos-kit.js" defer></script>
 <script>
+// ─── ARCADE THEME TOGGLE (Deep Space → Retro CRT → Neon Arcade) ───
+const ARCADE_THEMES = [
+  ['space', '🌙 Deep Space'],
+  ['crt',   '📺 Retro CRT'],
+  ['neon',  '⚡ Neon Arcade']
+];
+let arcadeThemeIdx = 0;
+function applyArcadeTheme(key){
+  const idx = ARCADE_THEMES.findIndex(t => t[0] === key);
+  arcadeThemeIdx = idx >= 0 ? idx : 0;
+  const [id, lbl] = ARCADE_THEMES[arcadeThemeIdx];
+  if (id === 'space') document.body.removeAttribute('data-arcade-theme');
+  else document.body.setAttribute('data-arcade-theme', id);
+  const btn = document.getElementById('arcadeThemeBtn');
+  if (btn) btn.textContent = lbl;
+  try { localStorage.setItem('ks_playlab_theme', id); } catch {}
+}
+function cycleArcadeTheme(){
+  const next = ARCADE_THEMES[(arcadeThemeIdx + 1) % ARCADE_THEMES.length][0];
+  applyArcadeTheme(next);
+  toast(`Theme: ${ARCADE_THEMES[arcadeThemeIdx][1]}`);
+}
+try { applyArcadeTheme(localStorage.getItem('ks_playlab_theme') || 'space'); } catch { applyArcadeTheme('space'); }
+
+// ─── FOCUS / FULLSCREEN CABINET MODAL ───
+let focusedCab = null, focusedPlaceholder = null;
+function openFocusCabinet(btn){
+  const cab = btn.closest('.card.cabinet');
+  if (!cab) return;
+  if (focusedCab) closeFocusCabinet();
+  focusedCab = cab;
+  focusedPlaceholder = document.createElement('div');
+  focusedPlaceholder.className = 'cabinet-placeholder';
+  focusedPlaceholder.style.display = 'none';
+  cab.parentNode.insertBefore(focusedPlaceholder, cab);
+  cab.classList.add('in-focus');
+  document.getElementById('focusModalTitle').textContent = cab.dataset.cabTitle || 'Focused Arcade Cabinet';
+  document.getElementById('focusModalStage').appendChild(cab);
+  document.getElementById('focusModal').classList.add('open');
+  document.body.classList.add('focus-open');
+  document.body.style.overflow = 'hidden';
+}
+function closeFocusCabinet(){
+  if (!focusedCab || !focusedPlaceholder) return;
+  focusedCab.classList.remove('in-focus');
+  focusedPlaceholder.parentNode.insertBefore(focusedCab, focusedPlaceholder);
+  focusedPlaceholder.remove();
+  focusedCab = null;
+  focusedPlaceholder = null;
+  document.getElementById('focusModal').classList.remove('open');
+  document.body.classList.remove('focus-open');
+  document.body.style.overflow = '';
+}
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('focusModal').classList.contains('open')) {
+    closeFocusCabinet();
+  }
+});
+
 // ─── SOUND FX ENGINE (AudioContext Resume Safe) ───
 let sfxOn = true, actx = null;
 function tone(freq, dur=0.08, type='triangle', gain=0.08){

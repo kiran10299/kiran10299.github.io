@@ -59,7 +59,8 @@ nav ul a:hover::after{width:100%}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* SECTIONS */
-section{padding:6rem 6vw;position:relative}
+section{padding:3.6rem 6vw;position:relative}
+@media(max-width:760px){section{padding:2.5rem 4.5vw}}
 .wrap{max-width:1100px;margin:0 auto}
 .eyebrow{font-family:'JetBrains Mono';color:var(--c1);font-size:.85rem;letter-spacing:2px;text-transform:uppercase}
 .title{font-family:'Space Grotesk';font-size:clamp(2rem,4vw,2.8rem);margin:.4rem 0 3rem;letter-spacing:-1px}
@@ -400,23 +401,36 @@ nav ul a{white-space:nowrap}
 .wrap,.hero-inner,.grid>*,.skills>*,.stats>*,.lab-grid>*{min-width:0}
 h1,h2,h3,h4,p,li,.tag{overflow-wrap:anywhere}
 
-/* Flagship HIL Hero + Filterable 2-Column Workbench Grid */
+/* Flagship HIL Hero + Side-by-Side Spotlight + Filterable 3-Column Workbench Grid */
+.hil-spot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem;margin-bottom:1.1rem;align-items:stretch}
+@media(max-width:980px){.hil-spot-grid{grid-template-columns:minmax(0,1fr)}}
+.hil-spot-grid .demo-card,.hil-spot-grid .flagship-ai-card{margin-bottom:0!important;height:100%;display:flex;flex-direction:column;padding:1.25rem}
+.hil-spot-cta{margin-top:auto;padding-top:.85rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.hil-spot-cta .btn{font-size:.82rem;padding:.54rem .95rem;justify-content:center}
 .hil-hero-row{display:flex;justify-content:space-between;align-items:center;gap:1.35rem;flex-wrap:wrap}
 .hil-hero-grid{flex:1 1 260px;min-width:0}
 .hil-hero-cta{display:flex;flex-direction:column;gap:.58rem;flex:0 1 245px;min-width:0}
 @media(max-width:640px){.hil-hero-cta{flex:1 1 100%;width:100%}}
-.lab-filters{display:flex;gap:.48rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.lab-filter-bar{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;justify-content:space-between;margin-bottom:1.15rem}
+.lab-filters{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:0}
+.lab-search-wrap{display:flex;align-items:center;gap:.55rem;flex:1 1 240px;max-width:390px;margin-left:auto}
+@media(max-width:860px){.lab-search-wrap{max-width:100%;margin-left:0;width:100%}}
+#labSearch{flex:1;min-width:0;padding:.46rem .88rem;border-radius:99px;border:1px solid var(--border);background:rgba(15,23,42,.72);color:var(--text);font-size:.83rem;font-family:'Inter',sans-serif;outline:none;transition:.2s}
+#labSearch:focus{border-color:var(--c1);box-shadow:0 0 0 3px rgba(34,211,238,.14)}
+html[data-theme=light] #labSearch{background:#fff;color:#0f172a}
+#labVisibleCount{font:600 .72rem 'JetBrains Mono',monospace;color:var(--muted);white-space:nowrap}
 .lab-filter-btn{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted);padding:.38rem .85rem;border-radius:99px;font-size:.8rem;cursor:pointer;transition:.2s;font-family:'Inter',sans-serif;white-space:nowrap}
 .lab-filter-btn:hover{color:var(--text);background:rgba(255,255,255,.08)}
 .lab-filter-btn.active{background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(167,139,250,.2));color:#38bdf8;border-color:rgba(56,189,248,.45);font-weight:600}
-.lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem;margin-bottom:1.5rem}
-@media(max-width:860px){.lab-grid{grid-template-columns:1fr}}
-.lab-card{padding:1.45rem;border-radius:18px;display:flex;flex-direction:column;height:100%;transition:transform .35s var(--ease),border-color .35s}
+.lab-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;margin-bottom:1.5rem}
+@media(max-width:1119px){.lab-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.lab-grid{grid-template-columns:minmax(0,1fr)}}
+.lab-card{padding:1.15rem;border-radius:16px;display:flex;flex-direction:column;height:100%;transition:transform .35s var(--ease),border-color .35s}
 .lab-card.is-hidden{display:none}
-.lab-card h3{font-family:'Space Grotesk';font-size:1.2rem;margin-bottom:.42rem;line-height:1.28}
-.lab-card p.lab-desc{font-size:.87rem;color:var(--muted);line-height:1.55;margin-bottom:.75rem}
-.lab-actions{margin-top:auto;padding-top:.95rem;display:flex;flex-wrap:wrap;gap:.5rem}
-.lab-actions .btn{font-size:.82rem;padding:.52rem .92rem;justify-content:center;flex:1 1 auto}
+.lab-card h3{font-family:'Space Grotesk';font-size:1.1rem;margin-bottom:.38rem;line-height:1.28}
+.lab-card p.lab-desc{font-size:.84rem;color:var(--muted);line-height:1.5;margin-bottom:.65rem}
+.lab-actions{margin-top:auto;padding-top:.85rem;display:flex;flex-wrap:wrap;gap:.45rem}
+.lab-actions .btn{font-size:.8rem;padding:.48rem .84rem;justify-content:center;flex:1 1 auto}
 @media(max-width:480px){.lab-actions .btn-primary{flex:1 1 100%}}
 
 html[data-theme=light] .lab-card,html[data-theme=light] .demo-card{background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(241,245,249,.94))!important;color:#0f172a;border-color:rgba(15,23,42,.12)!important}
@@ -471,23 +485,26 @@ html[data-theme=light] .gf-card{background:rgba(241,245,249,.82)}
 .bf-btn:hover{filter:brightness(1.12)}
 .bf-btn.fixed{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.5);color:#6ee7b7}
 
-/* Floating Luffy Bot FAB + Teaser */
+/* Floating Luffy Bot FAB + Hover-Only Teaser (never blocks CTAs) */
 #luffyBotFab{
-  position:fixed;right:1.35rem;bottom:1.25rem;z-index:2200;display:flex;align-items:center;gap:.75rem;
+  position:fixed;right:1.15rem;bottom:1.1rem;z-index:2200;display:flex;align-items:center;gap:.65rem;
 }
 #luffyTeaser{
-  max-width:235px;padding:.5rem .8rem;border-radius:14px;background:rgba(12,18,34,.95);
-  border:1px solid rgba(56,189,248,.42);color:#e2e8f0;font-family:'JetBrains Mono';font-size:.73rem;
-  box-shadow:0 12px 32px rgba(0,0,0,.55);cursor:pointer;transition:opacity .25s,transform .2s;line-height:1.35;
+  max-width:225px;padding:.48rem .78rem;border-radius:14px;background:rgba(12,18,34,.95);
+  border:1px solid rgba(56,189,248,.42);color:#e2e8f0;font-family:'JetBrains Mono';font-size:.72rem;
+  box-shadow:0 12px 32px rgba(0,0,0,.55);cursor:pointer;line-height:1.35;
+  opacity:0;pointer-events:none;transform:translateX(8px);transition:opacity .22s,transform .22s,border-color .2s;
 }
+#luffyBotFab:hover #luffyTeaser,#luffyBotFab:focus-within #luffyTeaser{opacity:1;pointer-events:auto;transform:translateX(0)}
 #luffyTeaser:hover{transform:translateY(-2px);border-color:#facc15}
 @media(max-width:640px){#luffyTeaser{display:none}}
 .luffy-fab-btn{
-  width:72px;height:72px;border-radius:50%;border:2px solid #facc15;
+  width:56px;height:56px;border-radius:50%;border:2px solid #facc15;
   background:radial-gradient(circle at 50% 45%,#172554,#070b16);cursor:pointer;
-  box-shadow:0 10px 30px rgba(250,204,21,.32),0 0 0 4px rgba(56,189,248,.18);
+  box-shadow:0 10px 26px rgba(250,204,21,.3),0 0 0 3px rgba(56,189,248,.16);
   padding:0;overflow:hidden;display:grid;place-items:center;transition:transform .2s,box-shadow .2s;
 }
+.luffy-fab-btn canvas{width:56px;height:56px;display:block}
 .luffy-fab-btn:hover{transform:scale(1.07);box-shadow:0 14px 36px rgba(244,114,182,.48),0 0 0 5px rgba(250,204,21,.28)}
 
 /* Live Chat Drawer */

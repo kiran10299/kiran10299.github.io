@@ -82,6 +82,8 @@ def sync_local_files(lab_count: int, cad_count: int, linked_pages: list[str]) ->
             (r"(All )\d+( Workbenches)", rf"\g<1>{n}\g<2>"),
             (r"(All )\d+( Standalone Workbenches)", rf"\g<1>{n}\g<2>"),
             (r"(All Labs \()\d+(\))", rf"\g<1>{n}\g<2>"),
+            (r"(\b)\d+( client-side engineering &amp; arcade browser labs)", rf"\g<1>{n}\g<2>"),
+            (r"(Search )\d+( labs)", rf"\g<1>{n}\g<2>"),
         ],
         "index.html": [
             (r'(<span class="nav-labs-badge">)\d+(</span>)', rf"\g<1>{n}\g<2>"),
@@ -126,6 +128,19 @@ def sync_local_files(lab_count: int, cad_count: int, linked_pages: list[str]) ->
         if updated != orig:
             write_text_preserve_eol(path, updated, eol)
             changed.append(rel_name)
+
+    # Global sub-page navbar badge auto-sync across all root *.html files
+    global_nav_patterns = [
+        (r'(<span class="nav-labs-badge">)\d+(</span>)', rf"\g<1>{n}\g<2>"),
+        (r'(href="labs\.html">)\d+( Labs</a>)', rf"\g<1>{n}\g<2>"),
+    ]
+    for html_path in sorted(ROOT.glob("*.html")):
+        orig, eol = read_text_preserve_eol(html_path)
+        updated, _ = apply_patterns(orig, global_nav_patterns)
+        if updated != orig:
+            write_text_preserve_eol(html_path, updated, eol)
+            if html_path.name not in changed:
+                changed.append(html_path.name)
 
     # Auto-sync sitemap.xml for any new .html lab linked from labs.html
     sitemap_path = ROOT / "sitemap.xml"
