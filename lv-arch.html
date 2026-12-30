@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QMH vs DQMH vs Producer/Consumer LabVIEW Simulator | Kiran Shivakumar</title>
+<meta name="description" content="Compare Flat While Loop, Producer/Consumer, QMH, and DQMH LabVIEW architectures side-by-side under Modbus timeouts, UI spam, disk stalls, and 5 kV E-Stop fault injection." />
+<link rel="canonical" href="https://kiranshivakumar.com/lv-arch.html" />
+<meta name="theme-color" content="#060a14" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.18);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--ok:#34d399;--warn:#facc15;--err:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.6rem 1.1rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.55rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#38bdf8,#6366f1);color:#fff;display:grid;place-items:center;font:800 .9rem 'JetBrains Mono',monospace}
+.brand b{font-family:'Space Grotesk';font-size:.98rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.63rem;color:var(--c1)}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:33px;padding:0 .75rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.76rem;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:rgba(34,211,238,.55)}
+.btn.red{background:rgba(244,63,94,.2);border-color:var(--err);color:#fda4af}
+.btn.warn{background:rgba(250,204,21,.15);border-color:var(--warn);color:#fef08a}
+main{max-width:1280px;margin:0 auto;padding:1rem 1rem 3rem;display:flex;flex-direction:column;gap:1rem}
+.fault-bar{display:flex;gap:.55rem;flex-wrap:wrap;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.85rem}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.85rem}
+@media(max-width:1040px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.grid{grid-template-columns:minmax(0,1fr)}}
+.arch{background:var(--panel);border:1.5px solid var(--border);border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:.65rem;transition:.2s}
+.arch.frozen{border-color:var(--err);box-shadow:0 0 22px rgba(244,63,94,.25)}
+.arch.ok{border-color:rgba(52,211,153,.45)}
+.arch h2{font:700 1.05rem 'Space Grotesk',sans-serif}
+.sub{font-size:.78rem;color:var(--muted);line-height:1.42}
+.bar-wrap{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar-fill{height:100%;transition:width .25s,background .25s}
+.m{display:flex;justify-content:space-between;font:600 .76rem 'JetBrains Mono',monospace;padding:5px 8px;border-radius:8px;background:#060c18;border:1px solid rgba(148,163,184,.12)}
+.log{background:#040812;border:1px solid var(--border);border-radius:12px;padding:.75rem;font:500 .76rem 'JetBrains Mono',monospace;height:140px;overflow-y:auto;line-height:1.5;color:#cbd5e1}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic">AQ</div>
+    <div><b>LabVIEW Architecture Simulator</b><small>FLAT LOOP vs P/C vs QMH vs DQMH</small></div>
+  </div>
+  <button type="button" class="btn" id="btnExport">⬇ Export Decision Matrix (.md)</button>
+  <div class="spacer"></div>
+  <a href="lv-errors.html" class="btn">Error Debugger</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <div class="fault-bar">
+    <span style="font:700 .72rem 'JetBrains Mono',monospace;color:#fde047;align-self:center;margin-right:.2rem">INJECT FAULT:</span>
+    <button type="button" class="btn warn" onclick="inject('modbus')">📡 5s Modbus Timeout</button>
+    <button type="button" class="btn" onclick="inject('uistorm')">🖱️ UI Spam (50 clicks/s)</button>
+    <button type="button" class="btn red" onclick="inject('estop')">🛑 5 kV Hardware E-Stop</button>
+    <button type="button" class="btn" onclick="inject('disk')">💾 Slow Disk Flush (1.5s)</button>
+    <button type="button" class="btn" onclick="resetArch()">↺ Recover All</button>
+  </div>
+
+  <div class="grid" id="archGrid"></div>
+
+  <div class="arch">
+    <div style="font:700 .7rem 'JetBrains Mono',monospace;color:var(--c1)">EVENT TRACE LOG</div>
+    <div class="log" id="traceLog">Ready. Inject any industrial fault above to watch how each LabVIEW architecture reacts!</div>
+  </div>
+</main>
+
+<script>
+const ARCHS = [
+  { id:'flat', name:'Flat While Loop', sub:'Single loop polling UI + Modbus + disk sequentially.', ui:0, q:0, estop:'—', err:'None (crashes whole VI)', status:'IDLE' },
+  { id:'pc', name:'Producer / Consumer', sub:'Event loop enqueues commands to 1 consumer loop.', ui:0, q:0, estop:'—', err:'Partial (stops consumer)', status:'IDLE' },
+  { id:'qmh', name:'QMH (Queued Msg)', sub:'Named states, Error-In/Out handling & separate UI/HW queues.', ui:0, q:0, estop:'—', err:'Module-local recovery', status:'IDLE' },
+  { id:'dqmh', name:'DQMH (Delacor)', sub:'Event-based Request/Broadcast modules + cloneable async APIs.', ui:0, q:0, estop:'—', err:'Isolated per module', status:'IDLE' }
+];
+const FAULT_EFFECTS = {
+  modbus: {
+    label:'5s Modbus Timeout (Port 502 offline)',
+    flat:{ ui:5000, q:0, estop:'5000 ms', status:'FROZEN', frozen:true, msg:'UI completely locked for 5s!' },
+    pc:  { ui:12, q:18, estop:'280 ms', status:'QUEUE BACKLOG', frozen:false, msg:'UI responsive; consumer blocked 5s.' },
+    qmh: { ui:6, q:4, estop:'35 ms', status:'RECONNECTING', frozen:false, msg:'Timeout state retried cleanly.' },
+    dqmh:{ ui:3, q:1, estop:'12 ms', status:'ISOLATED FAULT', frozen:false, msg:'Modbus module broadcasts error; rest alive!' }
+  },
+  uistorm: {
+    label:'UI Spam (50 button clicks/sec)',
+    flat:{ ui:1450, q:0, estop:'1450 ms', status:'DROPPED CLICKS', frozen:true, msg:'Events missed while polling hardware.' },
+    pc:  { ui:8, q:62, estop:'95 ms', status:'FIFO SPIKE', frozen:false, msg:'All 50 events queued (burst lag).' },
+    qmh: { ui:5, q:14, estop:'22 ms', status:'COALESCED', frozen:false, msg:'Duplicate UI states merged.' },
+    dqmh:{ ui:2, q:3, estop:'9 ms', status:'SMOOTH 60 FPS', frozen:false, msg:'Event Structure + Broadcast handles burst!' }
+  },
+  estop: {
+    label:'5 kV Hardware E-Stop Tripped',
+    flat:{ ui:2100, q:0, estop:'2100 ms (UNSAFE)', status:'DANGER DELAY', frozen:true, msg:'Missed E-Stop during blocking read!' },
+    pc:  { ui:18, q:35, estop:'420 ms', status:'QUEUED BEHIND', frozen:false, msg:'E-Stop waited behind FIFO commands.' },
+    qmh: { ui:6, q:2, estop:'18 ms', status:'PRIORITY ENQUEUE', frozen:false, msg:'Enqueue at Opposite End jumped to front!' },
+    dqmh:{ ui:2, q:0, estop:'4 ms', status:'SAFE BROADCAST', frozen:false, msg:'Broadcast Event halted every module instantly!' }
+  },
+  disk: {
+    label:'Slow OS Disk Flush (1.5s stall)',
+    flat:{ ui:1500, q:0, estop:'1500 ms', status:'FROZEN + -200279', frozen:true, msg:'DAQ buffer overflowed!' },
+    pc:  { ui:10, q:24, estop:'140 ms', status:'BUFFERED', frozen:false, msg:'UI live; disk flush inside logger.' },
+    qmh: { ui:5, q:6, estop:'20 ms', status:'DECOUPLED', frozen:false, msg:'Logger loop isolated from DAQ loop.' },
+    dqmh:{ ui:2, q:2, estop:'8 ms', status:'ISOLATED', frozen:false, msg:'TDMS Logger module drained asynchronously.' }
+  }
+};
+function render() {
+  document.getElementById('archGrid').innerHTML = ARCHS.map(a => {
+    const qCol = a.q > 40 ? '#f43f5e' : a.q > 12 ? '#facc15' : '#34d399';
+    return `<div class="arch ${a.frozen?'frozen':a.status!=='IDLE'?'ok':''}">
+      <h2>${a.name}</h2>
+      <p class="sub">${a.sub}</p>
+      <div class="m"><span>Status</span><b style="color:${a.frozen?'#fda4af':'#6ee7b7'}">${a.status}</b></div>
+      <div class="m"><span>UI Freeze</span><b style="color:${a.ui>500?'#f43f5e':a.ui>10?'#facc15':'#34d399'}">${a.ui} ms</b></div>
+      <div class="m"><span>E-Stop React</span><b>${a.estop}</b></div>
+      <div style="font:600 .68rem 'JetBrains Mono',monospace;color:var(--muted)">Queue Depth (${a.q}%)</div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:${Math.min(100,a.q)}%;background:${qCol}"></div></div>
+      <div class="sub" style="font-size:.73rem">Error scope: <b style="color:#e2e8f0">${a.err}</b></div>
+    </div>`;
+  }).join('');
+}
+function log(txt) {
+  const el = document.getElementById('traceLog');
+  el.innerHTML = `<div>[${new Date().toLocaleTimeString()}] ${txt}</div>` + el.innerHTML;
+}
+window.inject = (f) => {
+  const spec = FAULT_EFFECTS[f];
+  ARCHS.forEach(a => Object.assign(a, spec[a.id]));
+  render();
+  log(`<b style="color:#fde047">FAULT: ${spec.label}</b> — Flat: ${spec.flat.msg} | DQMH: ${spec.dqmh.msg}`);
+};
+window.resetArch = () => {
+  ARCHS.forEach(a => { a.ui=0; a.q=0; a.estop='—'; a.status='IDLE'; a.frozen=false; });
+  render(); log('All 4 architectures reset to IDLE.');
+};
+document.getElementById('btnExport').onclick = () => {
+  const md = `# LabVIEW Architecture Decision Matrix\n\n| Architecture | UI Freeze | Queue Depth | E-Stop Reaction | Error Containment |\n|---|---:|---:|---|---|\n` +
+    ARCHS.map(a => `| ${a.name} | ${a.ui} ms | ${a.q}% | ${a.estop} | ${a.err} |`).join('\n');
+  const u = URL.createObjectURL(new Blob([md], { type:'text/markdown' }));
+  const a = document.createElement('a'); a.href=u; a.download='labview_architecture_matrix.md'; a.click();
+};
+render();
+</script>
+<script src="assets/living-soul.js?v=76" defer></script>
+</body>
+</html>

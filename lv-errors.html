@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LabVIEW Error-Code &amp; VISA / DAQmx Debugger | Kiran Shivakumar</title>
+<meta name="description" content="Instant searchable diagnostics for 24 real NI LabVIEW, DAQmx, VISA, TCP/IP, LabVIEW CLI & SCPI errors (-200279, -1073807339, -350000, 56, 66, 1055) with guided triage." />
+<link rel="canonical" href="https://kiranshivakumar.com/lv-errors.html" />
+<meta name="theme-color" content="#060a14" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.18);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--ok:#34d399;--warn:#facc15;--err:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.6rem 1.1rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.55rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#f43f5e,#f59e0b);color:#fff;display:grid;place-items:center;font:800 .88rem 'JetBrains Mono',monospace}
+.brand b{font-family:'Space Grotesk';font-size:.98rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.63rem;color:#fda4af}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:33px;padding:0 .75rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.76rem;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:rgba(34,211,238,.55)}
+.btn.active{border-color:var(--c1);background:rgba(34,211,238,.16);color:#67e8f9}
+main{max-width:1240px;margin:0 auto;padding:1rem 1rem 3rem;display:flex;flex-direction:column;gap:1rem}
+.toolbar{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:.95rem;display:flex;flex-direction:column;gap:.75rem}
+.search-row{display:flex;gap:.55rem;flex-wrap:wrap}
+#errSearch{flex:1;min-width:200px;padding:.58rem .9rem;border-radius:10px;border:1px solid var(--border);background:#040812;font-family:'JetBrains Mono',monospace;font-size:.86rem;outline:none}
+#errSearch:focus{border-color:var(--c1)}
+.chips{display:flex;gap:.45rem;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.ecard{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.95rem;display:flex;flex-direction:column;gap:.45rem}
+.ecard-hdr{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.code{font:800 1rem 'JetBrains Mono',monospace;color:#fda4af}
+.hex{font:600 .7rem 'JetBrains Mono',monospace;color:var(--muted)}
+.cat{font:700 .64rem 'JetBrains Mono',monospace;padding:2px 8px;border-radius:99px;background:rgba(34,211,238,.12);color:#67e8f9;border:1px solid rgba(34,211,238,.35)}
+.ecard h3{font:700 .98rem 'Space Grotesk',sans-serif}
+.ecard p{font-size:.82rem;color:var(--muted);line-height:1.45}
+.fix{background:#060c18;border-left:3px solid var(--ok);border-radius:8px;padding:.55rem .7rem;font-size:.8rem;color:#d1fae5;line-height:1.45}
+.wizard{background:linear-gradient(135deg,rgba(12,22,44,.94),rgba(34,16,64,.62));border:1px solid rgba(168,85,247,.38);border-radius:14px;padding:.9rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic">ERR</div>
+    <div><b>LabVIEW Error-Code Debugger</b><small>24 REAL DAQMX · VISA · TCP · CLI · SCPI CODES</small></div>
+  </div>
+  <button type="button" class="btn" id="btnCopyRetry">📋 Copy Retry Pattern</button>
+  <div class="spacer"></div>
+  <a href="labview-diff.html" class="btn">VI Diff v7</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <div class="wizard">
+    <span style="font:700 .72rem 'JetBrains Mono',monospace;color:#fde047">GUIDED TRIAGE:</span>
+    <button type="button" class="btn" onclick="triage('buffer')">DAQ Buffer / Slow Loop</button>
+    <button type="button" class="btn" onclick="triage('timeout')">Timeout / No Response</button>
+    <button type="button" class="btn" onclick="triage('refnum')">Invalid Refnum / DLL</button>
+    <button type="button" class="btn" onclick="triage('cli')">LabVIEW CLI Won't Connect</button>
+    <button type="button" class="btn" onclick="triage('')">Show All 24</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-row">
+      <input id="errSearch" type="search" placeholder="Search error code (-200279), hex (0xBFFF0015), VISA, timeout, CLI…" oninput="renderErrors()" />
+      <span id="errCount" style="font:600 .78rem 'JetBrains Mono',monospace;color:var(--c1);align-self:center">24 / 24</span>
+    </div>
+    <div class="chips" id="catChips"></div>
+  </div>
+
+  <div class="grid" id="errGrid"></div>
+</main>
+
+<script>
+const ERRORS = [
+  { c:'-200279', h:'0xFFFCF1A9', cat:'DAQmx', t:'DAQmx Read Buffer Overwrite', d:'Application is not reading samples fast enough to keep up with hardware acquisition.', f:'Move disk writes/UI updates out to a Producer/Consumer Queue, read larger chunks (e.g., 1000 samples), or configure Input.BufSize.', kw:'buffer slow loop' },
+  { c:'-200284', h:'0xFFFCF1A4', cat:'DAQmx', t:'Some or All Samples Not Yet Available', d:'DAQmx Read timed out before requested samples arrived.', f:'Increase Read timeout, verify external sample clock/trigger wiring, or reduce Samples per Channel.', kw:'timeout' },
+  { c:'-200088', h:'0xFFFCF268', cat:'DAQmx', t:'Task Specified Is Invalid / Does Not Exist', d:'Task refnum was cleared, uninitialized, or closed in another loop.', f:'Ensure single ownership of DAQmx Task wire via Shift Register or DQMH module; avoid Local Variables on refnums.', kw:'refnum' },
+  { c:'-50103',  h:'0xFFFF3C49', cat:'DAQmx', t:'Specified Resource Is Reserved', d:'Another VI, MAX Test Panel, or parallel task already owns Dev1/ai0.', f:'Stop NI MAX Test Panels, combine channels into ONE task per device, and always run DAQmx Clear Task in Cleanup.', kw:'refnum' },
+  { c:'-1073807339', h:'0xBFFF0015', cat:'VISA', t:'Timeout Expired Before Operation Completed', d:'Instrument did not reply before VISA timeout (missing termination char or wrong baud/addr).', f:'Check termination char (\\n = 0x0A), verify baud/parity/GPIB addr, send *IDN? first, increase VISA Timeout (e.g., 5000 ms).', kw:'timeout' },
+  { c:'-1073807343', h:'0xBFFF0011', cat:'VISA', t:'Insufficient Location Info / Resource Not Found', d:'COM port, USB ID, or TCPIP resource string does not exist on this PC.', f:'Refresh VISA Resource Name, check Windows Device Manager COM port number, or install NI-VISA Runtime.', kw:'refnum' },
+  { c:'-1073807246', h:'0xBFFF0072', cat:'VISA', t:'Resource Is Valid, But Cannot Access (Locked)', d:'PuTTY, Python, or another LabVIEW instance holds the COM/USB handle.', f:'Close competing terminals, enable VISA Close inside Cleanup, and use Lock Resource only inside single session owner.', kw:'refnum' },
+  { c:'-1073807346', h:'0xBFFF000E', cat:'VISA', t:'Given Session or Object Reference Is Invalid', d:'Trying to VISA Write/Read on an un-opened or already-closed handle.', f:'Check upstream Error-In wire before calling VISA Write; never leave VISA Open error output unwired.', kw:'refnum' },
+  { c:'-350000', h:'0xFFFAA8D0', cat:'LabVIEW CLI', t:'CLI Failed to Connect to LabVIEW VI Server', d:'VI Server TCP/IP is disabled, wrong port (!= 3363), or LabVIEW is not running.', f:'Tools >> Options >> VI Server >> check TCP/IP (port 3363) and pass -PortNumber if customized; allow loopback access.', kw:'cli timeout' },
+  { c:'56',   h:'0x00000038', cat:'TCP/IP', t:'Network Operation Exceeded User-Specified Timeout', d:'TCP Read/Open waited past ms timeout (PLC offline, firewall, wrong IP).', f:'Ping PLC IP, confirm port 502 (Modbus) / 5025 (SCPI), add exponential backoff reconnect instead of crashing loop.', kw:'timeout' },
+  { c:'66',   h:'0x00000042', cat:'TCP/IP', t:'Network Connection Closed by Peer', d:'Remote instrument or Python bridge closed the socket cleanly or reset.', f:'Close local TCP refnum, transition QMH state machine to "Reconnect", and re-open socket safely.', kw:'timeout' },
+  { c:'63',   h:'0x0000003F', cat:'TCP/IP', t:'Network Connection Refused by Server', d:'Nothing is listening on the destination host:port.', f:'Start the remote service/bench_bridge.py, check firewall rules, and verify listening port matches.', kw:'timeout' },
+  { c:'1',    h:'0x00000001', cat:'Memory/Refnum', t:'Input Parameter Is Invalid', d:'Out-of-range array index, empty path, or invalid string/mode passed to VI.', f:'Validate inputs at API boundary and use Error-In case wrapper before calling subVI.', kw:'refnum' },
+  { c:'7',    h:'0x00000007', cat:'Memory/Refnum', t:'File Not Found', d:'Config INI, TDMS, DLL, or template path missing (often after building EXE).', f:'Use relative paths anchored to Application Directory when running in Run-Time Engine (check Conditional Disable RUN_TIME_ENGINE).', kw:'refnum' },
+  { c:'8',    h:'0x00000008', cat:'Memory/Refnum', t:'File Permission Error', d:'Writing logs inside Program Files or file is locked open in Excel.', f:'Store runtime logs under ProgramData/Documents and close TDMS/CSV file refs in Finally/Cleanup.', kw:'buffer' },
+  { c:'1055', h:'0x0000041F', cat:'Memory/Refnum', t:'Object Reference Is Invalid', d:'Closed Queue, Notifier, or VI Server Control Refnum accessed.', f:'Destroy queues/notifiers ONLY after all consumer loops exit (Release Queue after Wait On Occurrence/Join).', kw:'refnum' },
+  { c:'1124', h:'0x00000464', cat:'Memory/Refnum', t:'VI Is Not Loadable / Missing Dependency', d:'SubVI, .ctl TypeDef, or driver moved or saved in newer LabVIEW version.', f:'Run lvdiff.py audit-repo to detect missing SubVIs before deployment and mass-compile project.', kw:'cli refnum' },
+  { c:'1430', h:'0x00000596', cat:'Memory/Refnum', t:'Path Is Empty or Relative', d:'File dialog cancelled or uninitialized path control wired into Open/Create File.', f:'Check for empty path (Not A Path?) before invoking file I/O.', kw:'refnum' },
+  { c:'1556', h:'0x00000614', cat:'Memory/Refnum', t:'Reference No Longer Valid (DVR/Class)', d:'Data Value Reference (DVR) destroyed before async clone finished reading.', f:'Coordinate async DQMH module shutdown using Stop Module synchronously before releasing DVRs.', kw:'refnum' },
+  { c:'1097', h:'0x00000449', cat:'Memory/Refnum', t:'Call Library Function Node Exception', d:'C/C++ DLL crashed or mismatched calling convention / buffer size.', f:'Preallocate byte/array buffers BEFORE Call Library Node, match cdecl vs stdcall, and test 32-bit vs 64-bit LabVIEW.', kw:'refnum' },
+  { c:'-2147221164', h:'0x80040154', cat:'LabVIEW CLI', t:'ActiveX Class Not Registered', d:'Excel/Word/instrument COM object missing or wrong bitness (32 vs 64).', f:'Verify COM registration matches LabVIEW bitness, or replace ActiveX Excel reports with pure CSV/HTML.', kw:'cli' },
+  { c:'5003', h:'0x0000138B', cat:'LabVIEW CLI', t:'Generic User-Defined / Python Node Error', d:'Uncaught exception inside Python Node or custom ATE limit check.', f:'Wrap Python Node logic in try/except returning structured error JSON; inspect traceback in LabVIEW error source.', kw:'cli' },
+  { c:'-113', h:'0xFFFFFF8F', cat:'SCPI/Modbus', t:'SCPI Undefined Header', d:'Instrument rejected command syntax (typo, extra space, missing colon).', f:'Verify exact SCPI tree in programming manual (e.g., :SENS:FREQ:STAR 1GHz) and clear queue with *CLS.', kw:'timeout' },
+  { c:'-420', h:'0xFFFFFE5C', cat:'SCPI/Modbus', t:'SCPI Query UNTERMINATED', d:'Issued VISA Read without first sending a valid `?` query command.', f:'Only read response after commands ending in `?`; flush buffer and send *CLS before retrying.', kw:'timeout' }
+];
+const CATS = ['ALL', ...new Set(ERRORS.map(e => e.cat))];
+let activeCat = 'ALL', triageKw = '';
+
+function renderChips() {
+  document.getElementById('catChips').innerHTML = CATS.map(c =>
+    `<button type="button" class="btn ${activeCat===c?'active':''}" style="height:28px;font-size:.7rem" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+}
+window.setCat = (c) => { activeCat = c; renderChips(); renderErrors(); };
+window.triage = (kw) => { triageKw = kw; document.getElementById('errSearch').value = ''; activeCat = 'ALL'; renderChips(); renderErrors(); };
+function renderErrors() {
+  const q = document.getElementById('errSearch').value.trim().toLowerCase();
+  const list = ERRORS.filter(e => {
+    const cOk = activeCat === 'ALL' || e.cat === activeCat;
+    const tOk = !triageKw || e.kw.includes(triageKw);
+    const qOk = !q || `${e.c} ${e.h} ${e.cat} ${e.t} ${e.d} ${e.f}`.toLowerCase().includes(q);
+    return cOk && tOk && qOk;
+  });
+  document.getElementById('errCount').textContent = `${list.length} / ${ERRORS.length}`;
+  document.getElementById('errGrid').innerHTML = list.map(e => `
+    <div class="ecard">
+      <div class="ecard-hdr"><span><span class="code">${e.c}</span> <span class="hex">(${e.h})</span></span><span class="cat">${e.cat}</span></div>
+      <h3>${e.t}</h3>
+      <p>${e.d}</p>
+      <div class="fix"><b>Fix:</b> ${e.f}</div>
+    </div>`).join('') || '<div class="ecard"><p>No matching error codes found.</p></div>';
+}
+document.getElementById('btnCopyRetry').onclick = () => {
+  const sn = `// LabVIEW Error-Safe Retry State Pattern (QMH / DQMH)\n1. Case Structure on Error-In -> No Error runs hardware I/O\n2. If Error is -1073807339 (VISA timeout) or 56 (TCP timeout) & retry < 3:\n   -> Clear Error, Wait(250ms * 2^retry), Enqueue "Reconnect/Retry"\n3. On retry >= 3 or 5 kV fault -> Broadcast "System Safe Shutdown" & Close Refs in Cleanup`;
+  navigator.clipboard?.writeText(sn).catch(()=>{});
+  alert('Copied LabVIEW retry & safe-shutdown pattern!');
+};
+renderChips();
+renderErrors();
+</script>
+<script src="assets/living-soul.js?v=76" defer></script>
+</body>
+</html>

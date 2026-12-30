@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wire the VI — LabVIEW Dataflow &amp; Clean-Wire Puzzle Game | Kiran Shivakumar</title>
+<meta name="description" content="Play 6 LabVIEW Block Diagram wiring puzzles: strict wire type checking, broken wires, Highlight Execution lightbulb mode, Error-In bypass & Clean-Wire scoring." />
+<link rel="canonical" href="https://kiranshivakumar.com/wire-vi.html" />
+<meta property="og:title" content="Wire the VI — LabVIEW Dataflow Puzzle Game" />
+<meta property="og:url" content="https://kiranshivakumar.com/wire-vi.html" />
+<meta name="theme-color" content="#060a14" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.18);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--ok:#34d399;--warn:#facc15;--err:#f43f5e;--dbl:#fb923c;--bool:#22c55e;--str:#f472b6;--errc:#eab308;--visa:#c084fc}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 80% 4%,rgba(250,204,21,.08),transparent 36%),var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.6rem 1.1rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.55rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#facc15,#f97316);color:#0b1120;display:grid;place-items:center;font:800 1rem 'JetBrains Mono',monospace}
+.brand b{font-family:'Space Grotesk';font-size:.98rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.63rem;color:#fde047}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:33px;padding:0 .75rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.76rem;font-weight:600;white-space:nowrap;transition:.14s}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.run{background:linear-gradient(135deg,#10b981,#0891b2);border:0;color:#fff}
+.btn.run.broken{background:linear-gradient(135deg,#dc2626,#991b1b)}
+.btn.bulb.on{background:rgba(250,204,21,.2);border-color:#facc15;color:#fef08a}
+.btn.err.on{background:rgba(244,63,94,.22);border-color:var(--err);color:#fda4af}
+main{max-width:1280px;margin:0 auto;padding:1rem 1rem 3rem;display:flex;flex-direction:column;gap:.9rem}
+.lvls{display:flex;gap:.45rem;flex-wrap:wrap}
+.lvl-btn{padding:.42rem .78rem;border-radius:10px;border:1px solid var(--border);background:var(--panel);font:600 .76rem 'JetBrains Mono',monospace;color:var(--muted)}
+.lvl-btn.active{border-color:#facc15;color:#fef08a;background:rgba(250,204,21,.12)}
+.lvl-btn.cleared{border-color:var(--ok);color:#6ee7b7}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+@media(max-width:680px){.hud{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:.55rem .8rem}
+.kpi small{display:block;font:600 .62rem 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase}
+.kpi b{font:700 1.05rem 'JetBrains Mono',monospace;color:#fff}
+.stage-wrap{background:#090f1d;border:1.5px solid rgba(56,189,248,.28);border-radius:16px;overflow-x:auto;padding:.5rem}
+svg#bd{display:block;width:100%;min-width:680px;height:auto;background:radial-gradient(rgba(148,163,184,.12) 1px,transparent 1px);background-size:20px 20px;border-radius:10px;user-select:none}
+.node-rect{rx:10;fill:#131c31;stroke:#475569;stroke-width:1.6}
+.node-hdr{fill:#1e293b}
+.node-title{fill:#e2e8f0;font:700 11.5px 'Space Grotesk',sans-serif;text-anchor:middle}
+.node-sub{fill:#94a3b8;font:500 9.5px 'JetBrains Mono',monospace;text-anchor:middle}
+.pin-lbl{fill:#cbd5e1;font:600 9px 'JetBrains Mono',monospace}
+.pin{cursor:pointer;stroke:#060a14;stroke-width:1.8;transition:r .1s}
+.pin:hover{r:8}
+.pin.sel{stroke:#fff;stroke-width:2.8}
+.wire{fill:none;stroke-width:3.2;stroke-linecap:round;cursor:pointer}
+.wire:hover{stroke-width:5}
+.wire.broken{stroke:#ef4444!important;stroke-dasharray:6 5}
+.legend{display:flex;gap:.8rem;flex-wrap:wrap;font:600 .72rem 'JetBrains Mono',monospace;color:var(--muted);padding:.3rem .2rem}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.msg{padding:.75rem 1rem;border-radius:12px;border:1px solid var(--border);background:var(--panel);font-size:.86rem;line-height:1.45}
+.msg.ok{border-color:var(--ok);background:rgba(16,185,129,.1);color:#d1fae5}
+.msg.bad{border-color:var(--err);background:rgba(244,63,94,.1);color:#fecaca}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic">VI</div>
+    <div><b>Wire the VI</b><small>LABVIEW DATAFLOW &amp; CLEAN-WIRE PUZZLE</small></div>
+  </div>
+  <button type="button" class="btn run" id="btnRun">▶ Run VI</button>
+  <button type="button" class="btn bulb on" id="btnBulb">💡 Highlight</button>
+  <button type="button" class="btn err" id="btnErr">⚡ Inject Error</button>
+  <button type="button" class="btn" id="btnHint">✨ Hint</button>
+  <button type="button" class="btn" id="btnClear">↺ Clear</button>
+  <div class="spacer"></div>
+  <a href="fun.html" class="btn">🎮 Arcade</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <div class="lvls" id="lvlBar"></div>
+  <div class="msg" id="goalMsg">Click an <b>output terminal</b> (right edge) then a matching <b>input terminal</b> (left edge). Click any wire to delete it.</div>
+
+  <div class="hud">
+    <div class="kpi"><small>Run Arrow Status</small><b id="kStatus" style="color:var(--ok)">READY</b></div>
+    <div class="kpi"><small>Wire Crossings</small><b id="kCross" style="color:var(--c1)">0</b></div>
+    <div class="kpi"><small>Clean-Wire Score</small><b id="kScore" style="color:#facc15">100</b></div>
+    <div class="kpi"><small>Levels Cleared</small><b id="kCleared" style="color:var(--ok)">0 / 6</b></div>
+  </div>
+
+  <div class="stage-wrap">
+    <svg id="bd" viewBox="0 0 880 340"></svg>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:var(--dbl)"></i>DBL (Float)</span>
+    <span><i style="background:var(--bool)"></i>Boolean</span>
+    <span><i style="background:var(--str)"></i>String / SCPI</span>
+    <span><i style="background:var(--errc)"></i>Error Cluster</span>
+    <span><i style="background:var(--visa)"></i>VISA Refnum</span>
+    <span><i style="background:var(--err);border-top:2px dashed #ef4444;height:0"></i>Broken Wire</span>
+  </div>
+</main>
+
+<script>
+const TCOL = { dbl:'#fb923c', bool:'#22c55e', str:'#f472b6', err:'#eab308', visa:'#c084fc' };
+const LEVELS = [
+  {
+    name:'1 · First Voltage Read',
+    goal:'Wire <b>DAQmx AI0</b> through <b>Scale ×10</b> to the <b>Waveform Chart</b> (orange DBL wires).',
+    nodes:[
+      { id:'daq', x:50, y:115, w:150, h:88, title:'DAQmx Read', sub:'Dev1/ai0 (1 kHz)', outs:[{id:'v',lbl:'V_raw',t:'dbl',val:'2.41 V'}] },
+      { id:'mul', x:350, y:115, w:150, h:88, title:'Scale ×10', sub:'Sensor Gain', ins:[{id:'in',lbl:'x',t:'dbl'}], outs:[{id:'out',lbl:'x×10',t:'dbl',val:'24.1 V'}] },
+      { id:'cht', x:660, y:115, w:160, h:88, title:'Voltage Chart', sub:'Front Panel', ins:[{id:'in',lbl:'V_in',t:'dbl'}] }
+    ],
+    req:[['daq','v','mul','in'],['mul','out','cht','in']]
+  },
+  {
+    name:'2 · VISA Error Chain',
+    goal:'Chain <b>VISA Refnum</b> (purple) and <b>Error Cluster</b> (gold) sequentially from Open → *IDN? → Close. Toggle <b>Inject Error</b> to see bypass!',
+    nodes:[
+      { id:'open', x:30, y:100, w:148, h:116, title:'VISA Open', sub:'TCPIP::5025', outs:[{id:'ref',lbl:'VISA',t:'visa',val:'REF#1'},{id:'err',lbl:'err out',t:'err',val:'OK'}] },
+      { id:'qry', x:260, y:100, w:154, h:116, title:'SCPI *IDN?', sub:'Write + Read', ins:[{id:'ref',lbl:'VISA',t:'visa'},{id:'err',lbl:'err in',t:'err'}], outs:[{id:'ref',lbl:'VISA',t:'visa',val:'REF#1'},{id:'err',lbl:'err out',t:'err',val:'OK'}] },
+      { id:'cls', x:500, y:100, w:148, h:116, title:'VISA Close', sub:'Release Handle', ins:[{id:'ref',lbl:'VISA',t:'visa'},{id:'err',lbl:'err in',t:'err'}], outs:[{id:'err',lbl:'err out',t:'err',val:'OK'}] },
+      { id:'dlg', x:705, y:120, w:145, h:82, title:'Error Handler', sub:'Simple Error', ins:[{id:'err',lbl:'err in',t:'err'}] }
+    ],
+    req:[['open','ref','qry','ref'],['open','err','qry','err'],['qry','ref','cls','ref'],['qry','err','cls','err'],['cls','err','dlg','err']]
+  },
+  {
+    name:'3 · 24.5 V Trip Interlock',
+    goal:'Wire <b>DAQmx Voltage</b> into <b>&gt; 24.5 V</b>, then combine with <b>Door Open</b> inside the <b>OR</b> gate to drive <b>FX5U E-Stop</b>.',
+    nodes:[
+      { id:'v', x:40, y:45, w:148, h:82, title:'DAQmx Voltage', sub:'Rail Sense', outs:[{id:'out',lbl:'V',t:'dbl',val:'25.2 V'}] },
+      { id:'cmp', x:260, y:45, w:145, h:82, title:'> 24.5 V?', sub:'Limit Compare', ins:[{id:'in',lbl:'x',t:'dbl'}], outs:[{id:'gt',lbl:'OV?',t:'bool',val:'TRUE'}] },
+      { id:'door', x:260, y:195, w:145, h:82, title:'Door Open', sub:'PLC DI X0', outs:[{id:'d',lbl:'open',t:'bool',val:'FALSE'}] },
+      { id:'or', x:485, y:115, w:135, h:105, title:'OR Gate', sub:'Trip Logic', ins:[{id:'a',lbl:'in A',t:'bool'},{id:'b',lbl:'in B',t:'bool'}], outs:[{id:'y',lbl:'trip',t:'bool',val:'TRUE'}] },
+      { id:'plc', x:690, y:115, w:152, h:86, title:'FX5U E-Stop', sub:'Coil Y0', ins:[{id:'in',lbl:'TRIP',t:'bool'}] }
+    ],
+    req:[['v','out','cmp','in'],['cmp','gt','or','a'],['door','d','or','b'],['or','y','plc','in']]
+  },
+  {
+    name:'4 · Filter & TDMS Split',
+    goal:'Feed <b>Moving Avg</b> from <b>DAQmx Read</b>, then branch the clean DBL signal to BOTH <b>Limit Check</b> and <b>TDMS Write</b>.',
+    nodes:[
+      { id:'daq', x:35, y:118, w:145, h:86, title:'DAQmx 10 kHz', sub:'Force Ch0', outs:[{id:'w',lbl:'N',t:'dbl',val:'120.4 N'}] },
+      { id:'flt', x:255, y:118, w:155, h:86, title:'Moving Avg', sub:'Butterworth', ins:[{id:'in',lbl:'raw',t:'dbl'}], outs:[{id:'out',lbl:'filt',t:'dbl',val:'119.8 N'}] },
+      { id:'lim', x:530, y:48, w:155, h:86, title:'Limit Check', sub:'< 200 N', ins:[{id:'in',lbl:'val',t:'dbl'}], outs:[{id:'ok',lbl:'PASS',t:'bool',val:'TRUE'}] },
+      { id:'tdms', x:530, y:195, w:155, h:86, title:'TDMS Write', sub:'Disk Stream', ins:[{id:'in',lbl:'data',t:'dbl'}] },
+      { id:'led', x:730, y:48, w:120, h:86, title:'PASS LED', sub:'Indicator', ins:[{id:'in',lbl:'ok',t:'bool'}] }
+    ],
+    req:[['daq','w','flt','in'],['flt','out','lim','in'],['flt','out','tdms','in'],['lim','ok','led','in']]
+  },
+  {
+    name:'5 · ISRO RF Sweep',
+    goal:'Wire <b>SCPI Config</b> (pink String) + <b>Error Cluster</b> to <b>PNA-X Sweep</b>, feed <b>Peak Detect</b>, then update <b>Pass LED</b> &amp; <b>Error Out</b>.',
+    nodes:[
+      { id:'cfg', x:30, y:95, w:150, h:112, title:'SCPI Config', sub:'SENS:FREQ', outs:[{id:'s',lbl:'cmd',t:'str',val:'1-12GHz'},{id:'e',lbl:'err',t:'err',val:'OK'}] },
+      { id:'pna', x:255, y:95, w:158, h:112, title:'PNA-X Sweep', sub:'GPIB::16', ins:[{id:'s',lbl:'cmd',t:'str'},{id:'e',lbl:'err in',t:'err'}], outs:[{id:'db',lbl:'S21 dB',t:'dbl',val:'-1.2 dB'},{id:'e',lbl:'err out',t:'err',val:'OK'}] },
+      { id:'pk', x:490, y:52, w:148, h:86, title:'Peak Detect', sub:'≥ -3 dB', ins:[{id:'db',lbl:'S21',t:'dbl'}], outs:[{id:'ok',lbl:'PASS',t:'bool',val:'TRUE'}] },
+      { id:'led', x:705, y:52, w:140, h:86, title:'RF Pass LED', sub:'Operator UI', ins:[{id:'ok',lbl:'PASS',t:'bool'}] },
+      { id:'eo', x:705, y:195, w:140, h:86, title:'Error Out', sub:'Cluster', ins:[{id:'e',lbl:'err in',t:'err'}] }
+    ],
+    req:[['cfg','s','pna','s'],['cfg','e','pna','e'],['pna','db','pk','db'],['pk','ok','led','ok'],['pna','e','eo','e']]
+  },
+  {
+    name:'6 · 5 kV Precharge Interlock',
+    goal:'Combine <b>Door OK</b> + <b>E-Stop OK</b> via <b>AND</b> → <b>TON Timer</b> → <b>HV Enable</b>, and keep the <b>Error Cluster</b> wired cleanly.',
+    nodes:[
+      { id:'door', x:30, y:34, w:142, h:72, title:'Door Closed', sub:'Cat-3 DI0', outs:[{id:'ok',lbl:'OK',t:'bool',val:'TRUE'}] },
+      { id:'es', x:30, y:134, w:142, h:72, title:'E-Stop Armed', sub:'Cat-3 DI1', outs:[{id:'ok',lbl:'OK',t:'bool',val:'TRUE'}] },
+      { id:'and', x:240, y:75, w:135, h:105, title:'AND Gate', sub:'Both OK', ins:[{id:'a',lbl:'A',t:'bool'},{id:'b',lbl:'B',t:'bool'}], outs:[{id:'y',lbl:'arm',t:'bool',val:'TRUE'}] },
+      { id:'ton', x:445, y:75, w:155, h:116, title:'TON 500 ms', sub:'Debounce', ins:[{id:'in',lbl:'en',t:'bool'},{id:'e',lbl:'err in',t:'err'}], outs:[{id:'q',lbl:'Q',t:'bool',val:'TRUE'},{id:'e',lbl:'err out',t:'err',val:'OK'}] },
+      { id:'src', x:240, y:235, w:135, h:72, title:'HV Bus Init', sub:'Error Src', outs:[{id:'e',lbl:'err',t:'err',val:'OK'}] },
+      { id:'hv', x:680, y:70, w:160, h:82, title:'5 kV Enable', sub:'Relay Coil', ins:[{id:'q',lbl:'RUN',t:'bool'}] },
+      { id:'eo', x:680, y:205, w:160, h:82, title:'Fault Log', sub:'Error Out', ins:[{id:'e',lbl:'err in',t:'err'}] }
+    ],
+    req:[['door','ok','and','a'],['es','ok','and','b'],['and','y','ton','in'],['src','e','ton','e'],['ton','q','hv','q'],['ton','e','eo','e']]
+  }
+];
+
+let lvlIdx = 0, wires = [], selPin = null, bulbOn = true, injectErr = false, animTimers = [];
+let cleared = new Set();
+try { const n = parseInt(localStorage.getItem('ks_arcade_wirevi')||'0',10)||0; for(let i=0;i<n;i++) cleared.add(i); } catch {}
+
+const svg = document.getElementById('bd');
+function pinPos(node, kind, pid) {
+  const arr = kind === 'out' ? (node.outs||[]) : (node.ins||[]);
+  const i = arr.findIndex(p => p.id === pid);
+  const step = (node.h - 32) / (arr.length + 1);
+  return { x: kind === 'out' ? node.x + node.w : node.x, y: node.y + 32 + step * (i + 1) };
+}
+function segCross(a,b,c,d) {
+  const ccw = (p,q,r) => (r.y-p.y)*(q.x-p.x) > (q.y-p.y)*(r.x-p.x);
+  return (ccw(a,c,d) !== ccw(b,c,d)) && (ccw(a,b,c) !== ccw(a,b,d));
+}
+function countCrossings() {
+  const L = LEVELS[lvlIdx];
+  const segs = wires.map(w => {
+    const fn = L.nodes.find(n=>n.id===w.fn), tn = L.nodes.find(n=>n.id===w.tn);
+    return { a:pinPos(fn,'out',w.fp), b:pinPos(tn,'in',w.tp), src:`${w.fn}:${w.fp}` };
+  });
+  let c = 0;
+  for (let i=0;i<segs.length;i++) for (let j=i+1;j<segs.length;j++) {
+    if (segs[i].src === segs[j].src) continue;
+    if (segCross(segs[i].a, segs[i].b, segs[j].a, segs[j].b)) c++;
+  }
+  return c;
+}
+function renderLvlBar() {
+  document.getElementById('lvlBar').innerHTML = LEVELS.map((l,i) =>
+    `<button type="button" class="lvl-btn ${i===lvlIdx?'active':''} ${cleared.has(i)?'cleared':''}" onclick="loadLvl(${i})">${cleared.has(i)?'✓ ':''}${l.name}</button>`
+  ).join('');
+  document.getElementById('kCleared').textContent = `${cleared.size} / ${LEVELS.length}`;
+}
+function updateHud() {
+  const broken = wires.some(w => w.broken);
+  const cross = countCrossings();
+  const score = Math.max(0, 100 - cross * 15 - (broken ? 40 : 0));
+  document.getElementById('kCross').textContent = cross;
+  document.getElementById('kScore').textContent = score;
+  const st = document.getElementById('kStatus');
+  const rb = document.getElementById('btnRun');
+  if (broken) { st.textContent='BROKEN WIRE'; st.style.color='#fda4af'; rb.classList.add('broken'); }
+  else { st.textContent = wires.length ? 'READY TO RUN' : 'UNWIRED'; st.style.color = wires.length ? '#6ee7b7' : '#94a3b8'; rb.classList.remove('broken'); }
+}
+function draw() {
+  const L = LEVELS[lvlIdx];
+  let out = '';
+  // Wires
+  wires.forEach((w, idx) => {
+    const fn = L.nodes.find(n=>n.id===w.fn), tn = L.nodes.find(n=>n.id===w.tn);
+    const a = pinPos(fn,'out',w.fp), b = pinPos(tn,'in',w.tp);
+    const mx = Math.max(40, Math.abs(b.x - a.x) * 0.45);
+    const d = `M ${a.x} ${a.y} C ${a.x+mx} ${a.y}, ${b.x-mx} ${b.y}, ${b.x} ${b.y}`;
+    const col = TCOL[w.t] || '#cbd5e1';
+    out += `<path class="wire ${w.broken?'broken':''}" d="${d}" stroke="${col}" onclick="delWire(${idx})" />`;
+    if (w.broken) out += `<text x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2-4}" text-anchor="middle" font-size="14">❌</text>`;
+  });
+  // Nodes
+  L.nodes.forEach(n => {
+    out += `<g><rect class="node-rect" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" />`;
+    out += `<rect class="node-hdr" x="${n.x+1}" y="${n.y+1}" width="${n.w-2}" height="30" rx="9" />`;
+    out += `<text class="node-title" x="${n.x+n.w/2}" y="${n.y+17}">${n.title}</text>`;
+    out += `<text class="node-sub" x="${n.x+n.w/2}" y="${n.y+28}">${n.sub}</text>`;
+    (n.ins||[]).forEach(p => {
+      const pt = pinPos(n,'in',p.id);
+      const isSel = selPin && selPin.kind==='in' && selPin.nid===n.id && selPin.pid===p.id;
+      out += `<circle class="pin ${isSel?'sel':''}" cx="${pt.x}" cy="${pt.y}" r="6.2" fill="${TCOL[p.t]}" onclick="tapPin('in','${n.id}','${p.id}','${p.t}')" />`;
+      out += `<text class="pin-lbl" x="${pt.x+10}" y="${pt.y+3}">${p.lbl}</text>`;
+    });
+    (n.outs||[]).forEach(p => {
+      const pt = pinPos(n,'out',p.id);
+      const isSel = selPin && selPin.kind==='out' && selPin.nid===n.id && selPin.pid===p.id;
+      out += `<circle class="pin ${isSel?'sel':''}" cx="${pt.x}" cy="${pt.y}" r="6.2" fill="${TCOL[p.t]}" onclick="tapPin('out','${n.id}','${p.id}','${p.t}')" />`;
+      out += `<text class="pin-lbl" x="${pt.x-10}" y="${pt.y+3}" text-anchor="end">${p.lbl}</text>`;
+    });
+    out += `</g>`;
+  });
+  out += `<g id="tokens"></g>`;
+  svg.innerHTML = out;
+  updateHud();
+}
+window.delWire = (i) => { wires.splice(i,1); draw(); };
+window.tapPin = (kind, nid, pid, t) => {
+  if (!selPin) { selPin = {kind, nid, pid, t}; draw(); return; }
+  if (selPin.kind === kind || selPin.nid === nid) { selPin = {kind, nid, pid, t}; draw(); return; }
+  const o = selPin.kind === 'out' ? selPin : {nid, pid, t};
+  const i = selPin.kind === 'in' ? selPin : {nid, pid, t};
+  const broken = o.t !== i.t;
+  wires = wires.filter(w => !(w.tn===i.nid && w.tp===i.pid));
+  wires.push({ fn:o.nid, fp:o.pid, tn:i.nid, tp:i.pid, t:o.t, broken });
+  selPin = null;
+  if (broken) setMsg(`❌ <b>Broken Wire!</b> Cannot wire <code>${o.t.toUpperCase()}</code> output to <code>${i.t.toUpperCase()}</code> input. Click the dashed wire to remove it.`, 'bad');
+  draw();
+};
+function setMsg(html, cls='') {
+  const m = document.getElementById('goalMsg');
+  m.className = 'msg ' + cls;
+  m.innerHTML = html;
+}
+window.loadLvl = (i) => {
+  animTimers.forEach(clearTimeout); animTimers = [];
+  lvlIdx = i; wires = []; selPin = null;
+  renderLvlBar(); setMsg(LEVELS[i].goal); draw();
+};
+function runVI() {
+  animTimers.forEach(clearTimeout); animTimers = [];
+  if (wires.some(w => w.broken)) { setMsg('🛑 <b>Run Arrow Broken!</b> Fix all red dashed type mismatches before executing.', 'bad'); return; }
+  const L = LEVELS[lvlIdx];
+  const missing = L.req.filter(([fn,fp,tn,tp]) => !wires.some(w => w.fn===fn && w.fp===fp && w.tn===tn && w.tp===tp));
+  if (missing.length) {
+    setMsg(`⚠️ Incomplete diagram: <b>${missing.length}</b> required connection(s) still open. Use <b>✨ Hint</b> if stuck!`, 'bad');
+    return;
+  }
+  const tokLayer = document.getElementById('tokens');
+  if (bulbOn && tokLayer) {
+    tokLayer.innerHTML = '';
+    wires.forEach((w, idx) => {
+      const fn = L.nodes.find(n=>n.id===w.fn), tn = L.nodes.find(n=>n.id===w.tn);
+      const a = pinPos(fn,'out',w.fp), b = pinPos(tn,'in',w.tp);
+      const val = (injectErr && w.t === 'err') ? 'ERR -1073807339' : ((fn.outs||[]).find(p=>p.id===w.fp)?.val || 'OK');
+      animTimers.push(setTimeout(() => {
+        tokLayer.innerHTML += `<g><rect x="${(a.x+b.x)/2-36}" y="${(a.y+b.y)/2-11}" width="72" height="22" rx="6" fill="${injectErr&&w.t==='err'?'#7f1d1d':'#0f172a'}" stroke="${injectErr&&w.t==='err'?'#ef4444':TCOL[w.t]}" stroke-width="1.6"/><text x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2+4}" text-anchor="middle" fill="#fff" font-size="9.5" font-family="JetBrains Mono,monospace">${val}</text></g>`;
+      }, idx * 240));
+    });
+  }
+  const score = Math.max(0, 100 - countCrossings() * 15);
+  cleared.add(lvlIdx);
+  try {
+    const prev = parseInt(localStorage.getItem('ks_arcade_wirevi')||'0',10)||0;
+    if (cleared.size > prev) localStorage.setItem('ks_arcade_wirevi', String(cleared.size));
+  } catch {}
+  renderLvlBar();
+  window.ksSoulEvent?.('win', `Cleared Wire the VI Level ${lvlIdx+1} (Score ${score})!`);
+  const errNote = injectErr ? ' (Error-In bypass active: downstream nodes skipped hardware writes cleanly!)' : '';
+  setMsg(`✅ <b>Level ${lvlIdx+1} Executed Cleanly!</b> Clean-Wire Score: <b>${score}/100</b>${errNote}`, 'ok');
+}
+document.getElementById('btnRun').onclick = runVI;
+document.getElementById('btnBulb').onclick = (e) => { bulbOn=!bulbOn; e.currentTarget.classList.toggle('on', bulbOn); };
+document.getElementById('btnErr').onclick = (e) => { injectErr=!injectErr; e.currentTarget.classList.toggle('on', injectErr); };
+document.getElementById('btnClear').onclick = () => { wires=[]; selPin=null; setMsg(LEVELS[lvlIdx].goal); draw(); };
+document.getElementById('btnHint').onclick = () => {
+  const L = LEVELS[lvlIdx];
+  const next = L.req.find(([fn,fp,tn,tp]) => !wires.some(w => w.fn===fn && w.fp===fp && w.tn===tn && w.tp===tp));
+  if (!next) { setMsg('All required wires connected! Hit <b>▶ Run VI</b>.', 'ok'); return; }
+  const [fn,fp,tn,tp] = next;
+  const fNode = L.nodes.find(n=>n.id===fn);
+  const t = (fNode.outs||[]).find(p=>p.id===fp).t;
+  wires.push({ fn, fp, tn, tp, t, broken:false });
+  draw();
+  setMsg(`✨ Hint wired <b>${fn}.${fp} → ${tn}.${tp}</b> (${t.toUpperCase()}).`);
+};
+loadLvl(0);
+</script>
+<script src="assets/living-soul.js?v=76" defer></script>
+</body>
+</html>

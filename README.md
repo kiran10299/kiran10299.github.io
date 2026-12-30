@@ -1,11 +1,11 @@
 <div align="center">
 
-# ⚡ Kiran Shivakumar — Interactive Engineering Portfolio &amp; 32 Live Browser &amp; Arcade Labs
+# ⚡ Kiran Shivakumar — Interactive Engineering Portfolio &amp; 36 Live Browser &amp; Arcade Labs
 
 **LabVIEW ATE · Embedded Fieldbus · 3D Parametric CAD · Robotics &amp; 2D SLAM · Optical &amp; Biometric AI**
 
 [![Live Site](https://img.shields.io/badge/Live%20Portfolio-kiranshivakumar.com-38bdf8?style=for-the-badge&logo=googlepages&logoColor=white)](https://kiranshivakumar.com/)
-[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-32%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench-32-labs)
+[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-36%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench-32-labs)
 [![Play Lab v2](https://img.shields.io/badge/Play%20Lab-RPG%20%2B%20Arcade%20Games-facc15?style=for-the-badge)](#play-lab-v2--grand-line-arcade)
 [![Architecture](https://img.shields.io/badge/Stack-Zero--Backend%20Vanilla%20JS-a78bfa?style=for-the-badge)](#architecture--live-buses)
 [![Auto PDF](https://img.shields.io/badge/Resume%20PDF-GitHub%20Actions-f59e0b?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/kiran10299/kiran10299.github.io/blob/master/.github/workflows/resume.yml)
@@ -26,9 +26,9 @@ Instead of static screenshots alone, every core discipline includes a real, insp
 
 ---
 
-## 🧪 Interactive Browser Workbench (32 Labs)
+## 🧪 Interactive Browser Workbench (36 Labs)
 
-All **32 standalone engineering &amp; arcade labs** are committed and synced in this repository and run directly in Chrome/Edge/Safari/mobile with zero server install required:
+All **36 standalone engineering &amp; arcade labs** are committed and synced in this repository and run directly in Chrome/Edge/Safari/mobile with zero server install required:
 
 | # | Live Lab | File | What It Does &amp; How to Use It |
 | :-: | :--- | :--- | :--- |
@@ -126,6 +126,10 @@ kiranshivakumar.com/
 ├── mission-ctrl.html                 # T-60s Launch Sim with T-22s anomalies & deluge abort
 ├── lidar-sumo.html                   # 60 Hz fixed-timestep 1P AI / 2P robot sumo arena
 ├── chip-escape.html                  # 90s Magic-Smoke hardware escape room + PNG cert
+├── wire-vi.html                      # 6-level LabVIEW Dataflow & Clean-Wire puzzle game
+├── lv-perf.html                      # LabVIEW Buffer Allocation Dots & RT jitter profiler
+├── lv-arch.html                      # Flat Loop vs P/C vs QMH vs DQMH fault simulator
+├── lv-errors.html                    # 24 NI DAQmx/VISA/TCP/CLI/SCPI error debugger
 ├── assets/living-soul.js             # Sentient companion v2 (moods, diary, chirps, cross-lab bridge)
 ├── assets/lv-graph.js                # Interactive SubVI & .ctl call-graph / blast-radius explorer
 ├── remote.html                       # OpenCV-verified QR Phone ↔ Desktop remote controller

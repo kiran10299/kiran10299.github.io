@@ -72,7 +72,7 @@
   <a href="index.html" class="logo">KS<span>.</span></a>
   <ul id="menu">
     <li><a href="index.html">&larr; Portfolio</a></li>
-    <li><a href="labs.html">32 Labs</a></li>
+    <li><a href="labs.html">36 Labs</a></li>
     <li><a href="cases.html">Case Studies</a></li>
     <li><a href="blog-labview-diff-studio.html">Engineering Blog</a></li>
     <li><a href="now.html">Now &amp; Radar</a></li>
@@ -225,6 +225,30 @@ python server.py   # or double-click Start LabVIEW Diff Studio.bat</pre>
   </div>
 </section>
   <div id="lvCallGraphRoot"></div>
+  <section id="ctlCodegenSection" style="padding:1.5rem 6vw 3rem">
+    <div class="wrap">
+      <div class="vi-box glass" style="padding:1.35rem;border-radius:18px;border:1px solid rgba(56,189,248,.34)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.85rem">
+          <div>
+            <div class="eyebrow" style="margin:0">// v8 typedef bridge generator</div>
+            <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.35rem;margin:.2rem 0"><code>.ctl</code> TypeDef &rarr; Python <code>dataclass</code> / JSON Schema / Modbus Map</h2>
+          </div>
+          <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+            <button type="button" class="btn btn-ghost" onclick="loadCtlPreset('telemetry')">ATE Telemetry</button>
+            <button type="button" class="btn btn-ghost" onclick="loadCtlPreset('interlock')">FX5U Interlock</button>
+            <button type="button" class="btn btn-ghost" onclick="loadCtlPreset('rf')">ISRO RF Sweep</button>
+            <button type="button" class="btn btn-primary" onclick="copyCtlCode()">Copy Active Output</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:.75rem">
+          <button type="button" class="btn btn-ghost ctl-tab active" data-ctab="py" onclick="switchCtlTab('py',this)">Python @dataclass</button>
+          <button type="button" class="btn btn-ghost ctl-tab" data-ctab="schema" onclick="switchCtlTab('schema',this)">JSON Schema</button>
+          <button type="button" class="btn btn-ghost ctl-tab" data-ctab="modbus" onclick="switchCtlTab('modbus',this)">Modbus Map</button>
+        </div>
+        <pre id="ctlOut" style="margin:0;padding:1rem;border-radius:12px;background:#040812;border:1px solid rgba(148,163,184,.2);color:#6ee7b7;font:500 .78rem/1.5 'JetBrains Mono',monospace;overflow-x:auto;max-height:360px"></pre>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer style="padding:2rem 6vw;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.84rem">
@@ -232,7 +256,7 @@ python server.py   # or double-click Start LabVIEW Diff Studio.bat</pre>
     <span>&copy; <span id="yr">2026</span> Kiran Shivakumar &middot; Bengaluru, India</span>
     <div style="display:flex;gap:1rem;flex-wrap:wrap">
       <a href="index.html">Portfolio</a>
-      <a href="labs.html">32 Labs</a>
+      <a href="labs.html">36 Labs</a>
       <a href="cases.html">Cases</a>
       <a href="blog-labview-diff-studio.html">Deep Dive</a>
       <a href="https://github.com/kiran10299/LabVIEW-Diff-Studio" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -249,6 +273,40 @@ document.getElementById('themeBtn').onclick = () => {
   const next = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next); try { localStorage.setItem('theme', next); } catch {}
 };
+
+// ── v8 Browser .ctl TypeDef Codegen ──
+const CTL_PRESETS = {
+  telemetry: { name:'ATE_Telemetry_Packet', fields:[['voltage_v','DBL'],['current_a','DBL'],['freq_hz','DBL'],['alarm_active','Bool'],['dut_id','String'],['state','Enum',['IDLE','ARMED','SWEEP','SAFE_TRIP']]] },
+  interlock: { name:'FX5U_Interlock_State', fields:[['door_closed','Bool'],['estop_ok','Bool'],['hv_kv','DBL'],['ton_elapsed_ms','I32'],['fault_code','U16']] },
+  rf:        { name:'ISRO_RF_Sweep_Cfg', fields:[['start_ghz','DBL'],['stop_ghz','DBL'],['points','I32'],['ifbw_hz','DBL'],['gpib_addr','U16'],['resource','String']] }
+};
+let ctlCur = 'telemetry', ctlTab = 'py';
+function genCtlPy(sp){
+  const enums = sp.fields.filter(f=>f[1]==='Enum').map(f=>`class ${f[0].replace(/(^|_)(\w)/g,(_,__,c)=>c.toUpperCase())}(str, Enum):\n`+f[2].map(v=>`    ${v} = "${v}"`).join('\n')).join('\n\n');
+  const mapT = { DBL:'float', I32:'int', U16:'int', Bool:'bool', String:'str' };
+  const flds = sp.fields.map(f=>`    ${f[0]}: ${f[1]==='Enum'?f[0].replace(/(^|_)(\w)/g,(_,__,c)=>c.toUpperCase()):mapT[f[1]]} = ${f[1]==='Bool'?'False':f[1]==='String'?'""':f[1]==='DBL'?'0.0':f[1]==='Enum'?f[0].replace(/(^|_)(\w)/g,(_,__,c)=>c.toUpperCase())+'.'+f[2][0]:'0'}`).join('\n');
+  return `from dataclasses import dataclass, asdict\nfrom enum import Enum\nimport json\n\n${enums?enums+'\n\n':''}@dataclass\nclass ${sp.name}:\n${flds}\n\n    def to_json(self) -> str:\n        return json.dumps(asdict(self))\n\n    @classmethod\n    def from_json(cls, raw: str) -> "${sp.name}":\n        return cls(**json.loads(raw))`;
+}
+function genCtlSchema(sp){
+  const mapS = { DBL:'number', I32:'integer', U16:'integer', Bool:'boolean', String:'string' };
+  const props = {};
+  sp.fields.forEach(f=>{ props[f[0]] = f[1]==='Enum' ? { type:'string', enum:f[2] } : { type:mapS[f[1]] }; });
+  return JSON.stringify({ "$schema":"https://json-schema.org/draft/2020-12/schema", title:sp.name, type:"object", properties:props, required:sp.fields.map(f=>f[0]) }, null, 2);
+}
+function genCtlModbus(sp){
+  let addr = 40001;
+  const rows = ['| Register | Field | LabVIEW Type | Size (16-bit words) |','|---:|---|---|---:|'];
+  sp.fields.forEach(f=>{ const w = f[1]==='DBL'?4 : f[1]==='I32'?2 : f[1]==='String'?8 : 1; rows.push(`| ${addr} | \`${f[0]}\` | ${f[1]} | ${w} |`); addr += w; });
+  return rows.join('\n');
+}
+function renderCtl(){
+  const sp = CTL_PRESETS[ctlCur];
+  document.getElementById('ctlOut').textContent = ctlTab==='py' ? genCtlPy(sp) : ctlTab==='schema' ? genCtlSchema(sp) : genCtlModbus(sp);
+}
+window.loadCtlPreset = (k) => { ctlCur = k; renderCtl(); };
+window.switchCtlTab = (t, el) => { ctlTab = t; document.querySelectorAll('.ctl-tab').forEach(b=>b.classList.toggle('active', b===el)); renderCtl(); };
+window.copyCtlCode = () => { navigator.clipboard?.writeText(document.getElementById('ctlOut').textContent).catch(()=>{}); };
+renderCtl();
 
 function copyClone() {
   const txt = document.getElementById('cloneCmd').innerText;

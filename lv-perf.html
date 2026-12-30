@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LabVIEW Performance, Buffer Allocation &amp; RT Jitter Lab | Kiran Shivakumar</title>
+<meta name="description" content="Simulate classic LabVIEW performance killers: Build Array in loop, Property Node UI thread swaps, Local Variable races & DAQmx -200279 buffer overwrite with live Buffer Dots." />
+<link rel="canonical" href="https://kiranshivakumar.com/lv-perf.html" />
+<meta name="theme-color" content="#060a14" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.18);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--ok:#34d399;--warn:#facc15;--err:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding:.6rem 1.1rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.55rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#0891b2,#a855f7);color:#fff;display:grid;place-items:center;font:800 .9rem 'JetBrains Mono',monospace}
+.brand b{font-family:'Space Grotesk';font-size:.98rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.63rem;color:var(--c1)}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:33px;padding:0 .75rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.76rem;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:rgba(34,211,238,.55)}
+.btn.ok{background:rgba(16,185,129,.18);border-color:var(--ok);color:#6ee7b7}
+main{max-width:1280px;margin:0 auto;padding:1rem 1rem 3rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1rem}
+@media(max-width:920px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:.8rem;min-width:0}
+.ct{font:700 .68rem 'JetBrains Mono',monospace;color:var(--c1);text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.opt{border:1px solid rgba(244,63,94,.42);background:rgba(244,63,94,.08);border-radius:12px;padding:.75rem;display:flex;flex-direction:column;gap:.4rem;transition:.18s}
+.opt.fixed{border-color:rgba(52,211,153,.45);background:rgba(16,185,129,.08)}
+.opt-hdr{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.opt b{font:700 .9rem 'Space Grotesk',sans-serif}
+.opt p{font-size:.8rem;color:var(--muted);line-height:1.45}
+.pill{font:700 .65rem 'JetBrains Mono',monospace;padding:3px 8px;border-radius:99px;border:1px solid currentColor}
+.kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+@media(max-width:600px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:#060c18;border:1px solid var(--border);border-radius:10px;padding:.55rem .7rem}
+.kpi small{display:block;font:600 .6rem 'JetBrains Mono',monospace;color:var(--muted)}
+.kpi b{font:700 1.08rem 'JetBrains Mono',monospace}
+canvas{width:100%;height:210px;background:#040812;border:1px solid rgba(56,189,248,.22);border-radius:10px;display:block}
+svg#allocSvg{width:100%;height:auto;display:block;background:#040812;border:1px solid rgba(56,189,248,.22);border-radius:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic">µs</div>
+    <div><b>LabVIEW Performance &amp; Buffer Allocation Lab</b><small>ALLOCATION DOTS · JITTER · -200279 SIM</small></div>
+  </div>
+  <button type="button" class="btn ok" id="btnFixAll">✨ Fix All (CLA A+)</button>
+  <button type="button" class="btn" id="btnBreakAll">💥 Break All</button>
+  <button type="button" class="btn" id="btnCopy">📋 Copy Refactor Checklist</button>
+  <div class="spacer"></div>
+  <a href="lv-arch.html" class="btn">QMH vs DQMH</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <section class="card">
+    <div class="ct"><span>4 Classic LabVIEW Anti-Patterns</span><span id="fixCount">0 / 4 Fixed</span></div>
+    <label style="font:600 .78rem 'JetBrains Mono',monospace;display:flex;align-items:center;gap:.6rem">
+      Loop Rate: <input type="range" id="rateSlider" min="100" max="10000" step="100" value="2000" style="flex:1" />
+      <span id="rateLbl" style="color:var(--c1);min-width:74px;text-align:right">2000 Hz</span>
+    </label>
+    <div id="optList" style="display:flex;flex-direction:column;gap:.65rem"></div>
+  </section>
+
+  <section class="card">
+    <div class="ct"><span>Live Loop Telemetry &amp; CLA Grade</span><span id="daqWarn" style="color:#fda4af"></span></div>
+    <div class="kgrid">
+      <div class="kpi"><small>CLA Grade</small><b id="kGrade" style="color:var(--err)">F</b></div>
+      <div class="kpi"><small>Buffer Dots</small><b id="kDots" style="color:var(--warn)">4</b></div>
+      <div class="kpi"><small>Avg Jitter</small><b id="kJit" style="color:var(--c1)">0 µs</b></div>
+      <div class="kpi"><small>RAM Growth</small><b id="kRam" style="color:var(--err)">0 MB</b></div>
+    </div>
+    <canvas id="cv" width="680" height="210"></canvas>
+    <div class="ct"><span>Block Diagram Buffer Allocation Map</span><span>Black dots = memory copies</span></div>
+    <svg id="allocSvg" viewBox="0 0 640 155"></svg>
+  </section>
+</main>
+
+<script>
+const PATTERNS = [
+  { id:'arr', bad:'Build Array inside While Loop', good:'Preallocated Initialize Array + Replace Array Subset', desc:'Repeated reallocations trigger O(N²) heap churn and fragment RAM.', dot:1, ram:1.4, jit:380, x:180 },
+  { id:'prop', bad:'Property Node (Value) every iteration', good:'Direct Terminal or 20 Hz Decimated UI Notifier', desc:'Forces UI-thread context switch every loop tick — destroys RT determinism.', dot:1, ram:0.25, jit:620, x:300 },
+  { id:'loc', bad:'Local Variable read/write race', good:'Shift Register / Action Engine (FGV)', desc:'Creates hidden data copies & non-deterministic read-modify-write races.', dot:1, ram:0.45, jit:210, x:415 },
+  { id:'disk', bad:'Inline CSV/TDMS write in DAQ loop', good:'Producer / Consumer Queue + Buffered TDMS', desc:'OS disk stalls starve DAQmx Read and throw Error -200279 buffer overwrite!', dot:1, ram:0.75, jit:940, x:530 }
+];
+const state = { arr:false, prop:false, loc:false, disk:false };
+let ramHist = [], jitHist = [], ramAcc = 12.0;
+
+function renderOpts() {
+  document.getElementById('optList').innerHTML = PATTERNS.map(p => {
+    const f = state[p.id];
+    return `<div class="opt ${f?'fixed':''}">
+      <div class="opt-hdr">
+        <b>${f?'✅ ':'⚠️ '}${f?p.good:p.bad}</b>
+        <button type="button" class="btn ${f?'ok':''}" style="height:27px;font-size:.7rem" onclick="togglePat('${p.id}')">${f?'Fixed':'Fix This'}</button>
+      </div>
+      <p>${p.desc}</p>
+    </div>`;
+  }).join('');
+  const fixedN = Object.values(state).filter(Boolean).length;
+  document.getElementById('fixCount').textContent = `${fixedN} / 4 Fixed`;
+  const dots = PATTERNS.filter(p => !state[p.id]).length;
+  document.getElementById('kDots').textContent = dots;
+  const grades = [['F','#f43f5e'],['D','#f97316'],['C','#facc15'],['B','#38bdf8'],['A+','#34d399']];
+  const [g, gc] = grades[fixedN];
+  const gEl = document.getElementById('kGrade');
+  gEl.textContent = g; gEl.style.color = gc;
+  drawSvg();
+}
+function drawSvg() {
+  let out = `<rect x="20" y="18" width="600" height="118" rx="12" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="6 4"/>`;
+  out += `<text x="34" y="36" fill="#64748b" font-size="10" font-family="JetBrains Mono,monospace">WHILE LOOP · ${document.getElementById('rateSlider').value} Hz</text>`;
+  const names = ['DAQ Read','Array Buf','UI Prop','Shift/Loc','Disk I/O'];
+  const xs = [65, 180, 300, 415, 530];
+  for (let i=0;i<xs.length-1;i++) {
+    out += `<line x1="${xs[i]+38}" y1="84" x2="${xs[i+1]-38}" y2="84" stroke="#fb923c" stroke-width="3"/>`;
+  }
+  xs.forEach((x,i) => {
+    const pat = i > 0 ? PATTERNS[i-1] : null;
+    const isFixed = pat ? state[pat.id] : true;
+    out += `<rect x="${x-38}" y="60" width="76" height="48" rx="8" fill="#131c31" stroke="${isFixed?'#34d399':'#f43f5e'}" stroke-width="1.8"/>`;
+    out += `<text x="${x}" y="88" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="Space Grotesk,sans-serif" font-weight="700">${names[i]}</text>`;
+    if (pat && !isFixed) {
+      out += `<circle cx="${x-38}" cy="84" r="6" fill="#000" stroke="#f43f5e" stroke-width="2"/>`;
+      out += `<text x="${x}" y="125" text-anchor="middle" fill="#fda4af" font-size="8.5" font-family="JetBrains Mono,monospace">BUFFER DOT</text>`;
+    } else if (pat) {
+      out += `<text x="${x}" y="125" text-anchor="middle" fill="#6ee7b7" font-size="8.5" font-family="JetBrains Mono,monospace">IN-PLACE ✓</text>`;
+    }
+  });
+  document.getElementById('allocSvg').innerHTML = out;
+}
+window.togglePat = (id) => { state[id] = !state[id]; if (Object.values(state).every(Boolean)) { ramAcc = 12.0; window.ksSoulEvent?.('win','Achieved CLA Grade A+ in Buffer Allocation Lab!'); } renderOpts(); };
+document.getElementById('btnFixAll').onclick = () => { PATTERNS.forEach(p=>state[p.id]=true); ramAcc=12.0; renderOpts(); };
+document.getElementById('btnBreakAll').onclick = () => { PATTERNS.forEach(p=>state[p.id]=false); renderOpts(); };
+document.getElementById('rateSlider').oninput = (e) => { document.getElementById('rateLbl').textContent = `${e.target.value} Hz`; drawSvg(); };
+document.getElementById('btnCopy').onclick = () => {
+  const md = PATTERNS.map(p => `- [${state[p.id]?'x':' '}] ${p.good} (replaces: ${p.bad})`).join('\n');
+  navigator.clipboard?.writeText(`### LabVIEW Performance Refactor Checklist\n${md}`).catch(()=>{});
+  alert('Copied LabVIEW refactoring checklist to clipboard!');
+};
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+function tick() {
+  const rate = +document.getElementById('rateSlider').value;
+  const scale = rate / 2000;
+  let jit = 18 + Math.random()*8, ramDelta = 0.0;
+  PATTERNS.forEach(p => { if (!state[p.id]) { jit += p.jit * scale * (0.75 + Math.random()*0.5); ramDelta += p.ram * scale; } });
+  ramAcc = Math.min(2048, Math.max(12, ramAcc + ramDelta));
+  if (Object.values(state).every(Boolean)) ramAcc = 12 + Math.random()*0.3;
+  jitHist.push(jit); if (jitHist.length > 60) jitHist.shift();
+  ramHist.push(ramAcc); if (ramHist.length > 60) ramHist.shift();
+
+  document.getElementById('kJit').textContent = `${Math.round(jit)} µs`;
+  document.getElementById('kRam').textContent = `${ramAcc.toFixed(1)} MB`;
+  document.getElementById('daqWarn').textContent = (!state.disk && rate >= 1500) ? '⚠️ DAQmx -200279 BUFFER OVERWRITE RISK!' : '✓ Buffer Healthy';
+
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='rgba(56,189,248,0.12)';
+  for(let y=1;y<4;y++){ctx.beginPath();ctx.moveTo(0,h*y/4);ctx.lineTo(w,h*y/4);ctx.stroke();}
+  const maxJ = Math.max(1200, ...jitHist);
+  const drawL = (arr, maxV, col) => {
+    ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.beginPath();
+    arr.forEach((v,i)=>{ const x=i*w/59, y=h-16-(v/maxV)*(h-32); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+    ctx.stroke();
+  };
+  drawL(jitHist, maxJ, '#22d3ee');
+  drawL(ramHist, Math.max(100, ...ramHist), '#f43f5e');
+  ctx.font='10px JetBrains Mono,monospace';
+  ctx.fillStyle='#22d3ee'; ctx.fillText('— Loop Jitter (µs)', 10, 16);
+  ctx.fillStyle='#f43f5e'; ctx.fillText('— RAM Allocation (MB)', 150, 16);
+}
+renderOpts();
+for (let k=0;k<8;k++) tick();
+setInterval(tick, 450);
+</script>
+<script src="assets/living-soul.js?v=76" defer></script>
+</body>
+</html>
