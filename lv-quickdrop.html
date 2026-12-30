@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quick Drop Speedrun — LabVIEW Keyboard Ninja Arcade | Kiran Shivakumar</title>
+<meta name="description" content="Master 18 authentic LabVIEW shortcuts and Quick Drop combos in a frantic 60-second browser speedrun with combo multipliers, reaction-time telemetry, and CLAD-to-Sensei ranks." />
+<link rel="canonical" href="https://kiranshivakumar.com/lv-quickdrop.html" />
+<meta property="og:title" content="Quick Drop Speedrun — LabVIEW Keyboard Ninja Arcade" />
+<meta property="og:url" content="https://kiranshivakumar.com/lv-quickdrop.html" />
+<meta name="theme-color" content="#060a14" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--panel2:#0f1930;--border:rgba(148,163,184,.18);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--ok:#34d399;--warn:#facc15;--err:#f43f5e;--vi:#fb923c;--pur:#c084fc}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 82% 5%,rgba(250,204,21,.09),transparent 38%),radial-gradient(circle at 12% 90%,rgba(34,211,238,.07),transparent 36%),var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.45rem .65rem;flex-wrap:wrap;padding:.6rem 1rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.55rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#facc15,#f97316);color:#0b1120;display:grid;place-items:center;font:800 .9rem 'JetBrains Mono',monospace}
+.brand b{font-family:'Space Grotesk';font-size:.96rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.6rem;color:#fde047}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .72rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.75rem;font-weight:600;white-space:nowrap;transition:.14s}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.primary{background:linear-gradient(135deg,#facc15,#f97316);border:0;color:#0b1120;font-weight:700}
+.btn.active{background:rgba(34,211,238,.18);border-color:var(--c1);color:#67e8f9}
+main{max-width:1180px;margin:0 auto;padding:1rem 1rem 3rem;display:flex;flex-direction:column;gap:.9rem}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;padding:.75rem 1rem;border-radius:14px;border:1px solid var(--border);background:var(--panel)}
+.banner p{font-size:.82rem;color:#cbd5e1;line-height:1.45;max-width:740px}
+.mode-pills{display:flex;gap:.4rem;flex-wrap:wrap}
+.hud{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem}
+@media(max-width:820px){.hud{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.hud{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:.55rem .75rem}
+.kpi small{display:block;font:600 .6rem 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kpi b{font:700 1.05rem 'JetBrains Mono',monospace;color:#fff}
+.stage{background:linear-gradient(160deg,#0b1326,#081020);border:1.5px solid rgba(250,204,21,.3);border-radius:18px;padding:1.15rem;display:flex;flex-direction:column;gap:.9rem;position:relative;overflow:hidden}
+.timer-track{height:6px;width:100%;background:rgba(148,163,184,.16);border-radius:999px;overflow:hidden}
+.timer-fill{height:100%;width:100%;background:linear-gradient(90deg,#34d399,#facc15,#f43f5e);transition:width .08s linear}
+.prompt-box{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.45rem;padding:1rem .7rem;border-radius:14px;background:rgba(6,10,20,.72);border:1px solid rgba(148,163,184,.16);min-height:142px;justify-content:center}
+.cat-pill{font:700 .64rem 'JetBrains Mono',monospace;padding:.2rem .6rem;border-radius:999px;border:1px solid rgba(34,211,238,.45);color:#67e8f9;background:rgba(34,211,238,.09);text-transform:uppercase;letter-spacing:.05em}
+.prompt-title{font:700 clamp(1.15rem,2.6vw,1.7rem) 'Space Grotesk',sans-serif;color:#fff;line-height:1.2}
+.prompt-sub{font-size:.84rem;color:#94a3b8;max-width:600px;line-height:1.45}
+.prompt-feedback{font:700 .78rem 'JetBrains Mono',monospace;min-height:1.15rem}
+.prompt-feedback.ok{color:var(--ok)}
+.prompt-feedback.bad{color:var(--err)}
+.deck-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;font:600 .68rem 'JetBrains Mono',monospace;color:var(--muted)}
+.deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+@media(max-width:680px){.deck{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.deck{grid-template-columns:1fr}}
+.key-card{display:flex;flex-direction:column;gap:.26rem;text-align:left;padding:.7rem .8rem;border-radius:12px;border:1.5px solid rgba(148,163,184,.2);background:var(--panel2);transition:transform .08s,border-color .14s,background .14s;min-height:70px;position:relative}
+.key-card:hover:not(:disabled){border-color:rgba(250,204,21,.65);background:rgba(250,204,21,.08);transform:translateY(-1px)}
+.key-card:active:not(:disabled){transform:scale(.98)}
+.key-card:disabled{opacity:.55;cursor:not-allowed}
+.key-card.flash-ok{border-color:var(--ok)!important;background:rgba(16,185,129,.2)!important}
+.key-card.flash-bad{border-color:var(--err)!important;background:rgba(244,63,94,.2)!important}
+.key-card.flash-hint{border-color:var(--warn)!important;box-shadow:0 0 0 2px rgba(250,204,21,.35)}
+.kc-top{display:flex;justify-content:space-between;align-items:center;gap:.4rem}
+.kbd{font:700 .78rem 'JetBrains Mono',monospace;padding:.18rem .46rem;border-radius:6px;background:#060a14;border:1px solid rgba(250,204,21,.4);color:#fef08a;white-space:nowrap}
+.num-badge{font:700 .64rem 'JetBrains Mono',monospace;color:#64748b;border:1px solid rgba(148,163,184,.25);border-radius:5px;padding:.05rem .32rem}
+.kc-lbl{font-size:.76rem;color:#cbd5e1;font-weight:500}
+.lower-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:.8rem}
+@media(max-width:860px){.lower-grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.6rem}
+.card h3{font:700 .94rem 'Space Grotesk',sans-serif;color:#f8fafc;display:flex;align-items:center;gap:.45rem}
+.cheat-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;max-height:290px;overflow-y:auto;padding-right:.25rem}
+@media(max-width:520px){.cheat-list{grid-template-columns:1fr}}
+.cheat-item{display:flex;justify-content:space-between;align-items:center;gap:.45rem;padding:.4rem .55rem;border-radius:8px;background:rgba(6,10,20,.68);border:1px solid rgba(148,163,184,.13);font-size:.73rem}
+.cheat-item span{color:#cbd5e1}
+.cheat-item code{font:700 .68rem 'JetBrains Mono',monospace;color:#fde047;white-space:nowrap}
+.summary{display:none;flex-direction:column;gap:.55rem;padding:.95rem;border-radius:14px;border:1.5px solid var(--ok);background:rgba(16,185,129,.1)}
+.summary.show{display:flex}
+.summary h2{font:700 1.2rem 'Space Grotesk',sans-serif;color:#ecfdf5}
+.rank-meter{display:flex;gap:.35rem;flex-wrap:wrap}
+.rchip{font:700 .66rem 'JetBrains Mono',monospace;padding:.24rem .55rem;border-radius:999px;border:1px solid rgba(148,163,184,.2);color:#94a3b8;background:rgba(6,10,20,.6)}
+.rchip.on{border-color:#facc15;color:#fef08a;background:rgba(250,204,21,.16)}
+.note{font-size:.76rem;color:#94a3b8;line-height:1.48}
+.safe-keys{font:600 .68rem 'JetBrains Mono',monospace;color:#67e8f9}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic">QD</div>
+    <div><b>Quick Drop Speedrun</b><small>LABVIEW KEYBOARD NINJA ARCADE</small></div>
+  </div>
+  <button type="button" class="btn primary" id="btnStart">▶ Start 60s Run</button>
+  <button type="button" class="btn" id="btnPractice">📚 Practice</button>
+  <button type="button" class="btn" id="btnSfx">🔊 SFX ON</button>
+  <div class="spacer"></div>
+  <a href="fun.html" class="btn">🎮 Arcade</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <div class="banner">
+    <p><b>Browser-Safe Quick Drop Training:</b> Browsers hijack <code>Ctrl+T</code>, <code>Ctrl+W</code>, <code>Ctrl+R</code>, and <code>Ctrl+L</code> (closing or reloading tabs). Smash the <b>On-Screen Command Deck</b>, press number keys <code>1</code>–<code>9</code>, or use safe real LabVIEW combos (<code>Ctrl+U</code>, <code>Ctrl+E</code>, <code>Ctrl+B</code>, <code>Ctrl+H</code>, <code>Ctrl+Space</code>).</p>
+    <div class="mode-pills">
+      <button type="button" class="btn active" id="modeSpeed">⚡ 60s Speedrun</button>
+      <button type="button" class="btn" id="modePrac">🎯 Untimed Practice</button>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="kpi"><small>Time Left</small><b id="kTime" style="color:var(--warn)">60.0s</b></div>
+    <div class="kpi"><small>Score</small><b id="kScore" style="color:var(--c1)">0</b></div>
+    <div class="kpi"><small>Combo</small><b id="kCombo" style="color:var(--ok)">×1</b></div>
+    <div class="kpi"><small>Avg Reaction</small><b id="kReact">—</b></div>
+    <div class="kpi"><small>Best / Rank</small><b id="kBest" style="color:var(--pur)">0 · Intern</b></div>
+  </div>
+
+  <section class="stage">
+    <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+
+    <div class="prompt-box" id="promptBox">
+      <span class="cat-pill" id="pCat">18 AUTHENTIC LABVIEW SHORTCUTS</span>
+      <div class="prompt-title" id="pTitle">Ready to become a Quick Drop Sensei?</div>
+      <div class="prompt-sub" id="pSub">Hit <b>Start 60s Run</b> — real Block Diagram &amp; Quick Drop tasks flash up. Clear streaks fast to build a <b>×5 Combo Multiplier</b>!</div>
+      <div class="prompt-feedback" id="pFeed"></div>
+    </div>
+
+    <div class="summary" id="summaryBox">
+      <h2 id="sumTitle">Run Complete!</h2>
+      <div class="note" id="sumStats" style="color:#d1fae5;font-size:.86rem"></div>
+      <div class="rank-meter" id="sumRanks"></div>
+    </div>
+
+    <div class="deck-head">
+      <span>ON-SCREEN QUICK DROP COMMAND DECK (CLICK OR PRESS <span class="safe-keys">1–9</span>)</span>
+      <span id="pProgress">0 correct · 0 missed</span>
+    </div>
+    <div class="deck" id="deck"></div>
+  </section>
+
+  <div class="lower-grid">
+    <div class="card">
+      <h3>⌨️ All 18 LabVIEW Shortcuts &amp; Quick Drop Combos</h3>
+      <div class="cheat-list" id="cheatList"></div>
+    </div>
+    <div class="card">
+      <h3>🏆 Rank Ladder &amp; Why Quick Drop Wins Speed</h3>
+      <div class="rank-meter" id="rankLadder"></div>
+      <p class="note"><b>Why CLAs love Quick Drop:</b> Hunting through nested palette submenus breaks dataflow concentration. Pairing <code>Ctrl+Space</code> with one-key plugins (<code>Ctrl+I</code> Insert, <code>Ctrl+R</code> Remove &amp; Rewire, <code>Ctrl+W</code> Wire All, <code>Ctrl+P</code> Replace, <code>Ctrl+D</code> Create Controls/Indicators) routinely cuts wiring time by <b>3×–5×</b> during CLD/CLA timed builds and production FAT fixes.</p>
+      <p class="note"><b>Keyboard-safe combos live in this tab:</b> <code>Ctrl+U</code> (Clean Up), <code>Ctrl+E</code> (Switch FP/BD), <code>Ctrl+B</code> (Remove Broken Wires), <code>Ctrl+H</code> (Context Help), and <code>Ctrl+Space</code> (Quick Drop).</p>
+    </div>
+  </div>
+</main>
+
+<script>
+const SHORTCUTS = [
+  { id:'clean',     kbd:'Ctrl+U',               safeKey:'u', cat:'Block Diagram', task:'Clean Up Diagram Wires',            hint:'Auto-routes tangled spaghetti wires into orthogonal left-to-right flow.' },
+  { id:'fpbd',      kbd:'Ctrl+E',               safeKey:'e', cat:'Navigation',    task:'Switch Front Panel ↔ Block Diagram', hint:'Toggles instantly between UI controls and G code.' },
+  { id:'broken',    kbd:'Ctrl+B',               safeKey:'b', cat:'Block Diagram', task:'Remove All Broken Wires',            hint:'Clears every dashed red wire left after deleting a SubVI.' },
+  { id:'help',      kbd:'Ctrl+H',               safeKey:'h', cat:'Debug',         task:'Toggle Context Help Window',         hint:'Shows terminal descriptions, wire types & SubVI icons on hover.' },
+  { id:'qd',        kbd:'Ctrl+Space',           safeKey:' ', cat:'Quick Drop',    task:'Open Quick Drop Palette',            hint:'Type the first letters of any VI/node without touching the mouse.' },
+  { id:'qdi',       kbd:'Ctrl+Space → Ctrl+I',  safeKey:'',  cat:'Quick Drop',    task:'Insert Node Directly Onto Wire',     hint:'Quick Drop Insert — splits the selected wire and splices the node.' },
+  { id:'qdr',       kbd:'Ctrl+Space → Ctrl+R',  safeKey:'',  cat:'Quick Drop',    task:'Remove Node & Rewire Through',       hint:'Deletes a SubVI cleanly while healing matching input/output wires.' },
+  { id:'qdw',       kbd:'Ctrl+Space → Ctrl+W',  safeKey:'',  cat:'Quick Drop',    task:'Wire All Matching Terminals',        hint:'Auto-wires multiple selected SubVIs left-to-right in one keystroke.' },
+  { id:'qdd',       kbd:'Ctrl+Space → Ctrl+D',  safeKey:'',  cat:'Quick Drop',    task:'Create Controls & Indicators',       hint:'Generates linked front-panel controls for every unwired terminal.' },
+  { id:'qdp',       kbd:'Ctrl+Space → Ctrl+P',  safeKey:'',  cat:'Quick Drop',    task:'Replace Selected Object',            hint:'Swaps an existing function or SubVI in place while keeping wires.' },
+  { id:'qdt',       kbd:'Ctrl+Space → Ctrl+T',  safeKey:'',  cat:'Quick Drop',    task:'Move Terminal Labels Cleanly',       hint:'Left-justifies control labels & right-justifies indicator labels.' },
+  { id:'tile',      kbd:'Ctrl+T',               safeKey:'',  cat:'Navigation',    task:'Tile Front Panel & Block Diagram',   hint:'Places FP on the left half and BD on the right half side-by-side.' },
+  { id:'run',       kbd:'Ctrl+R',               safeKey:'',  cat:'Execution',     task:'Run Current VI',                     hint:'Executes immediately when the Run Arrow is solid white.' },
+  { id:'errlist',   kbd:'Ctrl+L',               safeKey:'',  cat:'Debug',         task:'Open Error List Window',             hint:'Lists every broken wire, missing SubVI, and unwired required terminal.' },
+  { id:'find',      kbd:'Ctrl+F',               safeKey:'',  cat:'Navigation',    task:'Find SubVI, Text or Terminal',       hint:'Searches across the active VI or entire LabVIEW project hierarchy.' },
+  { id:'props',     kbd:'Ctrl+I',               safeKey:'',  cat:'VI Config',     task:'Open VI Properties Dialog',          hint:'Sets reentrancy, window appearance, execution priority & docs.' },
+  { id:'proj',      kbd:'Ctrl+Shift+E',         safeKey:'',  cat:'Project',       task:'Jump to Project Explorer',           hint:'Brings the owning .lvproj tree window straight to focus.' },
+  { id:'allwin',    kbd:'Ctrl+Shift+W',         safeKey:'',  cat:'Navigation',    task:'Open All Windows List',              hint:'Shows every open VI, .ctl, and .lvlib so you can close orphans fast.' }
+];
+
+const RANKS = [
+  { name:'Intern',          min:0 },
+  { name:'CLAD Apprentice', min:600 },
+  { name:'CLD Builder',     min:1400 },
+  { name:'CLA Architect',   min:2400 },
+  { name:'Quick Drop Sensei', min:3600 }
+];
+
+function getRank(score) {
+  let r = RANKS[0].name;
+  for (const item of RANKS) if (score >= item.min) r = item.name;
+  return r;
+}
+
+let audioCtx = null;
+let sfxOn = true;
+function beep(freq, dur=0.08, type='triangle', gain=0.08) {
+  if (!sfxOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+let mode = 'speed'; // 'speed' | 'practice'
+let running = false;
+let timerId = null;
+let timeLeft = 60.0;
+let score = 0;
+let streak = 0;
+let hits = 0;
+let misses = 0;
+let reactTimes = [];
+let currentTarget = null;
+let currentChoices = [];
+let promptShownAt = 0;
+let lockInput = false;
+let lastTargetId = '';
+let best = 0;
+try { best = parseInt(localStorage.getItem('ks_arcade_quickdrop') || '0', 10) || 0; } catch (e) {}
+
+const $ = id => document.getElementById(id);
+
+function renderStatic() {
+  $('cheatList').innerHTML = SHORTCUTS.map(s =>
+    `<div class="cheat-item"><span>${s.task}</span><code>${s.kbd}</code></div>`
+  ).join('');
+  renderRankLadder(best);
+  updateHud();
+}
+
+function renderRankLadder(refScore) {
+  $('rankLadder').innerHTML = RANKS.map(r =>
+    `<span class="rchip ${refScore >= r.min ? 'on' : ''}">${r.name} (${r.min}+)</span>`
+  ).join('');
+}
+
+function updateHud() {
+  $('kTime').textContent = mode === 'practice' ? '∞' : `${Math.max(0, timeLeft).toFixed(1)}s`;
+  $('kTime').style.color = mode === 'speed' && timeLeft < 10 ? 'var(--err)' : 'var(--warn)';
+  $('kScore').textContent = String(score);
+  const mult = Math.min(5, 1 + Math.floor(streak / 3));
+  $('kCombo').textContent = `×${mult}` + (streak >= 3 ? ` (${streak})` : '');
+  const avg = reactTimes.length ? Math.round(reactTimes.reduce((a, b) => a + b, 0) / reactTimes.length) : 0;
+  $('kReact').textContent = avg ? `${avg} ms` : '—';
+  $('kBest').textContent = `${best} · ${getRank(best).split(' ')[0]}`;
+  $('pProgress').textContent = `${hits} correct · ${misses} missed`;
+  $('timerFill').style.width = mode === 'practice' ? '100%' : `${Math.max(0, (timeLeft / 60) * 100)}%`;
+}
+
+function pickNextRound() {
+  const pool = SHORTCUTS.filter(s => s.id !== lastTargetId);
+  currentTarget = pool[Math.floor(Math.random() * pool.length)];
+  lastTargetId = currentTarget.id;
+  const distractors = SHORTCUTS.filter(s => s.id !== currentTarget.id).sort(() => Math.random() - 0.5).slice(0, 8);
+  currentChoices = [currentTarget, ...distractors].sort(() => Math.random() - 0.5);
+
+  $('pCat').textContent = currentTarget.cat;
+  $('pTitle').textContent = currentTarget.task;
+  $('pSub').textContent = mode === 'practice' ? currentTarget.hint : 'Tap the matching LabVIEW shortcut card or press keys 1–9!';
+  $('pFeed').textContent = '';
+  $('pFeed').className = 'prompt-feedback';
+
+  $('deck').innerHTML = currentChoices.map((s, idx) =>
+    `<button type="button" class="key-card" data-id="${s.id}" data-idx="${idx}">
+      <div class="kc-top"><span class="kbd">${s.kbd}</span><span class="num-badge">${idx + 1}</span></div>
+      <div class="kc-lbl">${mode === 'practice' ? s.cat : 'Shortcut Pad #' + (idx + 1)}</div>
+    </button>`
+  ).join('');
+
+  $('deck').querySelectorAll('.key-card').forEach(btn => {
+    btn.addEventListener('click', () => handleChoice(btn.dataset.id, btn));
+  });
+  promptShownAt = performance.now();
+  lockInput = false;
+}
+
+function handleChoice(id, btnEl) {
+  if (!running || lockInput || !currentTarget) return;
+  lockInput = true;
+  const dt = Math.round(performance.now() - promptShownAt);
+  if (id === currentTarget.id) {
+    hits++;
+    streak++;
+    reactTimes.push(dt);
+    const mult = Math.min(5, 1 + Math.floor(streak / 3));
+    const speedBonus = dt < 1100 ? 60 : dt < 2000 ? 35 : 15;
+    const gained = (100 + speedBonus) * mult;
+    score += gained;
+    if (mode === 'speed' && score > best) {
+      best = score;
+      try { localStorage.setItem('ks_arcade_quickdrop', String(best)); } catch (e) {}
+    }
+    if (btnEl) btnEl.classList.add('flash-ok');
+    $('pFeed').textContent = `✓ +${gained} PTS · ${dt} ms · ${currentTarget.kbd}`;
+    $('pFeed').className = 'prompt-feedback ok';
+    beep(520 + Math.min(streak, 8) * 55, 0.08, 'triangle', 0.09);
+    if (window.ksSoulEvent) window.ksSoulEvent('excited', `Clean Quick Drop hit: ${currentTarget.kbd}!`);
+    updateHud();
+    setTimeout(() => { if (running) pickNextRound(); }, mode === 'practice' ? 520 : 210);
+  } else {
+    misses++;
+    streak = 0;
+    if (mode === 'speed') timeLeft = Math.max(0, timeLeft - 1.5);
+    if (btnEl) btnEl.classList.add('flash-bad');
+    const correctBtn = $('deck').querySelector(`[data-id="${currentTarget.id}"]`);
+    if (correctBtn) correctBtn.classList.add('flash-hint');
+    $('pFeed').textContent = `✗ Wrong! Answer: ${currentTarget.kbd} (-1.5s)`;
+    $('pFeed').className = 'prompt-feedback bad';
+    beep(170, 0.14, 'sawtooth', 0.08);
+    updateHud();
+    setTimeout(() => { if (running) pickNextRound(); }, 580);
+  }
+}
+
+function startRun(selectedMode) {
+  mode = selectedMode;
+  $('modeSpeed').classList.toggle('active', mode === 'speed');
+  $('modePrac').classList.toggle('active', mode === 'practice');
+  clearInterval(timerId);
+  running = true;
+  timeLeft = 60.0;
+  score = 0;
+  streak = 0;
+  hits = 0;
+  misses = 0;
+  reactTimes = [];
+  $('summaryBox').classList.remove('show');
+  beep(440, 0.07, 'sine', 0.08);
+  pickNextRound();
+  updateHud();
+  if (mode === 'speed') {
+    const startTs = performance.now();
+    let prevTs = startTs;
+    timerId = setInterval(() => {
+      const now = performance.now();
+      timeLeft -= (now - prevTs) / 1000;
+      prevTs = now;
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        finishRun();
+      }
+      updateHud();
+    }, 100);
+  }
+}
+
+function finishRun() {
+  clearInterval(timerId);
+  running = false;
+  lockInput = true;
+  if (score > best) {
+    best = score;
+    try { localStorage.setItem('ks_arcade_quickdrop', String(best)); } catch (e) {}
+  }
+  renderRankLadder(Math.max(best, score));
+  const avg = reactTimes.length ? Math.round(reactTimes.reduce((a, b) => a + b, 0) / reactTimes.length) : 0;
+  const acc = hits + misses ? Math.round((hits / (hits + misses)) * 100) : 0;
+  const rank = getRank(score);
+  $('sumTitle').textContent = `🏁 ${rank} — ${score} PTS`;
+  $('sumStats').textContent = `${hits} correct · ${misses} missed · ${acc}% accuracy · ${avg ? avg + ' ms avg reaction' : 'no hits logged'} · Best: ${best} PTS`;
+  $('sumRanks').innerHTML = RANKS.map(r => `<span class="rchip ${score >= r.min ? 'on' : ''}">${r.name}</span>`).join('');
+  $('summaryBox').classList.add('show');
+  $('pCat').textContent = 'SPEEDRUN COMPLETE';
+  $('pTitle').textContent = `Final Rank: ${rank}`;
+  $('pSub').textContent = 'Hit Start 60s Run again to beat your best score and reaction time!';
+  $('deck').querySelectorAll('.key-card').forEach(b => b.disabled = true);
+  beep(660, 0.14, 'triangle', 0.1);
+  setTimeout(() => beep(880, 0.18, 'triangle', 0.1), 130);
+}
+
+$('btnStart').addEventListener('click', () => startRun('speed'));
+$('btnPractice').addEventListener('click', () => startRun('practice'));
+$('modeSpeed').addEventListener('click', () => startRun('speed'));
+$('modePrac').addEventListener('click', () => startRun('practice'));
+$('btnSfx').addEventListener('click', () => {
+  sfxOn = !sfxOn;
+  $('btnSfx').textContent = sfxOn ? '🔊 SFX ON' : '🔇 SFX OFF';
+});
+
+window.addEventListener('keydown', e => {
+  if (!running || lockInput || !currentTarget) return;
+  if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  // Number keys 1–9 map directly to the 9 visible command deck cards
+  if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key >= '1' && e.key <= '9') {
+    const idx = parseInt(e.key, 10) - 1;
+    const card = $('deck').querySelector(`[data-idx="${idx}"]`);
+    if (card) { e.preventDefault(); handleChoice(card.dataset.id, card); }
+    return;
+  }
+  // Safe native LabVIEW Ctrl combos only (never hijack Ctrl+T/W/R/L)
+  if (e.ctrlKey && !e.altKey && !e.metaKey) {
+    const k = e.key.toLowerCase();
+    const match = SHORTCUTS.find(s => s.safeKey && s.safeKey === k);
+    if (match) {
+      e.preventDefault();
+      const card = $('deck').querySelector(`[data-id="${match.id}"]`);
+      handleChoice(match.id, card);
+    }
+  }
+});
+
+// Show an inviting preview deck before first start
+(function initPreview() {
+  renderStatic();
+  const sample = SHORTCUTS.slice(0, 9);
+  $('deck').innerHTML = sample.map((s, idx) =>
+    `<button type="button" class="key-card" data-idx="${idx}" disabled>
+      <div class="kc-top"><span class="kbd">${s.kbd}</span><span class="num-badge">${idx + 1}</span></div>
+      <div class="kc-lbl">${s.task}</div>
+    </button>`
+  ).join('');
+})();
+</script>
+</body>
+</html>

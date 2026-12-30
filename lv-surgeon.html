@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spaghetti VI Surgeon — LabVIEW Ctrl+U Refactoring Boss Fight | Kiran Shivakumar</title>
+<meta name="description" content="Refactor cursed legacy Main_FINAL_v9_DO_NOT_TOUCH.vi before the FAT deadline! Fix 7 classic LabVIEW code smells (coercion dots, stacked sequence, 0 ms spin loop, backward wire, local var race, unwired errors, Build Array leak)." />
+<link rel="canonical" href="https://kiranshivakumar.com/lv-surgeon.html" />
+<meta property="og:title" content="Spaghetti VI Surgeon — LabVIEW Refactoring Boss Fight" />
+<meta property="og:url" content="https://kiranshivakumar.com/lv-surgeon.html" />
+<meta name="theme-color" content="#060a14" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--panel2:#101a32;--border:rgba(148,163,184,.18);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--ok:#34d399;--warn:#facc15;--err:#f43f5e;--dbl:#fb923c;--i32:#60a5fa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 18% 8%,rgba(244,63,94,.09),transparent 36%),var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.45rem .65rem;flex-wrap:wrap;padding:.6rem 1rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.55rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#f43f5e,#f59e0b);color:#fff;display:grid;place-items:center;font:800 .95rem 'JetBrains Mono',monospace}
+.brand b{font-family:'Space Grotesk';font-size:.96rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.6rem;color:#fda4af}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .72rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.75rem;font-weight:600;white-space:nowrap;transition:.14s}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.primary{background:linear-gradient(135deg,#10b981,#0891b2);border:0;color:#fff}
+.btn.active{background:rgba(250,204,21,.16);border-color:var(--warn);color:#fef08a}
+main{max-width:1280px;margin:0 auto;padding:1rem 1rem 3rem;display:flex;flex-direction:column;gap:.85rem}
+.hud{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem}
+@media(max-width:860px){.hud{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.hud{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:.55rem .75rem}
+.kpi small{display:block;font:600 .59rem 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase}
+.kpi b{font:700 1.05rem 'JetBrains Mono',monospace;color:#fff}
+.bar-mini{height:5px;border-radius:999px;background:rgba(148,163,184,.16);margin-top:4px;overflow:hidden}
+.bar-mini i{display:block;height:100%;transition:width .3s,background .3s}
+.workspace{display:grid;grid-template-columns:1.5fr .95fr;gap:.85rem;align-items:start}
+@media(max-width:980px){.workspace{grid-template-columns:1fr}}
+.stage-wrap{background:#090f1d;border:1.5px solid rgba(244,63,94,.35);border-radius:16px;padding:.55rem;overflow-x:auto;transition:border-color .35s}
+.stage-wrap.clean{border-color:rgba(52,211,153,.65)}
+svg#viCanvas{display:block;width:100%;min-width:680px;height:auto;background:radial-gradient(rgba(148,163,184,.11) 1px,transparent 1px);background-size:18px 18px;border-radius:10px}
+.defect-grp{cursor:pointer}
+.defect-grp:hover .dbox{filter:brightness(1.18)}
+.pulse{animation:dpulse 1.5s infinite}
+@keyframes dpulse{0%,100%{opacity:1}50%{opacity:.45}}
+.drawer{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.drawer h2{font:700 1.05rem 'Space Grotesk',sans-serif;color:#f8fafc}
+.badge{display:inline-flex;align-items:center;gap:.3rem;font:700 .64rem 'JetBrains Mono',monospace;padding:.2rem .55rem;border-radius:999px;border:1px solid;width:fit-content}
+.badge.bad{color:#fda4af;border-color:rgba(244,63,94,.5);background:rgba(244,63,94,.12)}
+.badge.ok{color:#6ee7b7;border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.12)}
+.opts{display:flex;flex-direction:column;gap:.5rem}
+.opt{text-align:left;padding:.72rem .85rem;border-radius:11px;border:1.5px solid var(--border);background:var(--panel2);font-size:.81rem;line-height:1.4;transition:.14s}
+.opt:hover{border-color:var(--c1);background:rgba(34,211,238,.09)}
+.opt.wrong{border-color:var(--err);background:rgba(244,63,94,.14)}
+.opt.right{border-color:var(--ok);background:rgba(16,185,129,.16)}
+.msg{padding:.7rem .9rem;border-radius:10px;border:1px solid var(--border);background:rgba(6,10,20,.65);font-size:.8rem;line-height:1.45;color:#cbd5e1}
+.msg.ok{border-color:var(--ok);color:#d1fae5;background:rgba(16,185,129,.1)}
+.msg.bad{border-color:var(--err);color:#fecaca;background:rgba(244,63,94,.1)}
+.checklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.45rem}
+.citem{display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:.46rem .65rem;border-radius:9px;border:1px solid var(--border);background:var(--panel);font-size:.73rem;text-align:left}
+.citem.fixed{border-color:rgba(52,211,153,.45);color:#a7f3d0}
+.citem.sel{border-color:var(--warn);background:rgba(250,204,21,.08)}
+.victory{display:none;padding:.95rem 1.1rem;border-radius:14px;border:1.5px solid var(--ok);background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(8,145,178,.14))}
+.victory.show{display:block}
+.victory h3{font:700 1.15rem 'Space Grotesk',sans-serif;color:#ecfdf5;margin-bottom:.25rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic">VI</div>
+    <div><b>Spaghetti VI Surgeon</b><small>MAIN_FINAL_V9_DO_NOT_TOUCH.VI · CTRL+U BOSS</small></div>
+  </div>
+  <button type="button" class="btn active" id="btnFat">⏱ 90s FAT Deadline</button>
+  <button type="button" class="btn" id="btnAudit">🧘 Relaxed Audit</button>
+  <button type="button" class="btn primary" id="btnReset">↺ Reload Legacy VI</button>
+  <div class="spacer"></div>
+  <a href="fun.html" class="btn">🎮 Arcade</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <div class="hud">
+    <div class="kpi"><small>VI Analyzer Score</small><b id="kScore" style="color:var(--err)">12 / 100</b><div class="bar-mini"><i id="bScore" style="width:12%;background:var(--err)"></i></div></div>
+    <div class="kpi"><small>Defects Remaining</small><b id="kLeft" style="color:var(--warn)">7 / 7</b></div>
+    <div class="kpi"><small>CPU Load (Sim)</small><b id="kCpu" style="color:var(--err)">99%</b><div class="bar-mini"><i id="bCpu" style="width:99%;background:var(--err)"></i></div></div>
+    <div class="kpi"><small>RAM Growth / hr</small><b id="kRam" style="color:var(--dbl)">+480 MB</b><div class="bar-mini"><i id="bRam" style="width:90%;background:var(--dbl)"></i></div></div>
+    <div class="kpi"><small>FAT Clock / Best</small><b id="kClock" style="color:var(--c1)">90s · Best 12</b></div>
+  </div>
+
+  <div class="victory" id="victoryBox">
+    <h3 id="vicTitle">🎉 100 / 100 — CLA Clean Refactor Passed FAT!</h3>
+    <p id="vicText" style="font-size:.84rem;color:#d1fae5"></p>
+  </div>
+
+  <div class="workspace">
+    <div class="stage-wrap" id="stageWrap">
+      <svg id="viCanvas" viewBox="0 0 820 430"></svg>
+    </div>
+
+    <aside class="drawer" id="drawer">
+      <span class="badge bad" id="dBadge">CLICK ANY PULSING SMELL</span>
+      <h2 id="dTitle">Legacy VI Audit Brief</h2>
+      <p id="dDesc" style="font-size:.82rem;color:#94a3b8;line-height:1.5">You just inherited <code>Main_FINAL_v9_DO_NOT_TOUCH.vi</code> built in 2012. Click any of the <b>7 pulsing red/amber defects</b> on the Block Diagram (or in the checklist below) and pick the genuine <b>CLA-grade surgical fix</b> to pass Customer FAT.</p>
+      <div class="opts" id="dOpts"></div>
+      <div class="msg" id="dMsg">💡 Tip: Every wrong surgical choice wastes <b>-8 seconds</b> on the FAT clock and briefly upsets VI Analyzer!</div>
+    </aside>
+  </div>
+
+  <div class="checklist" id="checklist"></div>
+</main>
+
+<script>
+const DEFECTS = [
+  {
+    id:'coercion', short:'1. Coercion Dot', title:'Red Coercion Dot (I32 → DBL)',
+    desc:'An orange DBL loop multiplies raw blue I32 ADC counts on every iteration, forcing LabVIEW to silently allocate hidden type-conversion buffers.',
+    options:[
+      { txt:'Place To Double Precision Float (DBL) once upstream or type the constant as DBL (no silent coercion).', ok:true, why:'Explicit upstream conversion eliminates the red coercion dot and makes memory allocation deterministic.' },
+      { txt:'Hide coercion dots in LabVIEW Options → Block Diagram so reviewers cannot see them.', ok:false, why:'Hiding the warning dot keeps the exact same hidden buffer copy!' },
+      { txt:'Wrap the multiply inside a 1-frame Flat Sequence Structure.', ok:false, why:'Sequence structures control execution order, not numeric representation.' }
+    ]
+  },
+  {
+    id:'seq', short:'2. Stacked Sequence', title:'12-Frame Stacked Sequence',
+    desc:'The original dev buried Init → Trigger → Scale → Log → Close across 12 stacked frames with invisible sequence locals hiding every wire.',
+    options:[
+      { txt:'Replace with a flat Error-wired State Machine (Enum + Case Structure inside a While Loop).', ok:true, why:'A State Machine exposes every transition, allows abort/error recovery, and passes data cleanly via Shift Registers.' },
+      { txt:'Add a 13th frame for "Hope_It_Works" and print screenshots of each frame.', ok:false, why:'Classic 2012 nightmare! Still impossible to abort or handle hardware errors.' },
+      { txt:'Convert Stacked Sequence to 12 nested For Loops with N=1.', ok:false, why:'Still hides dataflow and breaks maintainability.' }
+    ]
+  },
+  {
+    id:'spin', short:'3. 0 ms Spin Loop', title:'Unpaced While Loop (99% CPU)',
+    desc:'This polling While Loop has zero Wait timer, pegging one full CPU core at 99% and starving the operator Front Panel.',
+    options:[
+      { txt:'Insert Wait Until Next ms Multiple (e.g. 50 ms) or switch to an Event Structure / Queue timeout.', ok:true, why:'Yielding the thread drops CPU usage from 99% straight down to ~2% while keeping responsive UI latency.' },
+      { txt:'Set VI Execution Priority to Time-Critical so Windows stops interrupting it.', ok:false, why:'Time-Critical without a wait freezes the entire mouse, keyboard, and OS!' },
+      { txt:'Buy a faster i9 workstation and close Chrome.', ok:false, why:'An unpaced loop happily burns 100% of a faster core too.' }
+    ]
+  },
+  {
+    id:'backwire', short:'4. Backward Wire', title:'Right-to-Left Hidden Wire',
+    desc:'Data snakes backward underneath the DAQmx SubVI, visually tricking engineers into assuming reversed dataflow.',
+    options:[
+      { txt:'Restructure left-to-right dataflow and run Ctrl+U (Clean Up Selection) for orthogonal wiring.', ok:true, why:'Left-to-right orthogonal wires match LabVIEW execution semantics at a glance and prevent phantom feedback loops.' },
+      { txt:'Drag the SubVI label over the backward wire so nobody notices it.', ok:false, why:'Spaghetti camouflage always fails code review.' },
+      { txt:'Change wire color to dark gray to blend into the diagram background.', ok:false, why:'LabVIEW assigns wire colors by data type — never hide wires!' }
+    ]
+  },
+  {
+    id:'race', short:'5. Local Var Race', title:'Local Variable Race Condition',
+    desc:'Two parallel loops both read-modify-write Alarm_Flag via Local Variables with zero synchronization, randomly dropping 5 kV trip alerts.',
+    options:[
+      { txt:'Eliminate the Local Variable; use a Queue, Notifier, Channel Wire, or Shift Register inside a single owner loop.', ok:true, why:'Single-writer message passing (Queue / DVR / FGV) guarantees atomic Alarm_Flag state with zero race conditions.' },
+      { txt:'Add 12 Local Variable copies and hope the top loop wins most of the time.', ok:false, why:'Multiplies the race condition and risks missing an E-Stop!' },
+      { txt:'Insert a random 3–17 ms Wait before writing the Local Variable.', ok:false, why:'Timing luck is not thread safety — deterministic synchronization is mandatory.' }
+    ]
+  },
+  {
+    id:'err', short:'6. Unwired Error', title:'Unwired VISA Error Cluster',
+    desc:'VISA Write has its Error Out dangling! When COM4 disconnects, silent garbage propagates to the customer CSV report.',
+    options:[
+      { txt:'Wire Error In/Out through the full chain and route into a centralized Error Handler / Safe Shutdown state.', ok:true, why:'Full error chaining enforces execution order AND surfaces real VISA timeouts instead of corrupting test logs.' },
+      { txt:'Disable Automatic Error Handling so popups stop bothering the operator.', ok:false, why:'Silencing errors creates silent data corruption and failed audits.' },
+      { txt:'Wrap VISA Write in a Case Structure hardcoded to True.', ok:false, why:'Does not check or propagate the returned error cluster.' }
+    ]
+  },
+  {
+    id:'mem', short:'7. Build Array Leak', title:'Build Array Inside While Loop',
+    desc:'Appending samples to an unbounded Shift Register array forces O(N²) contiguous reallocations — crashing the 24-hour soak test with Out of Memory.',
+    options:[
+      { txt:'Stream samples via Producer/Consumer Queue to NI TDMS on disk (or preallocate fixed ring buffer).', ok:true, why:'Constant O(1) RAM footprint lets the rig log continuously for weeks without crashing.' },
+      { txt:'Call Request Deallocation inside every single iteration.', ok:false, why:'Destroys performance with constant heap thrashing while data keeps growing.' },
+      { txt:'Double the lab PC RAM from 16 GB to 32 GB.', ok:false, why:'That only delays the Out of Memory crash from hour 20 to hour 40!' }
+    ]
+  }
+];
+
+let fixed = new Set();
+let selectedId = null;
+let mode = 'fat';
+let timeLeft = 90;
+let timerId = null;
+let best = 12;
+let mistakes = 0;
+try { best = parseInt(localStorage.getItem('ks_arcade_surgeon') || '12', 10) || 12; } catch (e) {}
+
+const $ = id => document.getElementById(id);
+
+function calcScore() {
+  return fixed.size === DEFECTS.length ? 100 : Math.min(99, 12 + fixed.size * 12);
+}
+
+function updateHud() {
+  const sc = calcScore();
+  const cpu = fixed.has('spin') ? 4 : 99;
+  const ram = fixed.has('mem') ? 0 : 480;
+  $('kScore').textContent = `${sc} / 100`;
+  $('kScore').style.color = sc === 100 ? 'var(--ok)' : sc >= 60 ? 'var(--warn)' : 'var(--err)';
+  $('bScore').style.width = `${sc}%`;
+  $('bScore').style.background = sc === 100 ? 'var(--ok)' : sc >= 60 ? 'var(--warn)' : 'var(--err)';
+  $('kLeft').textContent = `${DEFECTS.length - fixed.size} / ${DEFECTS.length}`;
+  $('kCpu').textContent = `${cpu}%`;
+  $('kCpu').style.color = cpu < 20 ? 'var(--ok)' : 'var(--err)';
+  $('bCpu').style.width = `${cpu}%`;
+  $('bCpu').style.background = cpu < 20 ? 'var(--ok)' : 'var(--err)';
+  $('kRam').textContent = ram === 0 ? '0 MB (O(1))' : `+${ram} MB`;
+  $('kRam').style.color = ram === 0 ? 'var(--ok)' : 'var(--dbl)';
+  $('bRam').style.width = ram === 0 ? '6%' : '90%';
+  $('bRam').style.background = ram === 0 ? 'var(--ok)' : 'var(--dbl)';
+  $('kClock').textContent = mode === 'audit' ? `Audit · Best ${best}` : `${Math.max(0, Math.ceil(timeLeft))}s · Best ${best}`;
+  $('stageWrap').classList.toggle('clean', fixed.size === DEFECTS.length);
+}
+
+function renderSvg() {
+  const f = id => fixed.has(id);
+  const loopStroke = f('spin') ? '#34d399' : '#f43f5e';
+  const selStroke = id => selectedId === id ? 'stroke="#facc15" stroke-width="3"' : '';
+  $('viCanvas').innerHTML = `
+    <!-- Outer While Loop -->
+    <rect x="20" y="18" width="780" height="394" rx="14" fill="rgba(15,23,42,0.55)" stroke="${loopStroke}" stroke-width="3.2"/>
+    <text x="36" y="40" fill="${f('spin') ? '#6ee7b7' : '#fda4af'}" font-family="JetBrains Mono" font-size="11" font-weight="700">
+      ${f('spin') ? '✓ While Loop · Paced 50 ms (CPU ~4%)' : '⚠ Main_FINAL_v9_DO_NOT_TOUCH.vi · UNPACED WHILE LOOP (99% CPU)'}
+    </text>
+
+    <!-- 1. Coercion Dot -->
+    <g class="defect-grp" onclick="openDefect('coercion')">
+      <rect class="dbox" x="48" y="76" width="132" height="72" rx="9" fill="#131e36" stroke="${f('coercion') ? '#34d399' : '#fb923c'}" stroke-width="2" ${selStroke('coercion')}/>
+      <text x="114" y="100" fill="#e2e8f0" font-family="Space Grotesk" font-size="11.5" font-weight="700" text-anchor="middle">ADC × Gain</text>
+      <text x="114" y="117" fill="${f('coercion') ? '#6ee7b7' : '#fdba74'}" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">${f('coercion') ? 'DBL → DBL ✓' : 'I32 → DBL'}</text>
+      <text x="114" y="135" fill="#94a3b8" font-family="JetBrains Mono" font-size="8.5" text-anchor="middle">${f('coercion') ? 'No Coercion' : 'Click to fix'}</text>
+      ${f('coercion') ? '' : '<circle class="pulse" cx="50" cy="112" r="8" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>'}
+      <line x1="20" y1="112" x2="48" y2="112" stroke="${f('coercion') ? '#fb923c' : '#60a5fa'}" stroke-width="3"/>
+    </g>
+
+    <!-- 2. Stacked Sequence -> State Machine -->
+    <g class="defect-grp" onclick="openDefect('seq')">
+      <rect class="dbox" x="218" y="66" width="182" height="106" rx="10" fill="${f('seq') ? '#0d2624' : '#2a1622'}" stroke="${f('seq') ? '#34d399' : '#f43f5e'}" stroke-width="2.2" ${selStroke('seq')}/>
+      ${f('seq') ? '' : '<rect x="226" y="74" width="166" height="90" rx="6" fill="none" stroke="rgba(244,63,94,.45)" stroke-dasharray="4 3"/>'}
+      <text x="309" y="96" fill="#f8fafc" font-family="Space Grotesk" font-size="12" font-weight="700" text-anchor="middle">${f('seq') ? 'State Machine ✓' : 'Stacked Seq [0..11]'}</text>
+      <text x="309" y="116" fill="${f('seq') ? '#6ee7b7' : '#fda4af'}" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">${f('seq') ? 'Init → Run → Safe' : '12 hidden frames!'}</text>
+      <text x="309" y="138" fill="#94a3b8" font-family="JetBrains Mono" font-size="8.5" text-anchor="middle">${f('seq') ? 'Error-wired Enum' : 'Sequence locals'}</text>
+      <text x="309" y="156" fill="${f('seq') ? '#34d399' : '#facc15'}" font-family="JetBrains Mono" font-size="8.5" font-weight="700" text-anchor="middle">${f('seq') ? 'REFACTORED' : '⚠ CLICK TO FIX'}</text>
+    </g>
+    <line x1="180" y1="112" x2="218" y2="112" stroke="#fb923c" stroke-width="3"/>
+
+    <!-- 3. Wait Timer / Spin Loop -->
+    <g class="defect-grp" onclick="openDefect('spin')">
+      <rect class="dbox" x="646" y="66" width="128" height="72" rx="9" fill="${f('spin') ? '#0d2624' : '#2a1622'}" stroke="${f('spin') ? '#34d399' : '#f43f5e'}" stroke-width="2.2" ${selStroke('spin')}/>
+      <text x="710" y="92" fill="#f8fafc" font-family="Space Grotesk" font-size="11.5" font-weight="700" text-anchor="middle">${f('spin') ? 'Wait Multiple ✓' : 'No Wait (0 ms)'}</text>
+      <text x="710" y="110" fill="${f('spin') ? '#6ee7b7' : '#fda4af'}" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">${f('spin') ? '50 ms · 4% CPU' : '99% CPU Spin!'}</text>
+      <text x="710" y="128" fill="#94a3b8" font-family="JetBrains Mono" font-size="8.5" text-anchor="middle">${f('spin') ? 'UI responsive' : '⚠ Click to fix'}</text>
+    </g>
+
+    <!-- 4. Backward Wire -->
+    <g class="defect-grp" onclick="openDefect('backwire')">
+      ${f('backwire')
+        ? '<path d="M 400 112 L 456 112 L 456 112 L 502 112" fill="none" stroke="#34d399" stroke-width="3.2"/>'
+        : '<path class="pulse" d="M 400 112 L 430 112 L 430 198 L 198 198 L 198 148 L 502 148" fill="none" stroke="#f43f5e" stroke-width="3.2" stroke-dasharray="7 4"/>'}
+      <rect class="dbox" x="436" y="168" width="144" height="36" rx="8" fill="${f('backwire') ? '#0d2624' : '#2a1622'}" stroke="${f('backwire') ? '#34d399' : '#f43f5e'}" stroke-width="1.8" ${selStroke('backwire')}/>
+      <text x="508" y="190" fill="${f('backwire') ? '#6ee7b7' : '#fda4af'}" font-family="JetBrains Mono" font-size="9.2" font-weight="700" text-anchor="middle">${f('backwire') ? 'Clean Wire ✓' : '← Backward Wire'}</text>
+    </g>
+
+    <!-- 5. Local Variable Race Condition -->
+    <g class="defect-grp" onclick="openDefect('race')">
+      <rect class="dbox" x="48" y="250" width="212" height="106" rx="10" fill="${f('race') ? '#0d2624' : '#2a1f0d'}" stroke="${f('race') ? '#34d399' : '#facc15'}" stroke-width="2.2" ${selStroke('race')}/>
+      <text x="154" y="278" fill="#f8fafc" font-family="Space Grotesk" font-size="11.5" font-weight="700" text-anchor="middle">${f('race') ? 'Atomic Queue Ref ✓' : 'Local Var: Alarm_Flag'}</text>
+      <text x="154" y="298" fill="${f('race') ? '#6ee7b7' : '#fde047'}" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">${f('race') ? 'Single-Writer Safe' : '2 Writers Racing!'}</text>
+      <text x="154" y="319" fill="#94a3b8" font-family="JetBrains Mono" font-size="8.5" text-anchor="middle">${f('race') ? 'Zero dropped trips' : '5 kV trip may drop'}</text>
+      <text x="154" y="340" fill="${f('race') ? '#34d399' : '#facc15'}" font-family="JetBrains Mono" font-size="8.5" font-weight="700" text-anchor="middle">${f('race') ? 'RACE FIXED' : '⚠ CLICK TO FIX'}</text>
+    </g>
+
+    <!-- 6. Unwired Error Cluster on VISA Write -->
+    <g class="defect-grp" onclick="openDefect('err')">
+      <rect class="dbox" x="498" y="66" width="122" height="84" rx="9" fill="${f('err') ? '#0d2624' : '#2a1622'}" stroke="${f('err') ? '#34d399' : '#eab308'}" stroke-width="2.2" ${selStroke('err')}/>
+      <text x="559" y="92" fill="#f8fafc" font-family="Space Grotesk" font-size="11.5" font-weight="700" text-anchor="middle">VISA Write</text>
+      <text x="559" y="110" fill="${f('err') ? '#6ee7b7' : '#fde047'}" font-family="JetBrains Mono" font-size="9.2" text-anchor="middle">${f('err') ? 'err chained ✓' : 'err out dangling!'}</text>
+      <text x="559" y="131" fill="#94a3b8" font-family="JetBrains Mono" font-size="8.5" text-anchor="middle">${f('err') ? 'Safe Error Log' : '⚠ Click to fix'}</text>
+      ${f('err')
+        ? '<line x1="620" y1="136" x2="774" y2="136" stroke="#eab308" stroke-width="3"/><circle cx="774" cy="136" r="5" fill="#eab308"/>'
+        : '<line x1="620" y1="136" x2="640" y2="136" stroke="#ef4444" stroke-width="2.8" stroke-dasharray="4 3"/><text x="646" y="154" fill="#ef4444" font-family="JetBrains Mono" font-size="10" font-weight="700">X</text>'}
+    </g>
+
+    <!-- 7. Build Array Memory Leak -->
+    <g class="defect-grp" onclick="openDefect('mem')">
+      <rect class="dbox" x="326" y="250" width="246" height="106" rx="10" fill="${f('mem') ? '#0d2624' : '#2a1622'}" stroke="${f('mem') ? '#34d399' : '#fb923c'}" stroke-width="2.2" ${selStroke('mem')}/>
+      <text x="449" y="278" fill="#f8fafc" font-family="Space Grotesk" font-size="11.5" font-weight="700" text-anchor="middle">${f('mem') ? 'TDMS Stream Writer ✓' : 'Build Array + Shift Reg'}</text>
+      <text x="449" y="298" fill="${f('mem') ? '#6ee7b7' : '#fdba74'}" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">${f('mem') ? 'O(1) RAM · Streams Disk' : 'O(N²) +480 MB/hr Leak'}</text>
+      <text x="449" y="319" fill="#94a3b8" font-family="JetBrains Mono" font-size="8.5" text-anchor="middle">${f('mem') ? 'Soak-test ready' : 'Crashes at hour 20!'}</text>
+      <text x="449" y="340" fill="${f('mem') ? '#34d399' : '#facc15'}" font-family="JetBrains Mono" font-size="8.5" font-weight="700" text-anchor="middle">${f('mem') ? 'LEAK PLUGGED' : '⚠ CLICK TO FIX'}</text>
+    </g>
+
+    <!-- Stop Terminal -->
+    <g>
+      <rect x="652" y="278" width="114" height="58" rx="10" fill="#131e36" stroke="#34d399" stroke-width="2"/>
+      <text x="709" y="302" fill="#e2e8f0" font-family="Space Grotesk" font-size="11" font-weight="700" text-anchor="middle">Stop Button</text>
+      <text x="709" y="320" fill="#6ee7b7" font-family="JetBrains Mono" font-size="9" text-anchor="middle">Safe Shutdown</text>
+    </g>
+    <line x1="260" y1="303" x2="326" y2="303" stroke="${f('race') && f('mem') ? '#34d399' : '#475569'}" stroke-width="2.6"/>
+    <line x1="572" y1="303" x2="652" y2="303" stroke="${f('mem') ? '#34d399' : '#475569'}" stroke-width="2.6"/>
+  `;
+}
+
+function renderChecklist() {
+  $('checklist').innerHTML = DEFECTS.map(d =>
+    `<button type="button" class="citem ${fixed.has(d.id) ? 'fixed' : ''} ${selectedId === d.id ? 'sel' : ''}" onclick="openDefect('${d.id}')">
+      <span>${d.short}</span><span>${fixed.has(d.id) ? '✓' : '⚠'}</span>
+    </button>`
+  ).join('');
+}
+
+window.openDefect = function(id) {
+  const d = DEFECTS.find(x => x.id === id);
+  if (!d) return;
+  selectedId = id;
+  renderSvg();
+  renderChecklist();
+  const isFixed = fixed.has(id);
+  $('dBadge').className = 'badge ' + (isFixed ? 'ok' : 'bad');
+  $('dBadge').textContent = isFixed ? 'SURGICAL FIX APPLIED' : 'CODE SMELL DETECTED';
+  $('dTitle').textContent = d.title;
+  $('dDesc').textContent = d.desc;
+  const shuffled = d.options.slice().sort(() => Math.random() - 0.5);
+  $('dOpts').innerHTML = shuffled.map((o, idx) =>
+    `<button type="button" class="opt" ${isFixed && o.ok ? 'style="border-color:var(--ok);background:rgba(16,185,129,.12)"' : ''} data-i="${idx}" ${isFixed ? 'disabled' : ''}>${o.txt}</button>`
+  ).join('');
+  if (!isFixed) {
+    $('dOpts').querySelectorAll('.opt').forEach((btn, idx) => {
+      btn.addEventListener('click', () => applyOption(d, shuffled[idx], btn));
+    });
+    $('dMsg').className = 'msg';
+    $('dMsg').textContent = 'Select the genuine CLA-grade LabVIEW refactor option above.';
+  } else {
+    $('dMsg').className = 'msg ok';
+    $('dMsg').textContent = '✓ Already refactored cleanly! Pick another pulsing defect on the Block Diagram.';
+  }
+};
+
+function applyOption(d, opt, btn) {
+  if (opt.ok) {
+    btn.classList.add('right');
+    fixed.add(d.id);
+    const sc = calcScore();
+    if (sc > best) {
+      best = sc;
+      try { localStorage.setItem('ks_arcade_surgeon', String(best)); } catch (e) {}
+    }
+    $('dMsg').className = 'msg ok';
+    $('dMsg').textContent = `✓ ${opt.why}`;
+    $('dBadge').className = 'badge ok';
+    $('dBadge').textContent = 'SURGICAL FIX APPLIED';
+    $('dOpts').querySelectorAll('.opt').forEach(b => b.disabled = true);
+    renderSvg();
+    renderChecklist();
+    updateHud();
+    if (window.ksSoulEvent) window.ksSoulEvent('happy', `Refactored ${d.short}! Score ${sc}/100`);
+    if (fixed.size === DEFECTS.length) {
+      clearInterval(timerId);
+      $('vicTitle').textContent = `🎉 100 / 100 — CLA Clean Refactor Passed Customer FAT!`;
+      $('vicText').textContent = `All 7 legacy nightmares eliminated with ${mistakes} wrong call${mistakes === 1 ? '' : 's'}${mode === 'fat' ? ` and ${Math.max(0, Math.ceil(timeLeft))}s left on the clock` : ''}. CPU dropped 99% → 4%, RAM leak dropped +480 MB/hr → O(1).`;
+      $('victoryBox').classList.add('show');
+    }
+  } else {
+    mistakes++;
+    btn.classList.add('wrong');
+    if (mode === 'fat') timeLeft = Math.max(0, timeLeft - 8);
+    $('dMsg').className = 'msg bad';
+    $('dMsg').textContent = `✗ Trap! ${opt.why}${mode === 'fat' ? ' (-8s FAT penalty)' : ''}`;
+    updateHud();
+  }
+}
+
+function startTimer() {
+  clearInterval(timerId);
+  if (mode !== 'fat') return;
+  let prev = performance.now();
+  timerId = setInterval(() => {
+    if (fixed.size === DEFECTS.length) { clearInterval(timerId); return; }
+    const now = performance.now();
+    timeLeft -= (now - prev) / 1000;
+    prev = now;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      clearInterval(timerId);
+      $('dMsg').className = 'msg bad';
+      $('dMsg').textContent = `⏱ Customer FAT deadline expired! You reached ${calcScore()}/100. Keep fixing or hit Reload Legacy VI.`;
+    }
+    updateHud();
+  }, 250);
+}
+
+function resetGame(newMode) {
+  if (newMode) mode = newMode;
+  $('btnFat').classList.toggle('active', mode === 'fat');
+  $('btnAudit').classList.toggle('active', mode === 'audit');
+  fixed = new Set();
+  selectedId = null;
+  mistakes = 0;
+  timeLeft = 90;
+  $('victoryBox').classList.remove('show');
+  $('dBadge').className = 'badge bad';
+  $('dBadge').textContent = 'CLICK ANY PULSING SMELL';
+  $('dTitle').textContent = 'Legacy VI Audit Brief';
+  $('dDesc').innerHTML = 'You just inherited <code>Main_FINAL_v9_DO_NOT_TOUCH.vi</code> built in 2012. Click any of the <b>7 pulsing defects</b> on the Block Diagram and pick the genuine <b>CLA-grade surgical fix</b>.';
+  $('dOpts').innerHTML = '';
+  $('dMsg').className = 'msg';
+  $('dMsg').textContent = 'Tip: Every wrong surgical choice wastes -8 seconds in FAT Deadline mode.';
+  renderSvg();
+  renderChecklist();
+  updateHud();
+  startTimer();
+}
+
+$('btnFat').addEventListener('click', () => resetGame('fat'));
+$('btnAudit').addEventListener('click', () => resetGame('audit'));
+$('btnReset').addEventListener('click', () => resetGame(mode));
+
+resetGame('fat');
+</script>
+</body>
+</html>

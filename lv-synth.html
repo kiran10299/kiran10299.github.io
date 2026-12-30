@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LabVIEW Dataflow Beat &amp; Synth Sequencer | Kiran Shivakumar</title>
+<meta name="description" content="Playable LabVIEW Block Diagram synthesizer! While Loop BPM clock, auto-indexing For Loop 8-step sequencer, Case Structure scales, live Waveform Chart oscilloscope, and Highlight Execution glowing data tokens." />
+<link rel="canonical" href="https://kiranshivakumar.com/lv-synth.html" />
+<meta property="og:title" content="LabVIEW Dataflow Beat & Synth Sequencer" />
+<meta property="og:url" content="https://kiranshivakumar.com/lv-synth.html" />
+<meta name="theme-color" content="#060a14" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--border:rgba(148,163,184,.18);--text:#e8edf7;--muted:#8b97b0;--dbl:#fb923c;--i32:#60a5fa;--bool:#22c55e;--warn:#facc15;--c1:#22d3ee;--ok:#34d399}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 80% 6%,rgba(251,146,60,.09),transparent 36%),radial-gradient(circle at 12% 85%,rgba(34,211,238,.08),transparent 38%),var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.45rem .65rem;flex-wrap:wrap;padding:.6rem 1rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.55rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#fb923c,#ec4899);color:#fff;display:grid;place-items:center;font:800 .95rem 'JetBrains Mono',monospace}
+.brand b{font-family:'Space Grotesk';font-size:.96rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.6rem;color:#fdba74}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .72rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.75rem;font-weight:600;white-space:nowrap;transition:.14s}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.play{background:linear-gradient(135deg,#10b981,#0891b2);border:0;color:#fff}
+.btn.play.on{background:linear-gradient(135deg,#f43f5e,#be123c)}
+.btn.bulb.on{background:rgba(250,204,21,.2);border-color:#facc15;color:#fef08a}
+main{max-width:1240px;margin:0 auto;padding:1rem 1rem 3rem;display:flex;flex-direction:column;gap:.85rem}
+.controls-bar{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;padding:.75rem .95rem;border-radius:14px;border:1px solid var(--border);background:var(--panel)}
+.ctrl-grp{display:flex;align-items:center;gap:.45rem;font:600 .72rem 'JetBrains Mono',monospace;color:#cbd5e1}
+.ctrl-grp select{height:32px;padding:0 .5rem;border-radius:8px;border:1px solid var(--border);background:#060a14}
+.presets{display:flex;gap:.4rem;flex-wrap:wrap}
+.loop-frame{position:relative;border:3px solid rgba(56,189,248,.45);border-radius:18px;background:radial-gradient(rgba(148,163,184,.1) 1px,transparent 1px),#090f1d;background-size:20px 20px;padding:1rem;display:flex;flex-direction:column;gap:.85rem}
+.loop-hdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;font:700 .72rem 'JetBrains Mono',monospace;color:#67e8f9}
+.wire-flow{position:relative;height:28px;display:flex;align-items:center;overflow:hidden;border-radius:8px;background:rgba(6,10,20,.65);border:1px solid rgba(148,163,184,.14);padding:0 .65rem;gap:.7rem;font:600 .66rem 'JetBrains Mono',monospace}
+.w-line{flex:1;height:4px;border-radius:99px;position:relative;overflow:hidden}
+.w-dot{position:absolute;top:-3px;width:10px;height:10px;border-radius:50%;background:#fef08a;box-shadow:0 0 10px #facc15;opacity:0}
+.w-dot.fire{animation:travel .28s linear}
+@keyframes travel{from{left:0%;opacity:1}to{left:98%;opacity:0}}
+.seq-wrap{overflow-x:auto}
+.seq-grid{min-width:560px;display:flex;flex-direction:column;gap:.45rem;border:2px solid rgba(251,146,60,.45);border-radius:12px;padding:.75rem;background:rgba(15,23,42,.62)}
+.seq-row{display:grid;grid-template-columns:138px repeat(8,1fr);gap:.38rem;align-items:center}
+.trk-lbl{font:700 .72rem 'JetBrains Mono',monospace;display:flex;flex-direction:column}
+.trk-lbl small{font-size:.6rem;color:var(--muted)}
+.step{height:40px;border-radius:9px;border:1.5px solid rgba(148,163,184,.2);background:#0b1222;font:700 .68rem 'JetBrains Mono',monospace;color:#64748b;transition:transform .08s,background .1s,border-color .1s}
+.step.on[data-t="0"]{background:rgba(251,146,60,.28);border-color:var(--dbl);color:#ffedd5}
+.step.on[data-t="1"]{background:rgba(96,165,250,.28);border-color:var(--i32);color:#dbeafe}
+.step.on[data-t="2"]{background:rgba(34,197,94,.28);border-color:var(--bool);color:#dcfce7}
+.step.on[data-t="3"]{background:rgba(250,204,21,.28);border-color:var(--warn);color:#fef9c3}
+.step.cur{box-shadow:0 0 0 2px #fff,0 0 14px rgba(34,211,238,.65);transform:scale(1.04)}
+.bottom-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:.85rem}
+@media(max-width:860px){.bottom-grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.85rem 1rem;display:flex;flex-direction:column;gap:.55rem}
+.card h3{font:700 .92rem 'Space Grotesk',sans-serif}
+canvas#scopeCv{width:100%;height:130px;display:block;border-radius:10px;border:1px solid rgba(34,211,238,.3);background:#050912}
+.legend{display:flex;gap:.7rem;flex-wrap:wrap;font:600 .68rem 'JetBrains Mono',monospace;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic">♪G</div>
+    <div><b>LabVIEW Dataflow Beat &amp; Synth</b><small>WHILE LOOP · FOR LOOP · WAVEFORM CHART</small></div>
+  </div>
+  <button type="button" class="btn play" id="btnPlay">▶ Run VI</button>
+  <button type="button" class="btn bulb on" id="btnBulb">💡 Highlight</button>
+  <button type="button" class="btn" id="btnClear">↺ Clear Grid</button>
+  <div class="spacer"></div>
+  <a href="fun.html" class="btn">🎮 Arcade</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <div class="controls-bar">
+    <div class="ctrl-grp">
+      <span>BPM:</span>
+      <input type="range" id="bpmRange" min="70" max="160" value="116" />
+      <b id="bpmVal" style="color:var(--warn);min-width:34px">116</b>
+    </div>
+    <div class="ctrl-grp">
+      <span>Case Scale:</span>
+      <select id="scaleSel">
+        <option value="pent">Pentatonic (Clean)</option>
+        <option value="synth">Synthwave Minor</option>
+        <option value="major">Major Uplift</option>
+        <option value="carnatic">Carnatic Mayamalavagowla</option>
+      </select>
+    </div>
+    <div class="spacer"></div>
+    <div class="presets">
+      <button type="button" class="btn" data-p="isro">🚀 ISRO Synthwave</button>
+      <button type="button" class="btn" data-p="lofi">☕ Coffee Lo-Fi</button>
+      <button type="button" class="btn" data-p="hv">⚡ 5 kV Techno</button>
+      <button type="button" class="btn" data-p="raga">🪔 Dataflow Raga</button>
+    </div>
+  </div>
+
+  <section class="loop-frame">
+    <div class="loop-hdr">
+      <span>🔄 OUTER WHILE LOOP · Wait Until Next ms Multiple = <span id="waitMs">259</span> ms</span>
+      <span>ITERATION <b id="iterTxt" style="color:#facc15">i = 0</b> · STEP <b id="stepTxt" style="color:#34d399">1 / 8</b></span>
+    </div>
+
+    <div class="wire-flow">
+      <span style="color:var(--dbl)">DBL Lead</span>
+      <div class="w-line" style="background:rgba(251,146,60,.35)"><div class="w-dot" id="dot0"></div></div>
+      <span style="color:var(--i32)">I32 Bass</span>
+      <div class="w-line" style="background:rgba(96,165,250,.35)"><div class="w-dot" id="dot1"></div></div>
+      <span style="color:var(--bool)">BOOL Relay</span>
+      <div class="w-line" style="background:rgba(34,197,94,.35)"><div class="w-dot" id="dot2"></div></div>
+    </div>
+
+    <div class="seq-wrap">
+      <div class="seq-grid" id="seqGrid"></div>
+    </div>
+
+    <div class="legend">
+      <span>Click any cell to toggle notes · Data flows left→right like an auto-indexing For Loop!</span>
+      <span><b style="color:var(--dbl)">●</b> DBL Freq (Hz)</span>
+      <span><b style="color:var(--i32)">●</b> I32 Bass</span>
+      <span><b style="color:var(--bool)">●</b> Bool Contactor</span>
+      <span><b style="color:var(--warn)">●</b> Bool Relay Hat</span>
+    </div>
+  </section>
+
+  <div class="bottom-grid">
+    <div class="card">
+      <h3>📊 Live Waveform Chart (Web Audio AnalyserNode)</h3>
+      <canvas id="scopeCv" width="760" height="130"></canvas>
+    </div>
+    <div class="card">
+      <h3>💡 Why This Teaches Dataflow in 5 Seconds</h3>
+      <p style="font-size:.82rem;color:#cbd5e1;line-height:1.5">Every beat executes one deterministic <b>LabVIEW loop iteration</b>: the BPM slider sets <code>Wait Until Next ms Multiple</code>, the auto-indexing <b>For Loop</b> reads column <code>i mod 8</code>, the <b>Case Structure</b> picks the musical scale array, and glowing <b>Highlight Execution</b> tokens fire down color-coded <code>DBL / I32 / BOOL</code> wires straight into the live oscilloscope.</p>
+      <div id="noteReadout" style="font:700 .76rem 'JetBrains Mono',monospace;color:var(--c1)">Press Run VI to initialize Web Audio Synth!</div>
+    </div>
+  </div>
+</main>
+
+<script>
+const SCALES = {
+  pent:     [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25],
+  synth:    [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 493.88, 523.25],
+  major:    [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25],
+  carnatic: [261.63, 277.18, 329.63, 349.23, 392.00, 415.30, 493.88, 523.25]
+};
+const PRESETS = {
+  isro: { bpm:120, scale:'synth', grid:[
+    [1,0,1,0,0,1,0,1],
+    [1,0,0,1,1,0,0,0],
+    [1,0,0,0,1,0,0,0],
+    [0,1,0,1,0,1,1,1]
+  ]},
+  lofi: { bpm:82, scale:'pent', grid:[
+    [1,0,0,1,0,0,1,0],
+    [1,0,0,0,0,1,0,0],
+    [1,0,0,0,1,0,1,0],
+    [0,0,1,0,0,1,0,1]
+  ]},
+  hv: { bpm:138, scale:'synth', grid:[
+    [1,1,0,1,1,0,1,0],
+    [1,0,1,0,1,0,1,1],
+    [1,0,1,0,1,0,1,0],
+    [1,1,1,1,1,1,1,1]
+  ]},
+  raga: { bpm:108, scale:'carnatic', grid:[
+    [1,0,1,1,0,1,1,0],
+    [1,0,0,0,1,0,0,0],
+    [1,0,0,1,0,0,1,0],
+    [0,1,0,1,0,1,0,1]
+  ]}
+};
+const TRACKS = [
+  { name:'Synth Lead', sub:'DBL · Hz Tone', col:'#fb923c' },
+  { name:'Bass Line',  sub:'I32 · Sub Osc', col:'#60a5fa' },
+  { name:'5 kV Kick',  sub:'BOOL · Contactor', col:'#22c55e' },
+  { name:'Relay Hat',  sub:'BOOL · Click', col:'#facc15' }
+];
+
+let grid = PRESETS.isro.grid.map(r => r.slice());
+let bpm = 120;
+let playing = false;
+let highlight = true;
+let step = 0;
+let iter = 0;
+let timerId = null;
+let audioCtx = null;
+let analyser = null;
+let rafId = null;
+let runs = 0;
+try { runs = parseInt(localStorage.getItem('ks_arcade_lvsynth') || '0', 10) || 0; } catch (e) {}
+
+const $ = id => document.getElementById(id);
+
+function ensureAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 1024;
+    analyser.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playTone(freq, dur, type, vol) {
+  if (!audioCtx || !analyser) return;
+  const now = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, now);
+  g.gain.setValueAtTime(vol, now);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  o.connect(g); g.connect(analyser);
+  o.start(now); o.stop(now + dur);
+}
+function playKick() {
+  if (!audioCtx || !analyser) return;
+  const now = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.frequency.setValueAtTime(140, now);
+  o.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+  g.gain.setValueAtTime(0.28, now);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+  o.connect(g); g.connect(analyser);
+  o.start(now); o.stop(now + 0.17);
+}
+function playHat() {
+  if (!audioCtx || !analyser) return;
+  const len = Math.floor(audioCtx.sampleRate * 0.045);
+  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = audioCtx.createBufferSource(), g = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
+  f.type = 'highpass'; f.frequency.value = 6000;
+  g.gain.value = 0.09;
+  src.buffer = buf; src.connect(f); f.connect(g); g.connect(analyser);
+  src.start();
+}
+
+function pulseDot(id) {
+  if (!highlight) return;
+  const el = $(id);
+  if (!el) return;
+  el.classList.remove('fire');
+  void el.offsetWidth;
+  el.classList.add('fire');
+}
+
+function tick() {
+  const sc = SCALES[$('scaleSel').value];
+  const fLead = sc[step % sc.length];
+  let fired = [];
+  if (grid[0][step]) { playTone(fLead, 0.22, 'triangle', 0.13); pulseDot('dot0'); fired.push(`Lead ${Math.round(fLead)}Hz`); }
+  if (grid[1][step]) { playTone(fLead / 2, 0.24, 'sawtooth', 0.07); pulseDot('dot1'); fired.push(`Bass ${Math.round(fLead/2)}Hz`); }
+  if (grid[2][step]) { playKick(); pulseDot('dot2'); fired.push('Kick'); }
+  if (grid[3][step]) { playHat(); fired.push('Relay'); }
+  document.querySelectorAll('.step').forEach(el => {
+    el.classList.toggle('cur', parseInt(el.dataset.s, 10) === step);
+  });
+  $('iterTxt').textContent = `i = ${iter}`;
+  $('stepTxt').textContent = `${step + 1} / 8`;
+  $('noteReadout').textContent = fired.length ? `Active Wires: ${fired.join(' · ')}` : 'Idle step (all FALSE / 0)';
+  step = (step + 1) % 8;
+  iter++;
+}
+
+function drawScope() {
+  const cv = $('scopeCv'), ctx = cv.getContext('2d');
+  ctx.fillStyle = '#050912'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = 'rgba(148,163,184,.14)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, cv.height / 2); ctx.lineTo(cv.width, cv.height / 2); ctx.stroke();
+  if (analyser && playing) {
+    const arr = new Uint8Array(analyser.fftSize);
+    analyser.getByteTimeDomainData(arr);
+    ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let i = 0; i < arr.length; i++) {
+      const x = (i / (arr.length - 1)) * cv.width;
+      const y = (arr[i] / 255) * cv.height;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  if (playing) rafId = requestAnimationFrame(drawScope);
+}
+
+function startStop(forcePlay) {
+  if (typeof forcePlay === 'boolean') playing = forcePlay;
+  else playing = !playing;
+  clearInterval(timerId);
+  cancelAnimationFrame(rafId);
+  $('btnPlay').textContent = playing ? '⏹ Stop VI' : '▶ Run VI';
+  $('btnPlay').classList.toggle('on', playing);
+  if (playing) {
+    ensureAudio();
+    runs++;
+    try { localStorage.setItem('ks_arcade_lvsynth', String(runs)); } catch (e) {}
+    const ms = Math.round(60000 / bpm / 2);
+    $('waitMs').textContent = String(ms);
+    tick();
+    timerId = setInterval(tick, ms);
+    drawScope();
+  } else {
+    document.querySelectorAll('.step.cur').forEach(el => el.classList.remove('cur'));
+  }
+}
+
+function renderGrid() {
+  $('seqGrid').innerHTML = TRACKS.map((t, ti) => `
+    <div class="seq-row">
+      <div class="trk-lbl" style="color:${t.col}"><span>${t.name}</span><small>${t.sub}</small></div>
+      ${Array.from({ length: 8 }, (_, si) =>
+        `<button type="button" class="step ${grid[ti][si] ? 'on' : ''}" data-t="${ti}" data-s="${si}">${grid[ti][si] ? 'ON' : si + 1}</button>`
+      ).join('')}
+    </div>`).join('');
+  $('seqGrid').querySelectorAll('.step').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = parseInt(btn.dataset.t, 10), s = parseInt(btn.dataset.s, 10);
+      grid[t][s] = grid[t][s] ? 0 : 1;
+      btn.classList.toggle('on', !!grid[t][s]);
+      btn.textContent = grid[t][s] ? 'ON' : s + 1;
+    });
+  });
+}
+
+function loadPreset(key) {
+  const p = PRESETS[key];
+  if (!p) return;
+  bpm = p.bpm;
+  $('bpmRange').value = String(bpm);
+  $('bpmVal').textContent = String(bpm);
+  $('waitMs').textContent = String(Math.round(60000 / bpm / 2));
+  $('scaleSel').value = p.scale;
+  grid = p.grid.map(r => r.slice());
+  renderGrid();
+  if (playing) startStop(true);
+}
+
+$('btnPlay').addEventListener('click', () => startStop());
+$('btnBulb').addEventListener('click', () => {
+  highlight = !highlight;
+  $('btnBulb').classList.toggle('on', highlight);
+});
+$('btnClear').addEventListener('click', () => { grid = TRACKS.map(() => Array(8).fill(0)); renderGrid(); });
+$('bpmRange').addEventListener('input', e => {
+  bpm = parseInt(e.target.value, 10);
+  $('bpmVal').textContent = String(bpm);
+  $('waitMs').textContent = String(Math.round(60000 / bpm / 2));
+  if (playing) startStop(true);
+});
+document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => loadPreset(b.dataset.p)));
+
+loadPreset('isro');
+drawScope();
+</script>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LabVIEW 32×32 Icon Editor &amp; 4-2-2-4 Connector Pane Studio | Kiran Shivakumar</title>
+<meta name="description" content="Faithful browser LabVIEW 32×32 pixel VI Icon Editor with header banner presets, industrial glyph stamps, 4-2-2-4 Connector Pane pin assigner, PNG export, and SubVI spec Markdown generator." />
+<link rel="canonical" href="https://kiranshivakumar.com/lv-icon.html" />
+<meta property="og:title" content="LabVIEW 32×32 Icon Editor & 4-2-2-4 Connector Pane Studio" />
+<meta property="og:url" content="https://kiranshivakumar.com/lv-icon.html" />
+<meta name="theme-color" content="#060a14" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--panel2:#101a32;--border:rgba(148,163,184,.18);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--ok:#34d399;--warn:#facc15}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 80% 5%,rgba(192,132,252,.09),transparent 36%),var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.45rem .65rem;flex-wrap:wrap;padding:.6rem 1rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.55rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#a855f7,#22d3ee);color:#fff;display:grid;place-items:center;font:800 .9rem 'JetBrains Mono',monospace}
+.brand b{font-family:'Space Grotesk';font-size:.96rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.6rem;color:#d8b4fe}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .72rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.75rem;font-weight:600;white-space:nowrap;transition:.14s}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.primary{background:linear-gradient(135deg,#0891b2,#a855f7);border:0;color:#fff}
+.btn.active{border-color:var(--warn);background:rgba(250,204,21,.16);color:#fef08a}
+main{max-width:1280px;margin:0 auto;padding:1rem 1rem 3rem;display:grid;grid-template-columns:1.15fr .85fr;gap:.9rem;align-items:start}
+@media(max-width:960px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.card h2{font:700 1rem 'Space Grotesk',sans-serif;display:flex;align-items:center;gap:.45rem;color:#f8fafc}
+.editor-top{display:flex;gap:.9rem;flex-wrap:wrap;align-items:flex-start}
+.canvas-shell{padding:8px;border-radius:12px;background:#060a14;border:1.5px solid rgba(192,132,252,.35);display:inline-block;max-width:100%}
+canvas#pxCanvas{display:block;width:320px;height:320px;max-width:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair;background:#fff}
+@media(max-width:410px){canvas#pxCanvas{width:276px;height:276px}}
+.previews{display:flex;flex-direction:column;gap:.65rem;min-width:150px;flex:1}
+.pv-row{display:flex;align-items:center;gap:.65rem;padding:.55rem .7rem;border-radius:10px;border:1px solid var(--border);background:rgba(6,10,20,.7)}
+.pv-row canvas{image-rendering:pixelated;border:1px solid #475569;background:#fff}
+.pv-row small{font:600 .66rem 'JetBrains Mono',monospace;color:var(--muted);display:block}
+.row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.palette{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+@media(max-width:460px){.palette{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.swatch{height:24px;border-radius:5px;border:2px solid rgba(255,255,255,.16);padding:0}
+.swatch.sel{border-color:#fff;transform:scale(1.1);box-shadow:0 0 0 2px #facc15}
+.inp{height:34px;padding:0 .65rem;border-radius:8px;border:1px solid var(--border);background:#060a14;font-size:.82rem;width:100%}
+.lbl{font:600 .65rem 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:3px}
+.pane-box{display:grid;grid-template-columns:56px 1fr 56px;grid-template-rows:34px 1fr 34px;gap:4px;max-width:300px;width:100%;margin:.2rem auto;background:#060a14;padding:8px;border-radius:12px;border:1.5px solid rgba(56,189,248,.3)}
+.pane-center{grid-column:2;grid-row:2;display:grid;place-items:center;border:1px solid #334155;border-radius:4px;background:#0f172a;padding:6px}
+.pane-center canvas{width:64px;height:64px;image-rendering:pixelated;border:1px solid #64748b}
+.pane-left{grid-column:1;grid-row:1 / 4;display:flex;flex-direction:column;gap:4px;justify-content:space-between}
+.pane-right{grid-column:3;grid-row:1 / 4;display:flex;flex-direction:column;gap:4px;justify-content:space-between}
+.pane-top{grid-column:2;grid-row:1;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pane-bot{grid-column:2;grid-row:3;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pin-btn{min-height:28px;border-radius:5px;border:1.5px solid rgba(148,163,184,.35);background:#1e293b;font:700 .6rem 'JetBrains Mono',monospace;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
+.pin-btn.sel{box-shadow:0 0 0 2px #facc15;border-color:#fff!important}
+.pin-form{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+@media(max-width:460px){.pin-form{grid-template-columns:1fr}}
+pre.spec{background:#060a14;border:1px solid var(--border);border-radius:10px;padding:.7rem;font:500 .7rem 'JetBrains Mono',monospace;color:#cbd5e1;overflow-x:auto;max-height:210px;white-space:pre}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic">32²</div>
+    <div><b>VI Icon &amp; Connector Studio</b><small>LABVIEW 32×32 PIXEL EDITOR · 4-2-2-4 PANE</small></div>
+  </div>
+  <button type="button" class="btn primary" id="btnDl32">⬇ 32×32 PNG</button>
+  <button type="button" class="btn" id="btnDl256">⬇ 256×256 PNG</button>
+  <button type="button" class="btn" id="btnCopySpec">📋 Copy Spec MD</button>
+  <div class="spacer"></div>
+  <a href="fun.html" class="btn">🎮 Arcade</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <section class="card">
+    <h2>🎨 32×32 Pixel VI Icon Canvas</h2>
+    <div class="row">
+      <button type="button" class="btn active" data-tool="pencil">✏️ Pencil</button>
+      <button type="button" class="btn" data-tool="fill">🪣 Fill</button>
+      <button type="button" class="btn" data-tool="erase">🧽 Eraser</button>
+      <button type="button" class="btn" data-tool="pick">💧 Pick</button>
+      <button type="button" class="btn" id="btnUndo">↶ Undo</button>
+      <button type="button" class="btn" id="btnGrid">▦ Grid ON</button>
+      <button type="button" class="btn" id="btnClear">↺ Clear</button>
+    </div>
+
+    <div class="editor-top">
+      <div class="canvas-shell">
+        <canvas id="pxCanvas" width="320" height="320"></canvas>
+      </div>
+      <div class="previews">
+        <div class="pv-row">
+          <canvas id="pv32" width="32" height="32"></canvas>
+          <div><b>1× Native VI Icon</b><small>32×32 px (Block Diagram)</small></div>
+        </div>
+        <div class="pv-row">
+          <canvas id="pv64" width="64" height="64"></canvas>
+          <div><b>2× Palette Preview</b><small>64×64 px crisp nearest-neighbor</small></div>
+        </div>
+        <div>
+          <span class="lbl">Banner Header Text (3×5 Pixel Font)</span>
+          <div style="display:flex;gap:.4rem">
+            <input id="bannerTxt" class="inp" maxlength="6" value="DAQ" placeholder="DAQ / VISA" />
+            <button type="button" class="btn primary" id="btnStampBanner">Stamp</button>
+          </div>
+        </div>
+        <div>
+          <span class="lbl">Banner Color Theme</span>
+          <div class="row" id="themeRow"></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <span class="lbl">NI LabVIEW Color Palette</span>
+      <div class="palette" id="palette"></div>
+    </div>
+
+    <div>
+      <span class="lbl">Industrial Glyph Stamps (Lower 23 px Area)</span>
+      <div class="row" id="glyphRow"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🔌 4-2-2-4 SubVI Connector Pane</h2>
+    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+      <input id="viName" class="inp" style="flex:1;min-width:160px" value="Read_Chamber_AI.vi" placeholder="SubVI filename.vi" />
+      <button type="button" class="btn" id="btnResetPane">Standard NI Layout</button>
+    </div>
+
+    <div class="pane-box">
+      <div class="pane-left" id="paneL"></div>
+      <div class="pane-top" id="paneT"></div>
+      <div class="pane-center"><canvas id="pvPane" width="64" height="64"></canvas></div>
+      <div class="pane-bot" id="paneB"></div>
+      <div class="pane-right" id="paneR"></div>
+    </div>
+
+    <div class="pin-form">
+      <div>
+        <span class="lbl">Selected Terminal Name</span>
+        <input id="pinName" class="inp" placeholder="e.g. DAQmx Task In" />
+      </div>
+      <div>
+        <span class="lbl">LabVIEW Wire Data Type</span>
+        <select id="pinType" class="inp">
+          <option value="none">— Unassigned —</option>
+          <option value="err">Error Cluster (Gold)</option>
+          <option value="ref">VISA / DAQmx Refnum (Purple)</option>
+          <option value="dbl">DBL Double Float (Orange)</option>
+          <option value="i32">I32 Integer (Blue)</option>
+          <option value="bool">Boolean (Green)</option>
+          <option value="str">String / SCPI (Pink)</option>
+          <option value="clu">Cluster / TypeDef (Brown)</option>
+          <option value="path">File Path (Teal)</option>
+        </select>
+      </div>
+      <div>
+        <span class="lbl">Connection Requirement</span>
+        <select id="pinReq" class="inp">
+          <option value="Required">Required (Bold)</option>
+          <option value="Recommended">Recommended</option>
+          <option value="Optional">Optional</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end">
+        <button type="button" class="btn primary" style="width:100%;justify-content:center" id="btnApplyPin">✓ Update Terminal</button>
+      </div>
+    </div>
+
+    <div>
+      <span class="lbl">Generated SubVI Specification (Markdown)</span>
+      <pre class="spec" id="specOut"></pre>
+    </div>
+    <div id="statusMsg" style="font:600 .74rem 'JetBrains Mono',monospace;color:var(--ok);min-height:1rem"></div>
+  </section>
+</main>
+
+<script>
+const PALETTE = [
+  '#0f172a','#1e293b','#475569','#94a3b8','#e2e8f0','#ffffff','#facc15','#f59e0b','#f97316','#ea580c',
+  '#ef4444','#dc2626','#be123c','#ec4899','#d946ef','#a855f7','#7c3aed','#4f46e5','#2563eb','#0284c7',
+  '#06b6d4','#22d3ee','#14b8a6','#10b981','#22c55e','#84cc16','#fef08a','#bae6fd','#e9d5ff','#fecdd3'
+];
+const THEMES = [
+  { name:'NI Yellow', bg:'#facc15', fg:'#0f172a' },
+  { name:'DAQ Cyan',  bg:'#06b6d4', fg:'#06202b' },
+  { name:'VISA Purp', bg:'#a855f7', fg:'#ffffff' },
+  { name:'PLC Red',   bg:'#ef4444', fg:'#ffffff' },
+  { name:'AI Green',  bg:'#10b981', fg:'#052e23' },
+  { name:'ERR Gold',  bg:'#eab308', fg:'#1c1917' }
+];
+const TYPE_COL = {
+  none:'#334155', err:'#eab308', ref:'#c084fc', dbl:'#fb923c',
+  i32:'#3b82f6', bool:'#22c55e', str:'#f472b6', clu:'#b45309', path:'#14b8a6'
+};
+// Compact 3x5 bitmap font
+const FONT35 = {
+  A:['010','101','111','101','101'], B:['110','101','110','101','110'], C:['011','100','100','100','011'],
+  D:['110','101','101','101','110'], E:['111','100','110','100','111'], F:['111','100','110','100','100'],
+  G:['011','100','101','101','011'], H:['101','101','111','101','101'], I:['111','010','010','010','111'],
+  J:['001','001','001','101','010'], K:['101','101','110','101','101'], L:['100','100','100','100','111'],
+  M:['101','111','111','101','101'], N:['101','111','111','111','101'], O:['010','101','101','101','010'],
+  P:['110','101','110','100','100'], Q:['010','101','101','111','011'], R:['110','101','110','101','101'],
+  S:['011','100','010','001','110'], T:['111','010','010','010','010'], U:['101','101','101','101','111'],
+  V:['101','101','101','010','010'], W:['101','101','111','111','101'], X:['101','101','010','101','101'],
+  Y:['101','101','010','010','010'], Z:['111','001','010','100','111'],
+  '0':['111','101','101','101','111'],'1':['010','110','010','010','111'],'2':['111','001','111','100','111'],
+  '3':['111','001','111','001','111'],'4':['101','101','111','001','001'],'5':['111','100','111','001','111'],
+  '6':['111','100','111','101','111'],'7':['111','001','010','010','010'],'8':['111','101','111','101','111'],
+  '9':['111','101','111','001','111'],'-':['000','000','111','000','000'],'_':['000','000','000','000','111'],
+  ' ':['000','000','000','000','000']
+};
+
+const GLYPHS = {
+  sine:   (set) => { for (let x=4; x<28; x++) { const y = Math.round(20 - Math.sin((x-4)/24*Math.PI*2)*5.5); set(x,y,'#0284c7'); set(x,y+1,'#22d3ee'); } },
+  bolt:   (set) => { const pts=[[17,12],[14,19],[18,19],[14,27],[19,18],[15,18],[18,12]]; for(let i=0;i<pts.length-1;i++){ drawLine(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],'#f59e0b',set); } drawLine(16,14,15,20,'#facc15',set); },
+  gear:   (set) => { for(let y=13;y<=26;y++)for(let x=9;x<=22;x++){ const dx=x-15.5,dy=y-19.5,d=Math.hypot(dx,dy); if(d>=3&&d<=6)set(x,y,'#475569'); if(d>6&&d<=7.2&&(Math.abs(dx)<1.8||Math.abs(dy)<1.8||Math.abs(Math.abs(dx)-Math.abs(dy))<1.5))set(x,y,'#1e293b'); } },
+  plug:   (set) => { for(let y=14;y<=23;y++)for(let x=10;x<=21;x++)if(x===10||x===21||y===14||y===23)set(x,y,'#7c3aed'); set(13,17,'#0f172a');set(16,17,'#0f172a');set(19,17,'#0f172a');set(14,20,'#0f172a');set(17,20,'#0f172a'); for(let y=24;y<=28;y++)set(15,y,'#7c3aed'); },
+  errTri: (set) => { for(let r=0;r<12;r++)for(let c=-r;c<=r;c++){ const x=16+Math.round(c*0.65), y=13+r; set(x,y, r===11||Math.abs(c)>=r-1?'#b45309':'#facc15'); } for(let y=16;y<=20;y++)set(16,y,'#0f172a'); set(16,22,'#0f172a'); },
+  lock:   (set) => { for(let x=12;x<=19;x++)for(let y=19;y<=27;y++)set(x,y,'#dc2626'); for(let x=13;x<=18;x++){ set(x,14,'#475569'); } for(let y=14;y<=18;y++){ set(13,y,'#475569'); set(18,y,'#475569'); } set(15,22,'#fff'); set(16,22,'#fff'); set(15,24,'#fff'); },
+  disk:   (set) => { for(let x=9;x<=22;x++)for(let y=12;y<=27;y++)set(x,y, (x===9||x===22||y===12||y===27)?'#0f172a':'#2563eb'); for(let x=12;x<=19;x++)for(let y=13;y<=17;y++)set(x,y,'#e2e8f0'); for(let x=11;x<=20;x++)for(let y=21;y<=26;y++)set(x,y,'#f8fafc'); },
+  scope:  (set) => { for(let x=8;x<=23;x++)for(let y=13;y<=26;y++)set(x,y,(x===8||x===23||y===13||y===26)?'#0f172a':'#06202b'); for(let x=9;x<=22;x++){ const y = x%5<2?17:22; set(x,y,'#22d3ee'); } }
+};
+
+function drawLine(x0,y0,x1,y1,col,set) {
+  let dx=Math.abs(x1-x0), sx=x0<x1?1:-1, dy=-Math.abs(y1-y0), sy=y0<y1?1:-1, err=dx+dy;
+  for(;;){ set(x0,y0,col); if(x0===x1&&y0===y1)break; const e2=2*err; if(e2>=dy){err+=dy;x0+=sx;} if(e2<=dx){err+=dx;y0+=sy;} }
+}
+
+let pixels = Array.from({ length: 32 * 32 }, () => '#ffffff');
+let undoStack = [];
+let tool = 'pencil';
+let color = '#0284c7';
+let showGrid = true;
+let activeTheme = THEMES[1];
+let drawing = false;
+let selectedPin = 'L3';
+let exportsCount = 0;
+try { exportsCount = parseInt(localStorage.getItem('ks_arcade_icon') || '0', 10) || 0; } catch (e) {}
+
+const STANDARD_PINS = {
+  L0:{side:'L',name:'DAQmx Task In',type:'ref',req:'Required'},
+  L1:{side:'L',name:'Sample Rate (Hz)',type:'dbl',req:'Recommended'},
+  L2:{side:'L',name:'Channel List',type:'str',req:'Optional'},
+  L3:{side:'L',name:'Error In',type:'err',req:'Recommended'},
+  T0:{side:'T',name:'Timeout (ms)',type:'i32',req:'Optional'},
+  T1:{side:'T',name:'',type:'none',req:'Optional'},
+  B0:{side:'B',name:'Config Path',type:'path',req:'Optional'},
+  B1:{side:'B',name:'',type:'none',req:'Optional'},
+  R0:{side:'R',name:'Task Out',type:'ref',req:'Recommended'},
+  R1:{side:'R',name:'Voltage (V)',type:'dbl',req:'Recommended'},
+  R2:{side:'R',name:'Alarm Triggered?',type:'bool',req:'Optional'},
+  R3:{side:'R',name:'Error Out',type:'err',req:'Recommended'}
+};
+let pins = JSON.parse(JSON.stringify(STANDARD_PINS));
+
+const $ = id => document.getElementById(id);
+const pxCanvas = $('pxCanvas'), pctx = pxCanvas.getContext('2d');
+const pv32 = $('pv32').getContext('2d'), pv64 = $('pv64').getContext('2d'), pvPane = $('pvPane').getContext('2d');
+
+function pushUndo() {
+  undoStack.push(pixels.slice());
+  if (undoStack.length > 25) undoStack.shift();
+}
+
+function setPx(x, y, c) {
+  if (x < 0 || x >= 32 || y < 0 || y >= 32) return;
+  pixels[y * 32 + x] = c;
+}
+
+function drawFrameAndClearLower(theme) {
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    if (x === 0 || x === 31 || y === 0 || y === 31) setPx(x, y, '#0f172a');
+    else if (y <= 9) setPx(x, y, theme.bg);
+    else if (y === 10) setPx(x, y, '#0f172a');
+    else setPx(x, y, '#ffffff');
+  }
+}
+
+function stampBannerText(txt, theme) {
+  for (let y = 1; y <= 9; y++) for (let x = 1; x <= 30; x++) setPx(x, y, theme.bg);
+  for (let x = 0; x < 32; x++) { setPx(x, 0, '#0f172a'); setPx(x, 10, '#0f172a'); }
+  for (let y = 0; y <= 10; y++) { setPx(0, y, '#0f172a'); setPx(31, y, '#0f172a'); }
+  const clean = (txt || 'VI').toUpperCase().replace(/[^A-Z0-9\-_ ]/g, '').slice(0, 6);
+  const w = clean.length * 4 - 1;
+  let ox = Math.max(2, Math.floor((32 - w) / 2));
+  for (const ch of clean) {
+    const g = FONT35[ch] || FONT35[' '];
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) {
+      if (g[r][c] === '1') setPx(ox + c, 3 + r, theme.fg);
+    }
+    ox += 4;
+  }
+}
+
+function clearLowerArea() {
+  for (let y = 11; y <= 30; y++) for (let x = 1; x <= 30; x++) setPx(x, y, '#ffffff');
+}
+
+function floodFill(sx, sy, targetCol, newCol) {
+  if (targetCol === newCol) return;
+  const stack = [[sx, sy]];
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    if (x < 0 || x >= 32 || y < 0 || y >= 32) continue;
+    if (pixels[y * 32 + x] !== targetCol) continue;
+    pixels[y * 32 + x] = newCol;
+    stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+  }
+}
+
+function renderAll() {
+  const s = 10;
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    const c = pixels[y * 32 + x];
+    pctx.fillStyle = c;
+    pctx.fillRect(x * s, y * s, s, s);
+    pv32.fillStyle = c;
+    pv32.fillRect(x, y, 1, 1);
+    pv64.fillStyle = c;
+    pv64.fillRect(x * 2, y * 2, 2, 2);
+    pvPane.fillStyle = c;
+    pvPane.fillRect(x * 2, y * 2, 2, 2);
+  }
+  if (showGrid) {
+    pctx.strokeStyle = 'rgba(15,23,42,.18)';
+    pctx.lineWidth = 1;
+    for (let i = 0; i <= 32; i++) {
+      pctx.beginPath(); pctx.moveTo(i*s, 0); pctx.lineTo(i*s, 320); pctx.stroke();
+      pctx.beginPath(); pctx.moveTo(0, i*s); pctx.lineTo(320, i*s); pctx.stroke();
+    }
+  }
+}
+
+function applyToolAt(ev) {
+  const rect = pxCanvas.getBoundingClientRect();
+  const x = Math.floor(((ev.clientX - rect.left) / rect.width) * 32);
+  const y = Math.floor(((ev.clientY - rect.top) / rect.height) * 32);
+  if (x < 0 || x >= 32 || y < 0 || y >= 32) return;
+  if (tool === 'pencil') setPx(x, y, color);
+  else if (tool === 'erase') setPx(x, y, '#ffffff');
+  else if (tool === 'fill') floodFill(x, y, pixels[y * 32 + x], color);
+  else if (tool === 'pick') { color = pixels[y * 32 + x]; renderPalette(); tool = 'pencil'; updateToolBtns(); }
+  renderAll();
+}
+
+function updateToolBtns() {
+  document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+}
+
+pxCanvas.addEventListener('pointerdown', e => { pushUndo(); drawing = true; applyToolAt(e); });
+pxCanvas.addEventListener('pointermove', e => { if (drawing && (tool === 'pencil' || tool === 'erase')) applyToolAt(e); });
+window.addEventListener('pointerup', () => { drawing = false; });
+
+document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { tool = b.dataset.tool; updateToolBtns(); }));
+$('btnUndo').addEventListener('click', () => { if (undoStack.length) { pixels = undoStack.pop(); renderAll(); } });
+$('btnGrid').addEventListener('click', () => { showGrid = !showGrid; $('btnGrid').textContent = showGrid ? '▦ Grid ON' : '▦ Grid OFF'; renderAll(); });
+$('btnClear').addEventListener('click', () => { pushUndo(); drawFrameAndClearLower(activeTheme); stampBannerText($('bannerTxt').value, activeTheme); renderAll(); });
+$('btnStampBanner').addEventListener('click', () => { pushUndo(); stampBannerText($('bannerTxt').value, activeTheme); renderAll(); });
+
+function renderPalette() {
+  $('palette').innerHTML = PALETTE.map(c =>
+    `<button type="button" class="swatch ${c === color ? 'sel' : ''}" style="background:${c}" title="${c}" onclick="pickColor('${c}')"></button>`
+  ).join('');
+}
+window.pickColor = c => { color = c; renderPalette(); };
+
+function renderThemes() {
+  $('themeRow').innerHTML = THEMES.map((t, i) =>
+    `<button type="button" class="btn" style="background:${t.bg};color:${t.fg};border-color:rgba(0,0,0,.25);height:26px;font-size:.68rem;padding:0 .5rem" onclick="applyTheme(${i})">${t.name}</button>`
+  ).join('');
+}
+window.applyTheme = i => { pushUndo(); activeTheme = THEMES[i]; stampBannerText($('bannerTxt').value, activeTheme); renderAll(); };
+
+function renderGlyphs() {
+  const names = { sine:'〜 Sine', bolt:'⚡ 5 kV Bolt', gear:'⚙ Gear', plug:'🔌 VISA', errTri:'⚠ Error', lock:'🔒 Interlock', disk:'💾 TDMS', scope:'〰 Scope' };
+  $('glyphRow').innerHTML = Object.keys(GLYPHS).map(k =>
+    `<button type="button" class="btn" onclick="stampGlyph('${k}')">${names[k]}</button>`
+  ).join('');
+}
+window.stampGlyph = k => { pushUndo(); clearLowerArea(); GLYPHS[k](setPx); renderAll(); flashStatus(`Stamped glyph: ${k}`); };
+
+function renderPane() {
+  const mk = id => {
+    const p = pins[id];
+    const col = TYPE_COL[p.type] || '#334155';
+    const txtCol = (p.type === 'err' || p.type === 'bool' || p.type === 'dbl') ? '#060a14' : '#f8fafc';
+    const lbl = p.name ? p.name.slice(0, 7) : id;
+    return `<button type="button" class="pin-btn ${selectedPin === id ? 'sel' : ''}" style="background:${col};color:${txtCol};border-color:${p.req==='Required'?'#fff':'rgba(15,23,42,.5)'}" onclick="selectPin('${id}')" title="${id}: ${p.name || 'Unassigned'} (${p.type})">${lbl}</button>`;
+  };
+  $('paneL').innerHTML = ['L0','L1','L2','L3'].map(mk).join('');
+  $('paneT').innerHTML = ['T0','T1'].map(mk).join('');
+  $('paneB').innerHTML = ['B0','B1'].map(mk).join('');
+  $('paneR').innerHTML = ['R0','R1','R2','R3'].map(mk).join('');
+  const sp = pins[selectedPin];
+  $('pinName').value = sp.name;
+  $('pinType').value = sp.type;
+  $('pinReq').value = sp.req;
+  renderSpec();
+}
+window.selectPin = id => { selectedPin = id; renderPane(); };
+
+$('btnApplyPin').addEventListener('click', () => {
+  const p = pins[selectedPin];
+  p.name = $('pinName').value.trim();
+  p.type = $('pinType').value;
+  p.req = $('pinReq').value;
+  renderPane();
+  flashStatus(`Updated terminal ${selectedPin}`);
+});
+
+$('btnResetPane').addEventListener('click', () => {
+  pins = JSON.parse(JSON.stringify(STANDARD_PINS));
+  renderPane();
+  flashStatus('Applied standard NI 4-2-2-4 layout');
+});
+
+$('viName').addEventListener('input', renderSpec);
+
+function buildSpecMd() {
+  const rows = Object.entries(pins).filter(([, p]) => p.type !== 'none' || p.name).map(([id, p]) =>
+    `| \`${id}\` | ${p.side} | ${p.name || '—'} | \`${p.type.toUpperCase()}\` | ${p.req} |`
+  ).join('\n');
+  return `### SubVI Specification: \`${$('viName').value || 'Untitled.vi'}\`\n- **Icon Banner:** \`${$('bannerTxt').value}\` (${activeTheme.name})\n- **Connector Pane:** 4-2-2-4 (NI Standard)\n\n| Pin | Side | Terminal Name | Type | Requirement |\n| :-: | :-: | :--- | :-: | :--- |\n${rows}`;
+}
+function renderSpec() { $('specOut').textContent = buildSpecMd(); }
+
+function downloadPng(scale) {
+  const c = document.createElement('canvas');
+  c.width = 32 * scale; c.height = 32 * scale;
+  const ctx = c.getContext('2d');
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    ctx.fillStyle = pixels[y * 32 + x];
+    ctx.fillRect(x * scale, y * scale, scale, scale);
+  }
+  const a = document.createElement('a');
+  const base = ($('viName').value || 'vi_icon').replace(/\.vi$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_');
+  a.download = `${base}_${32 * scale}px.png`;
+  a.href = c.toDataURL('image/png');
+  a.click();
+  exportsCount++;
+  try { localStorage.setItem('ks_arcade_icon', String(exportsCount)); } catch (e) {}
+  flashStatus(`Exported ${32 * scale}×${32 * scale} PNG!`);
+}
+$('btnDl32').addEventListener('click', () => downloadPng(1));
+$('btnDl256').addEventListener('click', () => downloadPng(8));
+$('btnCopySpec').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(buildSpecMd()); flashStatus('Copied SubVI Spec Markdown!'); }
+  catch (e) { flashStatus('Spec ready below — select & copy.'); }
+});
+
+function flashStatus(msg) {
+  $('statusMsg').textContent = '✓ ' + msg;
+  setTimeout(() => { if ($('statusMsg').textContent === '✓ ' + msg) $('statusMsg').textContent = ''; }, 2400);
+}
+
+// Init
+drawFrameAndClearLower(activeTheme);
+stampBannerText('DAQ', activeTheme);
+GLYPHS.sine(setPx);
+renderPalette();
+renderThemes();
+renderGlyphs();
+renderAll();
+renderPane();
+</script>
+</body>
+</html>

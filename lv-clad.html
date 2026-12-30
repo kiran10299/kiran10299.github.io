@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NI CLAD / CLD Visual Block Diagram Trap Arena | Kiran Shivakumar</title>
+<meta name="description" content="Timed 10-question NI CLAD/CLD practice exam featuring authentic SVG LabVIEW Block Diagram traps with animated Highlight Execution lightbulb trace and downloadable PNG badge." />
+<link rel="canonical" href="https://kiranshivakumar.com/lv-clad.html" />
+<meta property="og:title" content="NI CLAD / CLD Visual Block Diagram Trap Arena" />
+<meta property="og:url" content="https://kiranshivakumar.com/lv-clad.html" />
+<meta name="theme-color" content="#060a14" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--panel2:#101a32;--border:rgba(148,163,184,.18);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--ok:#34d399;--warn:#facc15;--err:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 82% 8%,rgba(56,189,248,.08),transparent 36%),var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.45rem .65rem;flex-wrap:wrap;padding:.6rem 1rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.55rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#0284c7,#facc15);color:#060a14;display:grid;place-items:center;font:800 .88rem 'JetBrains Mono',monospace}
+.brand b{font-family:'Space Grotesk';font-size:.96rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.6rem;color:#bae6fd}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .72rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.75rem;font-weight:600;white-space:nowrap;transition:.14s}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.primary{background:linear-gradient(135deg,#0891b2,#2563eb);border:0;color:#fff}
+.btn.bulb{background:rgba(250,204,21,.16);border-color:var(--warn);color:#fef08a}
+.btn.active{border-color:var(--c1);background:rgba(34,211,238,.16);color:#67e8f9}
+main{max-width:1100px;margin:0 auto;padding:1rem 1rem 3rem;display:flex;flex-direction:column;gap:.85rem}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+@media(max-width:620px){.hud{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:.55rem .75rem}
+.kpi small{display:block;font:600 .6rem 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase}
+.kpi b{font:700 1.05rem 'JetBrains Mono',monospace;color:#fff}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.q-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.q-tag{font:700 .64rem 'JetBrains Mono',monospace;padding:.2rem .55rem;border-radius:999px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.4);color:#67e8f9}
+.q-title{font:700 1.08rem 'Space Grotesk',sans-serif;color:#f8fafc;line-height:1.3}
+.svg-wrap{background:#060a14;border:1.5px solid rgba(56,189,248,.28);border-radius:12px;overflow-x:auto;padding:.45rem}
+svg#diagSvg{display:block;width:100%;min-width:600px;height:auto}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+@media(max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{text-align:left;padding:.72rem .88rem;border-radius:11px;border:1.5px solid var(--border);background:var(--panel2);font-size:.84rem;line-height:1.4;transition:.14s}
+.opt:hover:not(:disabled){border-color:var(--c1);background:rgba(34,211,238,.09)}
+.opt.ok{border-color:var(--ok);background:rgba(16,185,129,.18);color:#d1fae5}
+.opt.bad{border-color:var(--err);background:rgba(244,63,94,.16);color:#fecaca}
+.exp-box{display:none;padding:.8rem .95rem;border-radius:11px;border:1px solid var(--border);background:rgba(6,10,20,.72);font-size:.83rem;line-height:1.5;color:#cbd5e1}
+.exp-box.show{display:block}
+.results{display:none;flex-direction:column;align-items:center;text-align:center;gap:.75rem;padding:1.4rem;border-radius:16px;border:1.5px solid var(--ok);background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(8,145,178,.1))}
+.results.show{display:flex}
+canvas#badgeCv{max-width:100%;height:auto;border-radius:12px;border:1px solid rgba(250,204,21,.4)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic">CLD</div>
+    <div><b>NI CLAD / CLD Trap Arena</b><small>10 VISUAL BLOCK DIAGRAM PUZZLES</small></div>
+  </div>
+  <button type="button" class="btn active" id="btnExam">⏱ 10:00 Exam</button>
+  <button type="button" class="btn" id="btnStudy">📚 Study Mode</button>
+  <button type="button" class="btn" id="btnRestart">↺ Restart</button>
+  <div class="spacer"></div>
+  <a href="fun.html" class="btn">🎮 Arcade</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <div class="hud">
+    <div class="kpi"><small>Question</small><b id="kIdx" style="color:var(--c1)">1 / 10</b></div>
+    <div class="kpi"><small>Score</small><b id="kScore" style="color:var(--ok)">0 / 0</b></div>
+    <div class="kpi"><small>Timer</small><b id="kTimer" style="color:var(--warn)">10:00</b></div>
+    <div class="kpi"><small>Best Score</small><b id="kBest" style="color:#d8b4fe">0 / 10</b></div>
+  </div>
+
+  <section class="card" id="quizCard">
+    <div class="q-head">
+      <span class="q-tag" id="qCat">CLAD · LOOPS</span>
+      <button type="button" class="btn bulb" id="btnBulb" style="display:none">💡 Highlight Execution</button>
+    </div>
+    <div class="q-title" id="qTitle"></div>
+    <div class="svg-wrap"><svg id="diagSvg" viewBox="0 0 700 220"></svg></div>
+    <div class="opts" id="optsBox"></div>
+    <div class="exp-box" id="expBox"></div>
+    <div style="display:flex;justify-content:flex-end;gap:.5rem">
+      <button type="button" class="btn primary" id="btnNext" style="display:none">Next Trap →</button>
+    </div>
+  </section>
+
+  <section class="results" id="resultsBox">
+    <h2 id="resTitle" style="font-family:'Space Grotesk'">Exam Complete</h2>
+    <p id="resSub" style="font-size:.88rem;color:#cbd5e1"></p>
+    <canvas id="badgeCv" width="600" height="220"></canvas>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center">
+      <button type="button" class="btn primary" id="btnDlBadge">⬇ Download PNG Badge</button>
+      <button type="button" class="btn" id="btnRetry">↺ Retake Exam</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const QS = [
+  {
+    cat:'CLAD · FOR LOOP TUNNELS',
+    title:'How many times does this For Loop execute with N = 5 AND an auto-indexed 3-element array wired?',
+    svg:(lit)=>`<rect x="190" y="34" width="320" height="150" rx="10" fill="#101a32" stroke="#38bdf8" stroke-width="2.5"/>
+      <text x="206" y="56" fill="#67e8f9" font-family="JetBrains Mono" font-size="11" font-weight="700">For Loop (N=5 vs [10,20,30])</text>
+      <rect x="65" y="70" width="76" height="32" rx="6" fill="#1e293b" stroke="#60a5fa"/><text x="103" y="90" fill="#fff" font-family="JetBrains Mono" font-size="11" text-anchor="middle">N = 5</text>
+      <line x1="141" y1="86" x2="190" y2="86" stroke="#60a5fa" stroke-width="3"/>
+      <rect x="36" y="124" width="105" height="32" rx="6" fill="#1e293b" stroke="#fb923c"/><text x="88" y="144" fill="#fff" font-family="JetBrains Mono" font-size="10.5" text-anchor="middle">[10, 20, 30]</text>
+      <line x1="141" y1="140" x2="190" y2="140" stroke="#fb923c" stroke-width="4"/>
+      <rect x="184" y="132" width="12" height="16" fill="#fb923c" stroke="#060a14"/>
+      <text x="350" y="120" fill="${lit?'#facc15':'#cbd5e1'}" font-family="JetBrains Mono" font-size="12" text-anchor="middle">${lit?'i = 0 → 1 → 2 (STOP! min(5,3)=3)':'i = ?'}</text>
+      <line x1="510" y1="115" x2="570" y2="115" stroke="#60a5fa" stroke-width="3"/>
+      <rect x="570" y="99" width="90" height="32" rx="6" fill="#1e293b" stroke="#34d399"/><text x="615" y="119" fill="#6ee7b7" font-family="JetBrains Mono" font-size="11" text-anchor="middle">Count?</text>`,
+    opts:['3 iterations (minimum of N and array size)','5 iterations (pads missing elements with 0)','8 iterations (runs N then array)','Broken Run Arrow'],
+    ans:0,
+    exp:'LabVIEW For Loops execute min(N, shortest auto-indexed input array). min(5, 3) = 3 iterations (i = 0, 1, 2).'
+  },
+  {
+    cat:'CLAD · SHIFT REGISTERS',
+    title:'A VI has an UNINITIALIZED Shift Register initialized with nothing on the left. Called 3 times with +1, starting from fresh load, what does the 3rd call return?',
+    svg:(lit)=>`<rect x="190" y="34" width="320" height="150" rx="10" fill="#101a32" stroke="#facc15" stroke-width="2.5"/>
+      <text x="210" y="56" fill="#fef08a" font-family="JetBrains Mono" font-size="11" font-weight="700">Functional Global Variable (FGV)</text>
+      <text x="150" y="114" fill="#94a3b8" font-family="JetBrains Mono" font-size="10" text-anchor="end">UNWIRED!</text>
+      <polygon points="184,104 196,112 184,120" fill="#60a5fa"/><polygon points="504,104 516,112 504,120" fill="#60a5fa"/>
+      <rect x="305" y="90" width="90" height="44" rx="8" fill="#1e293b" stroke="#60a5fa"/><text x="350" y="117" fill="#fff" font-family="JetBrains Mono" font-size="13" text-anchor="middle">x + 1</text>
+      <line x1="196" y1="112" x2="305" y2="112" stroke="#60a5fa" stroke-width="3"/><line x1="395" y1="112" x2="504" y2="112" stroke="#60a5fa" stroke-width="3"/>
+      <text x="350" y="162" fill="${lit?'#34d399':'#94a3b8'}" font-family="JetBrains Mono" font-size="11" text-anchor="middle">${lit?'Call 1→1  |  Call 2→2  |  Call 3→3':'Call #1, #2, #3?'}</text>`,
+    opts:['3 (state persists across VI calls in memory)','1 (resets to 0 every single call)','0 (never increments)','Throws error -1073807346'],
+    ans:0,
+    exp:'An uninitialized Shift Register retains its previous value in memory between calls to the same VI — the foundation of the LabVIEW FGV / Action Engine pattern!'
+  },
+  {
+    cat:'CLAD · ZERO-ITERATION FOR LOOP',
+    title:'A For Loop runs N = 0 times. What is the difference between a Shift Register (in=42) and a Standard Tunnel (in=42)?',
+    svg:(lit)=>`<rect x="190" y="34" width="320" height="150" rx="10" fill="#101a32" stroke="#38bdf8" stroke-width="2.5"/>
+      <text x="206" y="56" fill="#67e8f9" font-family="JetBrains Mono" font-size="11" font-weight="700">For Loop · N = 0</text>
+      <line x1="90" y1="92" x2="590" y2="92" stroke="#60a5fa" stroke-width="3"/>
+      <polygon points="184,84 196,92 184,100" fill="#60a5fa"/><polygon points="504,84 516,92 504,100" fill="#60a5fa"/>
+      <text x="598" y="96" fill="${lit?'#34d399':'#e2e8f0'}" font-family="JetBrains Mono" font-size="11">${lit?'SR = 42':'SR = ?'}</text>
+      <line x1="90" y1="142" x2="590" y2="142" stroke="#fb923c" stroke-width="3"/>
+      <rect x="184" y="134" width="12" height="16" fill="#fb923c"/><rect x="504" y="134" width="12" height="16" fill="#fb923c"/>
+      <text x="598" y="146" fill="${lit?'#f43f5e':'#e2e8f0'}" font-family="JetBrains Mono" font-size="11">${lit?'Tun = 0':'Tun = ?'}</text>
+      <text x="80" y="118" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11" text-anchor="end">42</text>`,
+    opts:['Shift Register outputs 42; Standard Tunnel outputs 0 (default)','Both output 42','Both output 0','Standard Tunnel throws a NaN error'],
+    ans:0,
+    exp:'When N=0, the loop body never executes. Shift Registers pass the left value straight through (42), while standard output tunnels emit the data type default (0).'
+  },
+  {
+    cat:'CLAD · CASE STRUCTURE',
+    title:'A numeric Case Structure output tunnel shows a WHITE (hollow) square on its right border. What does that signify?',
+    svg:(lit)=>`<rect x="200" y="34" width="300" height="150" rx="10" fill="#101a32" stroke="#22c55e" stroke-width="2.5"/>
+      <text x="350" y="58" fill="#86efac" font-family="JetBrains Mono" font-size="11" font-weight="700" text-anchor="middle">Case: True / False</text>
+      <rect x="492" y="102" width="16" height="16" fill="#ffffff" stroke="#fb923c" stroke-width="3"/>
+      <line x1="508" y1="110" x2="600" y2="110" stroke="#fb923c" stroke-width="3"/>
+      <text x="350" y="120" fill="${lit?'#facc15':'#cbd5e1'}" font-family="JetBrains Mono" font-size="11" text-anchor="middle">${lit?'False case unwired → outputs 0.0!':'Hollow tunnel enabled'}</text>`,
+    opts:['"Use Default If Unwired" is enabled (outputs 0 for unwired cases)','The wire is an array reference','The Case is marked as Reentrant','It is a broken wire'],
+    ans:0,
+    exp:'A white hollow square on a Case Structure output tunnel indicates Use Default If Unwired — convenient, yet dangerous if you forget to wire a safety flag!'
+  },
+  {
+    cat:'CLD · ERROR HANDLING',
+    title:'Merge Errors.vi receives Error 1 (-1073807339 VISA Timeout) on top input and Error 2 (Warning +42) on bottom. Which error exits?',
+    svg:(lit)=>`<rect x="260" y="52" width="180" height="114" rx="12" fill="#1e293b" stroke="#eab308" stroke-width="2.5"/>
+      <text x="350" y="114" fill="#fef08a" font-family="JetBrains Mono" font-size="12" font-weight="700" text-anchor="middle">Merge Errors</text>
+      <line x1="120" y1="84" x2="260" y2="84" stroke="#eab308" stroke-width="3"/><text x="112" y="88" fill="#fda4af" font-family="JetBrains Mono" font-size="10" text-anchor="end">ERR -1073807339</text>
+      <line x1="120" y1="134" x2="260" y2="134" stroke="#eab308" stroke-width="3"/><text x="112" y="138" fill="#facc15" font-family="JetBrains Mono" font-size="10" text-anchor="end">WARN +42</text>
+      <line x1="440" y1="110" x2="540" y2="110" stroke="#eab308" stroke-width="3"/>
+      <text x="550" y="114" fill="${lit?'#fda4af':'#e2e8f0'}" font-family="JetBrains Mono" font-size="11">${lit?'ERR -1073807339':'Which wins?'}</text>`,
+    opts:['Top-most error (-1073807339 VISA Timeout)','It combines both strings into a JSON list','Bottom warning (+42) overwrites top','Only Warning flags are returned'],
+    ans:0,
+    exp:'Merge Errors scans inputs top-to-bottom and outputs the FIRST error (status=True). If no errors exist, it returns the first warning.'
+  },
+  {
+    cat:'CLD · EVENT STRUCTURE',
+    title:'Inside a "Value Change" Event case you put a 10-second Sweep SubVI with "Lock front panel until event case completes" checked. What happens when the user clicks STOP?',
+    svg:(lit)=>`<rect x="170" y="34" width="360" height="150" rx="10" fill="#101a32" stroke="#f43f5e" stroke-width="2.5"/>
+      <text x="350" y="58" fill="#fda4af" font-family="JetBrains Mono" font-size="11" font-weight="700" text-anchor="middle">Event: [Start] Value Change</text>
+      <rect x="240" y="82" width="220" height="60" rx="8" fill="#2a1622" stroke="#f43f5e"/>
+      <text x="350" y="116" fill="#fff" font-family="JetBrains Mono" font-size="11" text-anchor="middle">10s RF Sweep SubVI</text>
+      <text x="350" y="168" fill="${lit?'#facc15':'#94a3b8'}" font-family="JetBrains Mono" font-size="10.5" text-anchor="middle">${lit?'UI FROZEN for 10 seconds! Queue work to Consumer!':'User clicks STOP at t=1s...'}</text>`,
+    opts:['Front Panel freezes completely until the 10-second Sweep finishes','LabVIEW aborts the Sweep immediately','STOP runs in a separate UI thread and cancels it','Event Structure spawns a hidden thread automatically'],
+    ans:0,
+    exp:'With "Lock front panel" enabled, long work inside an Event case blocks all UI interaction! Always enqueue long tasks to a Producer/Consumer loop.'
+  },
+  {
+    cat:'CLAD · BUILD ARRAY',
+    title:'Two 1D arrays [1,2] and [3,4] enter Build Array with "Concatenate Inputs" UNCHECKED. What is the output?',
+    svg:(lit)=>`<rect x="290" y="54" width="120" height="110" rx="10" fill="#1e293b" stroke="#fb923c" stroke-width="2.5"/>
+      <text x="350" y="112" fill="#fdba74" font-family="JetBrains Mono" font-size="11" font-weight="700" text-anchor="middle">Build Array</text>
+      <line x1="150" y1="86" x2="290" y2="86" stroke="#fb923c" stroke-width="4"/><text x="142" y="90" fill="#fff" font-family="JetBrains Mono" font-size="11" text-anchor="end">[1, 2]</text>
+      <line x1="150" y1="132" x2="290" y2="132" stroke="#fb923c" stroke-width="4"/><text x="142" y="136" fill="#fff" font-family="JetBrains Mono" font-size="11" text-anchor="end">[3, 4]</text>
+      <line x1="410" y1="110" x2="520" y2="110" stroke="#fb923c" stroke-width="5"/>
+      <text x="530" y="114" fill="${lit?'#6ee7b7':'#e2e8f0'}" font-family="JetBrains Mono" font-size="11">${lit?'2D [[1,2],[3,4]]':'Shape?'}</text>`,
+    opts:['2D Array: [[1, 2], [3, 4]]','1D Array: [1, 2, 3, 4]','Scalar Sum: 10','Broken wire error'],
+    ans:0,
+    exp:'Unchecked Build Array stacks 1D arrays into a 2D array (2 rows × 2 cols). Check "Concatenate Inputs" to merge them into 1D [1, 2, 3, 4].'
+  },
+  {
+    cat:'CLD · RACE CONDITIONS',
+    title:'Two parallel While Loops both execute Count = Count + 1 using a Local Variable of Count (no Queue/DVR). After 1000 iterations each, what is Count?',
+    svg:(lit)=>`<rect x="80" y="34" width="230" height="150" rx="10" fill="#101a32" stroke="#facc15" stroke-width="2"/>
+      <text x="195" y="60" fill="#fef08a" font-family="JetBrains Mono" font-size="10.5" text-anchor="middle">Loop A: Read → +1 → Write</text>
+      <rect x="390" y="34" width="230" height="150" rx="10" fill="#101a32" stroke="#facc15" stroke-width="2"/>
+      <text x="505" y="60" fill="#fef08a" font-family="JetBrains Mono" font-size="10.5" text-anchor="middle">Loop B: Read → +1 → Write</text>
+      <text x="350" y="128" fill="${lit?'#f43f5e':'#cbd5e1'}" font-family="JetBrains Mono" font-size="11.5" text-anchor="middle">${lit?'Non-deterministic (< 2000)!':'Exact value = ?'}</text>`,
+    opts:['Non-deterministic value between ~1000 and 2000 (lost updates)','Always exactly 2000','Always exactly 1000','Compiler automatically adds a mutex'],
+    ans:0,
+    exp:'Read-Modify-Write via Local Variable is NOT atomic. Overlapping reads clobber each other’s increments — classic LabVIEW race condition!'
+  },
+  {
+    cat:'CLAD · NUMERIC REPRESENTATION',
+    title:'Two U8 (unsigned 8-bit) integers 250 and 20 enter an Add (+) node. What is the U8 result?',
+    svg:(lit)=>`<rect x="290" y="60" width="120" height="100" rx="10" fill="#1e293b" stroke="#60a5fa" stroke-width="2.5"/>
+      <text x="350" y="116" fill="#93c5fd" font-family="JetBrains Mono" font-size="22" font-weight="700" text-anchor="middle">+</text>
+      <line x1="160" y1="88" x2="290" y2="88" stroke="#60a5fa" stroke-width="3"/><text x="150" y="92" fill="#fff" font-family="JetBrains Mono" font-size="11" text-anchor="end">250 (U8)</text>
+      <line x1="160" y1="130" x2="290" y2="130" stroke="#60a5fa" stroke-width="3"/><text x="150" y="134" fill="#fff" font-family="JetBrains Mono" font-size="11" text-anchor="end">20 (U8)</text>
+      <line x1="410" y1="110" x2="530" y2="110" stroke="#60a5fa" stroke-width="3"/>
+      <text x="540" y="114" fill="${lit?'#facc15':'#e2e8f0'}" font-family="JetBrains Mono" font-size="12">${lit?'14 (wrap!)':'Result?'}</text>`,
+    opts:['14 (modulo 256 overflow wrap)','255 (saturates at max U8)','270 (auto-promotes to U16)','Throws overflow exception'],
+    ans:0,
+    exp:'LabVIEW integer arithmetic wraps silently on overflow (no saturation!). (250 + 20) mod 256 = 14.'
+  },
+  {
+    cat:'CLD · LOOP TIMING',
+    title:'Loop body takes 12 ms. You want a steady 100 ms period (10 Hz). Which timer prevents cumulative drift?',
+    svg:(lit)=>`<rect x="130" y="42" width="440" height="136" rx="10" fill="#101a32" stroke="#34d399" stroke-width="2.5"/>
+      <text x="350" y="72" fill="#6ee7b7" font-family="JetBrains Mono" font-size="11" font-weight="700" text-anchor="middle">12 ms DAQ Body + Timing Node (100 ms)</text>
+      <text x="350" y="114" fill="${lit?'#34d399':'#cbd5e1'}" font-family="JetBrains Mono" font-size="10.5" text-anchor="middle">${lit?'Wait Until Next ms Multiple → 100 ms period (0 drift!)':'Compare: Wait (ms) vs Wait Until Next ms Multiple'}</text>
+      <text x="350" y="142" fill="#94a3b8" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">Wait(100) runs at 112 ms/iter (+12% drift!)</text>`,
+    opts:['Wait Until Next ms Multiple (100 ms)','Wait (ms) = 100 ms','Tick Count (ms) busy loop','Empty Flat Sequence'],
+    ans:0,
+    exp:'Wait (ms) sleeps 100 ms AFTER the 12 ms body (112 ms total!). Wait Until Next ms Multiple aligns each tick to 100 ms boundaries with zero cumulative drift.'
+  }
+];
+
+let idx = 0, score = 0, answered = 0, lit = false, mode = 'exam', timeLeft = 600, timerId = null, best = 0;
+try { best = parseInt(localStorage.getItem('ks_arcade_clad') || '0', 10) || 0; } catch (e) {}
+const $ = id => document.getElementById(id);
+
+function renderQ() {
+  const q = QS[idx];
+  lit = false;
+  $('kIdx').textContent = `${idx + 1} / ${QS.length}`;
+  $('kScore').textContent = `${score} / ${answered}`;
+  $('kBest').textContent = `${best} / ${QS.length}`;
+  $('qCat').textContent = q.cat;
+  $('qTitle').textContent = q.title;
+  $('diagSvg').innerHTML = q.svg(false);
+  $('btnBulb').style.display = 'none';
+  $('btnNext').style.display = 'none';
+  $('expBox').className = 'exp-box';
+  const order = q.opts.map((t, i) => ({ t, orig: i })).sort(() => Math.random() - 0.5);
+  $('optsBox').innerHTML = order.map(o => `<button type="button" class="opt" data-orig="${o.orig}">${o.t}</button>`).join('');
+  $('optsBox').querySelectorAll('.opt').forEach(btn => {
+    btn.addEventListener('click', () => pickOpt(parseInt(btn.dataset.orig, 10), btn));
+  });
+}
+
+function pickOpt(origIdx, btn) {
+  const q = QS[idx];
+  answered++;
+  const right = origIdx === q.ans;
+  if (right) score++;
+  $('optsBox').querySelectorAll('.opt').forEach(b => {
+    b.disabled = true;
+    const oi = parseInt(b.dataset.orig, 10);
+    if (oi === q.ans) b.classList.add('ok');
+    else if (b === btn && !right) b.classList.add('bad');
+  });
+  $('btnBulb').style.display = 'inline-flex';
+  $('expBox').textContent = (right ? '✓ Correct! ' : '✗ Trap caught! ') + q.exp;
+  $('expBox').className = 'exp-box show';
+  $('btnNext').style.display = 'inline-flex';
+  $('btnNext').textContent = idx === QS.length - 1 ? '🏁 View Results' : 'Next Trap →';
+  $('kScore').textContent = `${score} / ${answered}`;
+}
+
+$('btnBulb').addEventListener('click', () => {
+  lit = !lit;
+  $('diagSvg').innerHTML = QS[idx].svg(lit);
+  $('btnBulb').textContent = lit ? '💡 Highlight ON' : '💡 Highlight Execution';
+});
+
+$('btnNext').addEventListener('click', () => {
+  if (idx < QS.length - 1) { idx++; renderQ(); }
+  else finishExam();
+});
+
+function finishExam() {
+  clearInterval(timerId);
+  if (score > best) {
+    best = score;
+    try { localStorage.setItem('ks_arcade_clad', String(best)); } catch (e) {}
+  }
+  const pct = Math.round((score / QS.length) * 100);
+  const passed = pct >= 70;
+  $('quizCard').style.display = 'none';
+  $('resultsBox').className = 'results show';
+  $('resTitle').textContent = passed ? `🎉 PASS — ${score}/${QS.length} (${pct}%)` : `Keep Practicing — ${score}/${QS.length} (${pct}%)`;
+  $('resSub').textContent = passed ? 'CLAD/CLD Trap Ready! Download your readiness badge below.' : 'Pass threshold is 70%. Try Highlight Execution on each trap!';
+  $('kBest').textContent = `${best} / ${QS.length}`;
+  drawBadge(score, pct, passed);
+}
+
+function drawBadge(sc, pct, passed) {
+  const c = $('badgeCv'), ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 600, 220);
+  g.addColorStop(0, '#071022'); g.addColorStop(1, passed ? '#06332c' : '#2a1220');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 600, 220);
+  ctx.strokeStyle = passed ? '#34d399' : '#facc15'; ctx.lineWidth = 4; ctx.strokeRect(10, 10, 580, 200);
+  ctx.fillStyle = '#facc15'; ctx.font = 'bold 14px monospace'; ctx.fillText('KIRANSHIVAKUMAR.COM · LABVIEW TRAP ARENA', 32, 46);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px sans-serif'; ctx.fillText(passed ? 'CLAD / CLD READY' : 'TRAP CHALLENGER', 32, 92);
+  ctx.fillStyle = passed ? '#6ee7b7' : '#fda4af'; ctx.font = 'bold 22px monospace'; ctx.fillText(`SCORE: ${sc} / 10 (${pct}%)`, 32, 134);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '13px monospace'; ctx.fillText(`Issued: ${new Date().toISOString().slice(0, 10)} · Zero-Backend Browser Lab`, 32, 180);
+}
+
+function startTimer() {
+  clearInterval(timerId);
+  if (mode !== 'exam') { $('kTimer').textContent = 'STUDY'; return; }
+  timerId = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(Math.max(0, timeLeft) / 60), s = Math.max(0, timeLeft) % 60;
+    $('kTimer').textContent = `${m}:${String(s).padStart(2, '0')}`;
+    if (timeLeft <= 0) finishExam();
+  }, 1000);
+}
+
+function restart(newMode) {
+  if (newMode) mode = newMode;
+  $('btnExam').classList.toggle('active', mode === 'exam');
+  $('btnStudy').classList.toggle('active', mode === 'study');
+  idx = 0; score = 0; answered = 0; timeLeft = 600;
+  $('quizCard').style.display = 'flex';
+  $('resultsBox').className = 'results';
+  renderQ();
+  startTimer();
+}
+
+$('btnExam').addEventListener('click', () => restart('exam'));
+$('btnStudy').addEventListener('click', () => restart('study'));
+$('btnRestart').addEventListener('click', () => restart(mode));
+$('btnRetry').addEventListener('click', () => restart(mode));
+$('btnDlBadge').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.download = 'labview-clad-readiness-badge.png';
+  a.href = $('badgeCv').toDataURL('image/png');
+  a.click();
+});
+
+restart('exam');
+</script>
+</body>
+</html>

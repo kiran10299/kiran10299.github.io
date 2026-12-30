@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JKI / Enum State Machine Builder &amp; Live Queue Stepper | Kiran Shivakumar</title>
+<meta name="description" content="Visually build LabVIEW Enum and JKI String-Queue State Machines, step FIFO vs emergency LIFO E-Stop interrupts, auto-lint deadlocks & orphans, and export Mermaid or JKI macros." />
+<link rel="canonical" href="https://kiranshivakumar.com/lv-fsm.html" />
+<meta property="og:title" content="JKI / Enum State Machine Builder & Live Queue Stepper" />
+<meta property="og:url" content="https://kiranshivakumar.com/lv-fsm.html" />
+<meta name="theme-color" content="#060a14" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#060a14;--panel:#0b1222;--panel2:#101a32;--border:rgba(148,163,184,.18);--text:#e8edf7;--muted:#8b97b0;--c1:#22d3ee;--ok:#34d399;--warn:#facc15;--err:#f43f5e;--pur:#c084fc}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 15% 10%,rgba(34,211,238,.08),transparent 36%),var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.45rem .65rem;flex-wrap:wrap;padding:.6rem 1rem;background:rgba(8,13,26,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:.55rem}
+.brand-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#0891b2,#34d399);color:#052e23;display:grid;place-items:center;font:800 .9rem 'JetBrains Mono',monospace}
+.brand b{font-family:'Space Grotesk';font-size:.96rem;display:block}
+.brand small{font-family:'JetBrains Mono';font-size:.6rem;color:#67e8f9}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .7rem;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.74rem;font-weight:600;white-space:nowrap;transition:.14s}
+.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.run{background:linear-gradient(135deg,#10b981,#0891b2);border:0;color:#fff}
+.btn.warn{background:rgba(250,204,21,.16);border-color:var(--warn);color:#fef08a}
+.btn.danger{background:linear-gradient(135deg,#dc2626,#be123c);border:0;color:#fff}
+.btn.active{background:rgba(192,132,252,.2);border-color:var(--pur);color:#e9d5ff}
+main{max-width:1280px;margin:0 auto;padding:1rem 1rem 3rem;display:flex;flex-direction:column;gap:.85rem}
+.toolbar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.65rem .85rem;border-radius:14px;border:1px solid var(--border);background:var(--panel)}
+.top-grid{display:grid;grid-template-columns:1.5fr .85fr;gap:.85rem;align-items:start}
+@media(max-width:980px){.top-grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.65rem}
+.card h3{font:700 .94rem 'Space Grotesk',sans-serif;color:#f8fafc;display:flex;align-items:center;justify-content:space-between;gap:.45rem}
+.svg-wrap{background:#060a14;border:1px solid rgba(56,189,248,.26);border-radius:12px;overflow-x:auto;padding:.3rem}
+svg#fsmSvg{display:block;width:100%;min-width:620px;height:auto}
+.queue-list{display:flex;flex-direction:column;gap:.36rem;min-height:110px;max-height:185px;overflow-y:auto}
+.q-item{display:flex;justify-content:space-between;align-items:center;padding:.38rem .6rem;border-radius:8px;background:#060a14;border:1px solid rgba(148,163,184,.18);font:600 .74rem 'JetBrains Mono',monospace}
+.q-item.head{border-color:var(--ok);background:rgba(16,185,129,.12);color:#a7f3d0}
+.q-item.prio{border-color:var(--err);background:rgba(244,63,94,.16);color:#fecdd3}
+.lint-box{display:flex;flex-direction:column;gap:.3rem;font:600 .72rem 'JetBrains Mono',monospace}
+.lint-ok{color:var(--ok)}
+.lint-warn{color:var(--warn)}
+.lint-err{color:var(--err)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.78rem;min-width:560px}
+th{text-align:left;font:600 .64rem 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;padding:.45rem;border-bottom:1px solid var(--border)}
+td{padding:.38rem .45rem;border-bottom:1px solid rgba(148,163,184,.1)}
+td input,td select{width:100%;height:30px;padding:0 .45rem;border-radius:7px;border:1px solid var(--border);background:#060a14;font:500 .74rem 'JetBrains Mono',monospace}
+.log-box{background:#060a14;border:1px solid var(--border);border-radius:10px;padding:.6rem;font:500 .71rem 'JetBrains Mono',monospace;color:#cbd5e1;max-height:150px;overflow-y:auto;line-height:1.45}
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+@media(max-width:860px){.exp-grid{grid-template-columns:1fr}}
+pre.code{background:#060a14;border:1px solid var(--border);border-radius:10px;padding:.65rem;font:500 .7rem 'JetBrains Mono',monospace;color:#93c5fd;overflow-x:auto;max-height:185px;white-space:pre}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-ic">SM</div>
+    <div><b>JKI / Enum State Machine Lab</b><small>QUEUE STEPPER · LIFO E-STOP · LINTER</small></div>
+  </div>
+  <button type="button" class="btn run" id="btnAuto">▶ Auto-Run</button>
+  <button type="button" class="btn" id="btnStep">⏭ Step</button>
+  <button type="button" class="btn warn" id="btnErr">⚡ Inject Error</button>
+  <button type="button" class="btn danger" id="btnEstop">🛑 Priority E-Stop</button>
+  <button type="button" class="btn" id="btnReset">↺ Reset</button>
+  <div class="spacer"></div>
+  <a href="fun.html" class="btn">🎮 Arcade</a>
+  <a href="labs.html" class="btn">&larr; All Labs</a>
+</header>
+
+<main>
+  <div class="toolbar">
+    <span style="font:700 .66rem 'JetBrains Mono',monospace;color:var(--muted)">PRESET:</span>
+    <button type="button" class="btn active" data-preset="hv">⚡ 5 kV HV Chamber</button>
+    <button type="button" class="btn" data-preset="rf">📡 ISRO PNA-X Sweep</button>
+    <button type="button" class="btn" data-preset="vis">🔬 Wear-Scar Vision QA</button>
+    <div class="spacer"></div>
+    <button type="button" class="btn" id="btnMode">Mode: JKI String Queue</button>
+  </div>
+
+  <div class="top-grid">
+    <section class="card">
+      <h3>
+        <span>Visual State Graph <small id="curBadge" style="color:var(--ok);font:700 .72rem 'JetBrains Mono',monospace;margin-left:.5rem">STATE: Idle</small></span>
+        <span style="font:600 .68rem 'JetBrains Mono',monospace;color:var(--muted)">Solid = Normal · Dashed = Error</span>
+      </h3>
+      <div class="svg-wrap"><svg id="fsmSvg" viewBox="0 0 740 280"></svg></div>
+      <div class="log-box" id="traceLog"></div>
+    </section>
+
+    <aside class="card">
+      <h3><span>Live Queue Stack</span><span id="qModeTag" style="font:700 .64rem 'JetBrains Mono',monospace;color:var(--pur)">FIFO + FRONT INTERRUPT</span></h3>
+      <div class="queue-list" id="queueList"></div>
+      <div style="display:flex;gap:.4rem">
+        <input id="customMacro" placeholder="Macro e.g. Sweep,Log TDMS" style="flex:1;height:32px;padding:0 .55rem;border-radius:8px;border:1px solid var(--border);background:#060a14;font:500 .74rem 'JetBrains Mono',monospace" />
+        <button type="button" class="btn" id="btnPushFifo">+ FIFO</button>
+        <button type="button" class="btn danger" id="btnPushFront">↑ Front</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--border)" />
+      <h3><span>Automatic Graph Linter</span></h3>
+      <div class="lint-box" id="lintBox"></div>
+    </aside>
+  </div>
+
+  <section class="card">
+    <h3>
+      <span>Editable State Table</span>
+      <button type="button" class="btn" id="btnAddState">+ Add State</button>
+    </h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>State Name</th><th>Normal Next (FIFO)</th><th>Error Next</th><th>Macro / Notes</th><th></th></tr></thead>
+        <tbody id="stateRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="exp-grid">
+    <section class="card">
+      <h3><span>Mermaid <code>stateDiagram-v2</code></span><button type="button" class="btn" id="btnCopyMermaid">📋 Copy</button></h3>
+      <pre class="code" id="mermaidOut"></pre>
+    </section>
+    <section class="card">
+      <h3><span>LabVIEW Enum / JKI Macro Spec</span><button type="button" class="btn" id="btnCopyJki">📋 Copy</button></h3>
+      <pre class="code" id="jkiOut"></pre>
+    </section>
+  </div>
+</main>
+
+<script>
+const PRESETS = {
+  hv: [
+    { name:'Idle',           next:'Interlock Check', err:'Safe Shutdown', note:'Wait for Start button' },
+    { name:'Interlock Check',next:'Precharge 5kV',   err:'Safe Shutdown', note:'FX5U door & E-Stop OK' },
+    { name:'Precharge 5kV',  next:'Hold & Measure',  err:'Safe Shutdown', note:'TON 5 s ramp to 5 kV' },
+    { name:'Hold & Measure', next:'Log TDMS',        err:'Safe Shutdown', note:'Leakage < 2.0 mA' },
+    { name:'Log TDMS',       next:'Safe Shutdown',   err:'Safe Shutdown', note:'Flush stream to disk' },
+    { name:'Safe Shutdown',  next:'Idle',            err:'Idle',          note:'Bleed caps + relay open' }
+  ],
+  rf: [
+    { name:'Idle',         next:'VISA Init',    err:'Error Log', note:'Wait for test plan' },
+    { name:'VISA Init',    next:'Load Cal',     err:'Error Log', note:'*RST; *IDN? PNA-X' },
+    { name:'Load Cal',     next:'Freq Sweep',   err:'Error Log', note:'Apply SOLT cal kit' },
+    { name:'Freq Sweep',   next:'Export S2P',   err:'Error Log', note:'1–18 GHz, 401 pts' },
+    { name:'Export S2P',   next:'Close VISA',   err:'Error Log', note:'Save Touchstone file' },
+    { name:'Error Log',    next:'Close VISA',   err:'Close VISA',note:'Record SCPI code' },
+    { name:'Close VISA',   next:'Idle',         err:'Idle',      note:'Release TCPIP handle' }
+  ],
+  vis: [
+    { name:'Idle',         next:'Grab Frame',   err:'Safe Park', note:'Wait for trigger' },
+    { name:'Grab Frame',   next:'Deconvolve',   err:'Safe Park', note:'DirectShow 1280×960' },
+    { name:'Deconvolve',   next:'YOLOv5 ONNX',  err:'Safe Park', note:'R-L blur recovery' },
+    { name:'YOLOv5 ONNX',  next:'RANSAC Fit',   err:'Safe Park', note:'Reject oil bulge' },
+    { name:'RANSAC Fit',   next:'Update UI',    err:'Safe Park', note:'96-ray ellipse fit' },
+    { name:'Update UI',    next:'Idle',         err:'Idle',      note:'Plot ±0.003 mm scar' },
+    { name:'Safe Park',    next:'Idle',         err:'Idle',      note:'LED off + log alert' }
+  ]
+};
+
+let states = [];
+let queue = [];
+let currentState = 'Idle';
+let mode = 'jki'; // 'jki' | 'enum'
+let autoTimer = null;
+let trace = [];
+let pendingErr = false;
+const $ = id => document.getElementById(id);
+
+function loadPreset(key) {
+  stopAuto();
+  states = JSON.parse(JSON.stringify(PRESETS[key]));
+  currentState = states[0].name;
+  queue = [{ name: currentState, kind:'norm' }];
+  trace = [`[INIT] Loaded "${key.toUpperCase()}" preset · Initial state: ${currentState}`];
+  pendingErr = false;
+  document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === key));
+  renderAll();
+}
+
+function logLine(msg) {
+  const ts = new Date().toLocaleTimeString('en-GB', { hour12:false });
+  trace.unshift(`[${ts}] ${msg}`);
+  if (trace.length > 40) trace.pop();
+  $('traceLog').innerHTML = trace.map(l => `<div>${escapeHtml(l)}</div>`).join('');
+}
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function stepOnce() {
+  if (!queue.length) {
+    queue.push({ name: states[0]?.name || 'Idle', kind:'norm' });
+  }
+  const item = queue.shift();
+  const sObj = states.find(s => s.name === item.name);
+  if (!sObj) {
+    logLine(`⚠ Unknown state "${item.name}" — falling back to ${states[0].name}`);
+    currentState = states[0].name;
+    renderAll();
+    return;
+  }
+  currentState = sObj.name;
+  if (pendingErr) {
+    pendingErr = false;
+    const tgt = sObj.err || states[states.length - 1].name;
+    logLine(`⚡ ERROR in "${sObj.name}" → Front-push "${tgt}" (bypassing normal queue!)`);
+    queue = [{ name: tgt, kind:'prio' }];
+  } else {
+    logLine(`▶ Executing "${sObj.name}"${item.kind === 'prio' ? ' [PRIORITY]' : ''} — ${sObj.note}`);
+    if (sObj.next && queue.length === 0) {
+      queue.push({ name: sObj.next, kind:'norm' });
+    }
+  }
+  renderAll();
+}
+
+function injectError() {
+  pendingErr = true;
+  logLine(`⚡ Error flag armed — next Step will jump to Error Handler of "${currentState}"`);
+  stepOnce();
+}
+
+function priorityEstop() {
+  const safe = states.find(s => /safe|shut|park|close|idle/i.test(s.name)) || states[states.length - 1];
+  if (mode === 'jki') {
+    queue.unshift({ name: safe.name, kind:'prio' });
+    logLine(`🛑 JKI FRONT-OF-QUEUE INTERRUPT! Pushed "${safe.name}" ahead of ${queue.length - 1} queued item(s).`);
+  } else {
+    queue = [{ name: safe.name, kind:'prio' }];
+    logLine(`🛑 ENUM E-STOP! Replaced next transition with "${safe.name}".`);
+  }
+  renderAll();
+}
+
+function toggleAuto() {
+  if (autoTimer) { stopAuto(); return; }
+  $('btnAuto').textContent = '⏸ Pause';
+  autoTimer = setInterval(stepOnce, 1050);
+}
+function stopAuto() {
+  clearInterval(autoTimer);
+  autoTimer = null;
+  $('btnAuto').textContent = '▶ Auto-Run';
+}
+
+function lintGraph() {
+  const names = new Set(states.map(s => s.name));
+  const issues = [];
+  if (!states.length) return ['err:No states defined'];
+  // Reachability from first state
+  const seen = new Set([states[0].name]);
+  const bfs = [states[0].name];
+  while (bfs.length) {
+    const cur = states.find(x => x.name === bfs.shift());
+    if (!cur) continue;
+    [cur.next, cur.err].forEach(t => {
+      if (t && names.has(t) && !seen.has(t)) { seen.add(t); bfs.push(t); }
+    });
+  }
+  states.forEach(s => {
+    if (!seen.has(s.name)) issues.push(`warn:Orphan/unreachable state "${s.name}"`);
+    if (!s.next || !names.has(s.next)) issues.push(`err:Deadlock or invalid Next target on "${s.name}"`);
+    if (!s.err || !names.has(s.err)) issues.push(`warn:Missing Error Handler on "${s.name}"`);
+  });
+  return issues.length ? issues : ['ok:✓ Zero deadlocks · All states reachable · Error handlers wired!'];
+}
+
+function renderSvg() {
+  const n = states.length;
+  const cx = 370, cy = 140, rx = Math.min(285, 110 + n * 24), ry = 92;
+  const pos = {};
+  states.forEach((s, i) => {
+    const ang = -Math.PI / 2 + (i / Math.max(1, n)) * Math.PI * 2;
+    pos[s.name] = { x: cx + Math.cos(ang) * rx, y: cy + Math.sin(ang) * ry };
+  });
+  let edges = '';
+  states.forEach(s => {
+    const a = pos[s.name];
+    if (s.next && pos[s.next]) {
+      const b = pos[s.next];
+      edges += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#22d3ee" stroke-width="2.1" opacity=".75" marker-end="url(#arOk)"/>`;
+    }
+    if (s.err && pos[s.err] && s.err !== s.next) {
+      const b = pos[s.err];
+      edges += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f43f5e" stroke-width="1.3" stroke-dasharray="5 4" opacity=".48"/>`;
+    }
+  });
+  let nodes = '';
+  states.forEach(s => {
+    const p = pos[s.name];
+    const active = s.name === currentState;
+    nodes += `<g style="cursor:pointer" onclick="jumpTo('${s.name.replace(/'/g,"\\'")}')">
+      <rect x="${p.x - 58}" y="${p.y - 20}" width="116" height="40" rx="10" fill="${active ? '#0d3b38' : '#131e36'}" stroke="${active ? '#34d399' : '#475569'}" stroke-width="${active ? 2.8 : 1.5}"/>
+      <text x="${p.x}" y="${p.y + 4}" fill="${active ? '#a7f3d0' : '#e2e8f0'}" font-family="JetBrains Mono" font-size="9.5" font-weight="700" text-anchor="middle">${escapeHtml(s.name.slice(0, 16))}</text>
+    </g>`;
+  });
+  $('fsmSvg').innerHTML = `<defs><marker id="arOk" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22d3ee"/></marker></defs>${edges}${nodes}`;
+}
+window.jumpTo = name => { queue.unshift({ name, kind:'prio' }); logLine(`↗ Manually queued "${name}" at front.`); renderAll(); };
+
+function renderQueue() {
+  $('queueList').innerHTML = queue.length
+    ? queue.map((q, i) => `<div class="q-item ${i === 0 ? 'head' : ''} ${q.kind === 'prio' ? 'prio' : ''}"><span>${i === 0 ? 'NEXT → ' : '#' + (i + 1) + ' '}${escapeHtml(q.name)}</span><span>${q.kind === 'prio' ? 'LIFO PRIO' : 'FIFO'}</span></div>`).join('')
+    : '<div style="font:500 .75rem JetBrains Mono;color:#64748b;padding:.5rem">Queue empty — next Step restarts initial state.</div>';
+}
+
+function renderTable() {
+  const opts = cur => states.map(x => `<option value="${escapeHtml(x.name)}" ${x.name === cur ? 'selected' : ''}>${escapeHtml(x.name)}</option>`).join('');
+  $('stateRows').innerHTML = states.map((s, i) => `
+    <tr>
+      <td><input value="${escapeHtml(s.name)}" onchange="editState(${i},'name',this.value)"/></td>
+      <td><select onchange="editState(${i},'next',this.value)">${opts(s.next)}</select></td>
+      <td><select onchange="editState(${i},'err',this.value)">${opts(s.err)}</select></td>
+      <td><input value="${escapeHtml(s.note)}" onchange="editState(${i},'note',this.value)"/></td>
+      <td><button type="button" class="btn" style="height:28px;padding:0 .5rem" onclick="delState(${i})">✕</button></td>
+    </tr>`).join('');
+}
+
+window.editState = (idx, field, val) => {
+  const oldName = states[idx].name;
+  states[idx][field] = val.trim();
+  if (field === 'name' && val.trim() && oldName !== val.trim()) {
+    states.forEach(s => { if (s.next === oldName) s.next = val.trim(); if (s.err === oldName) s.err = val.trim(); });
+    if (currentState === oldName) currentState = val.trim();
+    queue.forEach(q => { if (q.name === oldName) q.name = val.trim(); });
+  }
+  renderAll();
+};
+window.delState = idx => { if (states.length <= 2) return; states.splice(idx, 1); renderAll(); };
+
+function renderExports() {
+  const cleanId = s => s.replace(/[^a-zA-Z0-9]/g, '_') || 'S';
+  let mer = 'stateDiagram-v2\n  [*] --> ' + cleanId(states[0].name) + '\n';
+  states.forEach(s => {
+    if (s.next) mer += `  ${cleanId(s.name)} --> ${cleanId(s.next)} : ok\n`;
+    if (s.err && s.err !== s.next) mer += `  ${cleanId(s.name)} --> ${cleanId(s.err)} : error\n`;
+  });
+  $('mermaidOut').textContent = mer;
+
+  if (mode === 'jki') {
+    let jki = '// JKI State Machine String Queue Macros\n';
+    jki += states.map(s => `"${s.name}" -> "${s.next}" // err: "${s.err}"`).join('\n');
+    jki += '\n\n// Emergency Front-of-Queue Macro:\nAdd State(s) to Queue (FRONT): "Safe Shutdown"';
+    $('jkiOut').textContent = jki;
+  } else {
+    $('jkiOut').textContent = '// LabVIEW Strict TypeDef Enum Items\n' + states.map((s, i) => `${i}: ${s.name}`).join('\n');
+  }
+}
+
+function renderAll() {
+  $('curBadge').textContent = `STATE: ${currentState}`;
+  $('qModeTag').textContent = mode === 'jki' ? 'FIFO + FRONT INTERRUPT' : 'ENUM SINGLE-NEXT';
+  $('btnMode').textContent = mode === 'jki' ? 'Mode: JKI String Queue' : 'Mode: Enum State Machine';
+  renderSvg();
+  renderQueue();
+  renderTable();
+  const lint = lintGraph();
+  $('lintBox').innerHTML = lint.map(x => {
+    const [lvl, txt] = x.split(':');
+    return `<div class="lint-${lvl}">${escapeHtml(txt)}</div>`;
+  }).join('');
+  renderExports();
+  $('traceLog').innerHTML = trace.map(l => `<div>${escapeHtml(l)}</div>`).join('');
+}
+
+$('btnStep').addEventListener('click', stepOnce);
+$('btnAuto').addEventListener('click', toggleAuto);
+$('btnErr').addEventListener('click', injectError);
+$('btnEstop').addEventListener('click', priorityEstop);
+$('btnReset').addEventListener('click', () => {
+  stopAuto();
+  currentState = states[0].name;
+  queue = [{ name: currentState, kind:'norm' }];
+  pendingErr = false;
+  logLine(`↺ Reset machine to "${currentState}"`);
+  renderAll();
+});
+$('btnMode').addEventListener('click', () => { mode = mode === 'jki' ? 'enum' : 'jki'; renderAll(); });
+$('btnAddState').addEventListener('click', () => {
+  const nm = `State_${states.length + 1}`;
+  states.push({ name: nm, next: states[0].name, err: states[states.length - 1].name, note: 'Custom step' });
+  renderAll();
+});
+$('btnPushFifo').addEventListener('click', () => {
+  const parts = $('customMacro').value.split(',').map(x => x.trim()).filter(Boolean);
+  parts.forEach(p => queue.push({ name: p, kind:'norm' }));
+  if (parts.length) logLine(`+ FIFO pushed: ${parts.join(', ')}`);
+  $('customMacro').value = '';
+  renderAll();
+});
+$('btnPushFront').addEventListener('click', () => {
+  const parts = $('customMacro').value.split(',').map(x => x.trim()).filter(Boolean).reverse();
+  parts.forEach(p => queue.unshift({ name: p, kind:'prio' }));
+  if (parts.length) logLine(`↑ Front-pushed (LIFO): ${parts.slice().reverse().join(', ')}`);
+  $('customMacro').value = '';
+  renderAll();
+});
+document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => loadPreset(b.dataset.preset)));
+$('btnCopyMermaid').addEventListener('click', () => navigator.clipboard?.writeText($('mermaidOut').textContent).catch(()=>{}));
+$('btnCopyJki').addEventListener('click', () => navigator.clipboard?.writeText($('jkiOut').textContent).catch(()=>{}));
+
+loadPreset('hv');
+</script>
+</body>
+</html>

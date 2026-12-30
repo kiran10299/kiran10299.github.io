@@ -1,12 +1,13 @@
 <div align="center">
 
-# ⚡ Kiran Shivakumar — Interactive Engineering Portfolio &amp; 36 Live Browser &amp; Arcade Labs
+# ⚡ Kiran Shivakumar — Interactive Engineering Portfolio &amp; 42 Live Browser &amp; Arcade Labs
 
 **LabVIEW ATE · Embedded Fieldbus · 3D Parametric CAD · Robotics &amp; 2D SLAM · Optical &amp; Biometric AI**
 
 [![Live Site](https://img.shields.io/badge/Live%20Portfolio-kiranshivakumar.com-38bdf8?style=for-the-badge&logo=googlepages&logoColor=white)](https://kiranshivakumar.com/)
-[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-36%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench-32-labs)
-[![Play Lab v2](https://img.shields.io/badge/Play%20Lab-RPG%20%2B%20Arcade%20Games-facc15?style=for-the-badge)](#play-lab-v2--grand-line-arcade)
+[![Interactive Labs](https://img.shields.io/badge/Browser%20Labs-42%20Live%20Workbenches-10b981?style=for-the-badge)](#interactive-browser-workbench-42-labs)
+[![LabVIEW Arcade](https://img.shields.io/badge/LabVIEW%20Suite-13%20Browser%20Labs-facc15?style=for-the-badge)](#labview-browser-arcade--engineering-suite-13-live-labs)
+[![Play Lab v3](https://img.shields.io/badge/Play%20Lab-12%20Flagship%20Games-f97316?style=for-the-badge)](#play-lab-v3--grand-line-arcade)
 [![Architecture](https://img.shields.io/badge/Stack-Zero--Backend%20Vanilla%20JS-a78bfa?style=for-the-badge)](#architecture--live-buses)
 [![Auto PDF](https://img.shields.io/badge/Resume%20PDF-GitHub%20Actions-f59e0b?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/kiran10299/kiran10299.github.io/blob/master/.github/workflows/resume.yml)
 
@@ -26,9 +27,9 @@ Instead of static screenshots alone, every core discipline includes a real, insp
 
 ---
 
-## 🧪 Interactive Browser Workbench (36 Labs)
+## 🧪 Interactive Browser Workbench (42 Labs)
 
-All **36 standalone engineering &amp; arcade labs** are committed and synced in this repository and run directly in Chrome/Edge/Safari/mobile with zero server install required:
+All **42 standalone engineering &amp; arcade labs** are committed and synced in this repository and run directly in Chrome/Edge/Safari/mobile with zero server install required:
 
 | # | Live Lab | File | What It Does &amp; How to Use It |
 | :-: | :--- | :--- | :--- |
@@ -64,6 +65,16 @@ All **36 standalone engineering &amp; arcade labs** are committed and synced in 
 | 30 | **[Mission Control Room (Launch Sim)](https://kiranshivakumar.com/mission-ctrl.html)** | `mission-ctrl.html` | ISRO-style `T−60 s` terminal countdown arcade: clear random `T−22 s` faults across `PROP / RF-LOCK / AVIONICS / RANGE` for **LIFTOFF**, or slam **ABORT + Pad Deluge**. |
 | 31 | **[LiDAR Bot Sumo Arena](https://kiranshivakumar.com/lidar-sumo.html)** | `lidar-sumo.html` | Zero-latency **60 Hz fixed-timestep** sumo duel (1P vs LiDAR AI or 2P local `WASD` vs Arrows) with boost rings, elastic knockback &amp; best-of-3 rounds. |
 | 32 | **[Magic-Smoke Escape Room](https://kiranshivakumar.com/chip-escape.html)** | `chip-escape.html` | 90-second 4-puzzle hardware escape room (`RESET#`, RS-485 A/B polarity, 3.3V→5V jumper, Modbus float endianness) with **Zero Magic Smoke** PNG certificate. |
+| 33 | **[Wire the VI](https://kiranshivakumar.com/wire-vi.html)** | `wire-vi.html` | 6-level LabVIEW Block Diagram wiring puzzle with strict wire type checking, broken wires, 💡 Highlight Execution, Error-In bypass &amp; Clean-Wire score. |
+| 34 | **[LabVIEW Performance &amp; Buffer Allocation Lab](https://kiranshivakumar.com/lv-perf.html)** | `lv-perf.html` | Toggle 4 classic bottlenecks (`Build Array`, `Property Node`, `Local Var`, inline disk I/O) and watch live Buffer Dots, RAM growth, `µs` jitter &amp; `-200279` risk. |
+| 35 | **[QMH vs DQMH Live Architecture Simulator](https://kiranshivakumar.com/lv-arch.html)** | `lv-arch.html` | Compare Flat Loop, Producer/Consumer, QMH &amp; DQMH under live Modbus timeouts, UI click storms, disk stalls &amp; 5 kV E-Stop fault injection + `.md` export. |
+| 36 | **[LabVIEW Error-Code &amp; VISA/DAQmx Debugger](https://kiranshivakumar.com/lv-errors.html)** | `lv-errors.html` | Instant decimal/hex lookup &amp; guided triage for 24 real NI errors (`-200279`, `-1073807339`, `-350000`, `56/66`, `1055`, `1097`, SCPI `-113`) with retry patterns. |
+| 37 | **[Quick Drop Speedrun — Keyboard Ninja](https://kiranshivakumar.com/lv-quickdrop.html)** | `lv-quickdrop.html` | 60-second arcade trainer covering **18 real LabVIEW shortcuts &amp; Quick Drop combos** with browser-safe command deck, `×5` combo multiplier, reaction-time telemetry &amp; Sensei ranks. |
+| 38 | **[Spaghetti VI Surgeon — Refactoring Boss](https://kiranshivakumar.com/lv-surgeon.html)** | `lv-surgeon.html` | Rescue `Main_FINAL_v9_DO_NOT_TOUCH.vi` before a **90s Customer FAT deadline**! Surgically fix 7 smells (coercion dots, 12-frame sequence, 99% CPU spin, race, Build Array leak). |
+| 39 | **[VI Icon Editor &amp; 4-2-2-4 Connector Pane Studio](https://kiranshivakumar.com/lv-icon.html)** | `lv-icon.html` | Authentic **32×32 pixel editor** with 3×5 bitmap header banners, industrial glyph stamps, NI palette, interactive **4-2-2-4 Connector Pane**, `32/256px PNG` &amp; SubVI spec `.md` export. |
+| 40 | **[JKI / Enum State Machine Builder](https://kiranshivakumar.com/lv-fsm.html)** | `lv-fsm.html` | Visual state graph &amp; live stepper (**5 kV Chamber**, **ISRO RF Sweep**, **Vision QA**) with FIFO queue, **LIFO Priority E-Stop**, deadlock linter, Mermaid &amp; JKI macro export. |
+| 41 | **[NI CLAD / CLD Visual Trap Arena](https://kiranshivakumar.com/lv-clad.html)** | `lv-clad.html` | Timed `10:00` 10-question exam of authentic SVG Block Diagram traps (auto-indexing, FGV shift registers, `Merge Errors`, U8 wrap, Event lockup) with **💡 Highlight Execution** &amp; PNG badge. |
+| 42 | **[LabVIEW Dataflow Beat &amp; Synth Sequencer](https://kiranshivakumar.com/lv-synth.html)** | `lv-synth.html` | Playable **While Loop BPM clock**, auto-indexing 8-step **For Loop**, **Case Structure** scales (incl. Carnatic!) &amp; live Web Audio oscilloscope with glowing `DBL/I32/BOOL` tokens. |
 
 > **Plus Bonus Experiences:**
 > - **[LabVIEW Block Diagram Quiz &amp; Cert (`lv-quiz.html`)](https://kiranshivakumar.com/lv-quiz.html)** — 12 visual SVG traps (Junior / Mid / Senior / Full Gauntlet) with explanations &amp; downloadable **LabVIEW Readiness Certificate PNG**.
@@ -71,7 +82,29 @@ All **36 standalone engineering &amp; arcade labs** are committed and synced in 
 
 ---
 
-## 🎮 Play Lab v2 &amp; Grand Line Arcade
+## 🎮 LabVIEW Browser Arcade &amp; Engineering Suite (13 Live Labs)
+
+A zero-license, zero-install browser collection built specifically for **LabVIEW developers, NI certification candidates, and test engineers**:
+
+| Live Experience | Mode / Format | Key LabVIEW Concepts Covered |
+| :--- | :--- | :--- |
+| **[Quick Drop Speedrun](https://kiranshivakumar.com/lv-quickdrop.html)** | 60s Arcade / Practice | 18 shortcuts (`Ctrl+U/E/B/H/Space`, Quick Drop `I/R/W/D/P/T`), browser-safe deck, `ms` reaction |
+| **[Spaghetti VI Surgeon](https://kiranshivakumar.com/lv-surgeon.html)** | 90s FAT Boss / Audit | Coercion dots, Stacked Sequence→State Machine, 0 ms spin loop, Local Var race, `Build Array` leak |
+| **[32×32 Icon &amp; 4-2-2-4 Studio](https://kiranshivakumar.com/lv-icon.html)** | Creative Studio + Export | Pixel art, 3×5 header font, industrial glyphs, wire-typed connector pane, PNG + Markdown spec |
+| **[JKI / Enum State Machine Lab](https://kiranshivakumar.com/lv-fsm.html)** | Interactive Stepper | FIFO vs LIFO front-of-queue E-Stop, deadlock/orphan linter, Mermaid `stateDiagram-v2` &amp; JKI export |
+| **[NI CLAD / CLD Trap Arena](https://kiranshivakumar.com/lv-clad.html)** | 10:00 Exam / Study | Auto-indexing `min(N,len)`, FGV shift registers, `N=0`, hollow tunnels, `Merge Errors`, U8 wrap |
+| **[Dataflow Beat &amp; Synth](https://kiranshivakumar.com/lv-synth.html)** | Web Audio Toy | `While Loop` BPM clock, auto-indexing `For Loop`, `Case Structure` scales, Highlight Execution |
+| **[Wire the VI](https://kiranshivakumar.com/wire-vi.html)** | 6-Level Puzzle | Strict wire typing, broken wires, Error-In bypass, Clean-Wire crossing score |
+| **[LV Perf &amp; Buffer Dots](https://kiranshivakumar.com/lv-perf.html)** | Interactive Profiler | Buffer Allocation Dots, Property Nodes, UI-thread switches, `-200279` overflow risk |
+| **[QMH vs DQMH Simulator](https://kiranshivakumar.com/lv-arch.html)** | Fault Injection Sim | Flat Loop vs P/C vs QMH vs DQMH under Modbus stalls, UI storms &amp; E-Stop |
+| **[NI Error-Code Debugger](https://kiranshivakumar.com/lv-errors.html)** | Triage Console | 24 decimal/hex DAQmx, VISA, TCP, SCPI &amp; CLI error codes with retry snippets |
+| **[Dataflow Playground](https://kiranshivakumar.com/dataflow.html)** | Full Sandbox | Block Diagram ↔ `Ctrl+E` Front Panel, loops, PID plant &amp; WebSerial DAQ |
+| **[LabVIEW Diff Studio](https://kiranshivakumar.com/labview-diff.html)** | Browser Inspector | Zero-license 2-VI binary RSRC diff, call graph &amp; `.ctl` TypeDef codegen |
+| **[LabVIEW Visual Quiz](https://kiranshivakumar.com/lv-quiz.html)** | Quiz + PNG Cert | 12 visual traps across Junior/Mid/Senior tiers |
+
+---
+
+## 🎮 Play Lab v3 &amp; Grand Line Arcade
 
 Open **[kiranshivakumar.com/fun.html](https://kiranshivakumar.com/fun.html)** for a full game &amp; adventure playground:
 - **🏴‍☠️ Grand Line: Lab Adventure RPG** — 6-island SVG voyage (*Vidhana Harbor → Silk Board Strait → ISRO RF Isle → 5 kV Storm Island → Oil-Bulge Cavern → Laugh Tale Boss*), moving sailing ship, inventory items, HP/Caffeine bars, branching choices &amp; turn-based boss fight vs. **The Spaghetti VI Kraken**.
@@ -87,7 +120,7 @@ Open **[kiranshivakumar.com/fun.html](https://kiranshivakumar.com/fun.html)** fo
 
 - **Living Portfolio Soul v2 (`assets/living-soul.js`):** Cursor-following SVG companion orb with 9 animated moods (`happy`, `dizzy`, `sleepy`, `curious`, `hurt`, `excited`, `suspicious`, `proud`, `shy`), 12 zero-lag behavioral sensors (scroll speed, slow reading, skipped sections, backtracking, idle, tab-switch, exit-intent, copy, CTA hovers, poking), opt-in Web Audio synth voice chirps, **Visit Diary**, `Witty / Polite / Quiet` toggle, and cross-lab event bridge (`window.ksSoulEvent`).
 - **6-Act Proof-First Reorganization &amp; Right-Edge Chapter Rail (`index.html`):** Single-row hero controls, Guided 3-Path Strip above stats, proof-first ordering (`Projects → Experience → About → 4 Flagship Labs`), clean Corporate mode (hides `#luffyBotFab` by default), and a 6-dot glowing chapter rail (`#ksChapterRail`).
-- **Unified Top Arcade Shelf (`fun.html`):** Features all 7 playable games (`Magic-Smoke Escape`, `LiDAR Bot Sumo`, `SCPI Synth`, `Cable Hell`, `Mission Control`, `Field Rush`, `2P Bench Race`) with saved local high-score medals.
+- **Unified Top Arcade Shelf (`fun.html`):** Features all **12 flagship playable games** (`Magic-Smoke Escape`, `LiDAR Bot Sumo`, `SCPI Synth`, `Cable Hell`, `Mission Control`, `Field Rush`, `2P Bench Race`, `Wire the VI`, `Quick Drop Speedrun`, `Spaghetti VI Surgeon`, `CLAD/CLD Arena`, `Dataflow Synth`) with saved local high-score medals.
 - **4-Crew Interactive Video Tour (`index.html#portfolioVideoTour`):** `3:01` animated cinema featuring Luffy, Zoro, Nami &amp; Franky with neural voiceovers in **English, Hindi, Kannada &amp; Tamil**, word-by-word karaoke subtitles, speed toggle (`1×/1.25×/1.5×`), clickable active speaker guide, `⚡ Gear 5 Spark!` reactions, and dual on-video hotspots.
 - **Executive ↔ 2 AM War Story X-Ray Curtain (`assets/xray-curtain.js`):** Full `0%–100%` draggable before/after slider on `index.html` &amp; `cases.html` with `Executive` / `50/50` / `2 AM Story` quick-snap pills and keyboard arrows.
 - **Voice-Controlled Navigation (`assets/voice-nav.js`):** Floating **`🎙️`** mic pill on `index.html`, `labs.html`, and `fun.html` (Web Speech API + typed fallback). Say *"Open 3D twin"*, *"LabVIEW quiz"*, *"Bench race"*, *"Show ISRO"*, or *"Match my JD"*.
@@ -107,8 +140,8 @@ Open **[kiranshivakumar.com/fun.html](https://kiranshivakumar.com/fun.html)** fo
 ```text
 kiranshivakumar.com/
 ├── index.html                        # Portfolio home (4-Crew Video Tour, X-Ray Curtain, JD Matcher)
-├── labs.html                         # Directory hub for all 32 standalone browser & arcade labs
-├── fun.html                          # Play Lab v2 (Grand Line RPG, Drift, Simon, Whack-a-Bug, XP)
+├── labs.html                         # Directory hub for all 42 standalone browser & arcade labs
+├── fun.html                          # Play Lab v3 (Grand Line RPG, 12 Flagship Games, Leaderboard, Daily Puzzle)
 ├── twin3d.html                       # 4 real Build123d 3D CAD twins (Tribology, RF Gimbal, Gripper, X-Y-Z Gantry)
 ├── assets/cad/tribology_fixture.step # Real ISO 10303-21 STEP CAD assembly (12 solids)
 ├── assets/cad/rf_gimbal.step         # Dual-axis RF antenna gimbal STEP (9 parts)
@@ -130,6 +163,12 @@ kiranshivakumar.com/
 ├── lv-perf.html                      # LabVIEW Buffer Allocation Dots & RT jitter profiler
 ├── lv-arch.html                      # Flat Loop vs P/C vs QMH vs DQMH fault simulator
 ├── lv-errors.html                    # 24 NI DAQmx/VISA/TCP/CLI/SCPI error debugger
+├── lv-quickdrop.html                 # 60s Quick Drop Speedrun (18 LabVIEW shortcuts, ×5 combo)
+├── lv-surgeon.html                   # Spaghetti VI Surgeon (90s FAT boss fight, 7 live fixes)
+├── lv-icon.html                      # 32×32 VI Icon Editor & 4-2-2-4 Connector Pane Studio
+├── lv-fsm.html                       # JKI / Enum State Machine Builder & LIFO E-Stop stepper
+├── lv-clad.html                      # NI CLAD / CLD Visual Trap Arena (10 SVG traps + PNG badge)
+├── lv-synth.html                     # LabVIEW Dataflow Beat & Synth Sequencer (Web Audio + scope)
 ├── assets/living-soul.js             # Sentient companion v2 (moods, diary, chirps, cross-lab bridge)
 ├── assets/lv-graph.js                # Interactive SubVI & .ctl call-graph / blast-radius explorer
 ├── remote.html                       # OpenCV-verified QR Phone ↔ Desktop remote controller
@@ -146,7 +185,7 @@ kiranshivakumar.com/
 ├── scripts/sync_labs_meta.py         # Auto-sync lab/CAD counts, sitemap, GitHub About & profile README
 ├── .github/workflows/sync-labs-meta.yml # Runs sync_labs_meta.py automatically on pushes to master
 ├── cloudflare-worker/dost-proxy-worker.js # Edge AI + KV Sync + /api/remote relay worker
-├── lab-nav.js / sw.js / sitemap.xml  # Cross-lab switcher, PWA cache (ks-labs-v76) & SEO map
+├── lab-nav.js / sw.js / sitemap.xml  # Cross-lab switcher, PWA cache (ks-labs-v77) & SEO map
 └── resume.html / resume.pdf / KIRAN_SHIVAKUMAR_RESUME.pdf
 ```
 

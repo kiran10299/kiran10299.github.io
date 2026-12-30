@@ -2,7 +2,17 @@
   'use strict';
 
   const LAB_LIST = [
-    { href: 'labs.html', label: '🎛️ All 22 Labs · Arcade Hub' },
+    { href: 'labs.html', label: '🎛️ All 42 Labs · Arcade Hub' },
+    { href: 'lv-quickdrop.html', label: '⌨️ Quick Drop Speedrun (60s)' },
+    { href: 'lv-surgeon.html', label: '🍝 Spaghetti VI Surgeon (Boss)' },
+    { href: 'lv-icon.html', label: '🎨 VI Icon & 4-2-2-4 Studio' },
+    { href: 'lv-fsm.html', label: '🔀 JKI / Enum State Machine Lab' },
+    { href: 'lv-clad.html', label: '🎓 NI CLAD / CLD Trap Arena' },
+    { href: 'lv-synth.html', label: '♪ LabVIEW Dataflow Synth' },
+    { href: 'wire-vi.html', label: '🧩 Wire the VI (6 Levels)' },
+    { href: 'lv-perf.html', label: '⚡ LV Perf & Buffer Dots' },
+    { href: 'lv-arch.html', label: '🏗️ QMH vs DQMH Simulator' },
+    { href: 'lv-errors.html', label: '🩺 NI Error-Code Debugger' },
     { href: 'lv-quiz.html', label: '🧪 LabVIEW Quiz & Certificate' },
     { href: 'bench-race.html', label: '🏁 Live 2P Bench Race Arena' },
     { href: 'remote.html', label: '📱 Phone → Desktop QR Remote' },

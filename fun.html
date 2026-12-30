@@ -243,7 +243,7 @@
   <div class="top">
     <div class="top-l">
       <a class="back" href="index.html">&larr; Portfolio</a>
-      <a class="back" href="labs.html">🎛️ 36 Labs</a>
+      <a class="back" href="labs.html">🎛️ 42 Labs</a>
     </div>
     <div class="top-r">
       <span class="hud-chip" id="hubIst">IST Clock…</span>
@@ -279,9 +279,9 @@
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
       <div>
         <div class="tag gold">🏆 ZONE 1 · STANDALONE FULL-SCREEN ARCADE</div>
-        <h2 style="margin:2px 0 0;font:700 1.2rem 'Space Grotesk',sans-serif">8 Flagship Playable Games &amp; Hardware Toys</h2>
+        <h2 style="margin:2px 0 0;font:700 1.2rem 'Space Grotesk',sans-serif">12 Flagship Playable Games &amp; Hardware Toys</h2>
       </div>
-      <span id="shelfCount" class="tag" style="color:#6ee7b7">0 / 8 Played</span>
+      <span id="shelfCount" class="tag" style="color:#6ee7b7">0 / 12 Played</span>
     </div>
     <div class="shelf-grid" id="arcadeShelfGrid"></div>
   </section>
@@ -638,7 +638,7 @@
 
   </div>
 
-  <footer>Play Lab v3 · Arcade Cabinet &amp; Zone Edition · <a href="index.html" style="color:var(--c1)">kiranshivakumar.com</a> · <a href="labs.html" style="color:#facc15">36 Labs Hub</a></footer>
+  <footer>Play Lab v3 · Arcade Cabinet &amp; Zone Edition · <a href="index.html" style="color:var(--c1)">kiranshivakumar.com</a> · <a href="labs.html" style="color:#facc15">42 Labs Hub</a></footer>
 </div>
 <div id="plToast"></div>
 <div id="crtOverlay" aria-hidden="true"></div>
@@ -1422,7 +1422,11 @@ function downloadCanvas(id,fname){
     { href:'mission-ctrl.html',icon:'🚀', name:'Mission Control',    sub:'T-60s Launch Sim',    key:'ks_arcade_launch',fmt:v => `${v} liftoff${v>1?'s':''}`, col:'#facc15' },
     { href:'field-rush.html',  icon:'⚡', name:'Field Rush (60s)',   sub:'8 Emergencies',       key:'ks_field_rush_best', fmt:v => `${v} pts`, col:'#34d399' },
     { href:'bench-race.html',  icon:'🏁', name:'2P Bench Race',      sub:'Debug vs AI Rival',   key:'ks_bench_race_wins', fmt:v => `${v} win${v>1?'s':''}`, col:'#38bdf8' },
-    { href:'wire-vi.html',     icon:'🧩', name:'Wire the VI',        sub:'6 LabVIEW Levels',    key:'ks_arcade_wirevi', fmt:v => `Lv ${v} cleared`, col:'#fb923c' }
+    { href:'wire-vi.html',     icon:'🧩', name:'Wire the VI',        sub:'6 LabVIEW Levels',    key:'ks_arcade_wirevi', fmt:v => `Lv ${v} cleared`, col:'#fb923c' },
+    { href:'lv-quickdrop.html',icon:'⌨️', name:'Quick Drop Speedrun',sub:'18 Shortcuts · 60s',  key:'ks_arcade_quickdrop', fmt:v => `${v} pts`, col:'#facc15' },
+    { href:'lv-surgeon.html',  icon:'🍝', name:'Spaghetti VI Surgeon',sub:'7 Refactor Fixes',   key:'ks_arcade_surgeon', fmt:v => `${v}/100`, col:'#f43f5e' },
+    { href:'lv-clad.html',     icon:'🎓', name:'CLAD / CLD Arena',   sub:'10 Visual Traps',     key:'ks_arcade_clad', fmt:v => `${v}/10`, col:'#38bdf8' },
+    { href:'lv-synth.html',    icon:'♪',  name:'Dataflow Synth',     sub:'While Loop Beatbox',  key:'ks_arcade_lvsynth', fmt:v => `${v} jam${v>1?'s':''}`, col:'#ec4899' }
   ];
   const grid = document.getElementById('arcadeShelfGrid');
   if (!grid) return;
